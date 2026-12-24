@@ -1,0 +1,138 @@
+--!strict
+-- The functions each island system offers to the others. The check command fails if a system stops
+-- matching its type here.
+--
+-- Both of us must agree before changing this file. See "How the phases connect" in docs/PHASES.md.
+
+local Signal = require("./Signal")
+
+export type Area = "Low" | "Hills" | "Bundok"
+export type RainLength = "Short" | "Normal" | "Long"
+export type TyphoonInfo = { number: number, signal: number, rain: RainLength }
+export type DamageCause =
+	"Drowning"
+	| "Wind"
+	| "Collapse"
+	| "Landslide"
+	| "Fall"
+	| "Cold"
+	| "Hunger"
+export type BonusId =
+	"BuildCost"
+	| "RepairSpeed"
+	| "MiningYield"
+	| "SwimSpeed"
+	| "Breath"
+	| "WaterWarmth"
+	| "ClimbSpeed"
+	| "WindResist"
+	| "HealAmount"
+	| "ForecastLead"
+
+-- Every system has start(), which Main calls once. Connect to other systems' signals inside it.
+
+-- Phase 1 (Owner)
+export type Match = {
+	start: () -> (),
+	-- Players here now.
+	getPlayers: () -> { Player },
+	-- Teammates' user ids, including this one.
+	getTeam: (userId: number) -> { number },
+	-- "Survivor" until Phase 7.
+	getClassId: (userId: number) -> string,
+	-- True for a player who left but can still rejoin.
+	isAway: (userId: number) -> boolean,
+	-- Ends the match and sends everyone to the lobby.
+	finish: (winners: { number }) -> (),
+	-- First arrival and every rejoin.
+	playerJoined: Signal.Signal<Player>,
+	-- Fires with the user id.
+	playerAway: Signal.Signal<number>,
+}
+
+-- Phase 2 (Brother)
+export type Island = {
+	start: () -> (),
+	getArea: (position: Vector3) -> Area,
+	getSpawnPoints: () -> { CFrame },
+	getResourceSpots: (kind: string) -> { CFrame },
+	getLandslideAreas: () -> { BasePart },
+	-- Where Phase 7 puts the sari-sari store.
+	getShopSpot: () -> CFrame,
+	isInCave: (position: Vector3) -> boolean,
+	-- False at spawns, the shop and the iron cave.
+	canBuildAt: (position: Vector3) -> boolean,
+}
+
+-- Phase 3 (Brother)
+export type Inventory = {
+	start: () -> (),
+	-- Returns how many fit.
+	give: (userId: number, itemId: string, amount: number) -> number,
+	-- Takes all of them or none.
+	take: (userId: number, itemId: string, amount: number) -> boolean,
+	count: (userId: number, itemId: string) -> number,
+	-- Resources and food only. Tools and gear stay.
+	clearCarried: (userId: number) -> (),
+	itemUsed: Signal.Signal<{ userId: number, itemId: string }>,
+}
+
+-- Phase 4 (Owner)
+export type Building = {
+	start: () -> (),
+	-- Every standing piece.
+	getPieces: () -> { Model },
+	damage: (piece: Model, amount: number, cause: DamageCause) -> (),
+	isIndoors: (position: Vector3) -> boolean,
+	-- Nil if the player has no house standing.
+	getHome: (userId: number) -> CFrame?,
+}
+
+-- Phase 5 (Brother)
+export type Typhoon = {
+	start: () -> (),
+	-- 1 to 300.
+	getDay: () -> number,
+	isActive: () -> boolean,
+	-- In studs. 0 when dry.
+	getWaterDepth: (position: Vector3) -> number,
+	-- Signal strength felt here, 0 to 5.
+	getWind: (position: Vector3) -> number,
+	-- The next typhoon and the seconds until it starts. Nil and math.huge when none are left.
+	getNext: () -> (TyphoonInfo?, number),
+	siren: Signal.Signal<TyphoonInfo>,
+	started: Signal.Signal<TyphoonInfo>,
+	ended: Signal.Signal<TyphoonInfo>,
+	floodGone: Signal.Signal<TyphoonInfo>,
+}
+
+-- Phase 6 (Owner)
+export type Survival = {
+	start: () -> (),
+	damage: (userId: number, amount: number, cause: DamageCause) -> (),
+	heal: (userId: number, amount: number) -> (),
+	-- False while dead or out.
+	isAlive: (userId: number) -> boolean,
+	-- True when no lives are left.
+	isOut: (userId: number) -> boolean,
+	-- Fires with the user id.
+	died: Signal.Signal<number>,
+}
+
+-- Phase 7 (Owner)
+export type Money = {
+	start: () -> (),
+	getBalance: (userId: number) -> number,
+	-- Returns false, and takes nothing, if the player can't afford it.
+	spend: (userId: number, amount: number) -> boolean,
+}
+
+-- Phase 7 (Owner)
+export type Classes = {
+	start: () -> (),
+	-- A multiplier. 1 when there is no bonus.
+	getBonus: (userId: number, bonus: BonusId) -> number,
+}
+
+-- This file only holds types, but Roblox needs every module to return something.
+return {}

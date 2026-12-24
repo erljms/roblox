@@ -1,5 +1,6 @@
 {
-  "name": "roblox",
+  "name": "baguio-survival-island",
+  "servePort": 34873,
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
@@ -9,13 +10,13 @@
     },
     "ServerScriptService": {
       "Server": {
-        "$path": "src/server"
+        "$path": "src/island/server"
       }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {
-          "$path": "src/client"
+          "$path": "src/island/client"
         }
       }
     }

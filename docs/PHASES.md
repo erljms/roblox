@@ -26,7 +26,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 
 | Work | Who | Status |
 | --- | --- | --- |
-| Foundation | Owner | Not started |
+| Foundation | Owner | Testing |
 | Phase 1: Joining | Owner | Not started |
 | Phase 2: Island | Brother | Not started |
 | Phase 3: Resources | Brother | Not started |
@@ -124,8 +124,9 @@ These are the only ways one island system uses another. Names and types are fixe
 at the same time. To change one, both of you agree first, and the change goes to `main` by itself before
 any code that needs it.
 
-Each system is a server module in `src/island/server/<System>`. `Signal<T>` is a small event helper with
-`connect` and `fire`, made in the foundation step.
+Each system is a server module in `src/island/server/<System>`. The same list lives in code as
+`src/shared/Contracts.luau`, and `lune run check` fails when a system stops matching it, so change both
+together. Every system also has `start()`. `Signal<T>` is a small event helper with `connect` and `fire`.
 
 ```lua
 type Area = "Low" | "Hills" | "Bundok"
