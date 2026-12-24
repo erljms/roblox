@@ -23,8 +23,8 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [x] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, landslide, sira sa bahay *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo *(dito na tayo)*
-- [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save
+- [x] **Phase 6: Survival at dulo ng match** - health, pagkamatay, araw at gabi, hypothermia, kailan tapos, sino ang panalo *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save *(dito na tayo)*
 - [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
 
 ## Phase 1: Pagsali
@@ -189,11 +189,29 @@ Proposal ni Claude (hindi pa approved):
 - Panalo ang lahat ng buhay sa dulo ng Day 300. Kapag wala nang natirang player, tapos agad ang match
 - Ang natanggal ay pwedeng manood o bumalik sa lobby, at makukuha pa rin ang kinita
 
+Desisyon:
+
+- [x] 3 buhay bawat player sa isang match
+
+## Phase 7: Pera at shop
+
+Galing sa may-ari: kikita ng pera kapag na-survive ang bagyo, pambili ng gamit. Libre ang siren. Sa phone makikita ang forecast ng paparating at namumuong bagyo.
+
+Proposal ni Claude (hindi pa approved, panimulang numero lang):
+
+- Kita kada bagyo: Signal 1 = 100, 2 = 200, 3 = 350, 4 = 500, 5 = 1,000. Dagdag na kalahati kapag matagal ang ulan
+- Bonus sa panalo: 2,000. Mga 6,300 o higit pa ang buong panalo
+- Sari-sari store sa island ang bilihan. Sarado kapag bumabagyo
+- Phone 150, flashlight 50, medkit 100, kapote 150 (mas matagal bago lamigin), salbabida 200 (hindi agad inaanod)
+- Phone: "may namumuo" mga 25 days bago, tapos Signal at tagal ng ulan mga 10 days bago
+- Ang matitirang pera pagkatapos ng match ay naka-save sa lobby, pambili ng class
+- Class: 3,000 hanggang 6,000, o Robux. Permanente
+
 Kailangan pang pagdesisyunan:
 
-- [ ] Ilang buhay ang bawat player: 3 o 1?
+- [ ] Ang phone at ibang gamit: bibilhin ulit bawat match, o permanente?
 
-## Phase 7: Player classes
+### Player classes
 
 Galing sa may-ari: may mga class na mabibili. Mas malaki ang tsansang maka-survive, pero mahirap pa rin.
 
