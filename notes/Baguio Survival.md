@@ -18,8 +18,8 @@ Status: pinag-uusapan pa ang design. Wala pang ginagawang code.
 
 Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalukuyan.
 
-- [ ] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(dito na tayo)*
-- [ ] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon
+- [x] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(dito na tayo)*
 - [ ] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory
 - [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay
 - [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
@@ -50,7 +50,7 @@ Kailangan pang pagdesisyunan:
 
 - [x] Kailan matatapos ang match: Day 300, pagkatapos ng 2 pinakamalakas na bagyo
 - [x] Gaano katagal sa totoong oras ang 300 days: mga 2 oras
-- [ ] 40 na ba ang pinakamarami, o may 50 pa rin?
+- 40 muna ang pinakamarami (assumption ni Claude, hindi pa sinasagot kung may 50 pa rin)
 
 ### Timeline ng 300 days (proposal ni Claude, hindi pa approved)
 
@@ -70,6 +70,24 @@ Oras (kabuuan: mga 2 oras):
 
 Para sa Phase 6: dahil 2 oras ang match, ano ang mangyayari sa maagang namatay?
 
+## Phase 2: Island
+
+Galing sa may-ari: isang island na katamtaman ang laki, may low ground at high ground. Sa taas ay malakas ang hangin at ulan pero walang baha. Sa baba ay mahina ang hangin, malakas ang ulan, at may baha.
+
+Proposal ni Claude (hindi pa approved):
+
+- Laki: mga 1,600 x 1,600 studs, mga 1 minuto at 40 segundo kung lalakarin nang diretso
+- Low ground (mga kalahati): dalampasigan, kapatagan, ilog. Maraming kahoy at pagkain, patag kaya madaling magtayo
+- Hills: pine trees at bato. Malakas ang hangin, walang baha
+- Bundok: iron, fog, at pinakamalakas na hangin. Matarik kaya mahirap magtayo
+- Walang lugar na ligtas sa lahat. Kailangang lumipat-lipat para makumpleto ang resources
+- Spawn: iba-ibang lugar sa dalampasigan, magkakasama ang team
+- Iisang island sa lahat ng queue. Mas maraming resources kapag mas maraming players, at iba-iba ang pwesto nila bawat match
+
+Kailangan pang pagdesisyunan:
+
+- [ ] Itsura: natural na island na may Baguio feel, o abandonadong bayan na may Baguio landmarks?
+
 ## Phase 7: Player classes
 
 Galing sa may-ari: may mga class na mabibili. Mas malaki ang tsansang maka-survive, pero mahirap pa rin.
@@ -85,9 +103,9 @@ Proposal ni Claude (hindi pa approved):
 - Weather Watcher: mas maagang nakikita ang forecast
 - Maliit lang ang bonus (mga 15-20%). Walang class na ligtas sa Signal No. 5
 
-Kailangan pang pagdesisyunan:
+Desisyon:
 
-- [ ] Ano ang pambili ng class: pera sa game, Robux, o pareho?
+- [x] Pera sa game o Robux ang pambili ng class. Lahat ng class ay makukuha rin nang libre sa paglalaro
 
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
