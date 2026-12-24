@@ -14,12 +14,36 @@ Status: pinag-uusapan pa ang design. Wala pang ginagawang code.
 - Kapag na-survive ang bagyo, kikita ng pera na pambili ng gamit
 - **Phone**: mabibili, dito makikita ang forecast ng paparating o namumuong bagyo
 
-## Kailangan pang pagdesisyunan
+## Phases
 
-- [ ] Pagkatapos ng bagyo, mananatili ba ang mga bahay o magre-reset lahat?
-  - Mananatili (suggestion ni Claude): aayusin at palalakasin ang bahay, pero lamang ang mga nauna sa server
-  - Reset kada bagyo: patas sa lahat, pero laging ulit sa simula ang pagtatayo
-- [ ] Okay ba ang proposal sa ibaba para sa unang version?
+Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalukuyan.
+
+- [ ] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(dito na tayo)*
+- [ ] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon
+- [ ] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory
+- [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay
+- [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
+- [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
+- [ ] **Phase 7: Pera at shop** - kita, presyo, phone at forecast, ano ang naka-save
+- [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
+
+## Phase 1: Pagsali
+
+Galing sa may-ari: may queue na 10, 20, 30, at 40 players.
+
+Proposal ni Claude (hindi pa approved):
+
+- Papasok muna sa lobby, tapos pipili ng queue pad: 10, 20, 30, o 40
+- Magsisimula agad kapag puno. Kung hindi mapuno, may countdown kapag kalahati na ang laman
+- Ang team (hanggang 5) ay sabay sa queue at laging nasa iisang match
+- Bawat match ay may sariling bagong island. Mananatili ang bahay sa buong match, mawawala pagkatapos
+- Hindi pwedeng sumali sa kalagitnaan, pero makakabalik ang na-disconnect
+- Babalik sa lobby pagkatapos ng match
+
+Kailangan pang pagdesisyunan:
+
+- [ ] Kailan matatapos ang match: pagkatapos ng 5 bagyo, o kapag patay na ang lahat?
+- [ ] 40 na ba ang pinakamarami, o may 50 pa rin?
 
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
