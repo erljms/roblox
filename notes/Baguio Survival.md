@@ -29,7 +29,11 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 
 ## Phase 1: Pagsali
 
-Galing sa may-ari: may queue na 10, 20, 30, at 40 players.
+Galing sa may-ari:
+
+- May queue na 10, 20, 30, at 40 players
+- Hanggang 300 days ang isang match
+- Sa huling linggo ng 300 days, darating ang 2 pinakamalakas na bagyo. Kapag na-survive, tapos ang match
 
 Proposal ni Claude (hindi pa approved):
 
@@ -42,14 +46,26 @@ Proposal ni Claude (hindi pa approved):
 
 Kailangan pang pagdesisyunan:
 
-- [ ] Kailan matatapos ang match: pagkatapos ng 5 bagyo, o kapag patay na ang lahat?
+- [x] Kailan matatapos ang match: Day 300, pagkatapos ng 2 pinakamalakas na bagyo
+- [ ] Gaano katagal sa totoong oras ang 300 days?
+  - Mga 1 oras (suggestion ni Claude): mga 8 segundo kada kalmadong araw, bumabagal kapag may bagyo
+  - Ilang oras: 1 minuto kada araw = 5 oras, kailangan ng save para maituloy sa ibang araw
 - [ ] 40 na ba ang pinakamarami, o may 50 pa rin?
+
+### Timeline ng 300 days (proposal ni Claude, hindi pa approved)
+
+- Day 1-30: walang bagyo, kuha ng resources at gawa ng unang bahay
+- Day 30-290: 8 bagyo, mga isa kada 30 days, palakas nang palakas (Signal No. 1 hanggang 4)
+- Day 294-295: unang Signal No. 5
+- Day 296-298: maikling pahinga para mag-repair
+- Day 299-300: ikalawang Signal No. 5
+- Lahat ng buhay sa dulo ng Day 300 ay panalo
 
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
 - Baybayin at kapatagan sa baba, burol at bundok sa taas. Tumutubo ulit ang resources
 - Pagtatayo: sahig, pader, bubong, pinto, poste. Mas matibay ang bato kaysa kahoy
-- Mga 5 minutong paghahanda, tapos 2-3 minutong bagyo, Signal No. 1 hanggang 5
+- 2-3 minuto kada bagyo, Signal No. 1 hanggang 5 (tingnan ang timeline sa Phase 1)
 - Sa taas: nasisira ang mahinang bahay at natutulak ang nasa labas
 - Sa baba: tumataas ang baha, kaya kailangan ng poste o mataas na sahig
 - Siren: rinig ng lahat, 1 minuto bago ang bagyo
