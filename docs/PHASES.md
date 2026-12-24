@@ -27,8 +27,8 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Work | Who | Status |
 | --- | --- | --- |
 | Foundation | Owner | Done |
-| Phase 1: Joining | Owner | Planning |
-| Phase 2: Island | Brother | Not started |
+| Phase 1: Joining | Owner | Building |
+| Phase 2: Island | Brother | Planning |
 | Phase 3: Resources | Brother | Not started |
 | Phase 4: Building | Owner | Not started |
 | Phase 5: Typhoon | Brother | Not started |
