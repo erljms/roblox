@@ -4,12 +4,13 @@
 local Config = require("../Config/Island")
 local Shape = require("./Shape")
 
-export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate"
+export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate" | "Basalt"
 
 local Surface = {}
 
--- Every name that materialAt can return.
-Surface.materials = { "Sand", "Grass", "LeafyGrass", "Ground", "Mud", "Slate" } :: { MaterialName }
+-- Every material the island uses. Basalt is only for the inside of the cave.
+Surface.materials =
+	{ "Sand", "Grass", "LeafyGrass", "Ground", "Mud", "Slate", "Basalt" } :: { MaterialName }
 
 local CLIFF_SLOPE = 45
 local BUNDOK_GRASS_SLOPE = 26

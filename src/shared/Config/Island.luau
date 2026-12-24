@@ -207,6 +207,7 @@ local Island = {
 			Ground = { 128, 96, 66 },
 			Mud = { 150, 88, 56 },
 			Slate = { 108, 108, 112 },
+			Basalt = { 74, 74, 80 },
 		} :: { [string]: { number } },
 	},
 

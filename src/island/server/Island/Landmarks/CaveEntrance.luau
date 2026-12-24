@@ -11,24 +11,26 @@ local CaveEntrance = {}
 
 local WOOD = Color3.fromRGB(104, 76, 50)
 local LAMP = Color3.fromRGB(255, 190, 100)
+-- Paler inside, so the rock looks gray and not like dirt.
+local ROOM_LAMP = Color3.fromRGB(255, 236, 205)
 local HALF_WIDTH = 10
 local HEIGHT = 13
 local ROOTS = 3
 
-local function addLamp(position: Vector3, range: number, parent: Instance)
+local function addLamp(position: Vector3, range: number, color: Color3, parent: Instance)
 	local lamp = PartMaker.make(
 		"Lamp",
 		Vector3.new(1.2, 1.6, 1.2),
 		CFrame.new(position),
 		Enum.Material.Neon,
-		LAMP,
+		color,
 		parent
 	)
 	lamp.CanCollide = false
 	lamp.CastShadow = false
 
 	local light = Instance.new("PointLight")
-	light.Color = LAMP
+	light.Color = color
 	light.Range = range
 	light.Brightness = 0.6
 	-- Shadows from many lamps are slow on phones.
@@ -51,7 +53,7 @@ function CaveEntrance.build(parent: Instance)
 			WOOD,
 			model
 		)
-		addLamp(door + Vector3.new(-2, HEIGHT - 3, side * (HALF_WIDTH - 1.5)), 24, model)
+		addLamp(door + Vector3.new(-2, HEIGHT - 3, side * (HALF_WIDTH - 1.5)), 24, LAMP, model)
 	end
 	PartMaker.make(
 		"Beam",
@@ -92,7 +94,7 @@ function CaveEntrance.build(parent: Instance)
 			wide += 1
 			if wide % 2 == 1 then
 				local ceiling = point.floor + cave.centerHeight + point.radius
-				addLamp(Vector3.new(point.x, ceiling - 8, point.z), 50, model)
+				addLamp(Vector3.new(point.x, ceiling - 8, point.z), 50, ROOM_LAMP, model)
 			end
 		end
 	end

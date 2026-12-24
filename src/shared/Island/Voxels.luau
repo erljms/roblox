@@ -27,6 +27,8 @@ local BLOCK = Voxels.BLOCK
 -- Ground deeper than this under the surface is slate.
 local SOIL_DEPTH = 6
 local CAVE_MARGIN = 8
+-- Rock this close to the cave is dark, so the walls look different from the hillside.
+local CAVE_WALL_DEPTH = 8
 
 -- How full a block is, from the distance between its middle and the surface (positive when inside).
 -- Roblox draws the surface half a block outside of what the fill says, measured in Studio, so a block
@@ -106,14 +108,19 @@ function Voxels.chunk(
 				local blockY = bottomY + (j - 1) * BLOCK
 				local above = height - (blockY + BLOCK / 2)
 				local filled = fillAt(above * tilt)
+				local nearCave = false
 				if caveFloor and filled > 0 then
 					local distance = Cave.distanceTo(x, blockY + BLOCK / 2, z)
 					filled = math.min(filled, fillAt(distance))
+					nearCave = distance < CAVE_WALL_DEPTH and above > SOIL_DEPTH
 				end
 
 				if filled > 0 then
 					local deep = height - (blockY + BLOCK) > SOIL_DEPTH
-					material[i][j][k] = if deep then materials.Slate else surface
+					material[i][j][k] = if nearCave
+						then materials.Basalt
+						elseif deep then materials.Slate
+						else surface
 					solid[i][j][k] = filled
 				end
 				if blockY < waterY and filled < 1 then
