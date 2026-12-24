@@ -41,15 +41,14 @@ Proposal ni Claude (hindi pa approved):
 - Magsisimula agad kapag puno. Kung hindi mapuno, may countdown kapag kalahati na ang laman
 - Ang team (hanggang 5) ay sabay sa queue at laging nasa iisang match
 - Bawat match ay may sariling bagong island. Mananatili ang bahay sa buong match, mawawala pagkatapos
-- Hindi pwedeng sumali sa kalagitnaan, pero makakabalik ang na-disconnect
+- Hindi pwedeng sumali sa kalagitnaan. Ang umalis o na-disconnect ay makakabalik hangga't tuloy ang match, at nandoon pa ang bahay at gamit
+- Kapag umalis ang lahat, tapos na ang match
 - Babalik sa lobby pagkatapos ng match
 
 Kailangan pang pagdesisyunan:
 
 - [x] Kailan matatapos ang match: Day 300, pagkatapos ng 2 pinakamalakas na bagyo
-- [ ] Gaano katagal sa totoong oras ang 300 days?
-  - Mga 1 oras (suggestion ni Claude): mga 8 segundo kada kalmadong araw, bumabagal kapag may bagyo
-  - Ilang oras: 1 minuto kada araw = 5 oras, kailangan ng save para maituloy sa ibang araw
+- [x] Gaano katagal sa totoong oras ang 300 days: mga 2 oras
 - [ ] 40 na ba ang pinakamarami, o may 50 pa rin?
 
 ### Timeline ng 300 days (proposal ni Claude, hindi pa approved)
@@ -61,11 +60,20 @@ Kailangan pang pagdesisyunan:
 - Day 299-300: ikalawang Signal No. 5
 - Lahat ng buhay sa dulo ng Day 300 ay panalo
 
+Oras (kabuuan: mga 2 oras):
+
+- Kalmadong araw: mga 17 segundo bawat isa, kaya mga 8 minuto ang paghahanda bago ang bawat bagyo
+- Bagyo: mga 4 minuto bawat isa
+- Day 296-298: pinabagal, mga 3 minuto lahat
+- Ang bilang ng araw ay parang kalendaryo. Hiwalay at mas mabagal ang araw at gabi sa langit
+
+Para sa Phase 6: dahil 2 oras ang match, ano ang mangyayari sa maagang namatay?
+
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
 - Baybayin at kapatagan sa baba, burol at bundok sa taas. Tumutubo ulit ang resources
 - Pagtatayo: sahig, pader, bubong, pinto, poste. Mas matibay ang bato kaysa kahoy
-- 2-3 minuto kada bagyo, Signal No. 1 hanggang 5 (tingnan ang timeline sa Phase 1)
+- Mga 4 minuto kada bagyo, Signal No. 1 hanggang 5 (tingnan ang timeline sa Phase 1)
 - Sa taas: nasisira ang mahinang bahay at natutulak ang nasa labas
 - Sa baba: tumataas ang baha, kaya kailangan ng poste o mataas na sahig
 - Siren: rinig ng lahat, 1 minuto bago ang bagyo
