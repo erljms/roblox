@@ -122,7 +122,8 @@ How island systems work together:
 - The check can't tell whether the game runs. Only Studio can.
 - Test everything else in Studio, with 2 or more players for anything shared. Say exactly what was tested
   and what wasn't.
-- Teleporting between the lobby and island doesn't work in Studio. It needs the published game.
+- Studio can test teleports between the lobby and island, once both are published to the same experience,
+  even privately. `game.PrivateServerId` is empty there, so test in the published game too.
 
 ## Safety
 

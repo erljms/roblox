@@ -38,8 +38,9 @@ rescue rewards, a 50-player queue.
 - Up to 40 players in a match, on phones as well as PCs.
 - Scripts live in this repo as Luau and sync to Studio with Rojo. Parts built by hand in Studio are not
   saved here, so code generates the island and lobby.
-- Roblox teleports do not work in a Studio playtest. The lobby-to-island trip can only be tested in a
-  published experience, which the owner must create on their own Roblox account.
+- Testing the lobby-to-island trip needs both places published to one experience, which the owner must
+  create on their own Roblox account. It can stay private. Studio can then test teleports, with a few
+  differences from the real game.
 - The server decides everything that matters: resources, building, damage, money, lives. The client
   only asks and displays.
 
@@ -77,7 +78,8 @@ Flow: join, lobby, step on a pad, countdown, island match, back to lobby.
 - While away **(call):** hunger and cold are paused, but the house can still be damaged. A player who is
   absent when a typhoon ends earns nothing for it. In the last week, being away for more than 60 seconds
   in total during a typhoon counts as dying, so nobody can win by leaving.
-- When every player has left or is out, the match ends. A stale Rejoin must not open an empty island.
+- When every player has left or is out, the match ends. Roblox closes an empty server, so a solo player who
+  leaves can't rejoin. A stale Rejoin must not open an empty island.
 - Players pick a class in the lobby before queueing, locked for the match. This arrives in Phase 7.
 
 Until Phase 2, matches use a flat placeholder island.
