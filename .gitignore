@@ -17,3 +17,6 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Files made by the check command
+.cache/

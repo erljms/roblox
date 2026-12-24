@@ -27,7 +27,8 @@ You need [Git](https://git-scm.com/downloads) and
 
    Then close and reopen your terminal.
 
-2. Clone the repo and install Rojo. Say yes if Rokit asks whether you trust `rojo-rbx/rojo`.
+2. Clone the repo and install the tools. Say yes when Rokit asks whether you trust each one. Run
+   `rokit install` again whenever `rokit.toml` changes.
 
    ```sh
    git clone https://github.com/erljms/roblox.git
@@ -43,27 +44,44 @@ You need [Git](https://git-scm.com/downloads) and
 
 ## Connect Roblox Studio
 
-1. In the `roblox` folder, run this and leave it running:
+The game is two Roblox places: the **lobby** and the **island**. Connect one at a time.
+
+1. In the `roblox` folder, run one of these and leave it running:
 
    ```sh
-   rojo serve
+   rojo serve lobby.project.json
    ```
 
-2. Open your place in Studio (a new Baseplate is fine to start with).
-3. In the **Plugins** tab, click **Rojo**, then **Connect**. Keep the default address,
-   `localhost:34872`.
-4. Press **Play**. The Output window should show `Server started` and `Client started`.
+   ```sh
+   rojo serve island.project.json
+   ```
+
+2. Open that place in Studio (a new Baseplate is fine to start with). Don't sync the lobby and the island
+   into the same place.
+3. In the **Plugins** tab, click **Rojo**. Set the port to `34872` for the lobby or `34873` for the
+   island, then click **Connect**.
+4. Press **Play**. The Output window should show `Lobby server started` and `Lobby client started`, or
+   the same two for the island.
 
 Saving a file in `src/` now updates Studio. Edit scripts in `src/`, not in Studio: changes made
 to synced scripts in Studio aren't saved back to this repo and can be overwritten.
 
+## Check your work
+
+Run this before you push. It checks formatting, types, tests, and that both places build:
+
+```sh
+lune run check
+```
+
 ## Folders
 
-| Folder | Where it goes in Studio | What it's for |
-| --- | --- | --- |
-| `src/server` | `ServerScriptService.Server` | Code only the server runs |
-| `src/client` | `StarterPlayer.StarterPlayerScripts.Client` | Code that runs on each player's device |
-| `src/shared` | `ReplicatedStorage.Shared` | Modules both sides can use |
+| Folder | What it's for |
+| --- | --- |
+| `src/shared` | Code both places use, in `ReplicatedStorage.Shared` |
+| `src/lobby/server`, `src/island/server` | Code only the server runs, in `ServerScriptService.Server` |
+| `src/lobby/client`, `src/island/client` | Code that runs on each player's device, in `StarterPlayerScripts.Client` |
+| `tests` | Tests that run without Studio |
 
 The file name sets the script type: `Name.server.luau` is a Script, `Name.client.luau` is a
 LocalScript, and `Name.luau` is a ModuleScript.
@@ -88,6 +106,5 @@ git push -u origin HEAD
 
 When the phase is done and tested, merge its branch into `main`.
 
-Maps, parts and models built in Studio are **not** in this repo. Save the place to Roblox to keep
-them, and use Studio's Team Create to share it. If you're both in the same Team Create place,
-only one of you should have Rojo connected at a time.
+Code makes the lobby and the island. Parts and models added by hand in Studio are **not** in this repo.
+If you're both in the same Team Create place, only one of you should have Rojo connected at a time.
