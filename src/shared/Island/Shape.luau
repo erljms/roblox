@@ -46,9 +46,8 @@ function Shape.distanceInland(x: number, z: number): number
 	return shore - math.sqrt(x * x + z * z)
 end
 
--- Distance to the middle of the river.
-function Shape.distanceToRiver(x: number, z: number): number
-	local path = Config.river.path
+-- Distance to the nearest point of a path.
+function Shape.distanceToPath(path: { Config.Place }, x: number, z: number): number
 	local nearest = math.huge
 	for index = 1, #path - 1 do
 		local from, to = path[index], path[index + 1]
@@ -60,6 +59,21 @@ function Shape.distanceToRiver(x: number, z: number): number
 		nearest = math.min(nearest, distance)
 	end
 	return nearest
+end
+
+-- Distance to the middle of the river.
+function Shape.distanceToRiver(x: number, z: number): number
+	return Shape.distanceToPath(Config.river.path, x, z)
+end
+
+-- Distance to the water of the stream above the waterfall. 0 or less is in the water.
+function Shape.distanceToStream(x: number, z: number): number
+	local stream = Config.stream
+	local pond = stream.path[#stream.path]
+	return math.min(
+		Shape.distanceToPath(stream.path, x, z) - stream.width,
+		Shape.distance(x, z, pond.x, pond.z) - stream.pondRadius
+	)
 end
 
 local function mountainHeight(x: number, z: number): number
@@ -92,6 +106,21 @@ local function withTerraces(x: number, z: number, height: number): number
 	return height + (stepHeight - height) * share
 end
 
+-- Digs the river, the stream, the waterfall's pool and the yard of the cave.
+local function digHeight(x: number, z: number): number
+	local pool = Config.river.path[1]
+	local stream = Config.stream
+	local pond = stream.path[#stream.path]
+	local yard = Config.cave.yard
+	return math.min(
+		readProfile(Config.river.profile, Shape.distanceToRiver(x, z)),
+		readProfile(Config.poolProfile, Shape.distance(x, z, pool.x, pool.z)),
+		readProfile(stream.profile, Shape.distanceToPath(stream.path, x, z)),
+		readProfile(stream.pondProfile, Shape.distance(x, z, pond.x, pond.z)),
+		readProfile(yard.profile, Shape.distanceToPath(yard.path, x, z))
+	)
+end
+
 -- Ground height at a point. Below 0 is under the sea or river.
 function Shape.heightAt(x: number, z: number): number
 	local height = withTerraces(x, z, mountainHeight(x, z))
@@ -102,7 +131,17 @@ function Shape.heightAt(x: number, z: number): number
 		height = math.min(height, readProfile(coastProfile, inland))
 	end
 
-	return math.min(height, readProfile(Config.river.profile, Shape.distanceToRiver(x, z)))
+	return math.min(height, digHeight(x, z))
+end
+
+-- Height of the calm-day water surface at a point: the stream's, or the sea's everywhere else.
+function Shape.waterLevelAt(x: number, z: number, groundHeight: number): number
+	local waterY = Config.stream.waterY
+	-- The second check keeps the stream's water from hanging in the air past the cliff.
+	if Shape.distanceToStream(x, z) <= 0 and groundHeight > waterY - 6 then
+		return waterY
+	end
+	return Config.seaLevel
 end
 
 -- How steep the ground is, in degrees.

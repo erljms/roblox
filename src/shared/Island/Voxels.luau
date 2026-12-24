@@ -24,7 +24,7 @@ local Voxels = {}
 Voxels.BLOCK = 4
 
 local BLOCK = Voxels.BLOCK
--- Ground deeper than this under the surface is rock.
+-- Ground deeper than this under the surface is slate.
 local SOIL_DEPTH = 6
 local CAVE_MARGIN = 8
 
@@ -88,11 +88,17 @@ function Voxels.chunk(
 		for k = 1, blocks do
 			local z = cornerZ + (k - 0.5) * BLOCK
 			local height = heights[i][k]
-			local surface = materials[Surface.materialAt(x, z, height, Shape.slopeAt(x, z))]
+			local slope = Shape.slopeAt(x, z)
+			local surface = materials[Surface.materialAt(x, z, height, slope)]
+			local waterY = Shape.waterLevelAt(x, z, height)
+			-- On a slope the ground is nearer than it is straight down. Using that keeps cliffs smooth
+			-- instead of jagged.
+			local tilt = math.cos(math.rad(slope))
 
 			for j = 1, layers do
 				local blockY = bottomY + (j - 1) * BLOCK
-				local filled = math.clamp((height - blockY) / BLOCK, 0, 1)
+				local above = height - (blockY + BLOCK / 2)
+				local filled = math.clamp(0.5 + above * tilt / BLOCK, 0, 1)
 				if caveFloor and filled > 0 then
 					local distance = Cave.distanceTo(x, blockY + BLOCK / 2, z)
 					filled = math.min(filled, math.clamp(0.5 + distance / BLOCK, 0, 1))
@@ -100,10 +106,10 @@ function Voxels.chunk(
 
 				if filled > 0 then
 					local deep = height - (blockY + BLOCK) > SOIL_DEPTH
-					material[i][j][k] = if deep then materials.Rock else surface
+					material[i][j][k] = if deep then materials.Slate else surface
 					solid[i][j][k] = filled
 				end
-				if blockY < Config.seaLevel and filled < 1 then
+				if blockY < waterY and filled < 1 then
 					liquid[i][j][k] = 1
 				end
 			end

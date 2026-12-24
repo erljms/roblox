@@ -4,22 +4,27 @@
 local Config = require("../Config/Island")
 local Shape = require("./Shape")
 
-export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Rock" | "Slate"
+export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate"
 
 local Surface = {}
 
 -- Every name that materialAt can return.
-Surface.materials =
-	{ "Sand", "Grass", "LeafyGrass", "Ground", "Mud", "Rock", "Slate" } :: { MaterialName }
+Surface.materials = { "Sand", "Grass", "LeafyGrass", "Ground", "Mud", "Slate" } :: { MaterialName }
 
-local ROCK_SLOPE = 45
+local CLIFF_SLOPE = 45
 local BUNDOK_GRASS_SLOPE = 26
 local BEACH_TOP = 4.5
+local WATERFALL_ROCK = 60
 local TERRACE_WALL_SLOPE = 20
 
 function Surface.materialAt(x: number, z: number, height: number, slope: number): MaterialName
 	if height < BEACH_TOP then
-		return "Sand"
+		-- Sand looks wrong under a waterfall.
+		local pool = Config.river.path[1]
+		return if Shape.distance(x, z, pool.x, pool.z) < WATERFALL_ROCK then "Slate" else "Sand"
+	end
+	if Shape.distanceToStream(x, z) < 0 then
+		return "Slate"
 	end
 
 	-- Bare brown soil warns players about landslides.
@@ -39,8 +44,15 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return if slope > TERRACE_WALL_SLOPE then "Ground" else "Grass"
 	end
 
-	if slope > ROCK_SLOPE then
-		return "Rock"
+	local cave = Config.cave
+	local onTrail = Shape.distanceToPath(cave.trail, x, z) < cave.trailWidth
+	local inYard = Shape.distanceToPath(cave.yard.path, x, z) < cave.yard.profile[2][1]
+	if onTrail or inYard then
+		return "Ground"
+	end
+
+	if slope > CLIFF_SLOPE then
+		return "Slate"
 	elseif height >= Config.bundokMinY then
 		return if slope < BUNDOK_GRASS_SLOPE then "LeafyGrass" else "Slate"
 	elseif height > Config.lowMaxY then

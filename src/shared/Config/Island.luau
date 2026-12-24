@@ -16,33 +16,33 @@ local Island = {
 	bundokMinY = 90,
 
 	coast = {
-		radius = 780,
+		radius = 1170,
 		wobble = 20,
-		wobbleSize = 200,
+		wobbleSize = 300,
 		-- { distance inland from the shore, highest ground allowed there }
 		profile = { { -80, -24 }, { 0, 0 }, { 50, 6 }, { 90, 60 } },
 	},
 
 	mountain = {
 		x = 0,
-		z = -160,
-		wobble = 30,
-		wobbleSize = 160,
+		z = -240,
+		wobble = 35,
+		wobbleSize = 240,
 		-- { distance from the peak, ground height }
 		profile = {
 			{ 0, 240 },
-			{ 40, 220 },
-			{ 190, 125 },
-			{ 250, 90 },
-			{ 390, 70 },
-			{ 440, 40 },
-			{ 540, 26 },
-			{ 565, 6 },
+			{ 90, 232 },
+			{ 300, 118 },
+			{ 360, 90 },
+			{ 600, 70 },
+			{ 655, 38 },
+			{ 810, 26 },
+			{ 835, 6 },
 		},
 		-- Small bumps, which fade out before the edge of the hills so the bank there stays steep.
 		bumps = 4,
 		bumpSize = 60,
-		bumpsEnd = 520,
+		bumpsEnd = 790,
 		bumpsFade = 60,
 	},
 
@@ -52,52 +52,96 @@ local Island = {
 	river = {
 		-- From the waterfall's pool to the sea.
 		path = {
-			{ x = 250, z = 190 },
-			{ x = 300, z = 330 },
-			{ x = 180, z = 470 },
-			{ x = 230, z = 620 },
-			{ x = 200, z = 790 },
+			{ x = 375, z = 285 },
+			{ x = 450, z = 495 },
+			{ x = 270, z = 705 },
+			{ x = 345, z = 930 },
+			{ x = 300, z = 1185 },
 		} :: { Place },
 		-- { distance from the middle of the river, highest ground allowed there }
 		profile = { { 0, -5 }, { 12, -4 }, { 30, 5.5 }, { 45, 60 }, { 60, 400 } },
 	},
 
+	-- The stream on the hill that feeds the waterfall: from the top of the cliff up to a pond.
+	stream = {
+		path = {
+			{ x = 352, z = 252 },
+			{ x = 335, z = 209 },
+			{ x = 302, z = 183 },
+		} :: { Place },
+		-- Height of the water. Must be a multiple of 4, because terrain water comes in whole blocks.
+		waterY = 68,
+		-- { distance from the middle, highest ground allowed there }
+		profile = { { 0, 64 }, { 7, 64 }, { 24, 84 }, { 40, 400 } },
+		pondProfile = { { 0, 63 }, { 15, 64 }, { 32, 84 }, { 48, 400 } },
+		width = 9,
+		pondRadius = 17,
+	},
+	-- Digs the pool deeper and wider than the river, so the water lands in it.
+	poolProfile = { { 0, -9 }, { 26, -7 }, { 32, 20 }, { 36, 60 }, { 60, 400 } },
+	waterfall = {
+		-- Distances from the middle of the pool, toward the mountain.
+		topDistance = 48,
+		bottomDistance = 23,
+		width = 14,
+		strands = 7,
+	},
+
 	terraces = {
-		x = -230,
-		z = 230,
-		radius = 80,
+		x = -345,
+		z = 345,
+		radius = 110,
 		fade = 15,
 		-- Two terrain blocks, so the steps come out crisp.
 		step = 8,
 		-- The slope that gets cut into steps: { distance from the peak, ground height }
-		profile = { { 370, 76 }, { 535, 28 } },
+		profile = { { 565, 76 }, { 800, 28 } },
 	},
-	strawberryField = { x = -350, z = 480, radius = 70, rowWidth = 8 },
-	pineForest = { x = -380, z = -100, radius = 170 },
-	shop = { x = 0, z = 520, noBuildRadius = 30 },
+	strawberryField = { x = -525, z = 720, radius = 90, rowWidth = 8 },
+	pineForest = { x = -570, z = -150, radius = 250 },
+	shop = { x = 0, z = 780, noBuildRadius = 30 },
 
 	-- One tunnel that widens into two rooms. Floors are flat and `radius` sets the width and height.
 	cave = {
 		points = {
-			{ x = -240, z = -160, floor = 106, radius = 9 },
-			{ x = -150, z = -170, floor = 104, radius = 9 },
-			{ x = -120, z = -165, floor = 104, radius = 9 },
-			{ x = -80, z = -155, floor = 104, radius = 28 },
-			{ x = -70, z = -152, floor = 104, radius = 28 },
-			{ x = -35, z = -175, floor = 100, radius = 9 },
-			{ x = 5, z = -198, floor = 96, radius = 28 },
-			{ x = 15, z = -204, floor = 96, radius = 28 },
+			{ x = -300, z = -240, floor = 106, radius = 12 },
+			{ x = -256, z = -246, floor = 104, radius = 11 },
+			{ x = -226, z = -245, floor = 104, radius = 11 },
+			{ x = -186, z = -235, floor = 104, radius = 28 },
+			{ x = -176, z = -232, floor = 104, radius = 28 },
+			{ x = -141, z = -255, floor = 100, radius = 11 },
+			{ x = -101, z = -278, floor = 96, radius = 28 },
+			{ x = -91, z = -284, floor = 96, radius = 28 },
 		} :: { CavePoint },
 		-- How far the middle of the tunnel is above its floor.
 		centerHeight = 4,
 		noBuildDistance = 15,
+		-- Rooms are at least this wide. Narrower parts are tunnel.
+		roomRadius = 20,
+		-- A flat yard cut into the slope, so the entrance is a tall opening that people can see.
+		yard = {
+			path = { { x = -345, z = -240 }, { x = -302, z = -240 } } :: { Place },
+			profile = { { 0, 106 }, { 15, 106 }, { 20, 135 }, { 40, 400 } },
+			noBuildDistance = 25,
+		},
+		-- Where the wooden frame of the entrance stands.
+		doorX = -284,
+		-- A dirt path that leads people to the entrance.
+		trail = {
+			{ x = -345, z = -240 },
+			{ x = -430, z = -205 },
+			{ x = -560, z = -120 },
+			{ x = -700, z = 20 },
+			{ x = -860, z = 90 },
+		} :: { Place },
+		trailWidth = 5,
 	},
 
-	viewDeck = { x = 200, z = -310, width = 36, depth = 24 },
+	viewDeck = { x = 288, z = -456, width = 36, depth = 24 },
 	ruins = {
-		{ x = -560, z = 150 },
-		{ x = 480, z = 380 },
-		{ x = 60, z = -500 },
+		{ x = -840, z = 225 },
+		{ x = 720, z = 570 },
+		{ x = 90, z = -750 },
 	} :: { Place },
 
 	landslides = {
@@ -105,12 +149,12 @@ local Island = {
 		-- How far the areas reach above the ground, to cover a tall house.
 		heightAboveGround = 80,
 		areas = {
-			{ x = 409, z = -88 },
-			{ x = 107, z = 241 },
-			{ x = -390, z = -302 },
-			{ x = 208, z = -519 },
-			{ x = 153, z = -31 },
-			{ x = -68, z = -348 },
+			{ x = 618, z = -131 },
+			{ x = 163, z = 367 },
+			{ x = -590, z = -455 },
+			{ x = 314, z = -784 },
+			{ x = 153, z = -111 },
+			{ x = -68, z = -428 },
 		} :: { Place },
 	},
 
@@ -129,14 +173,15 @@ local Island = {
 		maxSlope = 35,
 		clearOfLandmarks = 30,
 		clearOfRiver = 45,
+		clearOfTrail = 9,
 		rules = {
-			Kahoy = { amount = 600, spacing = 10 },
-			Bato = { amount = 240, spacing = 12 },
+			Kahoy = { amount = 900, spacing = 10 },
+			Bato = { amount = 360, spacing = 12 },
 			Iron = { amount = 40, spacing = 7 },
-			Kogon = { amount = 300, spacing = 8 },
-			Strawberry = { amount = 60, spacing = 8 },
-			Kamote = { amount = 80, spacing = 8 },
-			Fish = { amount = 30, spacing = 20 },
+			Kogon = { amount = 450, spacing = 8 },
+			Strawberry = { amount = 80, spacing = 8 },
+			Kamote = { amount = 120, spacing = 8 },
+			Fish = { amount = 40, spacing = 20 },
 		} :: { [string]: SpotRule },
 		-- The share of Kahoy found in the pine forest. The rest is on low ground.
 		forestShare = 0.65,
@@ -146,14 +191,14 @@ local Island = {
 
 	terrain = {
 		-- Half the width of the square that gets ground and sea.
-		halfSize = 1024,
+		halfSize = 1408,
 		bottomY = -40,
 		-- Blocks per side of one written chunk. Each block is 4 studs.
 		chunkBlocks = 32,
 		-- Seconds of work before letting the server breathe.
 		workSlice = 0.05,
 		-- Invisible walls that stop players from swimming off the edge.
-		wallDistance = 1000,
+		wallDistance = 1380,
 		-- { red, green, blue } for each ground material. Roblox's own greens are very dark.
 		colors = {
 			Sand = { 222, 203, 150 },
@@ -161,7 +206,6 @@ local Island = {
 			LeafyGrass = { 78, 124, 66 },
 			Ground = { 128, 96, 66 },
 			Mud = { 150, 88, 56 },
-			Rock = { 122, 118, 110 },
 			Slate = { 108, 108, 112 },
 		} :: { [string]: { number } },
 	},
@@ -180,6 +224,8 @@ local Island = {
 	-- Studio-only helpers, used when Debug.enabled is on.
 	debug = {
 		showAreaReadout = true,
+		-- Buttons that jump to each place.
+		showPlaceButtons = true,
 		showResourceSpots = true,
 		-- Measures the finished ground and prints how far it is from the plan.
 		checkGround = true,

@@ -8,8 +8,12 @@ the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't 
 
 ![Draft map of the island](phase-2-map.png)
 
-The map is drawn from the game's own height code. Land is 51% low ground, 39% hills and 11% bundok. Real
+The map is drawn from the game's own height code. Land is 51% low ground, 39% hills and 10% bundok. Real
 Roblox terrain is a little smoother.
+
+**Bigger than the design:** the brother asked for a wider peak, hills and low ground after seeing it in
+Studio. It is now about 2,340 studs across, 1.5 times the design's 1,600, so walking across takes about 145
+seconds instead of 100. The owner still has to agree. If so, the design and "Done when" need the new numbers.
 
 ## What gets built
 
@@ -52,17 +56,17 @@ Centers in studs as X, Z. They can move a little while building.
 
 | Place | Center | Area | Notes |
 | --- | --- | --- | --- |
-| Waterfall | 250, 190 | Edge of hills | Falls about 45 studs into the river's pool |
-| River | Waterfall to 200, 790 | Low | About 25 studs wide, open to the sea |
-| Pine forest | -380, -100 | Hills | About 170 studs in radius |
-| Rice terraces | -230, 230 | Hills | 8-stud steps |
-| Strawberry field | -350, 480 | Low | About 70 studs in radius |
-| Shop spot | 0, 520 | Low | |
-| Iron cave | Entrance -215, -160 | Bundok | A tunnel and two rooms, one way in |
-| View deck | 200, -310 | Edge of bundok | No roof or walls |
-| Ruins | -560, 150 / 480, 380 / 60, -500 | Low, low, hills | Broken walls, no roof |
+| Waterfall | 375, 285 | Edge of hills | Falls about 68 studs from a stream on the hill into the river's pool |
+| River | Waterfall to 300, 1185 | Low | About 25 studs wide, open to the sea |
+| Pine forest | -570, -150 | Hills | About 250 studs in radius |
+| Rice terraces | -345, 345 | Hills | 8-stud steps |
+| Strawberry field | -525, 720 | Low | About 90 studs in radius |
+| Shop spot | 0, 780 | Low | |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
+| View deck | 288, -456 | Edge of bundok | No roof or walls |
+| Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
 | Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
-| Spawns | 20 groups around the beach | Low | 5 places per group, groups over 200 studs apart |
+| Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
 
@@ -72,18 +76,19 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
-| `src/shared/Island/Surface.luau` | Sand, grass, rock, soil |
+| `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
 | `src/shared/Island/Spawns.luau` | The 100 spawn places |
 | `src/shared/Island/ResourceSpots.luau` | Shuffled spots for each resource from a match seed |
 | `src/shared/Island/Voxels.luau` | Turns the shape into terrain blocks |
 | `src/island/server/Island/init.luau` | The seven public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
-| `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `LandslideAreas` |
+| `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
 | `.../Island/Arrivals.luau` | Temporary: places players until Phases 1 and 6 do |
 | `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
 | `src/island/client/Island/AreaReadout.client.luau` | Studio only: shows area, cave and can-build where you stand |
+| `src/island/client/Island/PlaceButtons.client.luau` | Studio only: buttons that jump to each place |
 | `tests/Island.spec.luau` | Tests for everything in `src/shared/Island` |
 
 The rules are in `src/shared/Island` because tests need relative paths to the config, and the Studio readout
@@ -99,7 +104,7 @@ uses them too. They don't touch Roblox objects.
 | `getLandslideAreas()` | Six invisible boxes that nothing collides with, tall enough to cover a house |
 | `getShopSpot()` | Position on the ground, facing the river |
 | `isInCave(position)` | True inside the tunnel or a room |
-| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, and where the ground is under water on a calm day **(call: river and sea)** |
+| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, and where the ground is under water on a calm day **(call: river, stream and sea)** |
 
 - **Waiting:** `Island.start()` returns only when the island is finished. `Main` starts the other systems
   after it, so they never see a half-built island.
@@ -112,13 +117,13 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 
 | Kind | Spots | Where |
 | --- | --- | --- |
-| Kahoy | 600 | 65% pine forest, 35% low ground |
-| Bato | 240 | Hills |
+| Kahoy | 900 | 65% pine forest, 35% low ground |
+| Bato | 360 | Hills |
 | Iron | 40 | Iron cave |
-| Kogon | 300 | Low ground |
-| Strawberry | 60 | Strawberry field |
-| Kamote | 80 | Low ground |
-| Fish | 30 | River and shallow sea |
+| Kogon | 450 | Low ground |
+| Strawberry | 80 | Strawberry field |
+| Kamote | 120 | Low ground |
+| Fish | 40 | River and shallow sea |
 
 Spots keep a minimum distance from each other, and stay off spawns, the shop, landmarks and very steep
 ground.
@@ -146,7 +151,7 @@ Each step is one or more commits that work on their own.
 
 | Done when | How we check it |
 | --- | --- |
-| Walked in about 100 seconds | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
+| Walked in about 100 seconds (now about 145, see the top) | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
 | Every area lookup is right | Automated tests, plus a Studio-only readout of area, height, cave and can-build while walking |
 | Hills stay above the deepest flood | Automated test on the height rules, then a test sheet of water at Y = 20 in Studio, because the real ground is slightly smoothed |
 | Runs smoothly on a phone | The Studio phone view first, then a real phone in a published test place. Goal is 30 frames per second or better **(call)** |
@@ -161,9 +166,10 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 - [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
 - [ ] You land on the beach, not in the sky or under the ground.
 - [ ] The readout at the top is right in the low ground, hills, bundok and cave.
+- [ ] Output says `Cave check: open`.
 - [ ] The cave can be walked into and through both rooms.
 - [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
-- [ ] Beach to beach takes about 100 seconds, on the flat and over the hills.
+- [ ] Beach to beach takes about 145 seconds, on the flat and over the hills.
 - [ ] With `showHighestFlood = true` in `Config/Island.luau`, only `Low` ground is under the sheet, and there
       is no dry `Low` ground wide enough to live on.
 - [ ] Two players: both land on the beach and see the same island.
@@ -189,7 +195,7 @@ No agreed function changes its name or types.
 
 ## Risks
 
-- **Build time:** working out the blocks takes about 1.5 seconds outside Roblox. Writing them into Roblox
+- **Build time:** working out the blocks takes about 2 seconds outside Roblox. Writing them into Roblox
   hasn't been timed. If it's slow, shrink the sea around the island.
 - **Smoothing:** Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
   says. The Studio check covers it. The fix is a steeper bank.

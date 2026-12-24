@@ -10,10 +10,12 @@ local Voxels = require("../src/shared/Island/Voxels")
 local Zones = require("../src/shared/Island/Zones")
 
 local STEP = 8
+local EDGE = Config.coast.radius + 40
+local FAR_SEA = Config.coast.radius + 120
 
 local function forEachPoint(visit: (x: number, z: number, height: number) -> ())
-	for x = -820, 820, STEP do
-		for z = -820, 820, STEP do
+	for x = -EDGE, EDGE, STEP do
+		for z = -EDGE, EDGE, STEP do
 			visit(x, z, Shape.heightAt(x, z))
 		end
 	end
@@ -54,8 +56,8 @@ return {
 
 	["ground that is dry but counts as Low is only a steep, narrow strip"] = function()
 		assert(Config.lowMaxY - Config.maxFloodY <= 1, "the strip got taller")
-		for x = -820, 820, 2 do
-			for z = -820, 820, 2 do
+		for x = -EDGE, EDGE, 2 do
+			for z = -EDGE, EDGE, 2 do
 				local height = Shape.heightAt(x, z)
 				if height > Config.maxFloodY and height <= Config.lowMaxY then
 					local slope = Shape.slopeAt(x, z)
@@ -69,7 +71,7 @@ return {
 		forEachPoint(function(x, z, height)
 			local plain = Shape.distanceInland(x, z) > 60
 				and Shape.distanceToRiver(x, z) > 40
-				and Shape.distance(x, z, Config.mountain.x, Config.mountain.z) > 600
+				and Shape.distance(x, z, Config.mountain.x, Config.mountain.z) > 880
 			if plain then
 				assert(math.abs(height - 6) < 1, `{x}, {z} is {height} high`)
 			end
@@ -115,8 +117,8 @@ return {
 				`the river is dry at {point.x}, {point.z}`
 			)
 		end
-		assert(Shape.heightAt(900, 0) < -10, "the sea is too shallow")
-		assert(Zones.areaAt(900, 0) == "Low", "the sea should be Low")
+		assert(Shape.heightAt(FAR_SEA, 0) < -10, "the sea is too shallow")
+		assert(Zones.areaAt(FAR_SEA, 0) == "Low", "the sea should be Low")
 	end,
 
 	["the hill behind the waterfall is a high cliff"] = function()
@@ -135,17 +137,47 @@ return {
 		assert(not Cave.contains(room.x, top + 3, room.z), "on top of the mountain isn't")
 		assert(top > room.floor + 45, "the roof is too thin")
 
-		-- Walk in from outside: the ground meets the tunnel floor, with no step or drop.
-		local entrance = Config.cave.points[1]
-		local slope = nil
-		for x = entrance.x, entrance.x + 40 do
-			if Shape.heightAt(x, entrance.z) >= entrance.floor - 1 then
-				slope = x
-				break
+		-- Walk in from the yard: flat all the way to a tall opening in the rock.
+		local yard, first = Config.cave.yard.path, Config.cave.points[1]
+		local outside = yard[1]
+		assert(not Cave.contains(outside.x, first.floor + 3, outside.z), "the yard isn't cave")
+		for x = outside.x + 20, first.x + 10 do
+			local ground = Shape.heightAt(x, first.z)
+			assert(math.abs(ground - first.floor) < 1.5, `the yard is {ground} high at {x}`)
+		end
+		local behind = Config.cave.doorX + 6
+		assert(Cave.contains(behind, first.floor + 1, first.z), "the opening is blocked")
+		assert(Cave.contains(behind, first.floor + 12, first.z), "the opening is too low")
+		assert(Shape.heightAt(behind, first.z) > first.floor + 17, "no rock over the opening")
+	end,
+
+	["the stream runs to the edge of the waterfall and stays in its bed"] = function()
+		local stream = Config.stream
+		for index = 1, #stream.path - 1 do
+			local from, to = stream.path[index], stream.path[index + 1]
+			for share = if index == 1 then 0.3 else 0, 1, 0.1 do
+				local x = from.x + (to.x - from.x) * share
+				local z = from.z + (to.z - from.z) * share
+				local ground = Shape.heightAt(x, z)
+				assert(Shape.waterLevelAt(x, z, ground) == stream.waterY, `dry at {x}, {z}`)
+				assert(stream.waterY - ground > 3, `too shallow at {x}, {z}`)
+				assert(not Zones.canBuildAt(x, ground, z), "building in the stream")
 			end
 		end
-		assert(slope, "the entrance is buried")
-		assert(not Cave.contains(entrance.x, entrance.floor + 3, entrance.z), "outside isn't cave")
+
+		-- Just outside the water the banks are higher than it, except at the cliff.
+		local pool = Config.river.path[1]
+		for x = 260, 400, 2 do
+			for z = 140, 260, 2 do
+				local distance = Shape.distanceToStream(x, z)
+				local nearCliff = Shape.distance(x, z, pool.x, pool.z) < 56
+				if distance > 3 and distance < 6 and not nearCliff then
+					local ground = Shape.heightAt(x, z)
+					assert(ground > stream.waterY, `the bank is only {ground} at {x}, {z}`)
+				end
+			end
+		end
+		assert(Shape.heightAt(pool.x, pool.z) < -8, "the pool is too shallow")
 	end,
 
 	["the cave tunnel is open all the way"] = function()
@@ -163,11 +195,11 @@ return {
 	end,
 
 	["building is blocked only where it should be"] = function()
-		local shop, room = Config.shop, roomCenter()
+		local shop, room, bend = Config.shop, roomCenter(), Config.river.path[2]
 		assert(not Zones.canBuildAt(shop.x, 6, shop.z), "at the shop")
 		assert(not Zones.canBuildAt(room.x, room.floor, room.z), "in the cave")
-		assert(not Zones.canBuildAt(300, 0, 330), "in the river")
-		assert(not Zones.canBuildAt(900, 0, 0), "in the sea")
+		assert(not Zones.canBuildAt(bend.x, 0, bend.z), "in the river")
+		assert(not Zones.canBuildAt(FAR_SEA, 0, 0), "in the sea")
 		for _, spawnPlace in Spawns.all() do
 			assert(not Zones.canBuildAt(spawnPlace.x, 4, spawnPlace.z), "at a spawn")
 		end
@@ -288,7 +320,7 @@ return {
 			return chunk.solid[i][j][k], chunk.liquid[i][j][k]
 		end
 
-		local solid, liquid = readBlock(900, -2, 0)
+		local solid, liquid = readBlock(FAR_SEA, -2, 0)
 		assert(solid == 0 and liquid == 1, "the sea should be water")
 		solid, liquid = readBlock(Config.shop.x, 2, Config.shop.z)
 		assert(solid == 1 and liquid == 0, "low ground should be solid")
@@ -299,5 +331,19 @@ return {
 		assert(solid == 1, "the cave floor should be solid")
 		solid = readBlock(room.x, room.floor + 44, room.z)
 		assert(solid == 1, "the cave roof should be solid")
+
+		-- The real blocks must leave room to walk from the yard to the last room.
+		local from = Config.cave.yard.path[1]
+		for _, point in Config.cave.points do
+			for share = 0, 1, 0.25 do
+				local x = from.x + (point.x - from.x) * share
+				local z = from.z + (point.z - from.z) * share
+				for y = 110, 114, 4 do
+					solid = readBlock(x, y, z)
+					assert(solid < 0.5, `the way into the cave is blocked at {x}, {y}, {z}`)
+				end
+			end
+			from = point
+		end
 	end,
 }

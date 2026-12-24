@@ -47,17 +47,20 @@ function DebugView.build(spots: { [ResourceSpots.Kind]: { CFrame } }, parent: In
 	end
 
 	if Config.debug.showHighestFlood then
-		local size = Config.coast.radius * 2
-		local sheet = PartMaker.make(
-			"HighestFlood",
-			Vector3.new(size, 0.2, size),
-			CFrame.new(0, Config.maxFloodY - 0.1, 0),
-			Enum.Material.SmoothPlastic,
-			Color3.fromRGB(40, 90, 200),
-			parent
-		)
-		sheet.Transparency = 0.5
-		sheet.CanCollide = false
+		-- Four sheets, because Roblox parts can't be longer than 2,048 studs.
+		local size = Config.coast.radius
+		for _, corner in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			local sheet = PartMaker.make(
+				"HighestFlood",
+				Vector3.new(size, 0.2, size),
+				CFrame.new(corner[1] * size / 2, Config.maxFloodY - 0.1, corner[2] * size / 2),
+				Enum.Material.SmoothPlastic,
+				Color3.fromRGB(40, 90, 200),
+				parent
+			)
+			sheet.Transparency = 0.5
+			sheet.CanCollide = false
+		end
 	end
 end
 

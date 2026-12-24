@@ -21,8 +21,14 @@ function Zones.areaAt(x: number, z: number): "Low" | "Hills" | "Bundok"
 end
 
 function Zones.canBuildAt(x: number, y: number, z: number): boolean
-	-- The river and sea.
-	if Shape.heightAt(x, z) < Config.seaLevel then
+	-- The river, stream and sea.
+	local height = Shape.heightAt(x, z)
+	if height < Shape.waterLevelAt(x, z, height) then
+		return false
+	end
+	-- Nobody may wall off the entrance of the cave.
+	local yard = Config.cave.yard
+	if Shape.distanceToPath(yard.path, x, z) < yard.noBuildDistance then
 		return false
 	end
 	if Shape.distance(x, z, Config.shop.x, Config.shop.z) < Config.shop.noBuildRadius then

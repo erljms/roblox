@@ -43,7 +43,15 @@ local function isClear(x: number, z: number): boolean
 			return false
 		end
 	end
-	local deck, shop, entrance = Config.viewDeck, Config.shop, Config.cave.points[1]
+	local cave = Config.cave
+	if
+		Shape.distanceToPath(cave.trail, x, z) < Config.spots.clearOfTrail
+		or Shape.distanceToPath(cave.yard.path, x, z) < gap
+		or Shape.distanceToStream(x, z) < 5
+	then
+		return false
+	end
+	local deck, shop, entrance = Config.viewDeck, Config.shop, cave.points[1]
 	return Shape.distance(x, z, deck.x, deck.z) >= gap
 		and Shape.distance(x, z, shop.x, shop.z) >= gap
 		and Shape.distance(x, z, entrance.x, entrance.z) >= gap
@@ -106,7 +114,10 @@ local function inCaveRooms(x: number, z: number): number?
 	for _, point in Config.cave.points do
 		local reach = point.radius - CAVE_WALL_GAP
 		-- The narrow tunnel stays clear so players can walk through.
-		if point.radius > 10 and Shape.distance(x, z, point.x, point.z) < reach then
+		if
+			point.radius >= Config.cave.roomRadius
+			and Shape.distance(x, z, point.x, point.z) < reach
+		then
 			-- The floor slopes a little between rooms, so look for its real height here.
 			for y = point.floor + 6, point.floor - 6, -0.5 do
 				if Cave.distanceTo(x, y, z) >= -0.25 then
@@ -179,8 +190,11 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 	elseif kind == "Bato" then
 		scatter(spots, random, rule, rule.amount, whole, islandSize, inHills)
 	elseif kind == "Iron" then
-		local rooms = { x = -30, z = -178 }
-		scatter(spots, random, rule, rule.amount, rooms, 85, inCaveRooms)
+		local points = Config.cave.points
+		local first, last = points[1], points[#points]
+		local middle = { x = (first.x + last.x) / 2, z = (first.z + last.z) / 2 }
+		local halfLength = Shape.distance(first.x, first.z, last.x, last.z) / 2
+		scatter(spots, random, rule, rule.amount, middle, halfLength + last.radius, inCaveRooms)
 	elseif kind == "Strawberry" then
 		local field = Config.strawberryField
 		scatter(spots, random, rule, rule.amount, field, field.radius, inStrawberryField)

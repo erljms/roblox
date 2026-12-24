@@ -16,6 +16,26 @@ local STEP = 16
 local FROM_Y = 400
 local GENTLE_SLOPE = 15
 
+-- Looks through the cave from the yard to the last room, at the height of a player's chest.
+local function checkCave(params: RaycastParams)
+	local cave = Config.cave
+	local outside = cave.yard.path[1]
+	local from = Vector3.new(outside.x, cave.points[1].floor + 4, outside.z)
+	for index, point in cave.points do
+		local to = Vector3.new(point.x, point.floor + 4, point.z)
+		local hit = Workspace:Raycast(from, to - from, params)
+		if hit then
+			warn(`Cave check: BLOCKED before point {index}, at {hit.Position}`)
+			return
+		end
+		from = to
+	end
+	local roof = Workspace:Raycast(from, Vector3.new(0, 100, 0), params)
+	print(
+		`Cave check: open from the entrance to the last room, roof {if roof then "ok" else "MISSING"}`
+	)
+end
+
 function GroundCheck.run()
 	if not (RunService:IsStudio() and Config.debug.checkGround) then
 		return
@@ -75,6 +95,7 @@ function GroundCheck.run()
 			wetHills
 		)
 	)
+	checkCave(params)
 end
 
 return GroundCheck

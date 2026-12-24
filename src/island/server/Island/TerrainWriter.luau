@@ -64,13 +64,19 @@ local function buildWalls(parent: Instance)
 		wall.CanQuery = false
 		wall.CanTouch = false
 		wall.CastShadow = false
+		-- Roblox parts can't be longer than 2,048 studs, so each side is two walls.
 		wall.Size = Vector3.new(
-			if side.X == 0 then distance * 2 else 4,
+			if side.X == 0 then distance else 4,
 			WALL_HEIGHT,
-			if side.Z == 0 then distance * 2 else 4
+			if side.Z == 0 then distance else 4
 		)
-		wall.Position = side
+		local halfWall = Vector3.new(side.Z, 0, side.X) / 2
+		wall.Position = side + halfWall
 		wall.Parent = parent
+
+		local otherWall = wall:Clone()
+		otherWall.Position = side - halfWall
+		otherWall.Parent = parent
 	end
 end
 
