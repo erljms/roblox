@@ -24,7 +24,7 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay
 - [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
 - [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
-- [ ] **Phase 7: Pera at shop** - kita, presyo, phone at forecast, ano ang naka-save
+- [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save
 - [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
 
 ## Phase 1: Pagsali
@@ -43,6 +43,7 @@ Proposal ni Claude (hindi pa approved):
 - Bawat match ay may sariling bagong island. Mananatili ang bahay sa buong match, mawawala pagkatapos
 - Hindi pwedeng sumali sa kalagitnaan. Ang umalis o na-disconnect ay makakabalik hangga't tuloy ang match, at nandoon pa ang bahay at gamit
 - Kapag umalis ang lahat, tapos na ang match
+- Sa lobby pipili ng class bago pumila. Hindi na mapapalitan sa gitna ng match
 - Babalik sa lobby pagkatapos ng match
 
 Kailangan pang pagdesisyunan:
@@ -68,6 +69,25 @@ Oras (kabuuan: mga 2 oras):
 - Ang bilang ng araw ay parang kalendaryo. Hiwalay at mas mabagal ang araw at gabi sa langit
 
 Para sa Phase 6: dahil 2 oras ang match, ano ang mangyayari sa maagang namatay?
+
+## Phase 7: Player classes
+
+Galing sa may-ari: may mga class na mabibili. Mas malaki ang tsansang maka-survive, pero mahirap pa rin.
+
+Proposal ni Claude (hindi pa approved):
+
+- Survivor (libre): balanse, walang bonus
+- Karpintero: mas kaunting materyales sa pagtatayo, mas mabilis mag-repair
+- Minero: mas maraming bato at iron
+- Mangingisda: mas mabilis lumangoy, mas matagal huminga sa baha
+- Mountaineer: mas mabilis umakyat, hindi agad natutulak ng hangin
+- Medic: nakakagamot ng teammates
+- Weather Watcher: mas maagang nakikita ang forecast
+- Maliit lang ang bonus (mga 15-20%). Walang class na ligtas sa Signal No. 5
+
+Kailangan pang pagdesisyunan:
+
+- [ ] Ano ang pambili ng class: pera sa game, Robux, o pareho?
 
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
