@@ -1,0 +1,106 @@
+-- Tests for src/shared/MatchRecords.luau, with a fake store in place of Roblox's MemoryStore.
+
+local MatchRecords = require("../src/shared/MatchRecords")
+
+-- Fails the first `failures` calls, then works.
+local function fakeMap(failures: number?): MatchRecords.Map & { calls: number }
+	local values: { [string]: any } = {}
+	local left = failures or 0
+	local map = { calls = 0 }
+	local function call()
+		map.calls += 1
+		if left > 0 then
+			left -= 1
+			error("store is down")
+		end
+	end
+	function map:GetAsync(key)
+		call()
+		return values[key]
+	end
+	function map:SetAsync(key, value, _expiry)
+		call()
+		values[key] = value
+		return true
+	end
+	function map:UpdateAsync(key, change, _expiry)
+		call()
+		local value = change(values[key])
+		if value ~= nil then
+			values[key] = value
+		end
+		return value
+	end
+	function map:RemoveAsync(key)
+		call()
+		values[key] = nil
+	end
+	return map :: any
+end
+
+local function new(matches: MatchRecords.Map?, players: MatchRecords.Map?)
+	return MatchRecords.new(matches or fakeMap(), players or fakeMap(), {
+		expiry = 10800,
+		tries = 3,
+		pause = function() end,
+	})
+end
+
+return {
+	["a match is claimed by one server only"] = function()
+		local records = new()
+		assert(records:create("m", { { 1, 2 }, { 3 } }), "not created")
+		local record = records:claim("m", "serverA")
+		assert(record and record.teams[1][2] == 2 and record.teams[2][1] == 3, "wrong teams")
+		local second, problem = records:claim("m", "serverB")
+		assert(second == nil and problem == "Claimed", `second claim got {problem}`)
+	end,
+
+	["the same server can claim again, in case the first answer got lost"] = function()
+		local records = new()
+		records:create("m", { { 1 } })
+		records:claim("m", "serverA")
+		assert(records:claim("m", "serverA") ~= nil, "refused its own match")
+	end,
+
+	["claiming a match that doesn't exist"] = function()
+		local record, problem = new():claim("m", "serverA")
+		assert(record == nil and problem == "Missing", `got {problem}`)
+	end,
+
+	["only a match's own players can rejoin it, until it closes"] = function()
+		local records = new()
+		records:create("m", { { 1 } })
+		records:remember(1, "m")
+		records:remember(2, "m")
+		assert(records:findFor(1) == "m", "player can't rejoin")
+		assert(records:findFor(2) == nil, "a stranger can rejoin")
+		assert(records:findFor(3) == nil, "someone without a match can rejoin")
+		records:close("m")
+		assert(records:findFor(1) == nil, "can rejoin a closed match")
+	end,
+
+	["closing an old match leaves the newer one alone"] = function()
+		local records = new()
+		records:create("old", { { 1 } })
+		records:remember(1, "old")
+		records:create("new", { { 1 } })
+		records:remember(1, "new")
+		records:close("old")
+		assert(records:findFor(1) == "new", "lost the new match")
+	end,
+
+	["a store that fails twice works on the third try"] = function()
+		assert(new(fakeMap(2)):create("m", { { 1 } }), "gave up too early")
+	end,
+
+	["a store that stays down gives up after three tries"] = function()
+		local matches = fakeMap(99)
+		local records = new(matches)
+		assert(records:create("m", { { 1 } }) == false, "claimed it worked")
+		assert(matches.calls == 3, `tried {matches.calls} times`)
+		local record, problem = records:claim("m", "serverA")
+		assert(record == nil and problem == "StoreFailed", `got {problem}`)
+		records:close("m")
+	end,
+}
