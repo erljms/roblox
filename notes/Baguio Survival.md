@@ -130,16 +130,36 @@ Desisyon:
 
 ## Phase 5: Bagyo
 
-Galing sa may-ari: siren ang nag-a-announce ng bagyo. Sa taas ay malakas ang hangin at ulan, walang baha. Sa baba ay mahina ang hangin, malakas ang ulan, may baha. Sa huling linggo, 2 pinakamalakas na bagyo.
+Galing sa may-ari: siren ang nag-a-announce ng bagyo. Sa taas ay malakas ang hangin at ulan, walang baha. Sa baba ay mahina ang hangin, malakas ang ulan, may baha. Sa huling linggo, 2 pinakamalakas na bagyo. Ang lalim ng baha ay depende sa tagal ng ulan: kahit Signal 1, pwedeng umabot sa dibdib kapag matagal ang ulan. Ganoon din sa ibang Signal.
 
 Proposal ni Claude (hindi pa approved):
 
-- Takbo ng bagyo: siren 1 minuto bago dumating, mga 4 minutong bagyo, tapos dahan-dahang bababa ang baha
-- Signal 1: sa taas, natatanggal ang kogon. Sa baba, hanggang bukung-bukong ang baha
-- Signal 2: sa taas, nasisira ang kahoy. Sa baba, hanggang tuhod
-- Signal 3: sa taas, bumabagsak ang kahoy. Sa baba, hanggang dibdib
-- Signal 4: sa taas, bato o kahoy na may pako lang ang tumatagal. Sa baba, lampas-tao
-- Signal 5: sa taas, pati bato nasisira kaya kailangang mag-repair habang bumabagyo. Sa baba, abot sa bubong ng mababang bahay
+- Takbo ng bagyo: siren 1 minuto bago dumating, bagyo, tapos dahan-dahang bababa ang baha
+- Dalawang bagay ang bawat bagyo: Signal (lakas ng hangin) at tagal ng ulan (lalim ng baha)
+- Tagal ng ulan: maikli mga 2 minuto, normal mga 4, matagal mga 6. Average na 4 minuto para mga 2 oras pa rin ang match
+- Tumataas ang baha habang umuulan. Mas mabilis tumaas kapag mas mataas ang Signal
+
+Hangin sa taas:
+
+- Signal 1: natatanggal ang kogon
+- Signal 2: nasisira ang kahoy
+- Signal 3: bumabagsak ang kahoy
+- Signal 4: bato o kahoy na may pako lang ang tumatagal
+- Signal 5: pati bato nasisira, kaya kailangang mag-repair habang bumabagyo
+
+Baha sa baba:
+
+| Signal | Maikling ulan | Normal | Matagal na ulan |
+| --- | --- | --- | --- |
+| 1 | Bukung-bukong | Tuhod | Dibdib |
+| 2 | Tuhod | Baywang | Dibdib |
+| 3 | Tuhod | Dibdib | Lampas-tao |
+| 4 | Baywang | Lampas-tao | Bubong ng mababang bahay |
+| 5 | Dibdib | Lampas-tao | Bubong ng mababang bahay |
+
+Iba pa:
+
+- Siren: sasabihin lang na may paparating. Phone: ipapakita ang Signal at inaasahang tagal ng ulan
 - 8 bagyo bago ang huling linggo: tig-dalawa ang Signal 1, 2, 3, at 4
 - Signal 5 lang: may mata ng bagyo, mga 30 segundong tahimik, tapos babalik ang hangin mula sa kabilang direksyon
 - Ang nasa labas ay natutulak ng hangin sa taas at inaanod ng baha sa baba
@@ -147,7 +167,7 @@ Proposal ni Claude (hindi pa approved):
 
 Kailangan pang pagdesisyunan:
 
-- [ ] May landslide na ba sa bundok sa unang version?
+- [ ] Landslide: mangyayari ba kapag matagal ang ulan, kahit anong Signal? (suggestion ni Claude: oo, sa mga may markang matarik na lugar)
 
 ## Phase 7: Player classes
 
