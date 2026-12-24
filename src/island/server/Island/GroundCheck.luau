@@ -1,0 +1,80 @@
+--!strict
+-- Studio-only: measures the finished terrain and prints how far it is from the planned heights. Roblox
+-- rounds terrain off, and the rules about floods depend on the real ground matching the plan.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config.Island)
+local Shape = require(ReplicatedStorage.Shared.Island.Shape)
+local Zones = require(ReplicatedStorage.Shared.Island.Zones)
+
+local GroundCheck = {}
+
+local STEP = 16
+local FROM_Y = 400
+local GENTLE_SLOPE = 15
+
+function GroundCheck.run()
+	if not (RunService:IsStudio() and Config.debug.checkGround) then
+		return
+	end
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = true
+
+	local gentle, gentleTotal, worst = 0, 0, 0
+	local worstPlace = "nowhere"
+	local missing, dryLow, wetHills = 0, 0, 0
+
+	for x = -Config.coast.radius, Config.coast.radius, STEP do
+		for z = -Config.coast.radius, Config.coast.radius, STEP do
+			local planned = Shape.heightAt(x, z)
+			if planned < 0 then
+				continue
+			end
+			local hit =
+				Workspace:Raycast(Vector3.new(x, FROM_Y, z), Vector3.new(0, -FROM_Y * 2, 0), params)
+			if hit == nil then
+				missing += 1
+				continue
+			end
+
+			local real = hit.Position.Y
+			-- On steep ground a tiny sideways shift looks like a big height error, so skip it.
+			if Shape.slopeAt(x, z) < GENTLE_SLOPE then
+				local difference = real - planned
+				gentle += 1
+				gentleTotal += difference
+				if math.abs(difference) > math.abs(worst) then
+					worst = difference
+					worstPlace = `{x}, {z}`
+				end
+			end
+
+			local isLow = Zones.areaAt(x, z) == "Low"
+			if isLow and real > Config.maxFloodY then
+				dryLow += 1
+			elseif not isLow and real <= Config.maxFloodY then
+				wetHills += 1
+			end
+		end
+	end
+
+	print(
+		string.format(
+			"Ground check: average %+.2f studs, worst %+.2f at %s, missing %d, dry Low %d, wet Hills %d",
+			gentleTotal / math.max(gentle, 1),
+			worst,
+			worstPlace,
+			missing,
+			dryLow,
+			wetHills
+		)
+	)
+end
+
+return GroundCheck

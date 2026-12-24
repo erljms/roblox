@@ -17,6 +17,7 @@ local Zones = require(ReplicatedStorage.Shared.Island.Zones)
 
 local Arrivals = require(script.Arrivals)
 local DebugView = require(script.DebugView)
+local GroundCheck = require(script.GroundCheck)
 local LandslideAreas = require(script.Landmarks.LandslideAreas)
 local Ruins = require(script.Landmarks.Ruins)
 local TerrainWriter = require(script.TerrainWriter)
@@ -84,6 +85,7 @@ local Island: Contracts.Island = {
 		Arrivals.open(getSpawnPoints(), Config.spawns.heightAboveGround, folder)
 		if Debug.enabled then
 			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))
+			GroundCheck.run()
 		end
 	end,
 

@@ -12,6 +12,7 @@ local fog = Config.fog
 
 -- Studio's templates may already have one, and only one works at a time.
 local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Haze = fog.haze
 atmosphere.Parent = Lighting
 
 while true do

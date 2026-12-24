@@ -15,6 +15,7 @@ Surface.materials =
 local ROCK_SLOPE = 45
 local BUNDOK_GRASS_SLOPE = 26
 local BEACH_TOP = 4.5
+local TERRACE_WALL_SLOPE = 20
 
 function Surface.materialAt(x: number, z: number, height: number, slope: number): MaterialName
 	if height < BEACH_TOP then
@@ -32,6 +33,10 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 	local field = Config.strawberryField
 	if Shape.distance(x, z, field.x, field.z) < field.radius then
 		return if math.floor(x / field.rowWidth) % 2 == 0 then "Ground" else "Grass"
+	end
+
+	if Shape.terraceShare(x, z) > 0.5 then
+		return if slope > TERRACE_WALL_SLOPE then "Ground" else "Grass"
 	end
 
 	if slope > ROCK_SLOPE then

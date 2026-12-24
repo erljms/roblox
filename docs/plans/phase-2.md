@@ -1,6 +1,6 @@
 # Phase 2 build plan: Island
 
-Status: approved by the brother and coded. Not yet run in Studio: see "Studio check" below.
+Status: approved by the brother and coded. It builds in Studio, and the rest of the checks are in "Studio check" below.
 
 Follows "Phase 2: Island" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
 the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
@@ -55,7 +55,7 @@ Centers in studs as X, Z. They can move a little while building.
 | Waterfall | 250, 190 | Edge of hills | Falls about 45 studs into the river's pool |
 | River | Waterfall to 200, 790 | Low | About 25 studs wide, open to the sea |
 | Pine forest | -380, -100 | Hills | About 170 studs in radius |
-| Rice terraces | -230, 230 | Hills | 5-stud steps |
+| Rice terraces | -230, 230 | Hills | 8-stud steps |
 | Strawberry field | -350, 480 | Low | About 70 studs in radius |
 | Shop spot | 0, 520 | Low | |
 | Iron cave | Entrance -215, -160 | Bundok | A tunnel and two rooms, one way in |
@@ -81,6 +81,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `LandslideAreas` |
 | `.../Island/Arrivals.luau` | Temporary: places players until Phases 1 and 6 do |
 | `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
+| `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
 | `src/island/client/Island/AreaReadout.client.luau` | Studio only: shows area, cave and can-build where you stand |
 | `tests/Island.spec.luau` | Tests for everything in `src/shared/Island` |
@@ -157,6 +158,7 @@ Studio's phone view doesn't show real phone speed, so the last check needs an ac
 Run `rojo serve island.project.json`, connect in Studio, and press Play.
 
 - [ ] Output shows `Island built in ... seconds`, under 15, and no errors.
+- [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
 - [ ] You land on the beach, not in the sky or under the ground.
 - [ ] The readout at the top is right in the low ground, hills, bundok and cave.
 - [ ] The cave can be walked into and through both rooms.

@@ -72,15 +72,23 @@ local function mountainHeight(x: number, z: number): number
 		+ Config.lowGroundBumps * noise(x, z, Config.lowGroundBumpSize, 0.1)
 end
 
--- Cuts the hillside into flat steps, fading into the normal slope at the edges.
-local function withTerraces(x: number, z: number, height: number): number
+-- How much of the terraces shows at a point: 1 inside, fading to 0 at the edges.
+function Shape.terraceShare(x: number, z: number): number
 	local terraces = Config.terraces
-	if height <= terraces.minY then
+	local distance = Shape.distance(x, z, terraces.x, terraces.z)
+	return 1 - smoothStep((distance - terraces.radius) / terraces.fade)
+end
+
+-- Replaces the hillside with flat steps that curve around the mountain.
+local function withTerraces(x: number, z: number, height: number): number
+	local share = Shape.terraceShare(x, z)
+	if share <= 0 then
 		return height
 	end
-	local distance = Shape.distance(x, z, terraces.x, terraces.z)
-	local share = 1 - smoothStep((distance - terraces.radius) / terraces.fade)
-	local stepHeight = (math.floor(height / terraces.step) + 0.5) * terraces.step
+	local terraces = Config.terraces
+	local distance = Shape.distance(x, z, Config.mountain.x, Config.mountain.z)
+	local slopeHeight = readProfile(terraces.profile, distance)
+	local stepHeight = (math.floor(slopeHeight / terraces.step) + 0.5) * terraces.step
 	return height + (stepHeight - height) * share
 end
 

@@ -78,6 +78,12 @@ end
 function TerrainWriter.build(parent: Instance)
 	Workspace.Terrain:Clear()
 	local materials = materialValues()
+	for name, color in Config.terrain.colors do
+		Workspace.Terrain:SetMaterialColor(
+			materials[name],
+			Color3.fromRGB(color[1], color[2], color[3])
+		)
+	end
 	local halfSize = Config.terrain.halfSize
 	local size = Config.terrain.chunkBlocks * Voxels.BLOCK
 

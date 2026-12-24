@@ -62,7 +62,16 @@ local Island = {
 		profile = { { 0, -5 }, { 12, -4 }, { 30, 5.5 }, { 45, 60 }, { 60, 400 } },
 	},
 
-	terraces = { x = -230, z = 230, radius = 65, fade = 20, step = 5, minY = 27 },
+	terraces = {
+		x = -230,
+		z = 230,
+		radius = 80,
+		fade = 15,
+		-- Two terrain blocks, so the steps come out crisp.
+		step = 8,
+		-- The slope that gets cut into steps: { distance from the peak, ground height }
+		profile = { { 370, 76 }, { 535, 28 } },
+	},
 	strawberryField = { x = -350, z = 480, radius = 70, rowWidth = 8 },
 	pineForest = { x = -380, z = -100, radius = 170 },
 	shop = { x = 0, z = 520, noBuildRadius = 30 },
@@ -145,11 +154,23 @@ local Island = {
 		workSlice = 0.05,
 		-- Invisible walls that stop players from swimming off the edge.
 		wallDistance = 1000,
+		-- { red, green, blue } for each ground material. Roblox's own greens are very dark.
+		colors = {
+			Sand = { 222, 203, 150 },
+			Grass = { 112, 152, 72 },
+			LeafyGrass = { 78, 124, 66 },
+			Ground = { 128, 96, 66 },
+			Mud = { 150, 88, 56 },
+			Rock = { 122, 118, 110 },
+			Slate = { 108, 108, 112 },
+		} :: { [string]: { number } },
 	},
 
 	fog = {
 		lowDensity = 0.3,
 		highDensity = 0.5,
+		-- Softens the line where the sea ends.
+		haze = 2,
 		-- Fog thickens between these camera heights.
 		startY = 60,
 		fullY = 180,
@@ -160,6 +181,8 @@ local Island = {
 	debug = {
 		showAreaReadout = true,
 		showResourceSpots = true,
+		-- Measures the finished ground and prints how far it is from the plan.
+		checkGround = true,
 		-- A see-through sheet at maxFloodY, to check that the hills stay dry.
 		showHighestFlood = false,
 	},

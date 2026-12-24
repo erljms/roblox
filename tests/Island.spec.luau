@@ -87,6 +87,27 @@ return {
 		expectArea("iron cave", roomCenter(), "Bundok")
 	end,
 
+	["the rice terraces are wide flat steps"] = function()
+		local terraces = Config.terraces
+		local flat, total = 0, 0
+		local heights = {}
+		for x = terraces.x - 50, terraces.x + 50, 4 do
+			for z = terraces.z - 50, terraces.z + 50, 4 do
+				total += 1
+				if Shape.slopeAt(x, z) < 5 then
+					flat += 1
+					heights[Shape.heightAt(x, z)] = true
+				end
+			end
+		end
+		local steps = 0
+		for _ in heights do
+			steps += 1
+		end
+		assert(flat / total > 0.7, `only {flat / total} is flat`)
+		assert(steps >= 4 and steps <= 7, `{steps} different steps`)
+	end,
+
 	["the river and sea are under water"] = function()
 		for _, point in Config.river.path do
 			assert(
