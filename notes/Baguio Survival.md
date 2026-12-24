@@ -1,6 +1,6 @@
 # Baguio Survival
 
-Status: hinihintay ang approval sa buong design. Wala pang ginagawang code.
+Status: approved na ang buong design. Nasa `docs/PHASES.md` ang hatian ng magkapatid. Wala pang ginagawang code.
 
 Ang buong design ay nasa `docs/superpowers/specs/2026-12-24-baguio-survival-design.md`. Iyon ang susundin kapag may hindi tugma rito.
 

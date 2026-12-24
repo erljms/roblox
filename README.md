@@ -1,6 +1,9 @@
-# Roblox game
+# Baguio Survival
 
-Our Roblox game. Scripts live in this repo as Luau files, and
+Our Roblox typhoon survival game. Who does what is in [docs/PHASES.md](docs/PHASES.md), and the working
+rules for us and our Claudes are in [CLAUDE.md](CLAUDE.md).
+
+Scripts live in this repo as Luau files, and
 [Rojo](https://rojo.space/docs/v7/) syncs them into Roblox Studio.
 
 ## First-time setup
@@ -67,14 +70,23 @@ LocalScript, and `Name.luau` is a ModuleScript.
 
 ## Working together
 
-Run `git pull` before you start. When you're done:
+Each phase gets its own branch, so we don't break each other's work. To start one:
+
+```sh
+git switch main
+git pull
+git switch -c phase-2-island
+```
+
+To save your work:
 
 ```sh
 git add .
 git commit -m "Say what you changed"
-git pull
-git push
+git push -u origin HEAD
 ```
+
+When the phase is done and tested, merge its branch into `main`.
 
 Maps, parts and models built in Studio are **not** in this repo. Save the place to Roblox to keep
 them, and use Studio's Team Create to share it. If you're both in the same Team Create place,

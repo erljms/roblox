@@ -1,0 +1,200 @@
+# Phases and who does them
+
+The rules for working are in [CLAUDE.md](../CLAUDE.md). What each phase must do, with the numbers, is in
+[the design](superpowers/specs/2026-12-24-baguio-survival-design.md).
+
+## The split
+
+The owner builds the player systems. The brother builds the world. Each round has one phase for each
+person, so both can work at the same time.
+
+| Round | Owner (`erljms`) | Brother |
+| --- | --- | --- |
+| 0 | Foundation | Read the docs, write the Phase 2 plan |
+| 1 | Phase 1: Joining | Phase 2: Island |
+| 2 | Phase 4: Building | Phase 3: Resources |
+| 3 | Phase 6: Survival and match end | Phase 5: Typhoon |
+| 4 | Phase 7: Money, shop, classes | Phase 8: Polish |
+| 5 | Test and launch together | Test and launch together |
+
+**Start a round only when both phases of the round before it are merged into `main`.** If you finish
+early, write the plan for your next phase.
+
+## Status
+
+Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
+
+| Work | Who | Status |
+| --- | --- | --- |
+| Foundation | Owner | Not started |
+| Phase 1: Joining | Owner | Not started |
+| Phase 2: Island | Brother | Not started |
+| Phase 3: Resources | Brother | Not started |
+| Phase 4: Building | Owner | Not started |
+| Phase 5: Typhoon | Brother | Not started |
+| Phase 6: Survival and match end | Owner | Not started |
+| Phase 7: Money, shop, classes | Owner | Not started |
+| Phase 8: Polish | Brother | Not started |
+
+## What to do
+
+### Foundation (Owner)
+
+- Split the project into a lobby place and an island place, with the folders listed in `CLAUDE.md` and a
+  Rojo project file for each.
+- Add every function in "How the phases connect" as a simple stand-in, so a phase can run before the ones
+  it uses are finished.
+- Set up formatting, code checks and tests, and write their commands in `CLAUDE.md`. Update the README.
+
+**Done when:** both places open in Studio through Rojo with no errors, and the checks run with one command.
+
+### Phase 1: Joining (Owner)
+
+- Lobby, queue pads, countdown, private match, teams of up to 5.
+- Travel to a new island server, rejoin, and return to the lobby.
+- Leave a place in the lobby for picking a class. Phase 7 fills it in.
+
+**Done when:** in the published game, a solo player, a team and a public queue can each reach their own
+island, leave, rejoin, and return to the lobby.
+
+### Phase 2: Island (Brother)
+
+- Generate the island: low ground, hills, bundok, river, waterfall, iron cave, terraces, strawberry field,
+  view deck and ruins.
+- Area lookup, beach spawn points, resource spots that change each match, marked landslide areas.
+
+**Done when:** the whole island can be walked in about 100 seconds, every area lookup is right, the hills
+stay above the deepest flood, and it runs smoothly on a phone.
+
+### Phase 3: Resources (Brother)
+
+- Trees, stone, iron, kogon and food that can be gathered and grow back.
+- Tools, crafting, melting iron into pako and yero, carry limit.
+- Items for food and fires. Phase 6 makes them change hunger and warmth.
+
+**Done when:** two players can gather, craft every tool, and make pako and yero, and nobody can get items
+by sending fake requests.
+
+### Phase 4: Building (Owner)
+
+- Snapping pieces, support, wall and roof levels, hammer repair and upgrade.
+- Storage box, doors, team ownership, piece limit, and areas where building is blocked.
+
+**Done when:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and
+another player can't change or take anything.
+
+### Phase 5: Typhoon (Brother)
+
+- The 300-day clock and typhoon schedule.
+- Siren, wind, rain, rising and falling flood, eye, landslides, flooded caves, and damage to houses.
+
+**Done when:** a sped-up match runs all 10 typhoons in the right order, and every signal and rain length
+gives the flood depth and wind effect in the design.
+
+### Phase 6: Survival and match end (Owner)
+
+- Health, hunger, warmth, day and night, being knocked down, lives, coming back, the last-week rule.
+- Winning, losing, and watching after being out.
+
+**Done when:** every cause of damage works, a player can be helped up, use all 3 lives and be out, and a
+sped-up match ends in a win and in a loss.
+
+### Phase 7: Money, shop, classes (Owner)
+
+- Typhoon payouts, win bonus, sari-sari store, gear, phone forecast, saved money.
+- All 7 classes, bought with saved money or Robux, and picked in the lobby.
+
+**Done when:** payouts match the design, leaving or disconnecting never loses or repeats money, and each
+class bonus works in a match.
+
+### Phase 8: Polish (Brother)
+
+- Sounds, first 30 days of tips, touch controls, lighter effects on weak phones.
+
+**Done when:** a new player on a phone can finish the first 30 days without help from anyone.
+
+### Test and launch (Both)
+
+- Test with a few friends, then 10 players, then 40. Fix what breaks and adjust the numbers.
+- Open the 10 and 20 queues at launch.
+
+## How the phases connect
+
+These are the only ways one island system uses another. Names and types are fixed so both of you can build
+at the same time. To change one, both of you agree first, and the change goes to `main` by itself before
+any code that needs it.
+
+Each system is a server module in `src/island/server/<System>`. `Signal<T>` is a small event helper with
+`connect` and `fire`, made in the foundation step.
+
+```lua
+type Area = "Low" | "Hills" | "Bundok"
+type RainLength = "Short" | "Normal" | "Long"
+type TyphoonInfo = { number: number, signal: number, rain: RainLength }
+type DamageCause = "Drowning" | "Wind" | "Collapse" | "Landslide" | "Fall" | "Cold" | "Hunger"
+type BonusId = "BuildCost" | "RepairSpeed" | "MiningYield" | "SwimSpeed" | "Breath" | "WaterWarmth"
+	| "ClimbSpeed" | "WindResist" | "HealAmount" | "ForecastLead"
+
+-- Phase 1: Match (Owner)
+Match.getPlayers(): { Player }                   -- players here now
+Match.getTeam(userId: number): { number }        -- teammates' user ids, including this one
+Match.getClassId(userId: number): string         -- "Survivor" until Phase 7
+Match.isAway(userId: number): boolean            -- left, but can still rejoin
+Match.finish(winners: { number })                -- ends the match and sends everyone to the lobby
+Match.playerJoined: Signal<Player>               -- first arrival and every rejoin
+Match.playerAway: Signal<number>                 -- user id
+
+-- Phase 2: Island (Brother)
+Island.getArea(position: Vector3): Area
+Island.getSpawnPoints(): { CFrame }
+Island.getResourceSpots(kind: string): { CFrame }
+Island.getLandslideAreas(): { BasePart }
+Island.getShopSpot(): CFrame                     -- where Phase 7 puts the sari-sari store
+Island.isInCave(position: Vector3): boolean
+Island.canBuildAt(position: Vector3): boolean    -- false at spawns, the shop and the iron cave
+
+-- Phase 3: Inventory (Brother)
+Inventory.give(userId: number, itemId: string, amount: number): number   -- how many fit
+Inventory.take(userId: number, itemId: string, amount: number): boolean  -- all or nothing
+Inventory.count(userId: number, itemId: string): number
+Inventory.clearCarried(userId: number)           -- resources and food only; keeps tools and gear
+Inventory.itemUsed: Signal<{ userId: number, itemId: string }>
+
+-- Phase 4: Building (Owner)
+Building.getPieces(): { Model }                  -- every standing piece
+Building.damage(piece: Model, amount: number, cause: DamageCause)
+Building.isIndoors(position: Vector3): boolean
+Building.getHome(userId: number): CFrame?        -- nil if no house stands
+
+-- Phase 5: Typhoon (Brother)
+Typhoon.getDay(): number                         -- 1 to 300
+Typhoon.isActive(): boolean
+Typhoon.getWaterDepth(position: Vector3): number -- in studs, 0 when dry
+Typhoon.getWind(position: Vector3): number       -- signal strength felt here, 0 to 5
+Typhoon.getNext(): (TyphoonInfo?, number)        -- next typhoon and seconds until it starts
+Typhoon.siren: Signal<TyphoonInfo>
+Typhoon.started: Signal<TyphoonInfo>
+Typhoon.ended: Signal<TyphoonInfo>
+Typhoon.floodGone: Signal<TyphoonInfo>
+
+-- Phase 6: Survival (Owner)
+Survival.damage(userId: number, amount: number, cause: DamageCause)
+Survival.heal(userId: number, amount: number)
+Survival.isAlive(userId: number): boolean        -- false while dead or out
+Survival.isOut(userId: number): boolean          -- no lives left
+Survival.died: Signal<number>
+
+-- Phase 7: Money and Classes (Owner)
+Money.getBalance(userId: number): number
+Money.spend(userId: number, amount: number): boolean
+Classes.getBonus(userId: number, bonus: BonusId): number   -- multiplier, 1 when there is no bonus
+```
+
+Who does what where two phases meet:
+
+- **Typhoon** decides damage to houses and calls `Building.damage`. **Building** decides what then falls.
+- **Typhoon** reports wind and water depth. **Survival** decides how much they hurt players. **Typhoon**
+  pushes players with wind and water.
+- **Survival** owns match end. It calls `Match.finish` after the last `Typhoon.ended`, or when nobody is
+  left. **Money** pays each typhoon to players who are alive and not away.
+- Phases 3 to 6 call `Classes.getBonus` wherever a class bonus applies, so Phase 7 only fills in the values.

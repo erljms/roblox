@@ -1,6 +1,6 @@
 # Baguio Survival: game design
 
-Status: waiting for the owner's approval.
+Status: approved by the owner on 2026-12-24.
 
 Items marked **(call)** were filled in by Claude and never discussed. Everything else was decided by
 the owner, or proposed in the conversation and not objected to. All numbers are starting values to tune
@@ -240,9 +240,8 @@ The owner sets Robux prices when this phase starts.
 
 ## Order of work
 
-Phases 1 to 8, each with its own build plan, finished and tested before the next. The first plan covers
-Phase 1 only. It is done when, in the published experience, a solo player, a team and a public queue can
-each reach their own island, leave, rejoin, and return to the lobby.
+Two people build this side by side, one phase each at a time, starting with Joining and Island. Each phase
+has its own build plan. The split, order and what counts as done are in [docs/PHASES.md](../../PHASES.md).
 
 ## Left to the builder
 
