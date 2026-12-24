@@ -1,6 +1,8 @@
 # Baguio Survival
 
-Status: pinag-uusapan pa ang design. Wala pang ginagawang code.
+Status: hinihintay ang approval sa buong design. Wala pang ginagawang code.
+
+Ang buong design ay nasa `docs/superpowers/specs/2026-12-24-baguio-survival-design.md`. Iyon ang susundin kapag may hindi tugma rito.
 
 ## Idea (galing sa may-ari ng game)
 
@@ -25,7 +27,7 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [x] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, landslide, sira sa bahay *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 6: Survival at dulo ng match** - health, pagkamatay, araw at gabi, hypothermia, kailan tapos, sino ang panalo *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish *(dito na tayo)*
+- [x] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish *(tapos na ang usapan, pwede pang baguhin)*
 
 ## Phase 1: Pagsali
 
@@ -241,26 +243,13 @@ Proposal ni Claude (hindi pa approved):
 - Tunog: siren, ulan, hangin, kulog, pagkasira ng bahay
 - Test: ilang kaibigan muna, tapos 10 players, tapos 40 bago i-launch
 
-Kailangan pang pagdesisyunan:
+Desisyon:
 
-- [ ] Ano ang unang gagawin: maliit na version na pwede nang laruin, o sunod-sunod ang phases mula lobby?
-
-## Proposal ni Claude para sa unang version (hindi pa approved)
-
-- Baybayin at kapatagan sa baba, burol at bundok sa taas. Tumutubo ulit ang resources
-- Pagtatayo: sahig, pader, bubong, pinto, poste. Mas matibay ang bato kaysa kahoy
-- Mga 4 minuto kada bagyo, Signal No. 1 hanggang 5 (tingnan ang timeline sa Phase 1)
-- Sa taas: nasisira ang mahinang bahay at natutulak ang nasa labas
-- Sa baba: tumataas ang baha, kaya kailangan ng poste o mataas na sahig
-- Siren: rinig ng lahat, 1 minuto bago ang bagyo
-- Phone: mas maagang makikita ang oras at Signal ng susunod na bagyo
-- Mas malakas na bagyo, mas malaking kita. Kapag namatay, walang kita sa bagyong iyon
-- Naka-save ang pera at biniling gamit kahit umalis sa game
-- Team: hanggang 5 players. Hindi masisira ng iba ang bahay mo
+- [x] Gagawin ang phases nang sunod-sunod, mula sa lobby
 
 ## Suggestions para sa susunod na version
 
-- Sandbag, flashlight, at generator dahil may brownout
+- Sandbag at generator dahil may brownout
 - Evacuation center para sa mga baguhan
 - Bangka at pag-rescue ng ibang players para sa dagdag na pera
 
