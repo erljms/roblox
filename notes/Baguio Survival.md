@@ -20,8 +20,8 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 
 - [x] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(dito na tayo)*
-- [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay
+- [x] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(dito na tayo)*
 - [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
 - [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
 - [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save
@@ -105,9 +105,28 @@ Proposal ni Claude (hindi pa approved):
 - Limitado ang dala. May storage box sa bahay para sa sobra
 - Tumutubo ulit ang puno at halaman, mas matagal ang iron
 
+Desisyon:
+
+- [x] May simpleng gutom: isang hunger bar na dahan-dahang bumababa
+
+## Phase 4: Pagtatayo
+
+Galing sa may-ari: ginagawang bahay ang resources. Pwedeng solo o team.
+
+Proposal ni Claude (hindi pa approved):
+
+- Paisa-isang piraso ang pagtatayo, kusang dumidikit sa isa't isa
+- Mga piraso: poste, sahig, pader, bintana, pinto, hagdan, bubong
+- Tibay: kahoy, kahoy na may pako, bato. Bubong: kogon, tapos yero
+- Bumabagsak ang piraso kapag nawala ang sumusuporta rito
+- Martilyo ang pang-repair at pang-upgrade, gamit ang resources
+- Poste ang nag-aangat ng bahay sa baha, pero mas tinatamaan ng hangin ang mataas na bahay
+- Ang buong team ay pwedeng magtayo at mag-repair sa iisang bahay
+- Limit na mga 150 piraso kada player para hindi mag-lag
+
 Kailangan pang pagdesisyunan:
 
-- [ ] May gutom ba ang players? (idinagdag ni Claude ang pagkain, hindi galing sa may-ari)
+- [ ] Pwede bang sirain o nakawan ng ibang players ang bahay mo?
 
 ## Phase 7: Player classes
 
