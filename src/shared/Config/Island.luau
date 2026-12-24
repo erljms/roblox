@@ -125,7 +125,7 @@ local Island = {
 			noBuildDistance = 25,
 		},
 		-- Where the wooden frame of the entrance stands.
-		doorX = -284,
+		doorX = -292,
 		-- A dirt path that leads people to the entrance.
 		trail = {
 			{ x = -345, z = -240 },

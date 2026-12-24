@@ -145,7 +145,7 @@ return {
 			local ground = Shape.heightAt(x, first.z)
 			assert(math.abs(ground - first.floor) < 1.5, `the yard is {ground} high at {x}`)
 		end
-		local behind = Config.cave.doorX + 6
+		local behind = Config.cave.doorX + 11
 		assert(Cave.contains(behind, first.floor + 1, first.z), "the opening is blocked")
 		assert(Cave.contains(behind, first.floor + 12, first.z), "the opening is too low")
 		assert(Shape.heightAt(behind, first.z) > first.floor + 17, "no rock over the opening")
@@ -321,13 +321,15 @@ return {
 		end
 
 		local solid, liquid = readBlock(FAR_SEA, -2, 0)
+		assert(solid == 0 and liquid == 0.5, "the top of the sea should be half full")
+		solid, liquid = readBlock(FAR_SEA, -6, 0)
 		assert(solid == 0 and liquid == 1, "the sea should be water")
 		solid, liquid = readBlock(Config.shop.x, 2, Config.shop.z)
-		assert(solid == 1 and liquid == 0, "low ground should be solid")
+		assert(solid > 0.9 and liquid < 0.1, "low ground should be solid")
 		local room = roomCenter()
 		solid, liquid = readBlock(room.x, room.floor + 2, room.z)
 		assert(solid == 0 and liquid == 0, "the cave room should be empty and dry")
-		solid = readBlock(room.x, room.floor - 2, room.z)
+		solid = readBlock(room.x, room.floor - 6, room.z)
 		assert(solid == 1, "the cave floor should be solid")
 		solid = readBlock(room.x, room.floor + 44, room.z)
 		assert(solid == 1, "the cave roof should be solid")

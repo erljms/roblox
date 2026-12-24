@@ -17,15 +17,19 @@ local FOAM = Color3.fromRGB(240, 250, 255)
 local STONE = Color3.fromRGB(105, 105, 108)
 
 -- { distance from the pool toward the mountain, distance to the side, size }
-local BOULDERS = {
+local CLIFF_BOULDERS = {
 	{ 49, -13, 8 },
 	{ 50, 13, 9 },
 	{ 54, -15, 6 },
 	{ 55, 15, 6 },
-	{ 30, -15, 9 },
-	{ 30, 14, 8 },
-	{ 26, -21, 6 },
-	{ 25, 20, 7 },
+}
+
+-- Tall stones that stand on the bottom of the pool and stick out of the water.
+local POOL_BOULDERS = {
+	{ 21, -13, 8 },
+	{ 20, 13, 7 },
+	{ 14, -19, 5 },
+	{ 12, 20, 6 },
 }
 
 local function addStrand(top: Attachment, bottom: Attachment, width: number, drop: number): Beam
@@ -135,18 +139,36 @@ function Waterfall.build(parent: Instance)
 	addMist(bottom, 14, 7, 7)
 	addMist(top, 3, 3, 2)
 
-	for index, boulder in BOULDERS do
+	local function addBoulder(boulder: { number }, bottomY: number, height: number, turn: CFrame)
 		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
-		local size = boulder[3]
-		local ground = math.max(Shape.heightAt(spot.X, spot.Z), Config.seaLevel - 2)
 		PartMaker.make(
 			"Boulder",
-			Vector3.new(size, size * 0.8, size * 1.1),
-			CFrame.new(spot + Vector3.new(0, ground + size * 0.1, 0))
-				* CFrame.Angles(index * 0.7, index * 1.9, index * 0.4),
+			Vector3.new(boulder[3], height, boulder[3] * 1.1),
+			CFrame.new(spot + Vector3.new(0, bottomY + height / 2, 0)) * turn,
 			Enum.Material.Slate,
 			STONE,
 			model
+		)
+	end
+
+	for index, boulder in CLIFF_BOULDERS do
+		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
+		local height = boulder[3] * 0.8
+		addBoulder(
+			boulder,
+			Shape.heightAt(spot.X, spot.Z) - height * 0.5,
+			height,
+			CFrame.Angles(index * 0.2, index * 1.9, index * 0.15)
+		)
+	end
+	for index, boulder in POOL_BOULDERS do
+		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
+		local bottomY = Shape.heightAt(spot.X, spot.Z) - 2
+		addBoulder(
+			boulder,
+			bottomY,
+			Config.seaLevel + boulder[3] * 0.5 - bottomY,
+			CFrame.Angles(0.15, index * 1.3, -0.12)
 		)
 	end
 end

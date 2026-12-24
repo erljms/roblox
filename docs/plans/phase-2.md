@@ -162,11 +162,12 @@ Studio's phone view doesn't show real phone speed, so the last check needs an ac
 
 Run `rojo serve island.project.json`, connect in Studio, and press Play.
 
-- [ ] Output shows `Island built in ... seconds`, under 15, and no errors.
+- [x] Output shows `Island built in ... seconds`, under 15, and no errors. (7.2 seconds)
 - [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
+- [ ] Output's `Water check` numbers match its planned numbers.
 - [ ] You land on the beach, not in the sky or under the ground.
 - [ ] The readout at the top is right in the low ground, hills, bundok and cave.
-- [ ] Output says `Cave check: open`.
+- [x] Output says `Cave check: open`.
 - [ ] The cave can be walked into and through both rooms.
 - [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
 - [ ] Beach to beach takes about 145 seconds, on the flat and over the hills.
@@ -197,7 +198,8 @@ No agreed function changes its name or types.
 
 - **Build time:** working out the blocks takes about 2 seconds outside Roblox. Writing them into Roblox
   hasn't been timed. If it's slow, shrink the sea around the island.
-- **Smoothing:** Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
+- **Smoothing:** Roblox drew the ground 2 studs higher than written, which `Voxels.luau` now corrects.
+  Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
   says. The Studio check covers it. The fix is a steeper bank.
 - **Hills are mostly gentle** in the draft (about three quarters is under 15 degrees). If building there feels
   too easy, add rougher ground.

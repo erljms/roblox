@@ -36,6 +36,30 @@ local function checkCave(params: RaycastParams)
 	)
 end
 
+-- The water should be exactly as high as the rules say, or floods would start at the wrong height.
+local function checkWater()
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = false
+
+	local function surfaceAt(x: number, z: number): string
+		local hit = Workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -300, 0), params)
+		if hit == nil then
+			return "missing"
+		end
+		return string.format("%.2f (%s)", hit.Position.Y, hit.Material.Name)
+	end
+
+	local river, pond = Config.river.path[3], Config.stream.path[#Config.stream.path]
+	print(
+		`Water check: sea {surfaceAt(Config.coast.radius + 100, 0)}, river {surfaceAt(
+			river.x,
+			river.z
+		)},` .. ` pond {surfaceAt(pond.x, pond.z)}. Planned: 0, 0, {Config.stream.waterY}`
+	)
+end
+
 function GroundCheck.run()
 	if not (RunService:IsStudio() and Config.debug.checkGround) then
 		return
@@ -96,6 +120,7 @@ function GroundCheck.run()
 		)
 	)
 	checkCave(params)
+	checkWater()
 end
 
 return GroundCheck

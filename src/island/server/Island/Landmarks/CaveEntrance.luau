@@ -30,7 +30,7 @@ local function addLamp(position: Vector3, range: number, parent: Instance)
 	local light = Instance.new("PointLight")
 	light.Color = LAMP
 	light.Range = range
-	light.Brightness = 1.5
+	light.Brightness = 0.6
 	-- Shadows from many lamps are slow on phones.
 	light.Shadows = false
 	light.Parent = lamp
@@ -51,7 +51,7 @@ function CaveEntrance.build(parent: Instance)
 			WOOD,
 			model
 		)
-		addLamp(door + Vector3.new(-2, HEIGHT - 3, side * (HALF_WIDTH - 1.5)), 40, model)
+		addLamp(door + Vector3.new(-2, HEIGHT - 3, side * (HALF_WIDTH - 1.5)), 24, model)
 	end
 	PartMaker.make(
 		"Beam",
@@ -92,7 +92,7 @@ function CaveEntrance.build(parent: Instance)
 			wide += 1
 			if wide % 2 == 1 then
 				local ceiling = point.floor + cave.centerHeight + point.radius
-				addLamp(Vector3.new(point.x, ceiling - 8, point.z), 60, model)
+				addLamp(Vector3.new(point.x, ceiling - 8, point.z), 50, model)
 			end
 		end
 	end
