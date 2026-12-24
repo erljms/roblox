@@ -125,7 +125,8 @@ function MatchRecords.new(matches: Map, playerMatches: Map, options: Options): M
 
 		close = function(_self, matchId)
 			try(function()
-				return matches:RemoveAsync(matchId)
+				matches:RemoveAsync(matchId)
+				return true
 			end)
 		end,
 	}

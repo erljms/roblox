@@ -87,7 +87,7 @@ Never push unfinished work to `main`, never force-push, and never rewrite the ot
 
 | Folder | What's inside |
 | --- | --- |
-| `src/shared` | Code used by both places, `Config/`, `Signal`, and `Contracts` (what each system offers) |
+| `src/shared` | Code used by both places: `Config/`, `Contracts` (what each system offers), `Signal`, `Remotes` (server and client messages), `RateLimit`, and `Ui` (buttons and panels, so our screens match) |
 | `src/lobby/server`, `src/lobby/client` | The lobby place |
 | `src/island/server/<System>` | One folder per island system: `Match`, `Island`, `Inventory`, `Building`, `Typhoon`, `Survival`, `Money`, `Classes` |
 | `src/island/client/<System>` | Screens and effects for that system |
@@ -100,7 +100,7 @@ How island systems work together:
 - A system talks to another only through the functions in `src/shared/Contracts.luau`. They are explained
   in "How the phases connect" in `docs/PHASES.md`. Keep the `: Contracts.<System>` type on your system.
 - `src/island/server/Main.server.luau` lists the systems in load order. A system may only `require` the
-  ones above it.
+  ones above it. `Island` is first, because `Match` needs its spawn points.
 - Do setup inside `start()`, and connect to other systems' signals there. `Match` starts last, so
   `playerJoined` also reaches you for players who were already in the server.
 - Every system began as a stand-in that does almost nothing. Your phase replaces the insides of its own.

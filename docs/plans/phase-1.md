@@ -60,7 +60,7 @@ Lobby server                              Island server (one per match)
 
 ```lua
 type Group = { number }                              -- user ids that must stay together
-Queue.new(size: number, countdown: number): Queue
+Queue.new(size: number, startAt: number, countdown: number): Queue
 queue:add(group: Group): boolean                     -- false if it doesn't fit or someone is already in
 queue:remove(userId: number)                         -- takes out that player's whole group
 queue:has(userId: number): boolean
@@ -107,12 +107,13 @@ Tests:
 passed in, so tests use a fake one.
 
 ```lua
-type MatchRecord = { teams: { { number } }, claimed: boolean }
+type MatchRecord = { teams: { { number } }, claimedBy: string? }
 MatchRecords.new(matches, playerMatches, expiry: number, tries: number): MatchRecords
 records:create(matchId: string, teams: { { number } }): boolean
-records:claim(matchId: string): MatchRecord?         -- nil if missing or already claimed
+records:remember(userId: number, matchId: string): boolean
+records:claim(matchId: string, serverId: string): (MatchRecord?, ClaimProblem?)
 records:findFor(userId: number): string?             -- the match this player can rejoin
-records:close(matchId: string)                       -- removes the record and its players' entries
+records:close(matchId: string)                       -- removes the record; player entries expire
 
 RateLimit.new(limit: number, seconds: number): RateLimit
 limit:allow(userId: number, now: number): boolean
@@ -191,6 +192,15 @@ short messages. Big enough to tap on a phone, and clear of the jump button and j
 
 - the same three, plus a public queue. For this test only, set the 10 queue to start at 2 players
 - everyone leaves, then someone tries to rejoin: they get a message, not an empty island
+
+## Changes made while building
+
+- **`Island` now loads before `Match`,** because `Match` places players with `Island.getSpawnPoints()`.
+- **Teams spawn together.** Each team gets one block of 5 spawn points and solo players are spread out, as
+  the Phase 2 plan asks. The island place no longer spawns characters by itself, for the same reason.
+- **Dying on the island respawns you after 5 seconds** until Phase 6 decides what dying does.
+- **A match record remembers which server claimed it,** so a lost answer from the store doesn't make a
+  server refuse its own match.
 
 ## Done when
 

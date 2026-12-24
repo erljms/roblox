@@ -19,6 +19,14 @@ return {
 		assert(roster:arrive(1) and not roster:isAway(1), "still away after returning")
 	end,
 
+	["leaving reports whether the player was here"] = function()
+		local roster = Roster.new({ { 1, 2 } })
+		roster:arrive(1)
+		assert(roster:isHere(1) and not roster:isHere(2), "wrong about who is here")
+		assert(roster:leave(1) == true and roster:leave(1) == false, "left twice")
+		assert(roster:leave(9) == false, "a stranger left")
+	end,
+
 	["a player who hasn't arrived yet is away"] = function()
 		assert(Roster.new({ { 1, 2 } }):isAway(2), "counted as here")
 	end,

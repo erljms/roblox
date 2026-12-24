@@ -4,7 +4,9 @@
 export type Roster = {
 	-- False if the player doesn't belong to this match.
 	arrive: (self: Roster, userId: number) -> boolean,
-	leave: (self: Roster, userId: number) -> (),
+	-- True if the player was here.
+	leave: (self: Roster, userId: number) -> boolean,
+	isHere: (self: Roster, userId: number) -> boolean,
 	-- True for a player who belongs to the match but isn't here, so they can still come (back).
 	isAway: (self: Roster, userId: number) -> boolean,
 	getTeam: (self: Roster, userId: number) -> { number },
@@ -36,7 +38,13 @@ function Roster.new(teams: { { number } }?): Roster
 		end,
 
 		leave = function(_self, userId)
+			local wasHere = here[userId] == true
 			here[userId] = nil
+			return wasHere
+		end,
+
+		isHere = function(_self, userId)
+			return here[userId] == true
 		end,
 
 		isAway = function(_self, userId)
