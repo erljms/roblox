@@ -21,8 +21,8 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [x] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(dito na tayo)*
-- [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
+- [x] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay *(dito na tayo)*
 - [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
 - [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save
 - [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
@@ -124,9 +124,30 @@ Proposal ni Claude (hindi pa approved):
 - Ang buong team ay pwedeng magtayo at mag-repair sa iisang bahay
 - Limit na mga 150 piraso kada player para hindi mag-lag
 
+Desisyon:
+
+- [x] Ligtas ang bahay sa ibang players: bawal manira at bawal magnakaw. Bagyo lang ang kalaban
+
+## Phase 5: Bagyo
+
+Galing sa may-ari: siren ang nag-a-announce ng bagyo. Sa taas ay malakas ang hangin at ulan, walang baha. Sa baba ay mahina ang hangin, malakas ang ulan, may baha. Sa huling linggo, 2 pinakamalakas na bagyo.
+
+Proposal ni Claude (hindi pa approved):
+
+- Takbo ng bagyo: siren 1 minuto bago dumating, mga 4 minutong bagyo, tapos dahan-dahang bababa ang baha
+- Signal 1: sa taas, natatanggal ang kogon. Sa baba, hanggang bukung-bukong ang baha
+- Signal 2: sa taas, nasisira ang kahoy. Sa baba, hanggang tuhod
+- Signal 3: sa taas, bumabagsak ang kahoy. Sa baba, hanggang dibdib
+- Signal 4: sa taas, bato o kahoy na may pako lang ang tumatagal. Sa baba, lampas-tao
+- Signal 5: sa taas, pati bato nasisira kaya kailangang mag-repair habang bumabagyo. Sa baba, abot sa bubong ng mababang bahay
+- 8 bagyo bago ang huling linggo: tig-dalawa ang Signal 1, 2, 3, at 4
+- Signal 5 lang: may mata ng bagyo, mga 30 segundong tahimik, tapos babalik ang hangin mula sa kabilang direksyon
+- Ang nasa labas ay natutulak ng hangin sa taas at inaanod ng baha sa baba
+- Napupuno ng tubig ang kweba kapag may bagyo, para hindi ito maging libreng taguan
+
 Kailangan pang pagdesisyunan:
 
-- [ ] Pwede bang sirain o nakawan ng ibang players ang bahay mo?
+- [ ] May landslide na ba sa bundok sa unang version?
 
 ## Phase 7: Player classes
 
