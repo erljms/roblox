@@ -1,0 +1,122 @@
+--!strict
+-- Turns the island's shape into terrain blocks, one square chunk at a time. Kept apart from the code
+-- that writes them into Roblox so tests can check the blocks.
+
+local Config = require("../Config/Island")
+local Cave = require("./Cave")
+local Shape = require("./Shape")
+local Surface = require("./Surface")
+
+export type Grid = { { { any } } }
+export type Chunk = {
+	-- Height of the lowest and highest edge of the blocks. Everything under bottomY is solid rock.
+	bottomY: number,
+	topY: number,
+	-- Indexed [x][y][z], like Terrain:WriteVoxelChannels wants.
+	material: Grid,
+	solid: Grid,
+	liquid: Grid,
+}
+
+local Voxels = {}
+
+-- Roblox terrain only works in blocks of this size.
+Voxels.BLOCK = 4
+
+local BLOCK = Voxels.BLOCK
+-- Ground deeper than this under the surface is rock.
+local SOIL_DEPTH = 6
+local CAVE_MARGIN = 8
+
+-- The lowest floor of the cave if any of it is near this square, or nil.
+local function caveFloorNear(x: number, z: number, size: number): number?
+	local lowest: number? = nil
+	for _, point in Config.cave.points do
+		-- Points are up to 90 studs apart, so half of that covers the tunnel between them.
+		local reach = point.radius + CAVE_MARGIN + 45
+		if
+			point.x + reach > x
+			and point.x - reach < x + size
+			and point.z + reach > z
+			and point.z - reach < z + size
+		then
+			lowest = math.min(lowest or point.floor, point.floor)
+		end
+	end
+	return lowest
+end
+
+-- Builds the blocks for the square whose lowest corner is (cornerX, cornerZ). `materials` gives the value
+-- to store for each material name, plus "Air".
+function Voxels.chunk(
+	cornerX: number,
+	cornerZ: number,
+	blocks: number,
+	materials: { [string]: any }
+): Chunk
+	local heights: { { number } } = {}
+	local lowest, highest = math.huge, -math.huge
+	for i = 1, blocks do
+		local row = table.create(blocks, 0)
+		for k = 1, blocks do
+			local height = Shape.heightAt(cornerX + (i - 0.5) * BLOCK, cornerZ + (k - 0.5) * BLOCK)
+			row[k] = height
+			lowest = math.min(lowest, height)
+			highest = math.max(highest, height)
+		end
+		heights[i] = row
+	end
+
+	local caveFloor = caveFloorNear(cornerX, cornerZ, blocks * BLOCK)
+	if caveFloor then
+		lowest = math.min(lowest, caveFloor)
+	end
+	local bottomY = (math.floor(lowest / BLOCK) - 2) * BLOCK
+	local topY = (math.ceil(math.max(highest, Config.seaLevel) / BLOCK) + 1) * BLOCK
+	local layers = (topY - bottomY) / BLOCK
+
+	local material: Grid, solid: Grid, liquid: Grid = {}, {}, {}
+	for i = 1, blocks do
+		material[i], solid[i], liquid[i] = {}, {}, {}
+		for j = 1, layers do
+			material[i][j] = table.create(blocks, materials.Air)
+			solid[i][j] = table.create(blocks, 0)
+			liquid[i][j] = table.create(blocks, 0)
+		end
+
+		local x = cornerX + (i - 0.5) * BLOCK
+		for k = 1, blocks do
+			local z = cornerZ + (k - 0.5) * BLOCK
+			local height = heights[i][k]
+			local surface = materials[Surface.materialAt(x, z, height, Shape.slopeAt(x, z))]
+
+			for j = 1, layers do
+				local blockY = bottomY + (j - 1) * BLOCK
+				local filled = math.clamp((height - blockY) / BLOCK, 0, 1)
+				if caveFloor and filled > 0 then
+					local distance = Cave.distanceTo(x, blockY + BLOCK / 2, z)
+					filled = math.min(filled, math.clamp(0.5 + distance / BLOCK, 0, 1))
+				end
+
+				if filled > 0 then
+					local deep = height - (blockY + BLOCK) > SOIL_DEPTH
+					material[i][j][k] = if deep then materials.Rock else surface
+					solid[i][j][k] = filled
+				end
+				if blockY < Config.seaLevel and filled < 1 then
+					liquid[i][j][k] = 1
+				end
+			end
+		end
+	end
+
+	return {
+		bottomY = bottomY,
+		topY = topY,
+		material = material,
+		solid = solid,
+		liquid = liquid,
+	}
+end
+
+return Voxels

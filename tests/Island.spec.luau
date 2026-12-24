@@ -1,0 +1,282 @@
+-- Tests for the island's rules in src/shared/Island.
+
+local Cave = require("../src/shared/Island/Cave")
+local Config = require("../src/shared/Config/Island")
+local ResourceSpots = require("../src/shared/Island/ResourceSpots")
+local Shape = require("../src/shared/Island/Shape")
+local Spawns = require("../src/shared/Island/Spawns")
+local Surface = require("../src/shared/Island/Surface")
+local Voxels = require("../src/shared/Island/Voxels")
+local Zones = require("../src/shared/Island/Zones")
+
+local STEP = 8
+
+local function forEachPoint(visit: (x: number, z: number, height: number) -> ())
+	for x = -820, 820, STEP do
+		for z = -820, 820, STEP do
+			visit(x, z, Shape.heightAt(x, z))
+		end
+	end
+end
+
+local function expectArea(name: string, place: Config.Place, area: string)
+	local found = Zones.areaAt(place.x, place.z)
+	assert(found == area, `{name} is in {found}, expected {area}`)
+end
+
+-- The middle of the first cave room.
+local function roomCenter(): Config.CavePoint
+	return Config.cave.points[4]
+end
+
+return {
+	["low ground is about half of the land"] = function()
+		local counts = { Low = 0, Hills = 0, Bundok = 0 }
+		local land = 0
+		forEachPoint(function(x, z, height)
+			if height > 0 then
+				land += 1
+				counts[Zones.areaAt(x, z)] += 1
+			end
+		end)
+		local low, bundok = counts.Low / land, counts.Bundok / land
+		assert(low > 0.45 and low < 0.58, `low ground is {low}`)
+		assert(bundok > 0.07 and bundok < 0.15, `bundok is {bundok}`)
+	end,
+
+	["the hills and bundok stay above the deepest flood"] = function()
+		forEachPoint(function(x, z, height)
+			if Zones.areaAt(x, z) ~= "Low" then
+				assert(height > Config.maxFloodY, `{x}, {z} is only {height} high`)
+			end
+		end)
+	end,
+
+	["ground that is dry but counts as Low is only a steep, narrow strip"] = function()
+		assert(Config.lowMaxY - Config.maxFloodY <= 1, "the strip got taller")
+		for x = -820, 820, 2 do
+			for z = -820, 820, 2 do
+				local height = Shape.heightAt(x, z)
+				if height > Config.maxFloodY and height <= Config.lowMaxY then
+					local slope = Shape.slopeAt(x, z)
+					assert(slope > 25, `{x}, {z} is dry, Low and only {slope} degrees steep`)
+				end
+			end
+		end
+	end,
+
+	["low ground is flat enough for an even flood"] = function()
+		forEachPoint(function(x, z, height)
+			local plain = Shape.distanceInland(x, z) > 60
+				and Shape.distanceToRiver(x, z) > 40
+				and Shape.distance(x, z, Config.mountain.x, Config.mountain.z) > 600
+			if plain then
+				assert(math.abs(height - 6) < 1, `{x}, {z} is {height} high`)
+			end
+		end)
+	end,
+
+	["every place is in the right area"] = function()
+		expectArea("shop", Config.shop, "Low")
+		expectArea("strawberry field", Config.strawberryField, "Low")
+		expectArea("pine forest", Config.pineForest, "Hills")
+		expectArea("rice terraces", Config.terraces, "Hills")
+		expectArea("ruins 1", Config.ruins[1], "Low")
+		expectArea("ruins 2", Config.ruins[2], "Low")
+		expectArea("ruins 3", Config.ruins[3], "Hills")
+		expectArea("iron cave", roomCenter(), "Bundok")
+	end,
+
+	["the river and sea are under water"] = function()
+		for _, point in Config.river.path do
+			assert(
+				Shape.heightAt(point.x, point.z) < -3,
+				`the river is dry at {point.x}, {point.z}`
+			)
+		end
+		assert(Shape.heightAt(900, 0) < -10, "the sea is too shallow")
+		assert(Zones.areaAt(900, 0) == "Low", "the sea should be Low")
+	end,
+
+	["the hill behind the waterfall is a high cliff"] = function()
+		local pool = Config.river.path[1]
+		local away = Shape.distance(pool.x, pool.z, Config.mountain.x, Config.mountain.z)
+		local x = pool.x + (Config.mountain.x - pool.x) / away * 50
+		local z = pool.z + (Config.mountain.z - pool.z) / away * 50
+		assert(Shape.heightAt(x, z) > 40, `the top is only {Shape.heightAt(x, z)} high`)
+	end,
+
+	["the cave is inside the mountain and can be entered"] = function()
+		local room = roomCenter()
+		assert(Cave.contains(room.x, room.floor + 3, room.z), "the room should be in the cave")
+		assert(not Cave.contains(room.x, room.floor - 5, room.z), "under the floor isn't")
+		local top = Shape.heightAt(room.x, room.z)
+		assert(not Cave.contains(room.x, top + 3, room.z), "on top of the mountain isn't")
+		assert(top > room.floor + 45, "the roof is too thin")
+
+		-- Walk in from outside: the ground meets the tunnel floor, with no step or drop.
+		local entrance = Config.cave.points[1]
+		local slope = nil
+		for x = entrance.x, entrance.x + 40 do
+			if Shape.heightAt(x, entrance.z) >= entrance.floor - 1 then
+				slope = x
+				break
+			end
+		end
+		assert(slope, "the entrance is buried")
+		assert(not Cave.contains(entrance.x, entrance.floor + 3, entrance.z), "outside isn't cave")
+	end,
+
+	["the cave tunnel is open all the way"] = function()
+		local points = Config.cave.points
+		for index = 2, #points - 1 do
+			local from, to = points[index], points[index + 1]
+			for share = 0, 1, 0.1 do
+				local x = from.x + (to.x - from.x) * share
+				local z = from.z + (to.z - from.z) * share
+				local floor = from.floor + (to.floor - from.floor) * share
+				assert(Cave.contains(x, floor + 1, z), `blocked at {x}, {z}`)
+				assert(Cave.contains(x, floor + 7, z), `too low at {x}, {z}`)
+			end
+		end
+	end,
+
+	["building is blocked only where it should be"] = function()
+		local shop, room = Config.shop, roomCenter()
+		assert(not Zones.canBuildAt(shop.x, 6, shop.z), "at the shop")
+		assert(not Zones.canBuildAt(room.x, room.floor, room.z), "in the cave")
+		assert(not Zones.canBuildAt(300, 0, 330), "in the river")
+		assert(not Zones.canBuildAt(900, 0, 0), "in the sea")
+		for _, spawnPlace in Spawns.all() do
+			assert(not Zones.canBuildAt(spawnPlace.x, 4, spawnPlace.z), "at a spawn")
+		end
+
+		assert(Zones.canBuildAt(shop.x - 60, 6, shop.z), "low ground near the shop")
+		local top = Shape.heightAt(room.x, room.z)
+		assert(Zones.canBuildAt(room.x, top, room.z), "on the mountain above the cave")
+		for _, area in Config.landslides.areas do
+			local ground = Shape.heightAt(area.x, area.z)
+			assert(Zones.canBuildAt(area.x, ground, area.z), "in a landslide area")
+		end
+	end,
+
+	["landslide areas are steep and outside the low ground"] = function()
+		for index, area in Config.landslides.areas do
+			local total, count = 0, 0
+			for x = -36, 36, 8 do
+				for z = -36, 36, 8 do
+					assert(Zones.areaAt(area.x + x, area.z + z) ~= "Low", `area {index} is too low`)
+					total += Shape.slopeAt(area.x + x, area.z + z)
+					count += 1
+				end
+			end
+			assert(total / count > 20, `area {index} is only {total / count} degrees`)
+			local soil = Surface.materialAt(area.x, area.z, 50, 25)
+			assert(soil == "Mud", `area {index} isn't marked with bare soil`)
+		end
+	end,
+
+	["spawns are 20 groups of 5 on the beach"] = function()
+		local spawns = Spawns.all()
+		assert(#spawns == 100, `got {#spawns}`)
+		for index, spawnPlace in spawns do
+			local ground = Shape.heightAt(spawnPlace.x, spawnPlace.z)
+			assert(ground > 1.5 and ground < 6, `spawn {index} is on ground {ground} high`)
+			assert(spawnPlace.y > ground, `spawn {index} is under the ground`)
+			local first = spawns[math.floor((index - 1) / 5) * 5 + 1]
+			local apart = Shape.distance(spawnPlace.x, spawnPlace.z, first.x, first.z)
+			assert(apart < 15, `spawn {index} is {apart} from its group`)
+		end
+
+		local centers = Spawns.groupCenters()
+		for a = 1, #centers do
+			for b = a + 1, #centers do
+				local apart = Shape.distance(centers[a].x, centers[a].z, centers[b].x, centers[b].z)
+				assert(apart > 150, `groups {a} and {b} are only {apart} apart`)
+			end
+		end
+	end,
+
+	["every match gets all its resource spots, in the right areas"] = function()
+		local areas =
+			{ Bato = "Hills", Iron = "Bundok", Kogon = "Low", Strawberry = "Low", Kamote = "Low" }
+		for seed = 1, 25 do
+			for _, kind in ResourceSpots.kinds do
+				local spots = ResourceSpots.pick(kind, seed * 39916)
+				local rule: Config.SpotRule = Config.spots.rules[kind]
+				assert(#spots == rule.amount, `seed {seed}: {#spots} of {rule.amount} {kind}`)
+				for index, spot in spots do
+					local expected = areas[kind]
+					local area = Zones.areaAt(spot.x, spot.z)
+					assert(expected == nil or area == expected, `{kind} in {area}`)
+					if kind == "Iron" then
+						assert(Cave.contains(spot.x, spot.y + 1, spot.z), "Iron outside the cave")
+					elseif kind == "Fish" then
+						assert(Shape.heightAt(spot.x, spot.z) < spot.y, "Fish on land")
+					end
+					for other = index + 1, #spots do
+						local apart = Shape.distance(spot.x, spot.z, spots[other].x, spots[other].z)
+						assert(apart >= rule.spacing, `two {kind} only {apart} apart`)
+					end
+				end
+			end
+		end
+	end,
+
+	["most Kahoy is in the pine forest, even in a small match"] = function()
+		local spots = ResourceSpots.pick("Kahoy", 5)
+		local forest = Config.pineForest
+		local inForest = 0
+		for index = 1, 150 do
+			local spot = spots[index]
+			if Shape.distance(spot.x, spot.z, forest.x, forest.z) <= forest.radius then
+				inForest += 1
+			end
+		end
+		assert(inForest > 75 and inForest < 125, `{inForest} of the first 150`)
+	end,
+
+	["the same seed repeats and another seed differs"] = function()
+		local first = ResourceSpots.pick("Bato", 11)
+		local again = ResourceSpots.pick("Bato", 11)
+		local other = ResourceSpots.pick("Bato", 12)
+		local same = 0
+		for index, spot in first do
+			assert(spot.x == again[index].x and spot.z == again[index].z, "the same seed changed")
+			if spot.x == other[index].x then
+				same += 1
+			end
+		end
+		assert(same == 0, `{same} spots didn't change`)
+	end,
+
+	["terrain blocks match the shape, the sea and the cave"] = function()
+		local materials = { Air = "Air" }
+		for _, name in Surface.materials do
+			materials[name] = name
+		end
+
+		-- Reads the solid and water share of the block that holds a point.
+		local function readBlock(x: number, y: number, z: number): (number, number)
+			local size = 32 * Voxels.BLOCK
+			local cornerX, cornerZ = math.floor(x / size) * size, math.floor(z / size) * size
+			local chunk = Voxels.chunk(cornerX, cornerZ, 32, materials)
+			local i = (x - cornerX) // Voxels.BLOCK + 1
+			local j = (y - chunk.bottomY) // Voxels.BLOCK + 1
+			local k = (z - cornerZ) // Voxels.BLOCK + 1
+			return chunk.solid[i][j][k], chunk.liquid[i][j][k]
+		end
+
+		local solid, liquid = readBlock(900, -2, 0)
+		assert(solid == 0 and liquid == 1, "the sea should be water")
+		solid, liquid = readBlock(Config.shop.x, 2, Config.shop.z)
+		assert(solid == 1 and liquid == 0, "low ground should be solid")
+		local room = roomCenter()
+		solid, liquid = readBlock(room.x, room.floor + 2, room.z)
+		assert(solid == 0 and liquid == 0, "the cave room should be empty and dry")
+		solid = readBlock(room.x, room.floor - 2, room.z)
+		assert(solid == 1, "the cave floor should be solid")
+		solid = readBlock(room.x, room.floor + 44, room.z)
+		assert(solid == 1, "the cave roof should be solid")
+	end,
+}

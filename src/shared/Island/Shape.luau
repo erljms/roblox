@@ -1,0 +1,107 @@
+--!strict
+-- The shape of the island: how high the ground is anywhere, before caves. Plain math, so the server,
+-- the client and the tests all get the same answer.
+
+local Config = require("../Config/Island")
+
+type Profile = { { number } }
+
+local Shape = {}
+
+-- Reads a height between the listed points of a profile. Past either end it stays flat.
+local function readProfile(profile: Profile, distance: number): number
+	local previous = profile[1]
+	if distance <= previous[1] then
+		return previous[2]
+	end
+	for index = 2, #profile do
+		local point = profile[index]
+		if distance < point[1] then
+			local share = (distance - previous[1]) / (point[1] - previous[1])
+			return previous[2] + (point[2] - previous[2]) * share
+		end
+		previous = point
+	end
+	return previous[2]
+end
+
+local function smoothStep(value: number): number
+	local t = math.clamp(value, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- The offsets keep noise off whole numbers, where it is always 0, and make each use look different.
+local function noise(x: number, z: number, size: number, offset: number): number
+	return math.noise(x / size + offset, z / size + offset, offset)
+end
+
+function Shape.distance(x1: number, z1: number, x2: number, z2: number): number
+	return math.sqrt((x1 - x2) ^ 2 + (z1 - z2) ^ 2)
+end
+
+-- How far inland a point is. Negative in the sea.
+function Shape.distanceInland(x: number, z: number): number
+	local coast = Config.coast
+	local shore = coast.radius + coast.wobble * noise(x, z, coast.wobbleSize, 0.7)
+	return shore - math.sqrt(x * x + z * z)
+end
+
+-- Distance to the middle of the river.
+function Shape.distanceToRiver(x: number, z: number): number
+	local path = Config.river.path
+	local nearest = math.huge
+	for index = 1, #path - 1 do
+		local from, to = path[index], path[index + 1]
+		local alongX, alongZ = to.x - from.x, to.z - from.z
+		local share = ((x - from.x) * alongX + (z - from.z) * alongZ)
+			/ (alongX * alongX + alongZ * alongZ)
+		share = math.clamp(share, 0, 1)
+		local distance = Shape.distance(x, z, from.x + alongX * share, from.z + alongZ * share)
+		nearest = math.min(nearest, distance)
+	end
+	return nearest
+end
+
+local function mountainHeight(x: number, z: number): number
+	local mountain = Config.mountain
+	local distance = Shape.distance(x, z, mountain.x, mountain.z)
+		+ mountain.wobble * noise(x, z, mountain.wobbleSize, 0.5)
+	local bumpShare = math.clamp((mountain.bumpsEnd - distance) / mountain.bumpsFade, 0, 1)
+	return readProfile(mountain.profile, distance)
+		+ mountain.bumps * bumpShare * noise(x, z, mountain.bumpSize, 0.3)
+		+ Config.lowGroundBumps * noise(x, z, Config.lowGroundBumpSize, 0.1)
+end
+
+-- Cuts the hillside into flat steps, fading into the normal slope at the edges.
+local function withTerraces(x: number, z: number, height: number): number
+	local terraces = Config.terraces
+	if height <= terraces.minY then
+		return height
+	end
+	local distance = Shape.distance(x, z, terraces.x, terraces.z)
+	local share = 1 - smoothStep((distance - terraces.radius) / terraces.fade)
+	local stepHeight = (math.floor(height / terraces.step) + 0.5) * terraces.step
+	return height + (stepHeight - height) * share
+end
+
+-- Ground height at a point. Below 0 is under the sea or river.
+function Shape.heightAt(x: number, z: number): number
+	local height = withTerraces(x, z, mountainHeight(x, z))
+
+	local inland = Shape.distanceInland(x, z)
+	local coastProfile = Config.coast.profile
+	if inland < coastProfile[#coastProfile][1] then
+		height = math.min(height, readProfile(coastProfile, inland))
+	end
+
+	return math.min(height, readProfile(Config.river.profile, Shape.distanceToRiver(x, z)))
+end
+
+-- How steep the ground is, in degrees.
+function Shape.slopeAt(x: number, z: number): number
+	local riseX = (Shape.heightAt(x + 2, z) - Shape.heightAt(x - 2, z)) / 4
+	local riseZ = (Shape.heightAt(x, z + 2) - Shape.heightAt(x, z - 2)) / 4
+	return math.deg(math.atan(math.sqrt(riseX * riseX + riseZ * riseZ)))
+end
+
+return Shape
