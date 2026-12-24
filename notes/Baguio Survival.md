@@ -19,8 +19,8 @@ Status: pinag-uusapan pa ang design. Wala pang ginagawang code.
 Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalukuyan.
 
 - [x] **Phase 1: Pagsali** - lobby, queue na 10 / 20 / 30 / 40 players, team, countdown *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(dito na tayo)*
-- [ ] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory
+- [x] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(dito na tayo)*
 - [ ] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay
 - [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay
 - [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
@@ -84,9 +84,30 @@ Proposal ni Claude (hindi pa approved):
 - Spawn: iba-ibang lugar sa dalampasigan, magkakasama ang team
 - Iisang island sa lahat ng queue. Mas maraming resources kapag mas maraming players, at iba-iba ang pwesto nila bawat match
 
+- Mga lugar: pine forest, rice terraces, strawberry field, ilog at talon, kweba na may iron, lumang view deck, ilang maliit na guho
+
+Desisyon:
+
+- [x] Itsura: natural na island na may Baguio feel
+
+## Phase 3: Resources
+
+Galing sa may-ari: may puno, at iron na pwedeng gawing pako, para makagawa ng bahay.
+
+Proposal ni Claude (hindi pa approved):
+
+- Kahoy: galing sa puno, kahit saan pero pinakamarami sa pine forest
+- Bato: galing sa hills
+- Iron: galing sa bundok. Tinutunaw para maging pako o yero
+- Kogon: damo sa baba, pang-bubong sa simula
+- Pagkain: strawberry, kamote, isda
+- Gamit: simpleng palakol sa simula, tapos stone at iron na palakol at piko
+- Limitado ang dala. May storage box sa bahay para sa sobra
+- Tumutubo ulit ang puno at halaman, mas matagal ang iron
+
 Kailangan pang pagdesisyunan:
 
-- [ ] Itsura: natural na island na may Baguio feel, o abandonadong bayan na may Baguio landmarks?
+- [ ] May gutom ba ang players? (idinagdag ni Claude ang pagkain, hindi galing sa may-ari)
 
 ## Phase 7: Player classes
 
