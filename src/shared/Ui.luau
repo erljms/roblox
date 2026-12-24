@@ -35,6 +35,31 @@ function Ui.screen(name: string, parent: Instance): ScreenGui
 	return screen
 end
 
+-- A row for buttons beside Roblox's own ones at the very top. The chat covers the top left of the normal
+-- screen, and nothing of ours can go above it.
+function Ui.topBar(name: string, parent: Instance): Frame
+	local screen = Ui.screen(name, parent)
+	screen.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+
+	local bar = Instance.new("Frame")
+	bar.Name = "Buttons"
+	bar.BackgroundTransparency = 1
+	bar.Size = UDim2.fromScale(1, 1)
+	bar.Parent = screen
+
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.Padding = UDim.new(0, 8)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = bar
+
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 8)
+	padding.Parent = bar
+	return bar
+end
+
 -- Keeps a panel readable on every screen size. Put it on each top-level panel.
 function Ui.scale(panel: GuiObject)
 	local scale = Instance.new("UIScale")
@@ -114,6 +139,26 @@ function Ui.button(
 	button.Activated:Connect(function()
 		onPress()
 	end)
+	return button
+end
+
+-- A button for the top bar, as wide as its text.
+function Ui.topBarButton(
+	text: string,
+	color: Color3,
+	order: number,
+	bar: Frame,
+	onPress: () -> ()
+): TextButton
+	local button = Ui.button(text, color, order, bar, onPress)
+	button.Size = UDim2.fromOffset(0, 44)
+	button.AutomaticSize = Enum.AutomaticSize.X
+	button.TextSize = 17
+
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 14)
+	padding.PaddingRight = UDim.new(0, 14)
+	padding.Parent = button
 	return button
 end
 

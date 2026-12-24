@@ -1,5 +1,5 @@
 --!strict
--- The team button in the top left, and the panel it opens: who is in the team and who can be invited.
+-- The team button in the top bar, and the panel it opens: who is in the team and who can be invited.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,32 +21,18 @@ local function nameOf(userId: number): string
 	return if player then player.DisplayName else "Player"
 end
 
-function TeamPanel.new(screen: ScreenGui, send: Send): TeamPanel
+function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send): TeamPanel
 	local latest: LobbyState.LobbyState? = nil
 
-	local column = Instance.new("Frame")
-	column.Name = "Team"
-	column.BackgroundTransparency = 1
-	column.Position = UDim2.fromOffset(12, 12)
-	column.Size = UDim2.fromOffset(300, 0)
-	column.AutomaticSize = Enum.AutomaticSize.Y
-	column.Parent = screen
-	Ui.scale(column)
+	local panel = Ui.panel("TeamPanel", 300, screen)
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Visible = false
+	Ui.scale(panel)
 
-	local columnList = Instance.new("UIListLayout")
-	columnList.Padding = UDim.new(0, 8)
-	columnList.SortOrder = Enum.SortOrder.LayoutOrder
-	columnList.Parent = column
-
-	local panel: Frame
-	local toggle = Ui.button("Team", Ui.colors.quiet, 1, column, function()
+	local toggle = Ui.topBarButton("Team", Ui.colors.quiet, 1, topBar, function()
 		panel.Visible = not panel.Visible
 	end)
-	toggle.Size = UDim2.fromOffset(150, 52)
-
-	panel = Ui.panel("TeamPanel", 300, column)
-	panel.LayoutOrder = 2
-	panel.Visible = false
 
 	local list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
@@ -64,6 +50,9 @@ function TeamPanel.new(screen: ScreenGui, send: Send): TeamPanel
 
 	local leave = Ui.button("Leave team", Ui.colors.warning, 2, panel, function()
 		send("LeaveTeam")
+	end)
+	Ui.button("Close", Ui.colors.quiet, 3, panel, function()
+		panel.Visible = false
 	end)
 
 	local function draw()

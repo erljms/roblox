@@ -19,8 +19,9 @@ local function send(action: LobbyState.LobbyAction, target: number?)
 	requestRemote:FireServer(action, target)
 end
 
-local screen = Ui.screen("Lobby", Players.LocalPlayer:WaitForChild("PlayerGui"))
-local teamPanel = TeamPanel.new(screen, send)
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local screen = Ui.screen("Lobby", playerGui)
+local teamPanel = TeamPanel.new(screen, Ui.topBar("LobbyTopBar", playerGui), send)
 local cards = Cards.new(screen, send)
 
 Remotes.get("LobbyState").OnClientEvent:Connect(function(state: LobbyState.LobbyState)

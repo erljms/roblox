@@ -10,7 +10,6 @@ local MatchScreenState = require(Shared:WaitForChild("MatchScreenState"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
-local MENU_WIDTH = 210
 local CARD_WIDTH = 360
 
 local MatchScreen = {}
@@ -30,7 +29,8 @@ function MatchScreen.start()
 		actionRemote:FireServer(action)
 	end
 
-	local screen = Ui.screen("Match", Players.LocalPlayer:WaitForChild("PlayerGui"))
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local screen = Ui.screen("Match", playerGui)
 
 	local confirm = centeredCard("Confirm", screen)
 	Ui.text("Go back to the lobby?", 24, 1, confirm)
@@ -48,30 +48,18 @@ function MatchScreen.start()
 		confirm.Visible = false
 	end)
 
-	local menu = Instance.new("Frame")
-	menu.Name = "Menu"
-	menu.BackgroundTransparency = 1
-	menu.Position = UDim2.fromOffset(12, 12)
-	menu.Size = UDim2.fromOffset(MENU_WIDTH, 0)
-	menu.AutomaticSize = Enum.AutomaticSize.Y
-	menu.Parent = screen
-	Ui.scale(menu)
-	local menuList = Instance.new("UIListLayout")
-	menuList.Padding = UDim.new(0, 8)
-	menuList.SortOrder = Enum.SortOrder.LayoutOrder
-	menuList.Parent = menu
-
-	Ui.button("Back to lobby", Ui.colors.quiet, 1, menu, function()
+	local topBar = Ui.topBar("MatchTopBar", playerGui)
+	Ui.topBarButton("Back to lobby", Ui.colors.quiet, 1, topBar, function()
 		confirm.Visible = true
 	end)
 	if Debug.enabled then
-		Ui.button("End match (test)", Ui.colors.warning, 2, menu, function()
+		Ui.topBarButton("End match (test)", Ui.colors.warning, 2, topBar, function()
 			send("EndMatch")
 		end)
 	end
 
 	Remotes.get("MatchResult").OnClientEvent:Connect(function(result: MatchScreenState.MatchResult)
-		menu.Visible = false
+		topBar.Visible = false
 		confirm.Visible = false
 
 		local card = centeredCard("Result", screen)
