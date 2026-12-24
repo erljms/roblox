@@ -11,9 +11,8 @@ the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't 
 The map is drawn from the game's own height code. Land is 51% low ground, 39% hills and 10% bundok. Real
 Roblox terrain is a little smoother.
 
-**Bigger than the design:** the brother asked for a wider peak, hills and low ground after seeing it in
-Studio. It is now about 2,340 studs across, 1.5 times the design's 1,600, so walking across takes about 145
-seconds instead of 100. The owner still has to agree. If so, the design and "Done when" need the new numbers.
+**Size:** about 2,340 studs across, 1.5 times the first design's 1,600, so walking across takes about 145
+seconds. The brother asked for it after seeing the island in Studio, and told us the owner agreed.
 
 ## What gets built
 
@@ -151,7 +150,7 @@ Each step is one or more commits that work on their own.
 
 | Done when | How we check it |
 | --- | --- |
-| Walked in about 100 seconds (now about 145, see the top) | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
+| Walked across in about 145 seconds | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
 | Every area lookup is right | Automated tests, plus a Studio-only readout of area, height, cave and can-build while walking |
 | Hills stay above the deepest flood | Automated test on the height rules, then a test sheet of water at Y = 20 in Studio, because the real ground is slightly smoothed |
 | Runs smoothly on a phone | The Studio phone view first, then a real phone in a published test place. Goal is 30 frames per second or better **(call)** |

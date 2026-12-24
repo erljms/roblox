@@ -103,8 +103,8 @@ Day numbers are a calendar. The sky has its own cycle (Phase 6).
 
 ## Phase 2: Island
 
-Wild nature with a Baguio feel: pine forest, fog, rice terraces. About 1,600 x 1,600 studs, or 100
-seconds to walk straight across.
+Wild nature with a Baguio feel: pine forest, fog, rice terraces. About 2,340 x 2,340 studs, or 145
+seconds to walk straight across. (Was 1,600; made wider after the first Studio test, agreed by both brothers.)
 
 | Area | Conditions | Found there | Building |
 | --- | --- | --- | --- |

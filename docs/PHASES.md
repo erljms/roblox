@@ -63,7 +63,7 @@ island, leave, rejoin, and return to the lobby.
   view deck and ruins.
 - Area lookup, beach spawn points, resource spots that change each match, marked landslide areas.
 
-**Done when:** the whole island can be walked in about 100 seconds, every area lookup is right, the hills
+**Done when:** the whole island can be walked across in about 145 seconds, every area lookup is right, the hills
 stay above the deepest flood, and it runs smoothly on a phone.
 
 ### Phase 3: Resources (Brother)
