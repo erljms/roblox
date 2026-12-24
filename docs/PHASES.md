@@ -71,6 +71,7 @@ stay above the deepest flood, and it runs smoothly on a phone.
 - Trees, stone, iron, kogon and food that can be gathered and grow back.
 - Tools, crafting, melting iron into pako and yero, carry limit.
 - Items for food and fires. Phase 6 makes them change hunger and warmth.
+- The bucket: crafted, and filled at the river. Phase 5 makes it wet pieces and put out fire.
 
 **Done when:** two players can gather, craft every tool, and make pako and yero, and nobody can get items
 by sending fake requests.
@@ -79,6 +80,7 @@ by sending fake requests.
 
 - Snapping pieces, support, wall and roof levels, hammer repair and upgrade.
 - Storage box, doors, team ownership, piece limit, and areas where building is blocked.
+- Wet and dry pieces: which materials change, and the lower maximum HP while wet.
 
 **Done when:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and
 another player can't change or take anything.
@@ -87,14 +89,17 @@ another player can't change or take anything.
 
 - The 300-day clock and typhoon schedule.
 - Siren, wind, rain, rising and falling flood, eye, landslides, flooded caves, and damage to houses.
+- Rain and floods wetting houses, the two droughts and their warning, and fire.
 
 **Done when:** a sped-up match runs all 10 typhoons in the right order, and every signal and rain length
-gives the flood depth and wind effect in the design.
+gives the flood depth and wind effect in the design. Both droughts come on their days, and a bucket can
+stop a fire.
 
 ### Phase 6: Survival and match end (Owner)
 
 - Health, hunger, warmth, day and night, being knocked down, lives, coming back, the last-week rule.
 - Winning, losing, and watching after being out.
+- End run: leaving for good, with the money kept. Phase 7 saves the money.
 
 **Done when:** every cause of damage works, a player can be helped up, use all 3 lives and be out, and a
 sped-up match ends in a win and in a loss.
@@ -190,6 +195,9 @@ Money.getBalance(userId: number): number
 Money.spend(userId: number, amount: number): boolean
 Classes.getBonus(userId: number, bonus: BonusId): number   -- multiplier, 1 when there is no bonus
 ```
+
+**Still to agree before Phase 4 or 5 is coded:** the functions for wet, dry and drought. They need at
+least a `Fire` damage cause, a way for Typhoon to make pieces wet or dry, and drought events.
 
 Who does what where two phases meet:
 

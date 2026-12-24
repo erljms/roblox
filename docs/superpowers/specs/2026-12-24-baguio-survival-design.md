@@ -6,7 +6,7 @@ Items marked **(call)** were filled in by Claude and never discussed. Everything
 the owner, or proposed in the conversation and not objected to. All numbers are starting values to tune
 in playtests; keep them in shared config, not scattered through the code.
 
-Tian's weather notes were added after that approval. Tian's rules are marked **(tian)**: wet materials,
+Tian's weather notes were added after that approval, and both brothers agreed to them. Tian's rules are marked **(tian)**: wet materials,
 dry materials, droughts, unique houses, no claimed plots, and ending a run early.
 
 ## Intent
@@ -81,11 +81,12 @@ Flow: join, lobby, step on a pad, countdown, island match, back to lobby.
 - While away **(call):** hunger and cold are paused, but the house can still be damaged. A player who is
   absent when a typhoon ends earns nothing for it. In the last week, being away for more than 60 seconds
   in total during a typhoon counts as dying, so nobody can win by leaving.
-- **End run (tian):** a player can end their run whenever they want and keep the money they have. It asks
-  for confirmation, then there is no Rejoin. Ending during a typhoon pays nothing for that typhoon, and
-  the house stays standing for teammates **(call)**.
 - When every player has left or is out, the match ends. A stale Rejoin must not open an empty island.
 - Players pick a class in the lobby before queueing, locked for the match. This arrives in Phase 7.
+- **End run (tian):** a player can end their run whenever they want and keep the money they have. It asks
+  for confirmation, then there is no Rejoin. Ending during a typhoon pays nothing for that typhoon, and
+  the house stays standing for teammates **(call)**. This arrives in
+  Phase 6.
 
 Until Phase 2, matches use a flat placeholder island.
 
