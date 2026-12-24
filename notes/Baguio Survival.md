@@ -24,8 +24,8 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [x] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, landslide, sira sa bahay *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 6: Survival at dulo ng match** - health, pagkamatay, araw at gabi, hypothermia, kailan tapos, sino ang panalo *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save *(dito na tayo)*
-- [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
+- [x] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish *(dito na tayo)*
 
 ## Phase 1: Pagsali
 
@@ -207,9 +207,9 @@ Proposal ni Claude (hindi pa approved, panimulang numero lang):
 - Ang matitirang pera pagkatapos ng match ay naka-save sa lobby, pambili ng class
 - Class: 3,000 hanggang 6,000, o Robux. Permanente
 
-Kailangan pang pagdesisyunan:
+Desisyon:
 
-- [ ] Ang phone at ibang gamit: bibilhin ulit bawat match, o permanente?
+- [x] Ang phone at ibang gamit ay bibilhin ulit bawat match, gamit ang perang kinita sa match na iyon. Class lang ang permanente
 
 ### Player classes
 
@@ -229,6 +229,21 @@ Proposal ni Claude (hindi pa approved):
 Desisyon:
 
 - [x] Pera sa game o Robux ang pambili ng class. Lahat ng class ay makukuha rin nang libre sa paglalaro
+
+## Phase 8: Polish at launch
+
+Proposal ni Claude (hindi pa approved):
+
+- Private match: pwedeng magsimula agad ang solo o isang team kahit walang ibang pumipila (dagdag sa Phase 1)
+- Sa launch, 10 at 20 na queue muna ang bukas. Bubuksan ang 30 at 40 kapag marami nang players
+- Tutorial: maiikling tip sa Day 1-30, habang wala pang bagyo
+- Mobile: malalaking button, at mas magaan na ulan at fog sa mahihinang phone
+- Tunog: siren, ulan, hangin, kulog, pagkasira ng bahay
+- Test: ilang kaibigan muna, tapos 10 players, tapos 40 bago i-launch
+
+Kailangan pang pagdesisyunan:
+
+- [ ] Ano ang unang gagawin: maliit na version na pwede nang laruin, o sunod-sunod ang phases mula lobby?
 
 ## Proposal ni Claude para sa unang version (hindi pa approved)
 
