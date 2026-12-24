@@ -171,12 +171,17 @@ Desisyon:
 
 ## Phase 6: Survival at dulo ng match
 
-Galing sa may-ari: ang goal ay ma-survive ang 2 pinakamalakas na bagyo sa huling linggo ng 300 days.
+Galing sa may-ari: ang goal ay ma-survive ang 2 pinakamalakas na bagyo sa huling linggo ng 300 days. May araw at gabi. Kapag matagal nakababad sa baha, unti-unting nababawasan ang health dahil sa hypothermia (lamig).
 
 Proposal ni Claude (hindi pa approved):
 
-- Dalawang bar: health at gutom
-- Nakakabawas ng health: pagkalunod, malakas na hangin sa labas, bumabagsak na bahay, landslide, pagkahulog, at gutom kapag ubos na ang bar
+- Dalawang bar: health at gutom. Lalabas lang ang ikatlong bar (init ng katawan) kapag nilalamig ka
+- Hypothermia: kapag hanggang tuhod pataas ang tubig, bumababa ang init ng katawan. Mga 30 segundo bago maubos, tapos unti-unting bawas sa health (mga 3 minuto bago maubos ang puno)
+- Pampainit: umalis sa tubig, pumasok sa bahay, siga o kalan na gamit ang kahoy, mainit na pagkain
+- Mas mabilis lamigin sa gabi at sa bundok. Mas matagal bago lamigin ang Mangingisda
+- Araw at gabi: mga 6 minutong araw at 4 minutong gabi sa langit. Hiwalay ito sa bilang ng 300 days
+- Sa gabi: madilim, kailangan ng sulo o siga. Pwedeng tumama ang bagyo sa gabi
+- Nakakabawas ng health: pagkalunod, malakas na hangin sa labas, bumabagsak na bahay, landslide, pagkahulog, hypothermia, at gutom kapag ubos na ang bar
 - Bumabalik ang health kapag busog at nasa loob ng bahay, o ginamot ng Medic
 - Kapag naubos ang health, tumba muna nang 30 segundo. Pwedeng itayo ng kahit sinong player
 - Kapag namatay: babalik pagkatapos ng bagyo, mawawala ang dala at ang kita sa bagyong iyon. Nandoon pa ang bahay at storage
