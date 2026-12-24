@@ -6,6 +6,10 @@ Items marked **(call)** were filled in by Claude and never discussed. Everything
 the owner, or proposed in the conversation and not objected to. All numbers are starting values to tune
 in playtests; keep them in shared config, not scattered through the code.
 
+Tian's weather notes were added after that approval, and both brothers agreed to them. Tian's
+rules are marked **(tian)**: wet materials, dry materials, droughts, unique houses, no claimed plots, and
+ending a run early.
+
 ## Intent
 
 A Roblox typhoon survival game on one island with a Baguio feel. Players gather resources, build a
@@ -32,6 +36,7 @@ rescue rewards, a 50-player queue.
 - A class or item makes Signal No. 5 safe.
 - Something can only be got with Robux.
 - A hiding place makes a house unnecessary.
+- A drought fire that players had no warning of or no way to stop.
 
 ## Constraints
 
@@ -79,6 +84,9 @@ Flow: join, lobby, step on a pad, countdown, island match, back to lobby.
   in total during a typhoon counts as dying, so nobody can win by leaving.
 - When every player has left or is out, the match ends. A stale Rejoin must not open an empty island.
 - Players pick a class in the lobby before queueing, locked for the match. This arrives in Phase 7.
+- **End run (tian):** a player can end their run whenever they want and keep the money they have. It asks
+  for confirmation, then there is no Rejoin. Ending during a typhoon pays nothing for that typhoon, and
+  the house stays standing for teammates **(call)**. This arrives in Phase 6.
 
 Until Phase 2, matches use a flat placeholder island.
 
@@ -90,6 +98,7 @@ Day numbers are a calendar. The sky has its own cycle (Phase 6).
 | --- | --- |
 | Calm day | 17 seconds |
 | Typhoon | 2, 4 or 6 minutes, covering 2 calendar days |
+| Drought | About 3 minutes, covering 10 calm days |
 | Repair break, Days 296-298 | 3 minutes in total |
 | Whole match | About 2 hours |
 
@@ -97,6 +106,9 @@ Day numbers are a calendar. The sky has its own cycle (Phase 6).
 - Typhoons 1-8 start on Days 30, 63, 96, 129, 162, 195, 228 and 261 **(call)**, about 8-9 minutes apart.
   Signals go up in pairs: 1, 1, 2, 2, 3, 3, 4, 4.
 - Day 294: first Signal No. 5. Days 296-298: repair break. Day 299: second Signal No. 5.
+- Two droughts, on Days 113-122 and 212-221 **(call)**. They use calm days that are already in the
+  calendar, so the match doesn't get longer. Each starts after the last flood is gone and houses have
+  dried, and ends before the next siren.
 - Rain lengths are shuffled each match from a fixed set of 3 short, 4 normal and 3 long, so the total is
   always 40 minutes. At least one Signal No. 5 has long rain **(call)**.
 - The match is won when the last typhoon ends on Day 300.
@@ -140,6 +152,10 @@ seconds to walk straight across.
 - Wall strength: kahoy, then kahoy with pako, then bato. Roofs: kogon, then yero.
 - A piece that loses its support falls. The wind hits taller houses harder.
 - A hammer repairs and upgrades, using resources.
+- **Unique houses (tian):** every player's house should be able to look different. There are no preset
+  houses; players choose their own spot, shape and materials. Extras such as paint are not decided yet.
+- **No claimed plots (tian):** players can settle anywhere on the island, except the few protected
+  spots below.
 - The whole team can build and repair the same house. Limit of 150 pieces per player; teams share theirs.
 - Other players can't damage a house, take from it or build on it. Doors can be locked, and nobody can
   build right against another team's house, a spawn point, the shop or the iron cave **(call)**.
@@ -181,6 +197,42 @@ outside get pushed by the wind up high and carried by the flood down low.
   marked area has a 50% chance, after a 10-second rumble **(call)**.
 - Caves fill with water during typhoons.
 
+### Wet, dry and drought
+
+Rain and drought change how strong a house is. The rules for wet, dry and drought are **(tian)**. The
+numbers and details below are **(call)**.
+
+| Material | Wet | Dry |
+| --- | --- | --- |
+| Kogon | 25% less maximum HP | Can catch fire |
+| Kahoy, with or without pako | 25% less maximum HP | Can catch fire |
+| Bato | No change | Never burns |
+| Yero | No change | Never burns |
+
+**Wet**
+
+- Rain wets the pieces it can reach, and floods wet the pieces under water. They dry about 2 minutes
+  after the rain or water is gone.
+- Repairs can't go above the lowered maximum until the piece dries.
+- It rains in every typhoon, so the wind table above already describes wet kogon and kahoy. Wet is not
+  an extra penalty on top of it.
+- A wet piece can't catch fire.
+
+**Drought**
+
+- Everyone gets a free on-screen warning 1 minute before. The phone shows a drought about 3 minutes
+  before.
+- During a drought, kogon and kahoy become dry. They stop being dry when it ends.
+- Every 30 seconds, each house with dry pieces has a chance that one of them catches fire: 5% at first,
+  then 1% more each time. That is about a 30% chance per house in a whole drought. The roll is per
+  house, not per piece, so a big house isn't sure to burn.
+- A burning piece loses 3% of its maximum HP per second. Every 10 seconds it has a 25% chance to spread
+  to each dry piece touching it.
+- **Bucket:** made from kahoy and filled at the river. One splash puts out fire and wets every piece
+  within about 10 studs, so players can also protect a house before it burns.
+- Fire never spreads to another team's house, and players can't set houses on fire. Trees don't burn.
+- Surviving a drought pays no money.
+
 ## Phase 6: Survival and match end
 
 - Two bars, health and hunger. A warmth bar appears only when the player is getting cold.
@@ -210,7 +262,7 @@ outside get pushed by the wind up high and carried by the flood down low.
 | Winning | 2,000 bonus |
 
 - Each player starts a match with zero money and spends only what that match pays. What is left at the
-  end is added to their saved lobby money, once and only once, even if they left or got disconnected.
+  end, or when they end their run, is added to their saved lobby money, once and only once, even if they left or got disconnected.
 - **Sari-sari store** on low ground, closed from the siren until the flood is gone **(call for
   the exact times)**: phone 150, flashlight 50, medkit 100, kapote 150 (colder more slowly), salbabida 200
   (flood carries you less). Gear lasts for that match only.
@@ -233,9 +285,9 @@ The owner sets Robux prices when this phase starts.
 
 ## Phase 8: Polish and launch
 
-- Short tips during Days 1-30. Game text is English with Filipino item names **(call)**.
+- Short tips during Days 1-30, and one about buckets before the first drought. Game text is English with Filipino item names **(call)**.
 - Large touch buttons; lighter rain and fog on weak phones.
-- Sounds for siren, rain, wind, thunder and breaking houses.
+- Sounds for siren, rain, wind, thunder, fire and breaking houses.
 - Test with a few friends, then 10 players, then 40, then launch.
 
 ## Order of work
