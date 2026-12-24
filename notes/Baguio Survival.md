@@ -22,8 +22,8 @@ Isa-isang paplanuhin. Hindi lilipat sa susunod hangga't hindi pa okay ang kasalu
 - [x] **Phase 2: Island** - laki, high at low ground, itsura, saan mag-spawn, mga kondisyon *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 3: Resources** - puno, bato, iron, pako, gamit sa pagkuha, inventory *(tapos na ang usapan, pwede pang baguhin)*
 - [x] **Phase 4: Pagtatayo** - mga parte ng bahay, materyales, tibay, pag-repair, kanino ang bahay *(tapos na ang usapan, pwede pang baguhin)*
-- [ ] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, sira sa bahay *(dito na tayo)*
-- [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo
+- [x] **Phase 5: Bagyo** - siren, Signal No. 1-5, hangin, ulan, baha, landslide, sira sa bahay *(tapos na ang usapan, pwede pang baguhin)*
+- [ ] **Phase 6: Survival at dulo ng match** - health, pagkamatay, kailan tapos, sino ang panalo *(dito na tayo)*
 - [ ] **Phase 7: Pera, shop, at classes** - kita, presyo, phone at forecast, player classes, ano ang naka-save
 - [ ] **Phase 8: Polish at launch** - tunog, tutorial, mobile controls, lag test, publish
 
@@ -165,9 +165,28 @@ Iba pa:
 - Ang nasa labas ay natutulak ng hangin sa taas at inaanod ng baha sa baba
 - Napupuno ng tubig ang kweba kapag may bagyo, para hindi ito maging libreng taguan
 
+Desisyon:
+
+- [x] May landslide sa bundok kapag matagal ang ulan, kahit anong Signal. Sa mga may markang matarik na lugar lang
+
+## Phase 6: Survival at dulo ng match
+
+Galing sa may-ari: ang goal ay ma-survive ang 2 pinakamalakas na bagyo sa huling linggo ng 300 days.
+
+Proposal ni Claude (hindi pa approved):
+
+- Dalawang bar: health at gutom
+- Nakakabawas ng health: pagkalunod, malakas na hangin sa labas, bumabagsak na bahay, landslide, pagkahulog, at gutom kapag ubos na ang bar
+- Bumabalik ang health kapag busog at nasa loob ng bahay, o ginamot ng Medic
+- Kapag naubos ang health, tumba muna nang 30 segundo. Pwedeng itayo ng kahit sinong player
+- Kapag namatay: babalik pagkatapos ng bagyo, mawawala ang dala at ang kita sa bagyong iyon. Nandoon pa ang bahay at storage
+- Sa huling linggo, wala nang balikan
+- Panalo ang lahat ng buhay sa dulo ng Day 300. Kapag wala nang natirang player, tapos agad ang match
+- Ang natanggal ay pwedeng manood o bumalik sa lobby, at makukuha pa rin ang kinita
+
 Kailangan pang pagdesisyunan:
 
-- [ ] Landslide: mangyayari ba kapag matagal ang ulan, kahit anong Signal? (suggestion ni Claude: oo, sa mga may markang matarik na lugar)
+- [ ] Ilang buhay ang bawat player: 3 o 1?
 
 ## Phase 7: Player classes
 
@@ -203,7 +222,6 @@ Desisyon:
 
 ## Suggestions para sa susunod na version
 
-- Landslide sa bundok
 - Sandbag, flashlight, at generator dahil may brownout
 - Evacuation center para sa mga baguhan
 - Bangka at pag-rescue ng ibang players para sa dagdag na pera
