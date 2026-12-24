@@ -6,8 +6,9 @@ Items marked **(call)** were filled in by Claude and never discussed. Everything
 the owner, or proposed in the conversation and not objected to. All numbers are starting values to tune
 in playtests; keep them in shared config, not scattered through the code.
 
-Tian's weather notes were added after that approval, and both brothers agreed to them. Tian's rules are marked **(tian)**: wet materials,
-dry materials, droughts, unique houses, no claimed plots, and ending a run early.
+Tian's weather notes were added after that approval, and both brothers agreed to them. Tian's
+rules are marked **(tian)**: wet materials, dry materials, droughts, unique houses, no claimed plots, and
+ending a run early.
 
 ## Intent
 
@@ -85,8 +86,7 @@ Flow: join, lobby, step on a pad, countdown, island match, back to lobby.
 - Players pick a class in the lobby before queueing, locked for the match. This arrives in Phase 7.
 - **End run (tian):** a player can end their run whenever they want and keep the money they have. It asks
   for confirmation, then there is no Rejoin. Ending during a typhoon pays nothing for that typhoon, and
-  the house stays standing for teammates **(call)**. This arrives in
-  Phase 6.
+  the house stays standing for teammates **(call)**. This arrives in Phase 6.
 
 Until Phase 2, matches use a flat placeholder island.
 
