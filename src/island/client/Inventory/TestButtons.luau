@@ -11,6 +11,8 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local BagData = require(script.Parent:WaitForChild("BagData"))
 
+local SpeedTest = require(script.Parent:WaitForChild("SpeedTest"))
+
 local TestButtons = {}
 
 local TOO_FAR = 60
@@ -82,6 +84,7 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 		{ name = "Free resources", press = ask("Items") },
 		{ name = "Empty my bag", press = ask("Empty") },
 		{ name = "Fast growing", press = ask("FastGrowing") },
+		{ name = "Measure speed", press = SpeedTest.run },
 		{
 			name = "Fake requests",
 			press = function()

@@ -156,6 +156,7 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../client/Inventory/BagData.luau` | What this player carries |
 | `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button, the swing |
 | `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |
+| `.../client/Inventory/SpeedTest.luau` | Testing only: measures how smoothly the game runs |
 | `.../client/Inventory/TestButtons.luau` | Testing only: bigger bag, free items, fast growing, fake requests |
 | `tests/Resources.spec.luau` | Tests for the files marked * |
 
@@ -221,7 +222,8 @@ still runs smoothly on a phone.
 - Two parts per spot and three per tree, so about 6,400 parts in a full match, all anchored. Streaming loads only what is near.
 - One loop on the server for everything that grows, with at most 4 milliseconds of work every 0.1 seconds. No
   loop or script per tree.
-- The client looks for the nearest spot 5 times a second, only among the ones that are loaded.
+- The client looks for the nearest spot 5 times a second, only in the squares around the
+  player. Things further than 600 studs away aren't loaded.
 
 ## Needed from the owner
 
