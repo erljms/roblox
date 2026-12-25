@@ -19,6 +19,8 @@ local MODELS_WAIT = 180
 local GROUND_SEARCH = 8
 -- Tall enough to notice the floor or roof of a house on top of a plant.
 local HOUSE_SEARCH = 14
+-- Squares with their middle this many squares away or less are checked for houses all the time.
+local NEAR_CELLS = 1.5
 -- Still rocks and shells look wrong when they lean.
 local STIFF = {
 	Pebbles = true,
@@ -233,7 +235,13 @@ while true do
 		end
 		pickSwaying(position)
 
-		-- One square each time is enough, because houses don't appear in an instant.
+		-- Squares next to the player every time, so grass doesn't stick through a floor they just built.
+		for _, near in cells do
+			if flatDistance(near, position) < NEAR_CELLS * cellSize then
+				checkHouses(near)
+			end
+		end
+		-- The rest take turns, one each time, because plants far away are hard to see.
 		local key, cell = next(cells, if checkedKey and cells[checkedKey] then checkedKey else nil)
 		checkedKey = key
 		if cell then
