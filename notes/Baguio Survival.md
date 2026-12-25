@@ -4,6 +4,8 @@ Status: approved na ang buong design. Nasa `docs/PHASES.md` ang hatian ng magkap
 
 Ang buong design ay nasa `docs/superpowers/specs/2026-12-24-baguio-survival-design.md`. Iyon ang susundin kapag may hindi tugma rito.
 
+Dagdag noong 2026-12-24, galing kay tian: humihina ang basang kahoy at kogon, pwedeng masunog ang tuyo kapag tagtuyot, at pwedeng tapusin ng player ang run niya kahit kailan at makuha ang naipon niyang pera. Nasa design ang detalye.
+
 ## Idea (galing sa may-ari ng game)
 
 - Isang island na katamtaman ang laki, kasya ang 50 players
