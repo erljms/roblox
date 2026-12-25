@@ -1,6 +1,6 @@
 # Phase 4 build plan: Building
 
-Status: built, now being tested in Studio. Approved by the owner on 2026-12-25. What changed while building is at the
+Status: done, merged on 2026-12-25. Approved by the owner on 2026-12-25. What changed while building is at the
 end, under "Changes from this plan".
 
 **Goal:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and nobody
