@@ -47,6 +47,10 @@ local Inventory: Contracts.Inventory = {
 		carried[userId] = nil
 	end,
 
+	getFires = function()
+		return {}
+	end,
+
 	itemUsed = itemUsed,
 }
 

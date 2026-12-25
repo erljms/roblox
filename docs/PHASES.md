@@ -138,6 +138,7 @@ type Area = "Low" | "Hills" | "Bundok"
 type RainLength = "Short" | "Normal" | "Long"
 type TyphoonInfo = { number: number, signal: number, rain: RainLength }
 type DamageCause = "Drowning" | "Wind" | "Collapse" | "Landslide" | "Fall" | "Cold" | "Hunger"
+	| "Fire"
 type BonusId = "BuildCost" | "RepairSpeed" | "MiningYield" | "SwimSpeed" | "Breath" | "WaterWarmth"
 	| "ClimbSpeed" | "WindResist" | "HealAmount" | "ForecastLead"
 
@@ -146,6 +147,8 @@ Match.getPlayers(): { Player }                   -- players here now
 Match.getTeam(userId: number): { number }        -- teammates' user ids, including this one
 Match.getClassId(userId: number): string         -- "Survivor" until Phase 7
 Match.isAway(userId: number): boolean            -- left, but can still rejoin
+Match.setCanAct(userId: number, canAct: boolean) -- Survival turns it off while knocked down or dead
+Match.canAct(userId: number): boolean            -- ask before letting a player gather, craft or build
 Match.finish(winners: { number })                -- ends the match and sends everyone to the lobby
 Match.playerJoined: Signal<Player>               -- first arrival and every rejoin
 Match.playerAway: Signal<number>                 -- user id
@@ -158,19 +161,24 @@ Island.getLandslideAreas(): { BasePart }
 Island.getShopSpot(): CFrame                     -- where Phase 7 puts the sari-sari store
 Island.isInCave(position: Vector3): boolean
 Island.canBuildAt(position: Vector3): boolean    -- false at spawns, the shop and the iron cave
+Island.isLandslideRisk(position: Vector3): boolean -- the marked areas, and the slope below the hills
 
 -- Phase 3: Inventory (Brother)
 Inventory.give(userId: number, itemId: string, amount: number): number   -- how many fit
 Inventory.take(userId: number, itemId: string, amount: number): boolean  -- all or nothing
 Inventory.count(userId: number, itemId: string): number
 Inventory.clearCarried(userId: number)           -- resources and food only; keeps tools and gear
+Inventory.getFires(): { Model }                  -- lit campfires; Typhoon puts one out by destroying it
 Inventory.itemUsed: Signal<{ userId: number, itemId: string }>
 
 -- Phase 4: Building (Owner)
 Building.getPieces(): { Model }                  -- every standing piece
 Building.damage(piece: Model, amount: number, cause: DamageCause)
+Building.setWet(piece: Model, isWet: boolean)    -- bato, yero and the storage box ignore it
+Building.getTouching(piece: Model): { Model }    -- same house only
 Building.isIndoors(position: Vector3): boolean
 Building.getHome(userId: number): CFrame?        -- nil if no house stands
+Building.pieceFell: Signal<Model>                -- lost its support, about to fall
 
 -- Phase 5: Typhoon (Brother)
 Typhoon.getDay(): number                         -- 1 to 300
@@ -182,6 +190,8 @@ Typhoon.siren: Signal<TyphoonInfo>
 Typhoon.started: Signal<TyphoonInfo>
 Typhoon.ended: Signal<TyphoonInfo>
 Typhoon.floodGone: Signal<TyphoonInfo>
+Typhoon.droughtStarted: Signal<number>           -- the drought's number, 1 or 2
+Typhoon.droughtEnded: Signal<number>
 
 -- Phase 6: Survival (Owner)
 Survival.damage(userId: number, amount: number, cause: DamageCause)
@@ -196,8 +206,8 @@ Money.spend(userId: number, amount: number): boolean
 Classes.getBonus(userId: number, bonus: BonusId): number   -- multiplier, 1 when there is no bonus
 ```
 
-**Still to agree before Phase 4 or 5 is coded:** the functions for wet, dry and drought. They need at
-least a `Fire` damage cause, a way for Typhoon to make pieces wet or dry, and drought events.
+Every piece from `Building.getPieces` has these attributes to read, not write: `Kind`, `Material`,
+`HouseId`, `Storey`, `Health`, `MaxHealth` and `Wet`.
 
 Who does what where two phases meet:
 

@@ -39,6 +39,10 @@ local Island: Contracts.Island = {
 	canBuildAt = function(_position)
 		return true
 	end,
+
+	isLandslideRisk = function(_position)
+		return false
+	end,
 }
 
 return Island

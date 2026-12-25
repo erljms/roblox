@@ -17,6 +17,7 @@ export type DamageCause =
 	| "Fall"
 	| "Cold"
 	| "Hunger"
+	| "Fire"
 export type BonusId =
 	"BuildCost"
 	| "RepairSpeed"
@@ -42,6 +43,10 @@ export type Match = {
 	getClassId: (userId: number) -> string,
 	-- True for a player who left but can still rejoin.
 	isAway: (userId: number) -> boolean,
+	-- Survival turns this off while a player is knocked down or dead. Everyone starts with it on.
+	setCanAct: (userId: number, canAct: boolean) -> (),
+	-- Ask this before letting a player gather, craft or build.
+	canAct: (userId: number) -> boolean,
 	-- Ends the match and sends everyone to the lobby.
 	finish: (winners: { number }) -> (),
 	-- First arrival and every rejoin.
@@ -62,6 +67,8 @@ export type Island = {
 	isInCave: (position: Vector3) -> boolean,
 	-- False at spawns, the shop and the iron cave.
 	canBuildAt: (position: Vector3) -> boolean,
+	-- True in the marked landslide areas and on the slope between low ground and the hills.
+	isLandslideRisk: (position: Vector3) -> boolean,
 }
 
 -- Phase 3 (Brother)
@@ -74,18 +81,27 @@ export type Inventory = {
 	count: (userId: number, itemId: string) -> number,
 	-- Resources and food only. Tools and gear stay.
 	clearCarried: (userId: number) -> (),
+	-- Every lit campfire. Typhoon puts one out by destroying it.
+	getFires: () -> { Model },
 	itemUsed: Signal.Signal<{ userId: number, itemId: string }>,
 }
 
 -- Phase 4 (Owner)
 export type Building = {
 	start: () -> (),
-	-- Every standing piece.
+	-- Every standing piece. Each has these attributes to read, not write: Kind, Material, HouseId, Storey,
+	-- Health, MaxHealth and Wet.
 	getPieces: () -> { Model },
 	damage: (piece: Model, amount: number, cause: DamageCause) -> (),
+	-- Bato, yero and the storage box ignore this.
+	setWet: (piece: Model, isWet: boolean) -> (),
+	-- Pieces of the same house that touch this one.
+	getTouching: (piece: Model) -> { Model },
 	isIndoors: (position: Vector3) -> boolean,
 	-- Nil if the player has no house standing.
 	getHome: (userId: number) -> CFrame?,
+	-- Fires when a piece loses its support, just before it falls.
+	pieceFell: Signal.Signal<Model>,
 }
 
 -- Phase 5 (Brother)
@@ -104,6 +120,9 @@ export type Typhoon = {
 	started: Signal.Signal<TyphoonInfo>,
 	ended: Signal.Signal<TyphoonInfo>,
 	floodGone: Signal.Signal<TyphoonInfo>,
+	-- Both fire with the drought's number in this match, 1 or 2.
+	droughtStarted: Signal.Signal<number>,
+	droughtEnded: Signal.Signal<number>,
 }
 
 -- Phase 6 (Owner)

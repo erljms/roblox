@@ -36,6 +36,9 @@ local matchId: string? = nil
 local roster: Roster.Roster? = nil
 local spawner: Spawner.Spawner? = nil
 
+-- User ids. Kept when a player leaves, so rejoining doesn't get a knocked-down player back up.
+local cannotAct: { [number]: boolean } = {}
+
 local limit = RateLimit.new(Joining.requestLimit, Joining.requestTime)
 local actionRemote = Remotes.create("MatchAction")
 local resultRemote = Remotes.create("MatchResult")
@@ -199,6 +202,14 @@ local Match: Contracts.Match = {
 
 	isAway = function(userId)
 		return if roster then roster:isAway(userId) else false
+	end,
+
+	setCanAct = function(userId, canAct)
+		cannotAct[userId] = if canAct then nil else true
+	end,
+
+	canAct = function(userId)
+		return cannotAct[userId] == nil
 	end,
 
 	finish = finish,
