@@ -1,0 +1,87 @@
+--!strict
+-- What the weather is right now, for everything on this screen that shows it. The server writes a few
+-- attributes, and this fills in the smooth changes between them.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
+local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
+local Rules = Shared:WaitForChild("Typhoon")
+local Messages = require(Rules:WaitForChild("Messages"))
+
+local Weather = {}
+
+local look = Config.look
+local MUDDY = 1
+
+local storm, drought, mud = 0, 0, 0
+
+local function read(name: string, default: number): number
+	local value = Workspace:GetAttribute(name)
+	return if type(value) == "number" then value else default
+end
+
+function Weather.state(): Messages.State
+	return (Workspace:GetAttribute(Messages.state) or "Calm") :: Messages.State
+end
+
+function Weather.day(): number
+	return read(Messages.day, 1)
+end
+
+-- 0 while there is no typhoon.
+function Weather.signal(): number
+	return read(Messages.signal, 0)
+end
+
+-- Where the wind blows to.
+function Weather.windTo(): Vector3
+	return Vector3.new(read(Messages.windX, 1), 0, read(Messages.windZ, 0))
+end
+
+-- The height of the flood, or nil when there is none.
+function Weather.floodY(): number?
+	local y = Workspace:GetAttribute(Messages.floodY)
+	if type(y) ~= "number" then
+		return nil
+	end
+	local seconds = Workspace:GetServerTimeNow() - read(Messages.floodAt, 0)
+	local now = y + read(Messages.floodSpeed, 0) * math.max(seconds, 0)
+	return math.clamp(now, Island.seaLevel, Island.maxFloodY)
+end
+
+-- 0 on a clear day, 1 in the worst storm. Changes slowly.
+function Weather.storm(): number
+	return storm
+end
+
+-- 0 or 1, and in between while it changes.
+function Weather.drought(): number
+	return drought
+end
+
+-- How muddy the water is, from 0 to 1.
+function Weather.mud(): number
+	return mud
+end
+
+local function approach(from: number, to: number, step: number): number
+	return from + math.clamp(to - from, -step, step)
+end
+
+RunService.Heartbeat:Connect(function(delta)
+	local state = Weather.state()
+	local target = look.storm[state] or 0
+	if state == "Typhoon" then
+		target += look.stormPerSignal * Weather.signal()
+	end
+	local step = delta / look.changeSeconds
+	storm = approach(storm, math.min(target, 1), step)
+	drought = approach(drought, if state == "Drought" then 1 else 0, step)
+	mud = approach(mud, if Weather.floodY() then MUDDY else 0, step)
+end)
+
+return Weather

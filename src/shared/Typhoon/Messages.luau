@@ -1,0 +1,36 @@
+--!strict
+-- Names that the server and the players' screens share about the weather.
+
+export type State =
+	"Calm"
+	| "Signs"
+	| "Siren"
+	| "Typhoon"
+	| "Eye"
+	| "Receding"
+	| "DroughtWarning"
+	| "Drought"
+
+return {
+	-- Attributes on Workspace, written only by the server.
+	day = "WeatherDay",
+	-- One of State.
+	state = "Weather",
+	-- 0 until a typhoon starts, so nobody can look up a coming one.
+	signal = "WeatherSignal",
+	-- The height of the water at the server time in floodAt, and how fast it changes. No height means no flood.
+	floodY = "FloodY",
+	floodSpeed = "FloodSpeed",
+	floodAt = "FloodAt",
+	-- Where the wind blows to, as a direction.
+	windX = "WindX",
+	windZ = "WindZ",
+
+	-- An attribute on each player: the strength of the wind that pushes them. 0 indoors.
+	windFelt = "WindFelt",
+
+	-- Remotes
+	notice = "WeatherNotice",
+	landslide = "Landslide",
+	test = "WeatherTest",
+}

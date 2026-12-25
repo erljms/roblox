@@ -69,6 +69,8 @@ local Typhoon = {
 		bottomY = 94,
 		topY = 138,
 		fillSeconds = 60,
+		-- Studs per second that the water pushes people out.
+		pushSpeed = 7,
 	},
 
 	wind = {
@@ -133,6 +135,56 @@ local Typhoon = {
 		latest = 0.8,
 		-- People this close to a house on the slope are caught with it.
 		reach = 12,
+	},
+
+	-- How the weather looks. Only the screens use this.
+	look = {
+		updateSeconds = 0.25,
+		-- How stormy it looks, from 0 to 1. A typhoon adds a bit for each signal.
+		storm = { Signs = 0.25, Siren = 0.45, Typhoon = 0.6, Eye = 0.3, Receding = 0.3 } :: { [string]: number },
+		stormPerSignal = 0.08,
+		-- Seconds for a change from clear to the worst storm.
+		changeSeconds = 25,
+		cloudCover = 0.95,
+		cloudDensity = 0.9,
+		cloudColor = { 88, 94, 104 },
+		fogDensity = 0.52,
+		fogHaze = 6,
+		fogColor = { 120, 128, 138 },
+		-- Added to the normal colors at the worst.
+		saturation = -0.4,
+		brightness = -0.12,
+		tint = { 205, 218, 232 },
+		droughtTint = { 255, 236, 200 },
+		-- Muddy water.
+		floodColor = { 116, 98, 70 },
+		-- Studs per second of the wind that moves plants, clouds and rain.
+		windSigns = 14,
+		windSiren = 20,
+		windTyphoon = 18,
+		windPerStrength = 11,
+		windEye = 3,
+
+		-- Real water is only made this many blocks of `chunkStuds` around the camera. A flat sheet shows the rest.
+		chunkStuds = 128,
+		chunksAround = 2,
+		phoneChunksAround = 1,
+		-- Water is made again when it rose or sank this much.
+		waterStep = 0.25,
+		sheetReach = 1000,
+
+		drops = 160,
+		phoneDrops = 60,
+		dropReach = 38,
+		dropHeight = 45,
+		dropSpeed = 110,
+		-- From this signal on there is lightning, this many seconds apart.
+		lightningSignal = 2,
+		lightningSeconds = { 9, 24 },
+
+		rocks = 16,
+		phoneRocks = 8,
+		shakeReach = 220,
 	},
 }
 

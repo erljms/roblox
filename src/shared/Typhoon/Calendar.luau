@@ -120,7 +120,7 @@ function Calendar.plan(rains: { RainLength }, signals: { number }?): Plan
 	end
 
 	-- At the same moment, the old typhoon goes first: its water is gone just as the last siren sounds.
-	table.sort(events, function(a, b)
+	table.sort(events, function(a: Event, b: Event)
 		if a.at ~= b.at then
 			return a.at < b.at
 		end

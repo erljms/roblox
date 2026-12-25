@@ -1,6 +1,7 @@
 # Phase 5 build plan: Typhoon
 
-Status: waiting for the brother's OK. No code yet.
+Status: building. The brother saw the main points on 2026-12-25 and asked to go on. Tasks 1 to 5 and most of Task 6 are
+written and wait for his first Studio test. Task 7 waits for the shared functions below.
 
 **Goal:** a match runs through 300 days with 10 typhoons and 2 droughts. Wind breaks weak houses up high, floods
 cover the low ground, and fire threatens dry houses.
@@ -92,7 +93,7 @@ off, but not the damage, which the server decides.
 
 Only in long rain. Each marked area, and each house on the slope below the hills, has a 50% chance. It comes once,
 somewhere between 30% and 80% of the typhoon **(call)**, after 10 seconds of rumble, shaking and falling pebbles.
-Everything built there is destroyed, and `landslideHit` fires once for each player in its way.
+Everything built there is destroyed, and `landslideHit` fires once for each player in its way in each landslide.
 
 ### Wet, drought and fire
 
@@ -143,10 +144,10 @@ Attributes on `Workspace`, written only by Typhoon:
 
 | Attribute | Value |
 | --- | --- |
-| `WeatherClock`, `WeatherClockAt`, `WeatherSpeed` | Match seconds, the server time that belongs to it, and the test speed |
+| `WeatherDay` | 1 to 300 |
 | `Weather` | `Calm`, `Signs`, `Siren`, `Typhoon`, `Eye`, `Receding`, `DroughtWarning` or `Drought` |
 | `WeatherSignal` | 0 until a typhoon starts |
-| `FloodY`, `FloodSpeed`, `CaveDepth` | Height of the water, and how fast it changes |
+| `FloodY`, `FloodAt`, `FloodSpeed` | Height of the water, the server time that belongs to it, and how fast it changes. No `FloodY` means no flood |
 | `WindX`, `WindZ` | Direction |
 
 Each player also has `WindFelt`, 0 to 5 and 0 indoors, already multiplied by the `WindResist` bonus.
@@ -163,14 +164,18 @@ Files marked * don't touch Roblox objects and get automated tests.
 | `src/shared/Typhoon/Wind.luau` * | Wind felt in each area, the eye, and damage to a piece |
 | `src/shared/Typhoon/Fire.luau` * | Chances to start, burn and spread |
 | `src/shared/Typhoon/Wetness.luau` * | When a piece is wet, dry, or drying |
+| `src/shared/Typhoon/Messages.luau` | Names that the server and the screens share |
 | `src/island/server/Typhoon/init.luau` | The agreed functions, and starting everything |
-| `.../Typhoon/Clock.luau` | Runs the calendar and fires the signals |
-| `.../Typhoon/HouseWeather.luau` | Batches of pieces: covered or not, wet, wind and water damage |
+| `.../Typhoon/Clock.luau` | Runs the calendar, fires the events and shares the weather |
+| `.../Typhoon/HouseWeather.luau`, `Cover.luau` | Batches of pieces: covered or not, wet, wind and water damage |
 | `.../Typhoon/HouseFires.luau` | Droughts, burning, spreading, and the balde |
 | `.../Typhoon/Slides.luau` | Landslides |
+| `.../Typhoon/CaveWater.luau` | Water in the iron cave |
+| `.../Typhoon/Outdoors.luau` | Wind and water at a point, and sigas under water |
+| `.../Typhoon/Notices.luau` | Short messages to a player or a house |
 | `.../Typhoon/Crates.luau` | What the flood washes ashore |
 | `.../Typhoon/DebugTools.luau` | Test buttons, only while `Debug.enabled` is on |
-| `src/island/client/Typhoon/` | `init`, `FloodWater`, `Swimming`, `Pushing`, `Rain`, `StormSky`, `Sounds`, `Notices`, `Slides`, `TestButtons` |
+| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Lightning`, `Notices`, `Slides`, `TestButtons` |
 | Changed: `client/Island/Sky`, `Fog`, `Animals`, `SeaShade` | Follow the weather instead of always being calm |
 
 ## Tasks
@@ -191,8 +196,8 @@ Files marked * don't touch Roblox objects and get automated tests.
    Studio: a house on the slope is destroyed, and a house next to it stays.
 5. **Drought, fire and balde.** Tests: about 30% per house for any size; wet pieces, bato and yero never burn; fire
    stays in its house; a splash stops it.
-6. **How it looks and sounds.** Rain, clouds, fog, lightning, water color, siren, wind, thunder and nature's signs.
-   Fewer drops on phones, and no rain indoors.
+6. **How it looks.** Rain, clouds, fog, lightning, water color and nature's signs. Fewer drops on phones, and no rain
+   indoors. Sounds come in Phase 8, which lists them, because we have to pick them in Studio by ear.
 7. **Crates and the shop.**
 8. **Full check:** the table below, 6,000 pieces, 2 players, then a phone.
 
@@ -214,8 +219,10 @@ Final sounds, tips and lighter effects (Phase 8). Trees don't fall or burn.
 
 ## Risks
 
-- **Swimming in the flood is the hardest part.** Real Roblox water over the whole island would be too slow to change,
-  so the flood is a sheet and we make characters float. It gets built and tested early, in Task 2.
+- **The flood is the hardest part.** Real Roblox water over the whole island would be too slow to change. So each
+  player's screen makes real water around its camera, and a flat sheet shows the rest. The server works out depths from
+  the same height. Roblox has a known problem with water made on the screen that streams out and back in, so we take it
+  away before that distance. If swimming still fails in Studio, we make characters float ourselves.
 - **Wind numbers are guesses** until people have lived through a storm. Change `Config/Typhoon.luau` first.
 - **Phase 6 isn't merged yet.** Until then nobody gets cold or drowns, and test files show only the weather.
 - **6,000 pieces in a storm:** if it slows the server, look at each piece every 10 seconds instead of 5.

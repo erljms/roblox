@@ -1,6 +1,8 @@
 --!strict
--- Calm-day looks: drifting clouds, warmer colors, blue-green water, and wind that comes in gusts. The wind
--- moves the clouds, the terrain's grass and the plants.
+-- The look of the sky: clouds, colors, and wind that comes in gusts. The wind moves the clouds, the terrain's
+-- grass, the plants and the rain. Bad weather makes everything dark, and a drought makes it yellow.
+--
+-- The time of day belongs to Phase 6, so nothing here sets ClockTime, Brightness or Ambient.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,46 +10,99 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
+local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Zones = require(Shared:WaitForChild("Island"):WaitForChild("Zones"))
+local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
-local sky, wind = Config.sky, Config.wind
+local sky, wind, storm = Config.sky, Config.wind, TyphoonConfig.look
+
+local function toColor(color: { number }): Color3
+	return Color3.fromRGB(color[1], color[2], color[3])
+end
 
 -- Studio's templates may already have these, and only one of each works at a time.
 local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
-clouds.Cover = sky.cloudCover
-clouds.Density = sky.cloudDensity
 clouds.Parent = Workspace.Terrain
 
 local colors = Instance.new("ColorCorrectionEffect")
 colors.Name = "IslandColors"
-colors.Saturation = sky.saturation
 colors.Contrast = sky.contrast
-colors.TintColor = Color3.fromRGB(sky.tint[1], sky.tint[2], sky.tint[3])
 colors.Parent = Lighting
 
+local rays: SunRaysEffect? = nil
 if not DeviceSpeed.isPhone() then
-	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
-	rays.Intensity = sky.sunRays
-	rays.Parent = Lighting
+	local effect = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
+	effect.Parent = Lighting
+	rays = effect
 end
 
 local water, terrain = Config.river, Workspace.Terrain
-terrain.WaterColor = Color3.fromRGB(water.color[1], water.color[2], water.color[3])
 terrain.WaterTransparency = water.transparency
 terrain.WaterReflectance = water.reflectance
-terrain.WaterWaveSize = water.waveSize
 terrain.WaterWaveSpeed = water.waveSpeed
 
-local calm = Vector3.new(wind.calm.x, 0, wind.calm.z)
-while true do
-	Workspace.GlobalWind = calm
-	task.wait(math.random(wind.secondsBetweenGusts[1], wind.secondsBetweenGusts[2]))
+local calmTint, stormTint = toColor(sky.tint), toColor(storm.tint)
+local droughtTint = toColor(storm.droughtTint)
+local stormClouds = toColor(storm.cloudColor)
+local CLEAR_CLOUDS = Color3.new(1, 1, 1)
 
-	local steps = wind.gustSeconds / wind.updateSeconds
-	for step = 1, steps do
-		-- Rises and falls once.
-		local share = math.sin(step / steps * math.pi)
-		Workspace.GlobalWind = calm * (1 + (wind.gust - 1) * share)
-		task.wait(wind.updateSeconds)
+local function mix(from: number, to: number, share: number): number
+	return from + (to - from) * share
+end
+
+local function showSky()
+	local share, drought = Weather.storm(), Weather.drought()
+	clouds.Cover = mix(mix(sky.cloudCover, 0.2, drought), storm.cloudCover, share)
+	clouds.Density = mix(sky.cloudDensity, storm.cloudDensity, share)
+	clouds.Color = CLEAR_CLOUDS:Lerp(stormClouds, share)
+	colors.Saturation = sky.saturation + storm.saturation * share
+	colors.Brightness = storm.brightness * share
+	colors.TintColor = calmTint:Lerp(droughtTint, drought):Lerp(stormTint, share)
+	terrain.WaterWaveSize = math.min(mix(water.waveSize, 1, share), 1)
+	if rays then
+		rays.Intensity = sky.sunRays * (1 - share)
 	end
+end
+
+local calm = Vector3.new(wind.calm.x, 0, wind.calm.z)
+
+-- The wind without gusts, at the camera.
+local function steadyWind(): Vector3
+	local state = Weather.state()
+	if state == "Signs" then
+		return calm.Unit * storm.windSigns
+	elseif state == "Siren" then
+		return calm.Unit * storm.windSiren
+	elseif state == "Eye" then
+		return Weather.windTo() * storm.windEye
+	elseif state == "Typhoon" then
+		local camera = Workspace.CurrentCamera
+		local at = if camera then camera.CFrame.Position else Vector3.zero
+		local strength = Wind.strength(Weather.signal(), Zones.areaAt(at.X, at.Z))
+		return Weather.windTo() * (storm.windTyphoon + storm.windPerStrength * strength)
+	end
+	return calm
+end
+
+local nextGustAt = os.clock() + wind.secondsBetweenGusts[1]
+local now = calm
+while true do
+	showSky()
+
+	local passed = os.clock() - nextGustAt
+	local gust = 1
+	if passed >= wind.gustSeconds then
+		nextGustAt = os.clock()
+			+ math.random(wind.secondsBetweenGusts[1], wind.secondsBetweenGusts[2])
+	elseif passed > 0 then
+		-- Rises and falls once.
+		gust = 1 + (wind.gust - 1) * math.sin(passed / wind.gustSeconds * math.pi)
+	end
+	-- A storm already has strong wind, so its gusts add less.
+	gust = mix(gust, 1 + (gust - 1) * 0.3, Weather.storm())
+	now = now:Lerp(steadyWind(), 0.15)
+	Workspace.GlobalWind = now * gust
+	task.wait(wind.updateSeconds)
 end

@@ -12,6 +12,8 @@ local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
 local SeaShade = require(Shared:WaitForChild("Island"):WaitForChild("SeaShade"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
+local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 -- The shade is worked out for this many rows of the screen, and Roblox blends between them.
 local ROWS = 6
@@ -23,7 +25,8 @@ local function toColor(color: { number }): Color3
 	return Color3.fromRGB(color[1], color[2], color[3])
 end
 
-local normalColor = toColor(Config.river.color)
+local clearColor = toColor(Config.river.color)
+local floodColor = toColor(TyphoonConfig.look.floodColor)
 local deepColor = toColor(Config.seaShade.deepColor)
 local terrain = Workspace.Terrain
 
@@ -49,7 +52,7 @@ gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 -- How deep the camera is in the water, or 0 when it isn't in it.
 local function depthOf(position: Vector3): number
-	local depth = Island.seaLevel - position.Y
+	local depth = (Weather.floodY() or Island.seaLevel) - position.Y
 	if depth <= 0 or Shape.heightAt(position.X, position.Z) > position.Y then
 		return 0
 	end
@@ -64,9 +67,10 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local depth = depthOf(camera.CFrame.Position)
+	local normalColor = clearColor:Lerp(floodColor, Weather.mud())
 	if depth == 0 then
-		if gui.Enabled then
-			gui.Enabled = false
+		gui.Enabled = false
+		if terrain.WaterColor ~= normalColor then
 			terrain.WaterColor = normalColor
 		end
 		return
