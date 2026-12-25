@@ -50,7 +50,8 @@ local Resources = {
 		Kahoy = {
 			amount = 10,
 			growSeconds = 180,
-			minimumShare = 0.25,
+			-- High, so the forest looks full in a small match too.
+			minimumShare = 0.6,
 			reach = 9,
 			tools = {
 				{ item = "PalakolIron", seconds = 0.5 },
@@ -116,6 +117,10 @@ local Resources = {
 			handSeconds = 3,
 		},
 	} :: { [string]: SpotRule },
+
+	-- Smallest and largest, compared to the model. A big tree gives as much kahoy as a small one.
+	treeSizes = { 0.7, 1.5 },
+	otherSizes = { 0.85, 1.15 },
 
 	-- How the server puts spots in the world: a little work, many times a second.
 	growing = {

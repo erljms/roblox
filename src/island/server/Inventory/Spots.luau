@@ -55,7 +55,7 @@ local function growAfter(seconds: number): number
 end
 
 local function scaleOf(spot: Spot): number
-	return 0.85 + spot.id % 7 * 0.05
+	return SpotShare.size(spot.kind, spot.id)
 end
 
 local function isFree(kind: string, place: CFrame): boolean

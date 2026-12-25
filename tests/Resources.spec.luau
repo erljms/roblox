@@ -206,12 +206,22 @@ return {
 	end,
 
 	["more players get more spots, up to all of them"] = function()
-		assert(SpotShare.amount("Kahoy", 1, 900) == 242)
+		assert(SpotShare.amount("Kahoy", 1, 900) == 549)
 		assert(SpotShare.amount("Iron", 1, 40) == 5 and SpotShare.amount("Iron", 10, 40) == 13)
 		assert(SpotShare.amount("Iron", 40, 40) == 40 and SpotShare.amount("Iron", 60, 40) == 40)
 		for kind in Config.spots do
 			assert(IslandConfig.spots.rules[kind], `the island has no {kind}`)
 		end
+	end,
+
+	["trees have clearly different sizes, within the limits"] = function()
+		local smallest, largest = math.huge, 0
+		for id = 1, 50 do
+			local size = SpotShare.size("Kahoy", id)
+			smallest, largest = math.min(smallest, size), math.max(largest, size)
+		end
+		assert(smallest >= Config.treeSizes[1] and largest <= Config.treeSizes[2])
+		assert(largest > smallest * 1.8, `{smallest} to {largest}`)
 	end,
 
 	["spots grow back in order, and only when due"] = function()
