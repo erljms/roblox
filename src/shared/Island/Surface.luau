@@ -2,6 +2,7 @@
 -- What the ground is made of. Names match Enum.Material.
 
 local Config = require("../Config/Island")
+local Landslides = require("./Landslides")
 local Shape = require("./Shape")
 
 export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate" | "Basalt"
@@ -29,11 +30,8 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 	end
 
 	-- Bare brown soil warns players about landslides.
-	local halfSize = Config.landslides.size / 2
-	for _, area in Config.landslides.areas do
-		if math.abs(x - area.x) <= halfSize and math.abs(z - area.z) <= halfSize then
-			return "Mud"
-		end
+	if Landslides.isRisk(x, z, height, slope) then
+		return "Mud"
 	end
 
 	local field = Config.strawberryField

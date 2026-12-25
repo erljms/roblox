@@ -12,6 +12,7 @@ local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Rules = Shared:WaitForChild("Island")
 local Cave = require(Rules:WaitForChild("Cave"))
+local Landslides = require(Rules:WaitForChild("Landslides"))
 local Shape = require(Rules:WaitForChild("Shape"))
 local Zones = require(Rules:WaitForChild("Zones"))
 
@@ -52,10 +53,11 @@ while true do
 		local x, y, z = position.X, position.Y, position.Z
 		local hit = Workspace:Raycast(position, Vector3.new(0, -100, 0), onlyTerrain)
 		label.Text = string.format(
-			"%s   cave: %s   can build: %s\nx %.0f  y %.0f  z %.0f   planned ground %.1f  real %s",
+			"%s   cave: %s   can build: %s   landslide: %s\nx %.0f  y %.0f  z %.0f   planned ground %.1f  real %s",
 			Zones.areaAt(x, z),
 			if Cave.contains(x, y, z) then "yes" else "no",
 			if Zones.canBuildAt(x, y, z) then "yes" else "no",
+			if Landslides.isRiskAt(x, z) then "yes" else "no",
 			x,
 			y,
 			z,
