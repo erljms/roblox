@@ -27,10 +27,10 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Work | Who | Status |
 | --- | --- | --- |
 | Foundation | Owner | Done |
-| Phase 1: Joining | Owner | Not started |
+| Phase 1: Joining | Owner | Done |
 | Phase 2: Island | Brother | Testing |
 | Phase 3: Resources | Brother | Not started |
-| Phase 4: Building | Owner | Not started |
+| Phase 4: Building | Owner | Planning |
 | Phase 5: Typhoon | Brother | Not started |
 | Phase 6: Survival and match end | Owner | Not started |
 | Phase 7: Money, shop, classes | Owner | Not started |
@@ -55,7 +55,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 - Leave a place in the lobby for picking a class. Phase 7 fills it in.
 
 **Done when:** in the published game, a solo player, a team and a public queue can each reach their own
-island, leave, rejoin, and return to the lobby.
+island and return to the lobby, and a player can leave and rejoin while others are still in the match.
 
 ### Phase 2: Island (Brother)
 
