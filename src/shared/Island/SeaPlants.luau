@@ -3,6 +3,7 @@
 -- bare stone means Bato.
 
 local NumberStream = require("./NumberStream")
+local PieceTurns = require("./PieceTurns")
 local PlantShapes = require("./PlantShapes")
 local SeaPieces = require("./SeaPieces")
 
@@ -10,7 +11,7 @@ type Model = PlantShapes.Model
 type Color = { number }
 
 local piece = PlantShapes.piece
-local lump = PlantShapes.lump
+local round = PlantShapes.round
 local branch = SeaPieces.branch
 local away = SeaPieces.away
 
@@ -51,10 +52,10 @@ SeaPlants.heights = {
 	SeaGrass = 2.8,
 } :: { [string]: number }
 
--- A low stone that a coral grows on: warm on top, cool below.
-local function base(model: Model, size: number, out: number?, yaw: number?)
-	lump(model, size, 0.45, SEA_STONE, size * 0.06, out or 0, yaw or 20)
-	lump(model, size * 0.82, 0.4, SAND_STONE, size * 0.16, out or 0, (yaw or 20) + 30)
+-- A low, smooth stone that a coral grows on: warm on top, cool below.
+local function base(model: Model, size: number)
+	round(model, size, 0.4, SEA_STONE, size * 0.05, 0, 0)
+	round(model, size * 0.8, 0.36, SAND_STONE, size * 0.13, 0, 18)
 end
 
 -- Stems that split in two, and get lighter at the tips.
@@ -169,19 +170,13 @@ end
 local function brainCoral(): Model
 	local model: Model = {}
 	base(model, 3.4)
-	PlantShapes.round(model, 2.9, 0.8, TEAL, 1.5, 0.3, 40)
-	PlantShapes.round(model, 1.9, 0.8, PURPLE, 0.95, 1.7, 170)
-	PlantShapes.round(model, 1.5, 0.8, LIGHT_TEAL, 0.8, 1.7, 285)
+	round(model, 2.9, 0.8, TEAL, 1.5, 0.3, 40)
+	round(model, 1.9, 0.8, PURPLE, 0.95, 1.7, 170)
+	round(model, 1.5, 0.8, LIGHT_TEAL, 0.8, 1.7, 285)
 	-- Ridges that run over the top.
 	for index = -1, 1 do
-		local ridge = piece(
-			"Block",
-			{ 0.16, 0.4, 1.9 - math.abs(index) * 0.5 },
-			LIGHT_TEAL,
-			2.56 - math.abs(index) * 0.1,
-			0.3,
-			40
-		)
+		local ridge =
+			piece("Block", { 0.14, 0.24, 1.1 - math.abs(index) * 0.2 }, LIGHT_TEAL, 2.62, 0.3, 40)
 		ridge.spin = index * 22
 		table.insert(model, ridge)
 	end
@@ -208,54 +203,54 @@ end
 -- A rock with three small corals on it.
 local function reefRock(): Model
 	local model: Model = {}
-	lump(model, 4.4, 0.8, SEA_STONE, 1, 0, 0)
-	lump(model, 3.8, 0.6, SAND_STONE, 2, 0.1, 40)
-	lump(model, 2.6, 0.7, SEA_STONE, 0.7, 2.2, 200)
-	branches(model, 105, 4, 2.4, 46, 0.36, ORANGE, LIGHT_ORANGE, { 0.4, 2.6, 0.2 })
-	branches(model, 106, 3, 1.7, 44, 0.32, BLUE, LIGHT_BLUE, { -0.8, 1.5, 2 })
-	lump(model, 1.5, 0.5, TEAL, 2.7, 1.2, 120)
+	round(model, 5, 0.6, SEA_STONE, 0.9, 0, 0)
+	round(model, 3.9, 0.5, SAND_STONE, 1.9, 0.2, 40)
+	round(model, 2.9, 0.62, SEA_STONE, 0.5, 2.4, 200)
+	branches(model, 105, 4, 2.4, 46, 0.36, ORANGE, LIGHT_ORANGE, { 0.4, 2.5, 0.2 })
+	branches(model, 106, 3, 1.7, 44, 0.32, BLUE, LIGHT_BLUE, { -0.8, 1.2, 2.2 })
+	round(model, 1.5, 0.6, TEAL, 2.4, 1.4, 120)
 	return model
 end
 
 -- A big one, for hiding fish behind.
 local function seaRock(): Model
 	local model: Model = {}
-	lump(model, 8, 0.8, SEA_STONE, 1.8, 0, 0)
-	lump(model, 6.6, 0.8, SEA_STONE, 4, 0.5, 60)
-	lump(model, 5.6, 0.5, SAND_STONE, 5.6, 0.5, 90)
-	lump(model, 4.4, 0.9, SEA_STONE, 1.4, 4, 210)
-	lump(model, 3.8, 0.5, SAND_STONE, 2.8, 4, 215)
-	lump(model, 2.6, 0.4, WEED, 6.5, 0.8, 30)
-	lump(model, 1.8, 0.5, TEAL, 5.9, 1.9, 200)
-	branches(model, 107, 4, 2.6, 50, 0.4, RED, PINK, { 2.2, 3, 3.2 })
-	branches(model, 108, 3, 1.9, 44, 0.34, PALE, PALE, { 0.9, 6.2, -0.4 })
+	round(model, 8.4, 0.62, SEA_STONE, 1.6, 0, 0)
+	round(model, 6.4, 0.7, SEA_STONE, 4, 0.7, 60)
+	round(model, 5, 0.42, SAND_STONE, 5.8, 0.7, 75)
+	round(model, 4.8, 0.7, SEA_STONE, 1, 4, 210)
+	round(model, 3.8, 0.4, SAND_STONE, 2.3, 4, 215)
+	round(model, 2.6, 0.4, WEED, 6.6, 1, 30)
+	round(model, 1.9, 0.6, TEAL, 6, 2.4, 190)
+	branches(model, 107, 4, 2.6, 50, 0.4, RED, PINK, { 2, 2.8, 3.4 })
+	branches(model, 108, 3, 1.9, 44, 0.34, PALE, YELLOW, { -1.3, 6.4, -0.4 })
 	return model
 end
 
 -- Long ribbons that wind up toward the light.
 local function kelp(): Model
 	local model: Model = {}
-	local random = NumberStream.new(109)
-	for index = 1, 5 do
-		local yaw = index * 72
-		local from = away({ 0, -0.1, 0 }, yaw, 90, 0.5)
-		local parts = if index % 2 == 0 then 4 else 6
-		for part = 1, parts do
-			local lean = if part % 2 == 0 then 15 else -15
-			local to = away(from, yaw + 40, lean, 1.6 + random() * 0.05)
-			local color = if (part + index) % 2 == 0 then WEED else LIGHT_WEED
-			-- Flat ribbons, so they are made here instead of with `branch`.
-			local high = to[2] - from[2]
-			local ribbon = piece(
-				"Block",
-				{ 0.62 - part * 0.05, high * 1.08, 0.1 },
-				color,
+	for index = 1, 6 do
+		local yaw = index * 60
+		local from = away({ 0, -0.1, 0 }, yaw, 90, 0.35 + index % 3 * 0.35)
+		for part = 1, 3 + index % 3 + index % 2 do
+			local lean = if (part + index) % 2 == 0 then 24 else -20
+			local to = away(from, yaw + 50, lean, 1.7)
+			local middle = {
+				(from[1] + to[1]) / 2,
 				(from[2] + to[2]) / 2,
-				math.sqrt(((from[1] + to[1]) / 2) ^ 2 + ((from[3] + to[3]) / 2) ^ 2),
-				math.deg(math.atan2(-(from[1] + to[1]), -(from[3] + to[3]))),
-				-lean
+				(from[3] + to[3]) / 2,
+			}
+			table.insert(
+				model,
+				PieceTurns.piece(
+					"Block",
+					{ 0.86 - part * 0.09, 1.86, 0.1 },
+					if part % 2 == 0 then WEED else LIGHT_WEED,
+					middle,
+					PieceTurns.times(PieceTurns.turnY(yaw + 50), PieceTurns.turnX(-lean))
+				)
 			)
-			table.insert(model, ribbon)
 			from = to
 		end
 	end

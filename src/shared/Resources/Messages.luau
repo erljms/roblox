@@ -20,6 +20,8 @@ return {
 	spotId = "SpotId",
 	spotKind = "Kind",
 	spotLeft = "Left",
+	-- Which model it has, like Pine or Tilapia.
+	spotLook = "Look",
 	-- The folder in Workspace with every lit siga.
 	fires = "Fires",
 }

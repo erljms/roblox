@@ -5,6 +5,7 @@
 local GatherPlants = require("./GatherPlants")
 local PlantShapes = require("./PlantShapes")
 local SceneryPlants = require("./SceneryPlants")
+local SeaAnimals = require("./SeaAnimals")
 
 export type Piece = PlantShapes.Piece
 export type Model = PlantShapes.Model
@@ -12,4 +13,5 @@ export type Model = PlantShapes.Model
 return {
 	scenery = SceneryPlants,
 	markers = GatherPlants,
+	seaAnimals = SeaAnimals,
 }

@@ -12,7 +12,7 @@ local PlantModels = {}
 
 local function makePiece(piece: Plants.Piece): Part
 	local part = Instance.new("Part")
-	if CutShapes.planes(piece.shape, 1, 1) == nil then
+	if CutShapes.planes(piece.shape, 1, 1, 1) == nil then
 		part.Shape = (Enum.PartType :: any)[piece.shape]
 	end
 	part.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3])
@@ -36,13 +36,13 @@ end
 
 -- Cuts the corners off a block, for shapes that Roblox has no part for.
 local function cut(part: Part, piece: Plants.Piece): BasePart
-	local width, height = piece.size[1], piece.size[2]
-	local planes = CutShapes.planes(piece.shape, width, height)
+	local width, height, depth = piece.size[1], piece.size[2], piece.size[3]
+	local planes = CutShapes.planes(piece.shape, width, height, depth)
 	if planes == nil then
 		return part
 	end
 	-- Large enough to take away everything beyond its plane.
-	local length = 3 * math.max(width, height)
+	local length = 3 * math.max(width, height, depth)
 	local cutters: { BasePart } = {}
 	for _, plane in planes do
 		local cutter = Instance.new("Part")
@@ -136,6 +136,10 @@ function PlantModels.share()
 	folder.Name = "PlantModels"
 	-- Last, so a client that finds the folder finds everything in it.
 	folder.Parent = ReplicatedStorage
+
+	local animals = PlantModels.build(Plants.seaAnimals)
+	animals.Name = "SeaAnimalModels"
+	animals.Parent = ReplicatedStorage
 end
 
 return PlantModels

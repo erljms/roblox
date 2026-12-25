@@ -9,6 +9,8 @@ local IslandConfig = require("../src/shared/Config/Island")
 local Plants = require("../src/shared/Island/Plants")
 local PropShapes = require("../src/shared/Resources/PropShapes")
 local RegrowQueue = require("../src/shared/Resources/RegrowQueue")
+local ResourceSpots = require("../src/shared/Island/ResourceSpots")
+local SeaCreatures = require("../src/shared/Island/SeaCreatures")
 local SpotShare = require("../src/shared/Resources/SpotShare")
 local TreePlants = require("../src/shared/Island/TreePlants")
 
@@ -261,9 +263,28 @@ return {
 		assert(first and second and first + second == 5 and queue:size() == 0)
 	end,
 
+	["every river and sea creature is there to catch, in all three sizes"] = function()
+		local sizes: { [string]: { [string]: boolean } } = {}
+		for index, spot in ResourceSpots.pick("Fish", 5) do
+			local home = SeaCreatures.homeAt(spot.x, spot.y, spot.z)
+			-- Many ids, because one match has only a few of each kind.
+			for id = index, 3000, 110 do
+				local look = SeaCreatures.pick(id, spot.x, spot.y, spot.z)
+				assert(table.find(SeaCreatures.homes[home], look), `{look} in {home}`)
+				sizes[look] = sizes[look] or {}
+				sizes[look][SpotShare.sizeName("Fish", id)] = true
+			end
+		end
+		for kind in SeaCreatures.kinds do
+			local found = sizes[kind] or {}
+			assert(found.Small and found.Medium and found.Large, `{kind} misses a size`)
+		end
+	end,
+
 	["everything that is shown has a look"] = function()
 		for kind, rule in Config.spots do
-			assert(kind == "Kahoy" or Plants.markers[kind], kind)
+			-- Trees and fish have several looks, tested with the scenery.
+			assert(kind == "Kahoy" or kind == "Fish" or Plants.markers[kind], kind)
 			for _, tool in rule.tools or {} do
 				assert(PropShapes.shapes[tool.item], tool.item)
 			end

@@ -404,7 +404,10 @@ return {
 					if kind == "Iron" then
 						assert(Cave.contains(spot.x, spot.y + 1, spot.z), "Iron outside the cave")
 					elseif kind == "Fish" then
-						assert(Shape.heightAt(spot.x, spot.z) < spot.y, "Fish on land")
+						local bed = Shape.heightAt(spot.x, spot.z)
+						assert(bed <= spot.y and spot.y < -1.5, `Fish at {spot.y}`)
+						-- A player at the surface has to reach it.
+						assert(spot.y > -8, `Fish at {spot.y} is too deep`)
 					end
 					for other = index + 1, #spots do
 						local apart = Shape.distance(spot.x, spot.z, spots[other].x, spots[other].z)

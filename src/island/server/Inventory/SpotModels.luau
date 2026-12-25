@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
+local SeaCreatures = require(ReplicatedStorage.Shared.Island.SeaCreatures)
 local TreePlants = require(ReplicatedStorage.Shared.Island.TreePlants)
 local PlantModels = require(script.Parent.Parent.Island.PlantModels)
 
@@ -26,8 +27,14 @@ function SpotModels.start()
 	templates = PlantModels.build(Plants.markers)
 end
 
-local function lookOf(kind: string, place: CFrame, scale: number): string
-	return if kind == "Kahoy" then TreePlants.kindFor(place.Y, scale) else kind
+-- Which model a spot gets.
+function SpotModels.lookOf(kind: string, id: number, place: CFrame, scale: number): string
+	if kind == "Kahoy" then
+		return TreePlants.kindFor(place.Y, scale)
+	elseif kind == "Fish" then
+		return SeaCreatures.pick(id, place.X, place.Y, place.Z)
+	end
+	return kind
 end
 
 local function setPlant(root: BasePart, name: string, place: CFrame, scale: number)
@@ -43,8 +50,7 @@ local function setPlant(root: BasePart, name: string, place: CFrame, scale: numb
 	plant.Parent = root
 end
 
-function SpotModels.make(kind: string, place: CFrame, scale: number): BasePart
-	local look = lookOf(kind, place, scale)
+function SpotModels.make(kind: string, look: string, place: CFrame, scale: number): BasePart
 	local solid = SOLID[look] or TreePlants.trunks[look]
 	local width = if solid then solid.width * scale else 1
 	local height = if solid then solid.height * scale else 1
@@ -65,11 +71,12 @@ function SpotModels.make(kind: string, place: CFrame, scale: number): BasePart
 end
 
 -- A used-up tree leaves a stump, which doesn't stop anyone from building. The rest just disappears.
-function SpotModels.useUp(root: BasePart, kind: string, place: CFrame, scale: number)
+function SpotModels.useUp(root: BasePart, look: string, place: CFrame, scale: number)
 	root.CanCollide = false
 	root.CanQuery = false
-	if kind == "Kahoy" then
-		setPlant(root, TreePlants.stumps[lookOf(kind, place, scale)], place, scale)
+	local stump = TreePlants.stumps[look]
+	if stump then
+		setPlant(root, stump, place, scale)
 	else
 		root:ClearAllChildren()
 	end

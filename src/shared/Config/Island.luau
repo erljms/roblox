@@ -221,13 +221,15 @@ local Island = {
 			Kogon = { amount = 450, spacing = 8 },
 			Strawberry = { amount = 80, spacing = 8 },
 			Kamote = { amount = 120, spacing = 8 },
-			Fish = { amount = 40, spacing = 20 },
+			Fish = { amount = 110, spacing = 20 },
 		} :: { [string]: SpotRule },
 		-- The share of Kahoy in the pine forest, and in the rest of the hills. What is left is on low ground.
 		forestShare = 0.55,
 		hillsShare = 0.17,
 		-- The share of Fish found in the river. The rest is in the sea near the beach.
-		riverShare = 0.6,
+		riverShare = 0.27,
+		-- The share of the spots in the river and in the sea that lie on the bottom, for shellfish.
+		onFloorShare = 0.3,
 	},
 
 	terrain = {

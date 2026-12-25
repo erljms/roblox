@@ -3,8 +3,8 @@
 
 local NumberStream = require("./NumberStream")
 
--- CutShapes says what a Cone and a Round are.
-export type Shape = "Block" | "Ball" | "Cylinder" | "Cone" | "Round"
+-- CutShapes says what a Cone, a Round and an Oval are.
+export type Shape = "Block" | "Ball" | "Cylinder" | "Cone" | "Round" | "Oval"
 -- A piece is placed by turning by `yaw`, going `out` from the middle and `y` up, then leaning by `tilt` and
 -- `roll`. Angles are in degrees. The long side of a Cylinder is its x.
 export type Piece = {

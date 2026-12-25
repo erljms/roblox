@@ -1,5 +1,5 @@
 --!strict
--- Shapes that Roblox has no part for: a cone and a flattened round shape. Each one is a block with its
+-- Shapes that Roblox has no part for: a cone, a flattened round shape, and an oval for the bodies of fish. Each one is a block with its
 -- corners cut off by flat planes, which looks smooth and still needs few triangles.
 
 -- Everything beyond the plane goes away. The plane lies `distance` from the middle of the piece, facing the
@@ -47,12 +47,33 @@ local function round(width: number, height: number): { Plane }
 	return planes
 end
 
+-- A round shape that is stretched to a different width, height and depth.
+local function oval(width: number, height: number, depth: number): { Plane }
+	local planes: { Plane } = {}
+	for _, plane in round(1, 1) do
+		local yaw, up = math.rad(plane.yaw), math.rad(plane.up)
+		-- Stretching a shape turns the directions of its planes the other way around.
+		local x = -math.sin(yaw) * math.cos(up) / width
+		local y = math.sin(up) / height
+		local z = -math.cos(yaw) * math.cos(up) / depth
+		local long = math.sqrt(x * x + y * y + z * z)
+		table.insert(planes, {
+			yaw = math.deg(math.atan2(-x, -z)),
+			up = math.deg(math.asin(y / long)),
+			distance = plane.distance / long,
+		})
+	end
+	return planes
+end
+
 -- The planes that cut a block of this size into the shape, or nil for shapes that aren't cut.
-function CutShapes.planes(shape: string, width: number, height: number): { Plane }?
+function CutShapes.planes(shape: string, width: number, height: number, depth: number): { Plane }?
 	if shape == "Cone" then
 		return cone(width, height)
 	elseif shape == "Round" then
 		return round(width, height)
+	elseif shape == "Oval" then
+		return oval(width, height, depth)
 	end
 	return nil
 end

@@ -1,9 +1,9 @@
 --!strict
--- Fish and shellfish that players can catch, and which of them lives where. All of them give the item Fish.
+-- Fish and shellfish that players can catch. All of them give the item Fish.
 
-local NumberStream = require("./NumberStream")
 local PlantShapes = require("./PlantShapes")
 local SeaPieces = require("./SeaPieces")
+local Shape = require("./Shape")
 
 type Model = PlantShapes.Model
 export type Creature = {
@@ -13,11 +13,10 @@ export type Creature = {
 	swims: boolean,
 	model: Model,
 }
-export type Home = "River" | "Sea" | "SeaFloor"
+export type Home = "River" | "RiverFloor" | "Sea" | "SeaFloor"
 
 local piece = PlantShapes.piece
 local branch = SeaPieces.branch
-local away = SeaPieces.away
 local fish = SeaPieces.fish
 
 local BLACK = { 26, 26, 32 }
@@ -49,20 +48,27 @@ local function hito(): Model
 	return model
 end
 
--- A stingray: a flat diamond with a long tail.
-local function pagi(): Model
-	local top, light = { 134, 122, 104 }, { 96, 150, 196 }
-	local body = piece("Block", { 2.1, 0.26, 2.1 }, top, 0)
-	body.spin = 45
-	local middle = piece("Block", { 1.3, 0.44, 1.3 }, { 112, 100, 88 }, 0.04, -0.1)
-	middle.spin = 45
-	local model: Model = { body, middle }
-	branch(model, { 0, 0, 1.2 }, { 0, 0.12, 3.4 }, 0.13, { 92, 82, 74 })
-	for index = 1, 6 do
-		table.insert(model, piece("Block", { 0.22, 0.1, 0.22 }, light, 0.12, 0.98, index * 60 + 12))
+-- A freshwater eel, in the shape of a wave.
+local function igat(): Model
+	local model: Model = {}
+	local function at(step: number): { number }
+		return { math.sin(step * 0.95) * 0.42, 0, step * 0.52 - 2.1 }
+	end
+	for step = 0, 7 do
+		local width = if step == 0 then 0.5 else 0.54 - step * 0.045
+		branch(model, at(step), at(step + 1.12), width, { 92, 86, 54 }, true)
+		local low, next_ = at(step), at(step + 1.05)
+		low[2], next_[2] = -0.09, -0.09
+		branch(model, low, next_, width * 0.86, { 196, 178, 112 }, true)
 	end
 	for _, side in { -1, 1 } do
-		branch(model, { side * 0.3, 0.2, -0.62 }, { side * 0.3, 0.34, -0.62 }, 0.2, BLACK)
+		branch(model, { side * 0.2, 0.12, -1.92 }, { side * 0.27, 0.12, -1.92 }, 0.14, BLACK)
+	end
+	-- One long fin over the whole back.
+	for step = 2, 7 do
+		local from, to = at(step), at(step + 1.05)
+		from[2], to[2] = 0.27 - step * 0.02, 0.25 - step * 0.02
+		branch(model, from, to, 0.09, { 66, 62, 42 })
 	end
 	return model
 end
@@ -93,11 +99,12 @@ local function claw(model: Model, side: number, from: { number }, size: number, 
 	end
 end
 
-local function alimango(): Model
-	local shell, leg = { 178, 70, 42 }, { 140, 54, 40 }
+-- A blue swimming crab, with a wide shell.
+local function alimasag(): Model
+	local shell, leg = { 58, 108, 150 }, { 74, 132, 190 }
 	local model: Model = {
-		piece("Block", { 1.7, 0.5, 1.1 }, shell, 0.62, 0, 0),
-		piece("Block", { 1.3, 0.66, 0.86 }, { 204, 92, 52 }, 0.64, 0, 0),
+		piece("Oval", { 2.3, 0.72, 1.3 }, shell, 0.62),
+		piece("Oval", { 1.5, 0.6, 0.8 }, { 112, 150, 158 }, 0.76),
 	}
 	for _, side in { -1, 1 } do
 		for index = -1, 1 do
@@ -115,7 +122,7 @@ end
 local function banagan(): Model
 	local shell, light = { 190, 44, 46 }, { 226, 92, 70 }
 	local model: Model = {}
-	branch(model, { 0, 0.5, 0.2 }, { 0, 0.62, -1.1 }, 0.72, shell)
+	table.insert(model, piece("Oval", { 0.86, 0.84, 1.8 }, shell, 0.56, 0.42, 0, 4))
 	-- The tail gets narrower in steps and bends down.
 	for index = 0, 3 do
 		local z = 0.2 + index * 0.36
@@ -149,42 +156,88 @@ local function banagan(): Model
 	return model
 end
 
--- Two shells with ribs, a little open.
-local function halaan(): Model
-	local cream, line = { 226, 204, 150 }, { 176, 142, 92 }
+-- A river prawn: a curved body, a beak, and very long thin blue claws.
+local function ulang(): Model
+	local shell, light, blue = { 132, 146, 120 }, { 190, 190, 150 }, { 52, 104, 178 }
 	local model: Model = {}
-	for half = 0, 1 do
-		local tilt = if half == 0 then 0 else 26
-		for ring = 0, 3 do
-			local shell = piece(
-				"Cylinder",
-				{ 0.2, 1.7 - ring * 0.36, 1.7 - ring * 0.36 },
-				if ring % 2 == 0 then cream else line,
-				0.18 + half * (0.42 + ring * 0.1) - (1 - half) * ring * 0.03,
-				ring * 0.05,
-				180,
-				tilt * 0.6,
-				90
-			)
-			table.insert(model, shell)
-		end
+	branch(model, { 0, 0.62, 0.3 }, { 0, 0.72, -0.8 }, 0.56, shell)
+	branch(model, { 0, 0.9, -0.6 }, { 0, 1.14, -1.5 }, 0.12, light)
+	local points = {
+		{ 0, 0.64, 0.24 },
+		{ 0, 0.72, 0.66 },
+		{ 0, 0.62, 1.06 },
+		{ 0, 0.38, 1.36 },
+		{ 0, 0.16, 1.56 },
+	}
+	for index = 1, 4 do
+		branch(
+			model,
+			points[index],
+			points[index + 1],
+			0.56 - index * 0.07,
+			if index % 2 == 0 then shell else light
+		)
 	end
-	table.insert(model, piece("Block", { 0.9, 0.3, 0.5 }, { 240, 168, 150 }, 0.4, 0.45, 0))
+	for index = -1, 1 do
+		local tail = piece("Block", { 0.24, 0.07, 0.5 }, blue, 0.12, -1.74, 0)
+		tail.yaw = index * 20
+		table.insert(model, tail)
+	end
+	for _, side in { -1, 1 } do
+		local elbow = { side * 0.75, 0.74, -1.2 }
+		local wrist = { side * 0.62, 0.42, -2.2 }
+		branch(model, { side * 0.2, 0.52, -0.5 }, elbow, 0.12, blue)
+		branch(model, elbow, wrist, 0.17, blue)
+		for _, finger in { -1, 1 } do
+			branch(
+				model,
+				{ wrist[1] + finger * 0.05, wrist[2], wrist[3] },
+				{ wrist[1] + finger * 0.1, wrist[2], wrist[3] - 0.6 },
+				0.09,
+				{ 236, 146, 70 }
+			)
+		end
+		for index = 0, 2 do
+			branch(
+				model,
+				{ side * 0.2, 0.46, -0.4 + index * 0.32 },
+				{ side * 0.72, 0, -0.5 + index * 0.44 },
+				0.08,
+				light
+			)
+		end
+		branch(model, { side * 0.1, 0.86, -0.8 }, { side * 0.8, 1.5, -1.9 }, 0.05, { 214, 120, 84 })
+		branch(model, { side * 0.2, 0.9, -0.74 }, { side * 0.27, 1, -0.84 }, 0.13, BLACK)
+	end
 	return model
+end
+
+-- Two smooth shells, a little open.
+local function halaan(): Model
+	local line = { 176, 142, 92 }
+	return {
+		piece("Oval", { 1.9, 0.62, 1.6 }, { 214, 190, 138 }, 0.26),
+		piece("Oval", { 1.5, 0.4, 1.2 }, { 240, 168, 150 }, 0.5, 0.12),
+		piece("Oval", { 1.9, 0.62, 1.6 }, { 232, 212, 160 }, 0.78, 0, 0, 16),
+		piece("Oval", { 1.36, 0.3, 1.12 }, line, 1, -0.05, 0, 16),
+		piece("Oval", { 0.84, 0.24, 0.7 }, { 240, 224, 180 }, 1.13, -0.1, 0, 16),
+	}
 end
 
 -- A clump of mussels that stand on their points.
 local function tahong(): Model
 	local model: Model = {}
-	local random = NumberStream.new(121)
-	for index = 1, 7 do
-		local yaw = index * 60 + random() * 20
-		local out = if index == 7 then 0 else 0.55
-		local from = away({ 0, 0, 0 }, yaw, 90, out)
-		local to = away(from, yaw, if index == 7 then 0 else 26, 1 + random() * 0.4)
-		branch(model, from, to, 0.42, { 40, 46, 74 })
-		branch(model, away(from, yaw, 26, 0.5), to, 0.47, { 34, 112, 108 })
-		branch(model, to, { to[1], to[2] + 0.08, to[3] }, 0.3, { 224, 142, 70 })
+	for index = 1, 5 do
+		local yaw, lean = index * 90 + 20, if index == 5 then 4 else -24
+		local out = if index == 5 then 0 else 0.5
+		local color = if index % 2 == 0 then { 34, 112, 108 } else { 44, 62, 98 }
+		table.insert(model, piece("Oval", { 0.86, 1.6, 0.5 }, color, 0.68, out, yaw, lean))
+	end
+	for index = 1, 4 do
+		table.insert(
+			model,
+			piece("Block", { 0.3, 0.12, 0.2 }, { 224, 142, 70 }, 1.42, 0.8, index * 90 + 20, -24)
+		)
 	end
 	return model
 end
@@ -197,7 +250,7 @@ SeaCreatures.kinds = {
 		swims = true,
 		model = fish({
 			length = 2.6,
-			height = 1.3,
+			height = 1.35,
 			width = 0.5,
 			back = { 98, 122, 92 },
 			belly = { 186, 196, 160 },
@@ -205,33 +258,62 @@ SeaCreatures.kinds = {
 			stripes = { 66, 88, 74 },
 		}),
 	},
-	Karpa = {
-		label = "Karpa",
+	Dalag = {
+		label = "Dalag",
 		swims = true,
 		model = fish({
-			length = 3,
-			height = 1.15,
-			width = 0.62,
-			back = { 214, 150, 52 },
-			belly = { 246, 208, 124 },
-			fin = { 220, 96, 44 },
-			spots = { 166, 98, 36 },
+			length = 3.6,
+			height = 0.9,
+			width = 0.74,
+			back = { 74, 72, 52 },
+			belly = { 178, 166, 122 },
+			fin = { 58, 56, 44 },
+			stripes = { 44, 42, 34 },
+			finSize = 0.85,
 		}),
 	},
 	Hito = { label = "Hito", swims = true, model = hito() },
-	Bangus = {
-		label = "Bangus",
+	Ayungin = {
+		label = "Ayungin",
 		swims = true,
 		model = fish({
-			length = 3.2,
-			height = 1,
-			width = 0.46,
-			back = { 74, 112, 160 },
-			belly = { 222, 232, 238 },
-			fin = { 126, 152, 184 },
-			finSize = 1.25,
+			length = 2.2,
+			height = 0.95,
+			width = 0.42,
+			back = { 150, 164, 172 },
+			belly = { 228, 234, 232 },
+			fin = { 226, 200, 120 },
 		}),
 	},
+	Biya = {
+		label = "Biya",
+		swims = true,
+		model = fish({
+			length = 2,
+			height = 0.62,
+			width = 0.56,
+			back = { 172, 142, 92 },
+			belly = { 226, 206, 160 },
+			fin = { 206, 170, 104 },
+			spots = { 104, 78, 52 },
+			finSize = 1.2,
+		}),
+	},
+	Martiniko = {
+		label = "Martiniko",
+		swims = true,
+		model = fish({
+			length = 2.3,
+			height = 1,
+			width = 0.54,
+			back = { 92, 104, 58 },
+			belly = { 190, 170, 98 },
+			fin = { 146, 84, 50 },
+			spots = { 48, 56, 38 },
+		}),
+	},
+	Igat = { label = "Igat", swims = true, model = igat() },
+	Ulang = { label = "Ulang", swims = false, model = ulang() },
 	LapuLapu = {
 		label = "Lapu-lapu",
 		swims = true,
@@ -270,23 +352,73 @@ SeaCreatures.kinds = {
 			stripes = { 238, 120, 150 },
 		}),
 	},
-	Pagi = { label = "Pagi", swims = true, model = pagi() },
-	Alimango = { label = "Alimango", swims = false, model = alimango() },
+	Tuna = {
+		label = "Tuna",
+		swims = true,
+		model = fish({
+			length = 4,
+			height = 1.3,
+			width = 0.86,
+			back = { 42, 62, 112 },
+			belly = { 214, 222, 230 },
+			fin = { 240, 200, 72 },
+			finSize = 0.95,
+		}),
+	},
+	Clownfish = {
+		label = "Clownfish",
+		swims = true,
+		model = fish({
+			length = 1.9,
+			height = 0.95,
+			width = 0.46,
+			back = { 240, 112, 34 },
+			belly = { 250, 146, 60 },
+			fin = { 236, 96, 30 },
+			stripes = { 250, 248, 240 },
+			finSize = 0.9,
+		}),
+	},
+	Bangus = {
+		label = "Bangus",
+		swims = true,
+		model = fish({
+			length = 3.2,
+			height = 1,
+			width = 0.46,
+			back = { 74, 112, 160 },
+			belly = { 222, 232, 238 },
+			fin = { 126, 152, 184 },
+			finSize = 1.25,
+		}),
+	},
+	Alimasag = { label = "Alimasag", swims = false, model = alimasag() },
 	Banagan = { label = "Banagan", swims = false, model = banagan() },
 	Halaan = { label = "Halaan", swims = false, model = halaan() },
 	Tahong = { label = "Tahong", swims = false, model = tahong() },
 } :: { [string]: Creature }
 
+-- Each kind lives where it does in real life, and in one place only.
 SeaCreatures.homes = {
-	River = { "Tilapia", "Karpa", "Hito" },
-	Sea = { "Bangus", "LapuLapu", "MayaMaya", "Loro", "Pagi" },
-	SeaFloor = { "Alimango", "Banagan", "Halaan", "Tahong" },
+	River = { "Tilapia", "Dalag", "Hito", "Ayungin", "Biya", "Martiniko", "Igat" },
+	RiverFloor = { "Ulang" },
+	Sea = { "LapuLapu", "MayaMaya", "Loro", "Tuna", "Clownfish", "Bangus" },
+	SeaFloor = { "Alimasag", "Banagan", "Halaan", "Tahong" },
 } :: { [Home]: { string } }
 
--- Which creature a spot gets. The same spot always gets the same one, for as long as it stays in one home.
-function SeaCreatures.pick(home: Home, id: number): string
-	local kinds = SeaCreatures.homes[home]
-	-- A different number than the one for sizes, or every kind would come in one size only.
+-- Where a spot is. Spots on the bottom are right on the ground.
+function SeaCreatures.homeAt(x: number, y: number, z: number): Home
+	local onFloor = y - Shape.heightAt(x, z) < 0.5
+	if Shape.distanceInland(x, z) >= 0 then
+		return if onFloor then "RiverFloor" else "River"
+	end
+	return if onFloor then "SeaFloor" else "Sea"
+end
+
+-- Which creature a spot gets. The same spot always gets the same one, as long as it stays in one home.
+function SeaCreatures.pick(id: number, x: number, y: number, z: number): string
+	local kinds = SeaCreatures.homes[SeaCreatures.homeAt(x, y, z)]
+	-- Another number than the one for sizes, or every kind would come in only one size.
 	return kinds[math.floor(id * 0.7548777 % 1 * #kinds) + 1]
 end
 

@@ -26,15 +26,6 @@ local SeaPieces = {}
 
 local EYE = { 24, 26, 34 }
 local EYE_RING = { 246, 240, 214 }
--- { how far from the nose, height, width }, as shares of the whole fish.
-local BODY = {
-	{ 0.17, 0.62, 0.72 },
-	{ 0.34, 0.94, 1 },
-	{ 0.52, 1, 0.94 },
-	{ 0.7, 0.72, 0.7 },
-	{ 0.85, 0.4, 0.44 },
-}
-
 -- A straight branch. A round one looks smoother, and needs about eight times as many triangles.
 function SeaPieces.branch(
 	model: Model,
@@ -75,13 +66,22 @@ function SeaPieces.away(from: Point, yaw: number, lean: number, length: number):
 	}
 end
 
--- A round, flat disc that faces sideways.
-local function disc(model: Model, across: number, width: number, color: Color, z: number, y: number)
+-- A flat dot on both sides of a fish.
+local function dots(
+	model: Model,
+	look: FishLook,
+	across: number,
+	color: Color,
+	y: number,
+	z: number
+)
+	-- Where the oval body is this high and this far back.
+	local share = 1 - (2 * z / look.length) ^ 2 - (2 * y / look.height) ^ 2
 	table.insert(
 		model,
 		PieceTurns.piece(
 			"Cylinder",
-			{ width, across, across },
+			{ look.width * math.sqrt(math.max(share, 0)) + 0.1, across, across },
 			color,
 			{ 0, y, z },
 			PieceTurns.turnY(0)
@@ -89,7 +89,7 @@ local function disc(model: Model, across: number, width: number, color: Color, z
 	)
 end
 
--- A thin square on its corner, or a slanted blade. `slant` is in degrees.
+-- A thin blade that stands up and leans by `slant` degrees.
 local function fin(
 	model: Model,
 	high: number,
@@ -104,35 +104,60 @@ local function fin(
 	)
 end
 
+-- A fork of two blades.
+function SeaPieces.tail(model: Model, z: number, long: number, color: Color)
+	for _, side in { 1, -1 } do
+		fin(
+			model,
+			long * 0.36,
+			long,
+			color,
+			{ side * 0.012, side * long * 0.27, z + long * 0.36 },
+			-side * 34
+		)
+	end
+end
+
+-- A smooth body with a lighter belly.
+function SeaPieces.body(
+	model: Model,
+	width: number,
+	height: number,
+	length: number,
+	back: Color,
+	belly: Color
+)
+	table.insert(model, PlantShapes.piece("Oval", { width, height, length }, back, 0))
+	-- Wider than the back, so it shows, and lower, so the back stays on top.
+	table.insert(
+		model,
+		PlantShapes.piece(
+			"Oval",
+			{ width * 1.06, height * 0.74, length * 0.92 },
+			belly,
+			-height * 0.17
+		)
+	)
+end
+
 -- A fish that looks toward -Z, like everything in Roblox does, with its middle at 0, 0, 0.
 function SeaPieces.fish(look: FishLook): Model
 	local model: Model = {}
 	local length, height, width = look.length, look.height, look.width
 	local finSize = look.finSize or 1
-	local nose = -length / 2
-	for index, part in BODY do
-		local z = nose + part[1] * length
-		-- Discs next to each other overlap, so together they make a smooth outline.
-		local across = math.max(height * part[2], length * 0.2)
-		disc(model, across, width * part[3], look.back, z, 0)
-		if index < #BODY then
-			-- A bit wider than the back, or both would flicker.
-			disc(model, across * 0.72, width * part[3] + 0.06, look.belly, z, -across * 0.17)
-		end
-	end
+	SeaPieces.body(model, width, height, length, look.back, look.belly)
 
 	local stripes, spots = look.stripes, look.spots
 	if stripes then
-		for index = 1, 3 do
-			local part = BODY[index + 1]
-			local z = nose + (part[1] - 0.02) * length
+		for _, share in { -0.2, 0.04, 0.27 } do
+			local narrower = math.sqrt(1 - (2 * share) ^ 2)
 			table.insert(
 				model,
 				PieceTurns.piece(
 					"Block",
-					{ width * part[3] + 0.12, height * part[2] * 0.86, length * 0.05 },
+					{ width * narrower * 0.98 + 0.06, height * narrower * 0.7, length * 0.055 },
 					stripes,
-					{ 0, 0, z },
+					{ 0, height * 0.04, share * length },
 					PieceTurns.turnX(8)
 				)
 			)
@@ -140,51 +165,38 @@ function SeaPieces.fish(look: FishLook): Model
 	end
 	if spots then
 		for index = 1, 6 do
-			local part = BODY[index % 3 + 2]
-			local z = nose + (part[1] + (index % 2 - 0.5) * 0.1) * length
-			disc(
-				model,
-				height * 0.13,
-				width * part[3] + 0.14,
-				spots,
-				z,
-				height * (0.24 - (index - 1) * 0.07)
-			)
+			local z = (index % 3 - 0.8) * 0.17 + index * 0.012
+			dots(model, look, height * 0.13, spots, height * (0.27 - index * 0.065), z * length)
 		end
 	end
 
-	-- The tail is two blades that spread out, so it looks like a fork.
-	local tail = length * 0.3 * finSize
-	for _, side in { 1, -1 } do
-		fin(
-			model,
-			tail * 0.42,
-			tail,
-			look.fin,
-			{ side * 0.012, side * tail * 0.3, length * 0.4 + tail * 0.4 },
-			-side * 38
-		)
-	end
-	local top = height * 0.42 * finSize
-	fin(model, top, length * 0.36, look.fin, { 0, height * 0.46, length * 0.02 }, -9)
-	fin(model, top * 0.8, length * 0.16, look.fin, { 0, -height * 0.44, length * 0.14 }, 28)
+	SeaPieces.tail(model, length * 0.42, length * 0.32 * finSize, look.fin)
+	local top = height * 0.4 * finSize
+	fin(model, top, length * 0.4, look.fin, { 0, height * 0.47, length * 0.04 }, 5)
+	fin(model, top * 0.8, length * 0.16, look.fin, { 0, -height * 0.42, length * 0.16 }, 28)
 	for _, side in { 1, -1 } do
 		table.insert(
 			model,
 			PieceTurns.piece(
 				"Block",
-				{ 0.08, height * 0.26, length * 0.2 },
+				{ 0.08, height * 0.24, length * 0.18 },
 				look.fin,
-				{ side * (width * 0.5 + 0.06), -height * 0.12, -length * 0.06 },
+				{ side * (width * 0.52 + 0.05), -height * 0.14, -length * 0.06 },
 				PieceTurns.times(PieceTurns.turnY(side * 24), PieceTurns.turnX(-22))
 			)
 		)
 	end
 
-	local eye = math.max(height * 0.2, 0.14)
-	local eyeZ = nose + 0.19 * length
-	disc(model, eye, width * 0.72 + 0.12, EYE_RING, eyeZ, height * 0.12)
-	disc(model, eye * 0.6, width * 0.72 + 0.18, EYE, eyeZ, height * 0.12)
+	local eye = math.max(height * 0.19, 0.15)
+	dots(model, look, eye, EYE_RING, height * 0.1, -length * 0.33)
+	dots(model, {
+		length = length,
+		height = height,
+		width = width + 0.06,
+		back = EYE,
+		belly = EYE,
+		fin = EYE,
+	}, eye * 0.6, EYE, height * 0.1, -length * 0.33)
 	return model
 end
 

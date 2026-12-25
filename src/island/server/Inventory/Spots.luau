@@ -21,6 +21,8 @@ local SpotModels = require(script.Parent.SpotModels)
 export type Spot = {
 	id: number,
 	kind: string,
+	-- Which model it has now, like Pine or Tilapia.
+	look: string,
 	place: CFrame,
 	left: number,
 	-- What is in the world for it. Nil until it has grown for the first time.
@@ -112,7 +114,9 @@ local function grow(spot: Spot)
 	end
 	spot.place = place
 	spot.left = SpotShare.pieces(spot.kind, spot.id)
-	local root = SpotModels.make(spot.kind, place, scaleOf(spot))
+	spot.look = SpotModels.lookOf(spot.kind, spot.id, place, scaleOf(spot))
+	local root = SpotModels.make(spot.kind, spot.look, place, scaleOf(spot))
+	root:SetAttribute(Messages.spotLook, spot.look)
 	root:SetAttribute(Messages.spotId, spot.id)
 	root:SetAttribute(Messages.spotKind, spot.kind)
 	root:SetAttribute(Messages.spotLeft, spot.left)
@@ -134,6 +138,7 @@ local function addForPlayers()
 			local spot: Spot = {
 				id = #spots + 1,
 				kind = kind,
+				look = kind,
 				place = table.remove(unused[kind], 1) :: CFrame,
 				left = 0,
 				root = nil,
@@ -160,7 +165,7 @@ function Spots.takeOne(spot: Spot)
 	end
 	root:SetAttribute(Messages.spotLeft, spot.left)
 	if spot.left <= 0 then
-		SpotModels.useUp(root, spot.kind, spot.place, scaleOf(spot))
+		SpotModels.useUp(root, spot.look, spot.place, scaleOf(spot))
 		queue:add(spot.id, growAfter(Config.spots[spot.kind].growSeconds))
 	end
 end
