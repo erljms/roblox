@@ -48,21 +48,17 @@ local function disc(
 	color: { number },
 	x: number,
 	y: number,
-	thick: number,
-	front: number?
+	thick: number
 )
-	local z = (front or FRONT) * SCALE
+	local z = FRONT * SCALE
 	local half = thick * SCALE / 2
 	local from, to = { x * SCALE, y * SCALE, z - half }, { x * SCALE, y * SCALE, z + half }
 	CampParts.pole(model, FRAME, from, to, width * SCALE, color)
 end
 
--- Sticks out a little, so it also shows from the side. The white spots make it shine.
+-- Sticks out a little, so it also shows from the side.
 local function openEye(model: Model, side: number)
-	local x, y = side * 0.4, 2.2
-	disc(model, 0.34, EYE, x, y, 0.18)
-	disc(model, 0.13, WHITE, x + 0.06, y + 0.07, 0.05, FRONT + 0.09)
-	disc(model, 0.07, WHITE, x - 0.07, y - 0.07, 0.05, FRONT + 0.09)
+	disc(model, 0.22, EYE, side * 0.4, 2.18, 0.18)
 end
 
 -- Bent like a roof if `roll` is below 0, which looks happy, or like a V, which looks asleep.
@@ -75,7 +71,7 @@ end
 
 -- `roll` above 0 lifts the outer end.
 local function brow(model: Model, side: number, y: number, roll: number)
-	flat(model, { 0.24, 0.07, 0.12 }, BROW, { side * 0.36, y, FRONT }, side * roll)
+	flat(model, { 0.24, 0.07, 0.12 }, BROW, { side * 0.38, y, FRONT }, side * roll)
 end
 
 -- Thicker than the patch, because they overlap.
@@ -117,7 +113,7 @@ local function happy(): Model
 	patch(model)
 	for _, side in SIDES do
 		openEye(model, side)
-		brow(model, side, 2.47, -4)
+		brow(model, side, 2.43, -14)
 	end
 	blush(model)
 	openMouth(model)
