@@ -36,7 +36,7 @@ local function turnOffReset()
 	end
 end
 
--- Someone who is knocked down or dead can't use the bag or build, and those screens would cover ours.
+-- Someone who is knocked down or out can't use the bag or build, and those screens would cover ours.
 local function keepOthersClosed()
 	while true do
 		local state = Players.LocalPlayer:GetAttribute("LifeState")

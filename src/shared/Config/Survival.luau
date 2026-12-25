@@ -1,5 +1,5 @@
 --!strict
--- Every number for health, hunger, cold, lives, and day and night (Phase 6). Health, hunger, warmth and air go
+-- Every number for health, hunger, cold, and day and night (Phase 6). Health, hunger, warmth and air go
 -- from 0 to 100. Times are in seconds, lengths in studs.
 
 local Survival = {
@@ -61,7 +61,6 @@ local Survival = {
 	landslideDamage = 80,
 
 	helpedUp = { health = 30, warmth = 30 },
-	comeBackHunger = 50,
 
 	foods = {
 		Strawberry = { hunger = 5, warmth = 0 },
@@ -72,9 +71,7 @@ local Survival = {
 	} :: { [string]: { hunger: number, warmth: number } },
 	medkit = { health = 60, reach = 10 },
 
-	lives = 3,
 	downSeconds = 30,
-	returnSeconds = 30,
 	helping = { seconds = 3, reach = 10 },
 	-- Away for longer than this in last-week typhoons counts as dying.
 	mostAwaySeconds = 60,

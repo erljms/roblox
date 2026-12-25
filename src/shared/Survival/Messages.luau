@@ -6,7 +6,7 @@
 --   EndRun: nothing          Test: the name of a test button
 -- "SurvivalNotice", server to client: a line of text for the player.
 --
--- Everything else is in attributes on each player: Health, Hunger, Warmth, Air, LifeState, Lives, StateEnds,
+-- Everything else is in attributes on each player: Health, Hunger, Warmth, Air, LifeState, StateEnds,
 -- HurtBy and Watching. The time of day comes from MatchStartedAt on Workspace.
 
 return {

@@ -254,14 +254,11 @@ numbers and details below are **(call)**.
   Typhoons can hit at night.
 - **Knocked down:** at zero health a player is down for 30 seconds and anyone can help them up. Without
   help they die.
-- **Three lives.** A dead player returns after the typhoon, or after 30 seconds on a calm day **(call)**,
-  at their house if it stands, otherwise at the beach **(call)**. If that place is flooded, they wait until
-  the water is gone.
+- **One life.** A player who dies is out of the match for good. Changed from three lives by the owner on
+  2026-12-25.
 - Leaving while knocked down counts as dying. Rejoining puts a player where they left. Both approved by the
   owner on 2026-12-25.
-- Dying loses the resources and food carried, and that typhoon's money. Tools, bought gear, storage and
-  money already earned stay **(call for tools and gear)**.
-- From Day 294, nobody returns after dying.
+- Someone who died isn't paid for that typhoon. Money already earned stays.
 - Players who are out can watch or go to the lobby, and keep their money.
 - Everyone alive and in the match when the last typhoon ends wins. The match ends early if nobody is left.
 

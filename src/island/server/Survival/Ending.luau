@@ -2,11 +2,9 @@
 -- Decides when the match is over and who won, once.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Survival)
 local MatchEnd = require(ReplicatedStorage.Shared.Survival.MatchEnd)
-local Run = require(ReplicatedStorage.Shared.Survival.Run)
 
 local Around = require(script.Parent.Around)
 local Lives = require(script.Parent.Lives)
@@ -35,12 +33,6 @@ end
 function Ending.typhoonEnded(number: number)
 	if number >= Config.lastTyphoon then
 		finish(MatchEnd.winners(People.summary()))
-		return
-	end
-	-- They come back a moment later, after Phase 7 has paid everyone who stayed alive.
-	for _, person in People.all() do
-		Run.typhoonEnded(person.run, Workspace:GetServerTimeNow())
-		People.show(person)
 	end
 end
 

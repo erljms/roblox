@@ -55,9 +55,7 @@ end
 -- Must be the same before and after fake requests.
 local function printSnapshot(person: People.Person)
 	local run = person.run
-	print(
-		`Survival snapshot: {run.state}, {run.lives} lives, ended {person.hasEnded}, watching {person.watching}`
-	)
+	print(`Survival snapshot: {run.state}, ended {person.hasEnded}, watching {person.watching}`)
 end
 
 function DebugTools.run(player: Player, person: People.Person, tool: any): string?
@@ -80,7 +78,6 @@ function DebugTools.run(player: Player, person: People.Person, tool: any): strin
 		if test.isTyphoon then
 			return "Cold typhoon rain outside, which you can't see yet"
 		end
-		Ending.typhoonEnded(1)
 		return "The typhoon is over"
 	elseif tool == "LastWeek" then
 		Around.test.isLastWeek = not Around.test.isLastWeek

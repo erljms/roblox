@@ -1,5 +1,5 @@
 --!strict
--- The bars for health, hunger, warmth and air, the lives, and why you are losing health.
+-- The bars for health, hunger, warmth and air, and why you are losing health.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -150,14 +150,6 @@ function Bars.start(screen: ScreenGui)
 	for index, bar in BARS do
 		addBar(bar, index, row)
 	end
-	local lives = Ui.text("", 16, #BARS + 1, row)
-	lives.Size = UDim2.fromOffset(62, BAR_HEIGHT)
-	lives.AutomaticSize = Enum.AutomaticSize.None
-	lives.TextWrapped = false
-	follow("Lives", function()
-		local amount = player:GetAttribute("Lives") or 0
-		lives.Text = if amount == 1 then "1 life" else `{amount} lives`
-	end)
 	follow("LifeState", function()
 		row.Visible = player:GetAttribute("LifeState") == "Alive"
 	end)

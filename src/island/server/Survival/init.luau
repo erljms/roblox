@@ -1,5 +1,5 @@
 --!strict
--- Health, hunger, cold, lives, and who is still in the match. This file has the functions other systems use and
+-- Health, hunger, cold, and who is still in the match. This file has the functions other systems use and
 -- the loops that let time pass. The work is in the modules inside.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,11 +56,8 @@ local function update(person: People.Person, round: Around.Round, seconds: numbe
 		end
 		return
 	end
-	local due = Run.step(person.run, Workspace:GetServerTimeNow())
-	if due == "Die" then
+	if Run.isTimeUp(person.run, Workspace:GetServerTimeNow()) then
 		Lives.die(person)
-	elseif due == "Return" then
-		Lives.comeBack(person)
 	end
 	if not People.isLiving(person) then
 		Watchers.update(person, 0)

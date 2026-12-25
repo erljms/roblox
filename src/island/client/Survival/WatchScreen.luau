@@ -1,5 +1,5 @@
 --!strict
--- What a dead player sees: another player, or the place where they died, and when they come back.
+-- What a dead player sees: another player, or the place where they died.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,8 +18,7 @@ local CAMERA_OFFSET = Vector3.new(0, 14, 22)
 local player = Players.LocalPlayer
 
 local function isWatching(): boolean
-	local state = player:GetAttribute("LifeState")
-	return state == "Dead" or state == "Out"
+	return player:GetAttribute("LifeState") == "Out"
 end
 
 local function watched(): Player?
@@ -55,40 +54,6 @@ local function moveCamera()
 	end
 end
 
--- Back to the player's own new character, once it is there.
-local function returnCamera()
-	local camera = Workspace.CurrentCamera
-	local own = humanoidOf(player)
-	if camera then
-		camera.CameraType = Enum.CameraType.Custom
-		if own then
-			camera.CameraSubject = own
-		end
-	end
-end
-
-local function whenBack(): string
-	if player:GetAttribute("LifeState") == "Out" then
-		return "You can keep watching, or go back to the lobby."
-	end
-	local ends = (player:GetAttribute("StateEnds") or 0) :: number
-	if ends == 0 then
-		return "You come back when the typhoon ends."
-	end
-	local left = math.ceil(ends - Workspace:GetServerTimeNow())
-	return if left > 0
-		then `You come back in {left} {if left == 1 then "second" else "seconds"}.`
-		else "You come back when the water is gone."
-end
-
-local function livesLeft(): string
-	local lives = player:GetAttribute("Lives") or 0
-	if lives == 0 then
-		return "You're out"
-	end
-	return if lives == 1 then "You died. 1 life left" else `You died. {lives} lives left`
-end
-
 function WatchScreen.start(screen: ScreenGui)
 	local request = Remotes.get("SurvivalRequest")
 	local card = Ui.panel("Watch", 420, screen)
@@ -96,8 +61,8 @@ function WatchScreen.start(screen: ScreenGui)
 	card.Position = UDim2.new(0.5, 0, 1, -12)
 	card.Visible = false
 	Ui.scale(card)
-	local title = Ui.text("", 24, 1, card)
-	local when = Ui.text("", 17, 2, card)
+	Ui.text("You're out", 24, 1, card)
+	Ui.text("You can keep watching, or go back to the lobby.", 17, 2, card)
 
 	local row = Ui.row("", 3, card)
 	local name = row:FindFirstChildOfClass("TextLabel") :: TextLabel
@@ -114,23 +79,15 @@ function WatchScreen.start(screen: ScreenGui)
 	end
 
 	task.spawn(function()
-		local wasWatching = false
 		while true do
 			local isNow = isWatching()
 			card.Visible = isNow
 			if isNow then
-				title.Text = livesLeft()
-				when.Text = whenBack()
 				local other = watched()
 				row.Visible = other ~= nil
 				name.Text = if other then `Watching {other.DisplayName}` else ""
 				moveCamera()
-			elseif wasWatching then
-				-- Until the new character has arrived.
-				returnCamera()
-				isNow = humanoidOf(player) == nil
 			end
-			wasWatching = isNow
 			task.wait(UPDATE_SECONDS)
 		end
 	end)

@@ -189,15 +189,4 @@ return {
 		Vitals.helpUp(vitals, 1)
 		assert(vitals.warmth == 80, "took warmth away")
 	end,
-
-	["coming back after dying"] = function()
-		local vitals = Vitals.new()
-		vitals.health, vitals.warmth, vitals.air, vitals.hunger = 0, 0, 0, 80
-		Vitals.comeBack(vitals)
-		assert(vitals.health == 100 and vitals.warmth == 100 and vitals.air == 100, "not full")
-		assert(vitals.hunger == 80, "changed the hunger")
-		vitals.hunger = 10
-		Vitals.comeBack(vitals)
-		assert(vitals.hunger == 50, `hunger {vitals.hunger}`)
-	end,
 }

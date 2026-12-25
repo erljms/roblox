@@ -1,5 +1,5 @@
 --!strict
--- Everything that can happen to a player's life: hurt, knocked down, helped up, dead, back again and out. All
+-- Everything that can happen to a player's life: hurt, knocked down, helped up, and out. All
 -- changes go through here, so each one happens once.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,9 +10,7 @@ local Run = require(ReplicatedStorage.Shared.Survival.Run)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 local Vitals = require(ReplicatedStorage.Shared.Survival.Vitals)
 
-local Around = require(script.Parent.Around)
 local Bodies = require(script.Parent.Bodies)
-local Building = require(script.Parent.Parent.Building)
 local Inventory = require(script.Parent.Parent.Inventory)
 local Match = require(script.Parent.Parent.Match)
 local People = require(script.Parent.People)
@@ -67,12 +65,13 @@ function Lives.helpUp(person: Person, healBonus: number)
 	People.show(person)
 end
 
+-- Everyone has one life, so this ends their run.
 function Lives.die(person: Person)
 	if Lives.isFrozen or not People.isLiving(person) then
 		return
 	end
 	local userId = person.userId
-	Run.die(person.run, now(), Around.calendar())
+	Run.die(person.run)
 	person.vitals.health = 0
 	Match.setCanAct(userId, false)
 	Inventory.clearCarried(userId)
@@ -80,9 +79,7 @@ function Lives.die(person: Person)
 	People.show(person)
 	Watchers.update(person, 0)
 	Lives.died:fire(userId)
-	if person.run.state == "Out" then
-		Lives.finishRun(person, false)
-	end
+	Lives.finishRun(person, false)
 end
 
 -- Takes health. Bodies that aren't there can't be hurt.
@@ -135,24 +132,6 @@ function Lives.appear(person: Person, at: CFrame)
 	end)
 end
 
--- Brings a dead player back at home or on the beach. Does nothing while both are under water.
-function Lives.comeBack(person: Person)
-	local home = Building.getHome(person.userId)
-	local beach = Match.getBeach(person.userId)
-	local isHomeWet = home ~= nil and Around.isWading(home.Position)
-	local where = Run.canReturn(home ~= nil, isHomeWet, Around.isWading(beach.Position))
-	if where == nil or Lives.isFrozen or person.run.state ~= "Dead" then
-		return
-	end
-	Run.comeBack(person.run)
-	Vitals.comeBack(person.vitals)
-	person.hurtBy = ""
-	Watchers.stop(person)
-	Match.setCanAct(person.userId, true)
-	People.show(person)
-	Lives.appear(person, if where == "Home" and home then home else beach)
-end
-
 -- "End my run". Nobody can undo it. Pressing it again only tries the trip to the lobby once more.
 function Lives.endRun(person: Person)
 	if Lives.isFrozen then
@@ -161,9 +140,7 @@ function Lives.endRun(person: Person)
 	local isFirst = not person.hasEnded
 	person.hasEnded = true
 	if isFirst then
-		person.run.state = "Out"
-		person.run.lives = 0
-		person.run.endsAt = nil
+		Run.die(person.run)
 		Match.setCanAct(person.userId, false)
 		Bodies.vanish(person.userId)
 		People.show(person)

@@ -17,7 +17,6 @@ return {
 			person(1, "Alive", true),
 			person(2, "Down", true),
 			person(3, "Alive", false),
-			person(4, "Dead", true),
 			person(5, "Out", true),
 			person(6, "Alive", true, true),
 		})
@@ -36,8 +35,8 @@ return {
 		assert(MatchEnd.isOver(people, 60), "waits too long")
 	end,
 
-	["it goes on while someone still plays, or waits to come back"] = function()
-		for _, state in { "Alive", "Down", "Dead" } do
+	["it goes on while someone still plays"] = function()
+		for _, state in { "Alive", "Down" } do
 			assert(not MatchEnd.isOver({ person(1, state, true) }, 1000), state)
 		end
 		assert(not MatchEnd.isOver({}, 1000), "over before anyone came")

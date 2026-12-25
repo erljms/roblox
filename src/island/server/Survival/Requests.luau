@@ -1,5 +1,5 @@
 --!strict
--- The only place that listens to clients about lives and watching. Every value they send is checked here.
+-- The only place that listens to clients about giving up and watching. Every value they send is checked here.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,7 +29,7 @@ local function handle(person: People.Person, player: Player, action: any, value:
 			Lives.die(person)
 		end
 	elseif action == "Watch" then
-		if (value == 1 or value == -1) and (state == "Dead" or state == "Out") then
+		if (value == 1 or value == -1) and state == "Out" then
 			Watchers.update(person, value)
 		end
 	elseif action == "EndRun" then

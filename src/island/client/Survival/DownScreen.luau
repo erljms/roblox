@@ -26,13 +26,22 @@ function DownScreen.start(screen: ScreenGui)
 	Ui.scale(card)
 	Ui.text("You're knocked down", 26, 1, card)
 	local countdown = Ui.text("", 17, 2, card)
-	Ui.button("Give up and lose a life", Ui.colors.warning, 3, card, function()
-		request:FireServer("GiveUp")
+	-- Pressed twice, because there is only one life.
+	local isSure = false
+	local giveUp: TextButton
+	giveUp = Ui.button("", Ui.colors.warning, 3, card, function()
+		if isSure then
+			request:FireServer("GiveUp")
+		end
+		isSure = true
+		giveUp.Text = "Press again to give up"
 	end)
 
 	local function update()
 		local isDown = player:GetAttribute("LifeState") == "Down"
 		card.Visible = isDown
+		isSure = false
+		giveUp.Text = "Give up"
 		while card.Visible and isDown do
 			local ends = (player:GetAttribute("StateEnds") or 0) :: number
 			local left = math.max(math.ceil(ends - Workspace:GetServerTimeNow()), 0)

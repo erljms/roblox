@@ -160,12 +160,4 @@ function Vitals.helpUp(vitals: Vitals, healBonus: number)
 	vitals.air = FULL
 end
 
--- After dying.
-function Vitals.comeBack(vitals: Vitals)
-	vitals.health = FULL
-	vitals.warmth = FULL
-	vitals.air = FULL
-	vitals.hunger = math.max(vitals.hunger, Config.comeBackHunger)
-end
-
 return Vitals

@@ -97,11 +97,11 @@ stop a fire.
 
 ### Phase 6: Survival and match end (Owner)
 
-- Health, hunger, warmth, day and night, being knocked down, lives, coming back, the last-week rule.
+- Health, hunger, warmth, day and night, being knocked down, and one life.
 - Winning, losing, and watching after being out.
 - End run: leaving for good, with the money kept. Phase 7 saves the money.
 
-**Done when:** every cause of damage works, a player can be helped up, use all 3 lives and be out, and a
+**Done when:** every cause of damage works, a player can be helped up, a player who dies is out, and a
 sped-up match ends in a win and in a loss.
 
 ### Phase 7: Money, shop, classes (Owner)

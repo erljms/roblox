@@ -3,7 +3,7 @@
 Status: approved by the owner on 2026-12-25, and the brother agreed to the shared functions below. They are in
 `Contracts.luau`, and Phase 3 is merged, so building has started.
 
-**Goal:** players can get hungry, cold and hurt, be helped up, use up 3 lives and be out, and the match ends in
+**Goal:** players can get hungry, cold and hurt, be helped up, die and be out, and the match ends in
 a win or a loss.
 
 **How:** the rules (hunger, warmth, falls, lives, sky) are plain math in `src/shared/Survival` with automated
@@ -339,13 +339,17 @@ Each of these has a check in the task named.
 
 ## Changed while building
 
+- **One life instead of three.** The owner changed this on 2026-12-25, after the first Studio test. Whoever dies is
+  out for good. Everything in this plan about 3 lives, the state `Dead`, coming back at home or on the beach, and
+  the last-week rule for dying is gone. Being knocked down and helped up stays. **Give up** asks for a second
+  press.
 - **The bars are at the bottom,** in the middle on a phone and at the left on a computer. The top row is full of
   buttons there.
 - **The river and sea come from the island's shape** (`Survival/Water.luau`) instead of reading the terrain, which
   is exact and faster.
 - **Watching asks for the next or previous player** instead of naming one, so there is nothing to fake.
 - **A medkit comes back** when nobody nearby is hurt.
-- **Rejoining puts you at home or on the beach** if someone built a house where you left, because its door may be
+- **Rejoining puts you on the beach** if someone built a house where you left, because its door may be
   locked.
 - Two more files with tests: `Collapse.luau` (who a falling piece hits) and `Watching.luau` (whom to watch).
 
