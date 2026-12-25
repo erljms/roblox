@@ -41,6 +41,7 @@ return {
 		for _, y in { 36, 32, 20, 0 } do
 			assert(Falls.step(fall, y, 0.2, false) == 0, "hurt in the air")
 		end
+		assert(Falls.step(fall, 0, 0.2, false) == 0, "hurt before it's sure")
 		assert(Falls.step(fall, 0, 0.2, false) == 50, "wrong damage")
 		assert(Falls.step(fall, 0, 0.2, false) == 0, "hurt twice")
 	end,
@@ -77,16 +78,37 @@ return {
 	end,
 
 	["being moved down over a few looks isn't a fall"] = function()
-		-- The server sees a jump to another place as a very fast slide.
-		for looks = 1, 3 do
-			local fall = Falls.new(76)
-			Falls.step(fall, 76, TICK, false)
-			local taken = 0
-			for look = 1, looks do
-				taken += Falls.step(fall, 76 - 67 * look / looks, TICK, false)
+		-- The server sees a jump to another place as a very fast slide. The jump ends a bit above the ground, and
+		-- the player may then slide down a slope.
+		-- A shorter jump in many looks is as slow as a real fall, and can't be told apart.
+		for _, case in { { 30, 2 }, { 67, 4 }, { 230, 4 } } do
+			local height, mostLooks = case[1], case[2]
+			for looks = 1, mostLooks do
+				local fall = Falls.new(height)
+				local taken = Falls.step(fall, height, TICK, false)
+				for look = 1, looks do
+					taken += Falls.step(fall, height * (1 - look / looks), TICK, false)
+				end
+				for _, y in { -1, -4, -6, -8, -10, -12, -12 } do
+					taken += Falls.step(fall, y, TICK, false)
+				end
+				assert(taken == 0, `{height} studs in {looks} looks take {taken}`)
 			end
-			taken += Falls.step(fall, 9, TICK, false)
-			assert(taken == 0, `{looks} looks take {taken}`)
+		end
+	end,
+
+	["a real fall counts when the server sees two parts of it at once"] = function()
+		for stuck = 0.2, 0.6, TICK do
+			local fall = Falls.new(60)
+			local taken, seen = Falls.step(fall, 60, TICK, false), 60
+			for time = TICK, 2, TICK do
+				-- Nothing arrives at this moment, and the next look shows it all.
+				if math.abs(time - stuck) > 0.01 then
+					seen = math.max(60 - GRAVITY * time * time / 2, 0)
+				end
+				taken += Falls.step(fall, seen, TICK, false)
+			end
+			assert(taken > 60, `stuck at {stuck} takes {taken}`)
 		end
 	end,
 

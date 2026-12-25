@@ -10,12 +10,22 @@ export type Fall = {
 	-- Since then.
 	seconds: number,
 	isFalling: boolean,
+	-- How often in a row they seemed to stand still, and how low.
+	landedLooks: number,
+	landedY: number,
 }
 
 local Falls = {}
 
 function Falls.new(y: number): Fall
-	return { lastY = y, topY = y, seconds = 0, isFalling = false }
+	return {
+		lastY = y,
+		topY = y,
+		seconds = 0,
+		isFalling = false,
+		landedLooks = 0,
+		landedY = y,
+	}
 end
 
 -- After the game moved the player, which looks like a fall.
@@ -24,6 +34,7 @@ function Falls.reset(fall: Fall, y: number)
 	fall.topY = y
 	fall.seconds = 0
 	fall.isFalling = false
+	fall.landedLooks = 0
 end
 
 -- `y` is the height now, `seconds` after the last step. Returns the health to take, which is mostly 0.
@@ -36,6 +47,10 @@ function Falls.step(fall: Fall, y: number, seconds: number, isInWater: boolean):
 	local speed = (fall.lastY - y) / seconds
 	fall.lastY = y
 	fall.seconds += seconds
+	if speed > rule.gravity * fall.seconds * rule.movedTimes + rule.movedExtra then
+		Falls.reset(fall, y)
+		return 0
+	end
 	if speed > rule.falling then
 		fall.isFalling = true
 	end
@@ -47,14 +62,16 @@ function Falls.step(fall: Fall, y: number, seconds: number, isInWater: boolean):
 		end
 		return 0
 	elseif speed >= rule.landed then
+		fall.landedLooks = 0
 		return 0
 	end
-	local height = fall.topY - y
-	local possible = rule.gravity * fall.seconds * fall.seconds / 2
+	fall.landedY = if fall.landedLooks == 0 then y else math.min(fall.landedY, y)
+	fall.landedLooks += 1
+	if fall.landedLooks < rule.landedLooks then
+		return 0
+	end
+	local height = fall.topY - fall.landedY
 	Falls.reset(fall, y)
-	if height > possible * rule.moved then
-		return 0
-	end
 	return math.max(height - rule.free, 0) * rule.perStud
 end
 

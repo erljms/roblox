@@ -44,10 +44,13 @@ local Survival = {
 		walking = 17,
 		falling = 30,
 		landed = 5,
+		-- For this many looks, because a hiccup in the connection makes a falling player stand still once.
+		landedLooks = 2,
 		gravity = 196.2,
-		-- Further down than this many times what gravity can do in that time means the game moved the player.
-		-- Above 1, because the server sees players move a bit late.
-		moved = 2,
+		-- Faster than this many times what gravity can do by then, plus a bit, means the game moved the player.
+		-- Not exactly gravity, because the server can see two parts of a fall at once.
+		movedTimes = 2,
+		movedExtra = 45,
 	},
 
 	collapse = {
