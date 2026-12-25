@@ -15,7 +15,6 @@ local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local Spawns = require(ReplicatedStorage.Shared.Island.Spawns)
 local Zones = require(ReplicatedStorage.Shared.Island.Zones)
 
-local Arrivals = require(script.Arrivals)
 local CaveEntrance = require(script.Landmarks.CaveEntrance)
 local DebugView = require(script.DebugView)
 local GroundCheck = require(script.GroundCheck)
@@ -68,7 +67,6 @@ end
 local Island: Contracts.Island = {
 	start = function()
 		local startedAt = os.clock()
-		Arrivals.hold()
 		clearTemplate()
 
 		local folder = Instance.new("Folder")
@@ -84,7 +82,6 @@ local Island: Contracts.Island = {
 		pickResourceSpots()
 		DebugView.build(resourceSpots :: any, folder)
 
-		Arrivals.open(getSpawnPoints(), Config.spawns.heightAboveGround, folder)
 		if Debug.enabled then
 			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))
 			GroundCheck.run()

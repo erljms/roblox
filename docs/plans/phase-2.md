@@ -82,7 +82,6 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/island/server/Island/init.luau` | The seven public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
 | `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
-| `.../Island/Arrivals.luau` | Temporary: places players until Phases 1 and 6 do |
 | `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
@@ -173,11 +172,22 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 - [x] Output says `Cave check: open`.
 - [ ] The cave can be walked into and through both rooms.
 - [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
-- [ ] Beach to beach takes about 145 seconds, on the flat and over the hills.
-- [ ] With `showHighestFlood = true` in `Config/Island.luau`, only `Low` ground is under the sheet, and there
-      is no dry `Low` ground wide enough to live on.
+- [ ] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
+      ground and nothing else.
 - [ ] Two players: both land on the beach and see the same island.
 - [ ] A real phone, in a published test place: smooth all over the island.
+
+Beach to beach is 2,340 studs, which is 146 seconds at Roblox's normal 16 studs a second. That is worked out,
+not timed.
+
+## After the merge
+
+From the owner's review of this phase. Neither blocks the merge.
+
+- **The hills are mostly flat:** about 82% is under 10 degrees. Rougher ground would make building there harder.
+- **The slope below the hills** gets the weak wind of `Low` and sits just above the flood. The Phase 4 plan
+  answers this with a landslide risk there, through `Island.isLandslideRisk`. Phase 2 adds that function and
+  the warning signs once both agree on it.
 
 ## Keeping it light
 
@@ -188,10 +198,8 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 
 ## Needed from the owner
 
-1. **Island project file:** turn on `StreamingEnabled`, since scripts can't change it, and turn off
-   `CharacterAutoLoads`. New Studio places already stream, and `Arrivals.luau` holds players back for now.
-2. **Phases 1 and 6:** place players with `getSpawnPoints()`, then delete `Arrivals.luau`. Give each team one block of 5, then fill the
-   remaining places with solo players.
+1. **Island project file:** done in Phase 1. `StreamingEnabled` is on and `CharacterAutoLoads` is off.
+2. **Placing players:** done in Phase 1. `Match` puts players at `getSpawnPoints()`, one block of 5 per team.
 3. **Phase 4:** the tallest posts must lift a floor more than 14 studs above low ground, and a low house's
    roof should be about 14 studs high or less. If building needs another size, agree on it before step 1.
 
