@@ -1,6 +1,7 @@
 # Phase 4 build plan: Building
 
-Status: approved by the owner on 2026-12-25. Coding starts after Phase 2 is merged.
+Status: built, now being tested in Studio. Approved by the owner on 2026-12-25. What changed while building is at the
+end, under "Changes from this plan".
 
 **Goal:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and nobody
 else can change it or take from it.
@@ -144,13 +145,18 @@ Files marked * don't touch Roblox objects and get automated tests.
 | `src/shared/Building/Health.luau` * | Damage, wet and repair |
 | `src/shared/Building/Costs.luau` * | Costs, bonuses and what taking down gives back |
 | `src/shared/Building/Storage.luau` * | What's in a baul |
+| `src/shared/Building/Touching.luau` * | Which pieces touch, for fire |
+| `src/shared/Building/PieceModels.luau` | What each piece looks like |
+| `src/shared/Building/Site.luau` | Whether a piece may go somewhere: ground, distance, things in the way |
+| `src/shared/Building/Messages.luau` | What the server and screens send each other |
 | `src/island/server/Building/init.luau` | The agreed functions, and starting everything |
-| `.../Building/Houses.luau` | All houses: adding, removing, falling, finding |
-| `.../Building/Placement.luau` | Whether a piece may go somewhere: ground, distance, things in the way |
-| `.../Building/PieceModels.luau` | What each piece looks like |
-| `.../Building/Doors.luau`, `Bauls.luau` | Opening and locking; putting in and taking out |
+| `.../Building/Houses.luau`, `Falling.luau` | All houses: adding, removing, falling |
+| `.../Building/Homes.luau`, `Team.luau` | Who is indoors and where home is; whose house is whose |
+| `.../Building/Placement.luau`, `Payment.luau` | Placing a piece, and paying for it |
+| `.../Building/Hammer.luau`, `Doors.luau`, `Bauls.luau` | Repair, upgrade, take down; locking; putting in and taking out |
 | `.../Building/Requests.luau` | The only place that listens to clients. Checks every value |
-| `src/island/client/Building/` | `init` (start), `Preview`, `BuildScreen`, `HammerScreen`, `BaulScreen` |
+| `.../Building/DebugTools.luau` | The test buttons, only while `Debug.enabled` is on |
+| `src/island/client/Building/` | `init` (start), `Aim`, `OwnHouse`, `Preview`, `BuildScreen`, `HammerScreen`, `BaulScreen`, `TestButtons` |
 
 ## Task 1: Grid
 
@@ -310,3 +316,23 @@ Wind, flood, rain and fire (Phase 5), being hurt by falling pieces (Phase 6), pa
 - **Real ground is a bit uneven,** so floors on the ground need a small allowance: up to 2 studs of air under
   the middle.
 - **Phones:** if 6,000 pieces are too slow, first use fewer parts for windows and stairs.
+
+## Changes from this plan
+
+1. **The preview and the server share one set of placing rules** (`Site`), so green always means the same.
+2. **Nobody can be walled in.** The last wall around anyone, the builder too, is refused until there is a door. The
+   plan only said "no stranger in a square it touches", which would let a stranger stop a team by standing there.
+3. **A post on an edge also holds the next square.** That makes a floor stand on any 2 of its 4 corners.
+4. **Stairs and ladders keep their opening free,** so a floor can't close it later.
+5. **A baul on the ground** can still be opened, still counts for the limit, and disappears once it's empty. A
+   baul must be empty before it can be taken down.
+6. **The update loop** runs 10 times a second and stops after 4 milliseconds. The rest waits for the next round.
+7. `Grid.neighbors` became `Touching.touches(a, b)`.
+
+## Tested so far
+
+- The automated tests: every rule in Tasks 1 to 3.
+- The server and preview code in a simulated Roblox, outside Studio: a whole house from first post to roof,
+  falling, repair, upgrades, locks, the baul, bad requests and 6,000 pieces.
+- **Not yet:** anything in Studio, on a phone, or in the published game. The buttons and panels were never
+  seen on a screen.

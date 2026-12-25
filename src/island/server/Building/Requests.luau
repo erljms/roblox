@@ -145,10 +145,7 @@ function Requests.start()
 		end
 	end)
 
-	-- The client needs this to know which house is its own.
-	Match.playerJoined:connect(function(player)
-		player:SetAttribute("HouseId", Team.houseId(player.UserId))
-	end)
+	Match.playerJoined:connect(Team.tell)
 	Players.PlayerRemoving:Connect(function(player)
 		limit:forget(player.UserId)
 		Hammer.forget(player.UserId)

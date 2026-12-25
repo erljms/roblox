@@ -6,9 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- Wait for each one: on a slow connection this can run before they have all arrived.
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local BuildingScreens = require(script.Parent:WaitForChild("Building"))
 local MatchScreen = require(script.Parent:WaitForChild("Match"))
 
 MatchScreen.start()
+BuildingScreens.start()
 
 if Debug.enabled then
 	print("Island client started")

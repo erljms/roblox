@@ -129,6 +129,12 @@ function DebugTools.run(player: Player, tool: any): string?
 		printWhereAmI(player)
 	elseif tool == "Snapshot" then
 		printSnapshot(player)
+	elseif tool == "OneTeam" then
+		if #Houses.list() > 0 then
+			return "Press this before anyone builds"
+		end
+		Team.putEveryoneTogether()
+		return "Everyone here is one team now"
 	elseif tool == "BigHouses" then
 		return addBigHouses(player)
 	end

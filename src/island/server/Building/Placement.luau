@@ -21,11 +21,11 @@ local Placement = {}
 
 local TOO_FAR = "Too far away"
 
--- True when the new piece would leave someone from another team without a way out. They can always open a
--- door from inside, so a house with a door is fine.
-local function trapsSomeone(id: number, house: Site.HouseState, slot: Grid.Slot): boolean
+-- True when the new piece would leave anyone without a way out, the builder too. A door always opens from
+-- inside, so a house with a door is fine.
+local function trapsSomeone(house: Site.HouseState, slot: Grid.Slot): boolean
 	local cells: { string } = {}
-	for _, position in Team.strangers(id) do
+	for _, position in Team.everyonesPositions() do
 		local x, z, storey = Grid.cellAt(house.place, position.X, position.Y, position.Z)
 		if math.abs(x) <= Config.maxSquares and math.abs(z) <= Config.maxSquares then
 			table.insert(cells, Rooms.cellKey(x, z, storey))
@@ -71,7 +71,7 @@ local function place(
 	if answer.problem then
 		return answer.problem
 	end
-	if trapsSomeone(id, state, slot) then
+	if trapsSomeone(state, slot) then
 		return "Someone would be trapped inside. Add a door first"
 	end
 
