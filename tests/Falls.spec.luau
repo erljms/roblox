@@ -37,11 +37,12 @@ return {
 
 	["the height counts from where the fall began"] = function()
 		local fall = Falls.new(36)
-		Falls.step(fall, 36, TICK, false)
-		assert(Falls.step(fall, 20, TICK, false) == 0, "hurt in the air")
-		assert(Falls.step(fall, 0, TICK, false) == 0, "hurt in the air")
-		assert(Falls.step(fall, 0, TICK, false) == 50, "wrong damage")
-		assert(Falls.step(fall, 0, TICK, false) == 0, "hurt twice")
+		-- As fast as gravity pulls, seen every 0.2 seconds.
+		for _, y in { 36, 32, 20, 0 } do
+			assert(Falls.step(fall, y, 0.2, false) == 0, "hurt in the air")
+		end
+		assert(Falls.step(fall, 0, 0.2, false) == 50, "wrong damage")
+		assert(Falls.step(fall, 0, 0.2, false) == 0, "hurt twice")
 	end,
 
 	["walking down a long slope or a ladder is no fall"] = function()
@@ -73,5 +74,32 @@ return {
 		Falls.step(fall, 240, TICK, false)
 		assert(Falls.step(fall, 6, TICK, false) == 0, "hurt at once")
 		assert(Falls.step(fall, 6, TICK, false) == 0, "hurt by a move")
+	end,
+
+	["being moved down over a few looks isn't a fall"] = function()
+		-- The server sees a jump to another place as a very fast slide.
+		for looks = 1, 3 do
+			local fall = Falls.new(76)
+			Falls.step(fall, 76, TICK, false)
+			local taken = 0
+			for look = 1, looks do
+				taken += Falls.step(fall, 76 - 67 * look / looks, TICK, false)
+			end
+			taken += Falls.step(fall, 9, TICK, false)
+			assert(taken == 0, `{looks} looks take {taken}`)
+		end
+	end,
+
+	["a real fall still counts when the server sees part of it late"] = function()
+		for _, height in { 20, 36, 60 } do
+			local fall = Falls.new(height)
+			local taken = Falls.step(fall, height, TICK, false)
+			-- The first 0.15 seconds are missing.
+			for time = 0.15, 2, TICK do
+				local y = math.max(height - GRAVITY * time * time / 2, 0)
+				taken += Falls.step(fall, y, TICK, false)
+			end
+			assert(taken > 0, `{height} studs take nothing`)
+		end
 	end,
 }

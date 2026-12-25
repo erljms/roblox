@@ -348,6 +348,7 @@ Each of these has a check in the task named.
 - **The river and sea come from the island's shape** (`Survival/Water.luau`) instead of reading the terrain, which
   is exact and faster.
 - **Watching asks for the next or previous player** instead of naming one, so there is nothing to fake.
+- **A drop much faster than gravity isn't a fall,** because then the game moved the player, like the test buttons do.
 - **A medkit comes back** when nobody nearby is hurt.
 - **Rejoining puts you on the beach** if someone built a house where you left, because its door may be
   locked.

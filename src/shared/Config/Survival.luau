@@ -44,8 +44,10 @@ local Survival = {
 		walking = 17,
 		falling = 30,
 		landed = 5,
-		-- Nothing falls this fast on the island, so the player was moved.
-		moved = 500,
+		gravity = 196.2,
+		-- Further down than this many times what gravity can do in that time means the game moved the player.
+		-- Above 1, because the server sees players move a bit late.
+		moved = 2,
 	},
 
 	collapse = {
@@ -96,9 +98,9 @@ local Survival = {
 		nightBrightness = 1,
 		-- { red, green, blue }. Nights are dark, but not black.
 		dayAmbient = { 70, 70, 70 },
-		nightAmbient = { 50, 56, 78 },
+		nightAmbient = { 64, 70, 94 },
 		dayOutdoor = { 128, 128, 128 },
-		nightOutdoor = { 84, 94, 128 },
+		nightOutdoor = { 108, 118, 152 },
 	},
 
 	-- How often the server looks at every player.
