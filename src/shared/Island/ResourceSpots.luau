@@ -6,6 +6,7 @@ local Config = require("../Config/Island")
 local Cave = require("./Cave")
 local NumberStream = require("./NumberStream")
 local Shape = require("./Shape")
+local Shipwreck = require("./Shipwreck")
 local Spawns = require("./Spawns")
 local Zones = require("./Zones")
 
@@ -40,6 +41,7 @@ local function isClear(x: number, z: number): boolean
 		or Shape.distanceToPath(cave.yard.path, x, z) < gap
 		or Shape.distanceToStream(x, z) < 5
 		or Shape.terracePathShare(x, z) > 0
+		or Shipwreck.isNear(x, z)
 	then
 		return false
 	end
@@ -98,7 +100,10 @@ end
 
 local function inShallowSea(x: number, z: number): number?
 	local inland = Shape.distanceInland(x, z)
-	return if inland < -15 and inland > -60 then -2 else nil
+	if inland > -15 or inland < -60 or Shipwreck.isNear(x, z) then
+		return nil
+	end
+	return -2
 end
 
 local function inCaveRooms(x: number, z: number): number?

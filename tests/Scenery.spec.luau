@@ -3,13 +3,18 @@
 local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
 local Look = require("../src/shared/Config/Scenery")
+local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Plants = require("../src/shared/Island/Plants")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Scenery = require("../src/shared/Island/Scenery")
 local Shape = require("../src/shared/Island/Shape")
+local Shipwreck = require("../src/shared/Island/Shipwreck")
+local Spawns = require("../src/shared/Island/Spawns")
 local Surface = require("../src/shared/Island/Surface")
 local TreePlants = require("../src/shared/Island/TreePlants")
+local WreckShape = require("../src/shared/Island/WreckShape")
+local Zones = require("../src/shared/Island/Zones")
 
 local REACH = math.ceil((Config.coast.radius + 40) / Look.plants.cellSize)
 
@@ -225,6 +230,58 @@ return {
 			assert(Plants.markers[kind] and TreePlants.trunks[kind], kind)
 			assert(Plants.markers[`{kind}Roots`], `{kind} has no roots`)
 			assert(Plants.markers[TreePlants.stumps[kind]], `{kind} has no stump`)
+		end
+	end,
+
+	["the shipwreck lies on the waterline, far from every spawn"] = function()
+		local wreck = Shipwreck.place()
+		assert(math.abs(Shape.heightAt(wreck.x, wreck.z)) < 1, "it is off the waterline")
+		local bow = Shape.distanceInland(wreck.x + wreck.bowX * 30, wreck.z + wreck.bowZ * 30)
+		assert(bow > 15 and bow < 40, `the bow is {bow} up the beach`)
+		assert(Shape.distanceToRiver(wreck.x, wreck.z) > 100, "it is in the river's mouth")
+		local seenFrom = 0
+		for index, spawnPlace in Spawns.all() do
+			local gap = Shape.distance(wreck.x, wreck.z, spawnPlace.x, spawnPlace.z)
+			assert(gap > Config.shipwreck.radius + 40, `spawn {index} is only {gap} away`)
+			seenFrom += if gap < 230 then 1 else 0
+		end
+		assert(seenFrom >= 10, `only {seenFrom} spawns are close enough to see it well`)
+	end,
+
+	["the shipwreck gives no dry place, and nobody can build on it"] = function()
+		for index, solid in WreckShape.solids do
+			for _, x in { -0.5, 0.5 } do
+				for _, z in { -0.5, 0.5 } do
+					local top = solid.place[2]
+						+ solid.turn[2][1] * solid.size[1] * x
+						+ solid.turn[2][2] * solid.size[2] * 0.5
+						+ solid.turn[2][3] * solid.size[3] * z
+					-- The deepest flood has to reach over a player's head there.
+					assert(top < Config.maxFloodY - 4, `block {index} is {top} high`)
+				end
+			end
+		end
+		local wreck = Shipwreck.place()
+		for along = -35, 35, 5 do
+			local x, z = wreck.x + wreck.bowX * along, wreck.z + wreck.bowZ * along
+			assert(not Zones.canBuildAt(x, 12, z), `building at {along}`)
+		end
+	end,
+
+	["turning pieces doesn't move them"] = function()
+		local turn = PieceTurns.times(PieceTurns.turnY(50), PieceTurns.turnX(20))
+		local made = PieceTurns.piece("Block", { 1, 1, 1 }, { 0, 0, 0 }, { 3, 2, -4 }, turn)
+		local yaw = math.rad(made.yaw)
+		assert(math.abs(-math.sin(yaw) * made.out - 3) < 1e-6, "x moved")
+		assert(math.abs(-math.cos(yaw) * made.out + 4) < 1e-6, "z moved")
+		local again = PieceTurns.times(
+			PieceTurns.times(PieceTurns.turnY(made.yaw), PieceTurns.turnX(made.tilt)),
+			PieceTurns.times(PieceTurns.turnZ(made.roll), PieceTurns.turnY(made.spin or 0))
+		)
+		for row = 1, 3 do
+			for column = 1, 3 do
+				assert(math.abs(again[row][column] - turn[row][column]) < 1e-6, "it turned")
+			end
 		end
 	end,
 }

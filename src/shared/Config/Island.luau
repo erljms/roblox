@@ -202,6 +202,17 @@ local Island = {
 		noBuildRadius = 20,
 	},
 
+	-- One big wreck on the beach, because that is how players got stuck here.
+	shipwreck = {
+		-- It lies at the middle between two groups of spawns, on the side of this place. This is the shop's
+		-- side, so people pass it.
+		near = { x = 0, z = 1100 },
+		-- In degrees. 0 points straight up the beach.
+		turn = 16,
+		-- No building, trees or fish this close to its middle. A house on the wreck would be free height.
+		radius = 55,
+	},
+
 	-- Amounts are for a full match of 40. Phase 3 uses fewer when fewer people play.
 	spots = {
 		maxSlope = 35,
