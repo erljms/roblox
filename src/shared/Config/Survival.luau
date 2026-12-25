@@ -107,10 +107,11 @@ local Survival = {
 	-- How often the server looks at every player.
 	updateSeconds = 0.5,
 	fallSeconds = 0.1,
-	-- From the middle of a character down to the feet, and up from there.
+	-- From the middle of a character down to the feet, and up from there. The head's height is its top, because
+	-- someone who swims at the surface has half of it in the water.
 	feetBelowMiddle = 3,
 	kneeHeight = 2,
-	headHeight = 4.5,
+	headHeight = 5,
 
 	-- Requests one player may send in `requestSeconds`.
 	requestLimit = 8,
