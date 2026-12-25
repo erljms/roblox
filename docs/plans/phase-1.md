@@ -193,6 +193,11 @@ short messages. Big enough to tap on a phone, and clear of the jump button and j
 - the same three, plus a public queue. For this test only, set the 10 queue to start at 2 players
 - everyone leaves, then someone tries to rejoin: they get a message, not an empty island
 
+**Results, 2026-12-25:** the owner reports that everything passed in the published game with two real
+players: team invite, traveling together, rejoining, finishing, the public queue (started at 2 players for
+the test), and no empty island after everyone left. Not tested: a full queue, more than two players, and
+a phone.
+
 ## Changes made while building
 
 - **`Island` now loads before `Match`,** because `Match` places players with `Island.getSpawnPoints()`.

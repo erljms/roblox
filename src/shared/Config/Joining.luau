@@ -4,8 +4,7 @@
 local Joining = {
 	-- One pad each. The countdown starts at `startAt` players. Closed pads show "Opens later".
 	queues = {
-		-- TESTING ONLY: starts at 2 so two people can try it. Back to 5 before merging into main.
-		{ size = 10, startAt = 2, open = true },
+		{ size = 10, startAt = 5, open = true },
 		{ size = 20, startAt = 10, open = true },
 		{ size = 30, startAt = 15, open = false },
 		{ size = 40, startAt = 20, open = false },
