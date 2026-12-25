@@ -1,6 +1,7 @@
 # Phase 4 build plan: Building
 
-Status: waiting for the owner's OK. Coding starts after Phase 2 is merged.
+Status: approved by the owner on 2026-12-25. Coding starts after Phase 2 is merged and both brothers agree on
+"To agree with the brother first".
 
 **Goal:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and nobody
 else can change it or take from it.
