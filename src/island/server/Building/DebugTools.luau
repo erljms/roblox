@@ -20,6 +20,8 @@ local FREE_ITEMS: { [string]: number } =
 local DAMAGE = 30
 local BIG_HOUSES = 40
 local PIECES_EACH = 150
+-- Studio gives its test players the ids -1, -2 and so on, so these stay far below them.
+local FIRST_ID = -1000
 
 local function forOwnPieces(player: Player, visit: (piece: Houses.Piece) -> ())
 	local house = Houses.get(Team.houseId(player.UserId))
@@ -57,7 +59,7 @@ local function addBigHouses(player: Player): string?
 	local position = Team.position(player)
 	if not RunService:IsStudio() and #Players:GetPlayers() > 1 then
 		return "Only when you're alone on the island"
-	elseif position == nil or Houses.get(-1) then
+	elseif position == nil or Houses.get(FIRST_ID - 1) then
 		return "The big houses are already there"
 	end
 	local startedAt = os.clock()
@@ -65,7 +67,7 @@ local function addBigHouses(player: Player): string?
 		local x = position.X + ((index - 1) % 8 - 3.5) * 48
 		local z = position.Z + (math.floor((index - 1) / 8) - 2) * 48 + 30
 		local ground = Site.groundAt(x, position.Y, z) or position.Y
-		addBigHouse(-index, x, ground + 4, z)
+		addBigHouse(FIRST_ID - index, x, ground + 4, z)
 	end
 	local builtAt = os.clock()
 	for _, model in Houses.list() do
