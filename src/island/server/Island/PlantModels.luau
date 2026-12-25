@@ -16,6 +16,7 @@ local function makePiece(piece: Plants.Piece): Part
 	part.CFrame = CFrame.Angles(0, math.rad(piece.yaw), 0)
 		* CFrame.new(0, piece.y, -piece.out)
 		* CFrame.Angles(math.rad(piece.tilt), 0, math.rad(piece.roll))
+		* CFrame.Angles(0, math.rad(piece.spin or 0), 0)
 	part.Color = Color3.fromRGB(piece.color[1], piece.color[2], piece.color[3])
 	part.Material = Enum.Material.SmoothPlastic
 	return part

@@ -20,7 +20,16 @@ local GROUND_SEARCH = 8
 -- Tall enough to notice the floor or roof of a house on top of a plant.
 local HOUSE_SEARCH = 14
 -- Still rocks and shells look wrong when they lean.
-local STIFF = { Pebbles = true, Shells = true, Milflores = true }
+local STIFF = {
+	Pebbles = true,
+	Shells = true,
+	Milflores = true,
+	Bush = true,
+	MossyRocks = true,
+	RiverRocks = true,
+	Foam = true,
+	StoneTiles = true,
+}
 
 type Plant = { model: PVInstance, place: CFrame, stiff: boolean, hidden: boolean }
 type Cell = { plants: { Plant }, x: number, z: number }
@@ -68,13 +77,19 @@ local function growCell(cellX: number, cellZ: number): Cell
 		end
 		-- The real ground is a little smoother than the plan.
 		local planned = Vector3.new(plant.x, plant.y, plant.z)
-		local hit = Workspace:Raycast(
-			planned + Vector3.new(0, GROUND_SEARCH, 0),
-			Vector3.new(0, -2 * GROUND_SEARCH, 0),
-			onlyTerrain
-		)
+		local hit = if plant.floats
+			then nil
+			else Workspace:Raycast(
+				planned + Vector3.new(0, GROUND_SEARCH, 0),
+				Vector3.new(0, -2 * GROUND_SEARCH, 0),
+				onlyTerrain
+			)
 		local place = CFrame.new(if hit then hit.Position else planned)
 			* CFrame.Angles(0, plant.turn, 0)
+		if hit and plant.kind == "StoneTiles" then
+			-- Plants grow straight up, but tiles lie flat on the slope.
+			place = CFrame.lookAlong(hit.Position, hit.Normal:Cross(place.RightVector), hit.Normal)
+		end
 		local model = PlantCopy.make(template :: PVInstance, place, plant.scale)
 		local hidden = isCovered(place.Position)
 		model.Parent = if hidden then nil else folder

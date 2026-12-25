@@ -228,8 +228,17 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 
 - **Grass that moves:** Roblox's own terrain grass, turned on in `island.project.json`. It only grows on the
   `Grass` material, so hills are now mostly `Grass`, with darker `LeafyGrass` patches and forest floor.
-- **Plants:** grass tufts, ferns, daisies, strawflowers, milflores, reeds, pebbles and shells. Landslide soil
+- **Look:** follows the brother's style pictures: warm greens, tan stones with cool shade, dark brown cliffs.
+  They are guides only, and nothing is copied from them.
+- **Plants:** grass, ferns, bushes, daisies, strawflowers, buttercups, milflores, reeds, pebbles, shells, and
+  gumamela beside the river. Stones that are only for looks are mossy or in the river, so bare stone means Bato. Landslide soil
   stays bare, because it is a warning. Every player sees the same plants in the same places.
+- **River:** blue-green water, rocks with foam around them, and streaks of foam that float downstream. Grass
+  now grows down to the water.
+- **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
+  don't give players a way to climb.
+- **Stone tiles:** patches of old tan and gray tiles mixed into the grass, around the ruins and the shop spot,
+  and along the cave path. No wood tiles (the brother's choice).
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
 - **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.
@@ -237,7 +246,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | File | Job |
 | --- | --- |
 | `src/shared/Config/Scenery.luau` | All numbers for the scenery |
-| `src/shared/Island/Plants.luau` | What each plant looks like |
+| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
 | `src/shared/Island/PlantCopy.luau` | Copies a plant onto the ground |
 | `src/shared/Island/NumberStream.luau` | Random numbers that repeat for the same seed |
@@ -245,7 +254,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
 | `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
 | `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
-| `src/island/client/Island/Sky.client.luau` | Clouds, colors and wind |
+| `src/shared/Island/RiverFlow.luau` | Finds places along the river |
+| `src/island/client/Island/River.client.luau` | Foam that floats down the river |
+| `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
 
 **For other phases:**
 
@@ -258,5 +269,6 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 
 - [ ] No red text in Output, and no `Could not join the plant` line.
 - [ ] Grass moves, and plants stand on the ground instead of floating.
+- [ ] Nobody can climb the tall rocks beside the waterfall.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

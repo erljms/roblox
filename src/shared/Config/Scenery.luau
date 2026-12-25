@@ -18,6 +18,26 @@ local Scenery = {
 		updateSeconds = 0.2,
 	},
 
+	river = {
+		-- Clear blue-green, for the river and the sea: { red, green, blue }
+		color = { 62, 168, 160 },
+		transparency = 0.55,
+		reflectance = 0.35,
+		-- Low waves, so the foam that floats on them doesn't sink.
+		waveSize = 0.06,
+		waveSpeed = 12,
+		-- Streaks of foam that float down the river near the camera.
+		streaks = 48,
+		phoneStreaks = 18,
+		speed = 7,
+		-- How far along the river they reach from the camera, both ways.
+		reach = 110,
+		-- They stay this close to the middle of the river.
+		halfWidth = 13,
+		-- No streaks when the river is further than this.
+		tooFar = 200,
+	},
+
 	-- Plants near the camera lean with the wind.
 	sway = {
 		distance = 55,

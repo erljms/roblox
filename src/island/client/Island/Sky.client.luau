@@ -1,5 +1,5 @@
 --!strict
--- Calm-day weather for the eyes: drifting clouds, warmer colors, and wind that comes in gusts. The wind
+-- Calm-day looks: drifting clouds, warmer colors, blue-green water, and wind that comes in gusts. The wind
 -- moves the clouds, the terrain's grass and the plants.
 
 local Lighting = game:GetService("Lighting")
@@ -30,6 +30,13 @@ if not DeviceSpeed.isPhone() then
 	rays.Intensity = sky.sunRays
 	rays.Parent = Lighting
 end
+
+local water, terrain = Config.river, Workspace.Terrain
+terrain.WaterColor = Color3.fromRGB(water.color[1], water.color[2], water.color[3])
+terrain.WaterTransparency = water.transparency
+terrain.WaterReflectance = water.reflectance
+terrain.WaterWaveSize = water.waveSize
+terrain.WaterWaveSpeed = water.waveSpeed
 
 local calm = Vector3.new(wind.calm.x, 0, wind.calm.z)
 while true do
