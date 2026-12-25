@@ -113,10 +113,15 @@ local Building = {
 	},
 
 	-- Falling
-	updateSeconds = 0.2,
+	updateSeconds = 0.1,
+	-- Work per update. Houses that don't fit wait for the next one.
+	updateBudget = 0.004,
 	fallSeconds = 3,
 	-- More than this many falling at once would slow down phones, so the rest vanish.
 	maxFalling = 60,
+
+	-- Doors and bauls
+	promptDistance = 9,
 
 	-- Requests one player may send in `requestSeconds`.
 	requestLimit = 12,
