@@ -69,6 +69,17 @@ By hand: kogon 0.6, strawberry and kamote 1.0, fish 3.0.
 The basic axe can chip bato, because the first pickaxe is made from bato. The Minero bonus (`MiningYield`)
 adds extra bato and iron on top, and leftover fractions are saved until they make a whole piece.
 
+**River and sea creatures** all give the same item, `Fish`, but each has its own look and name on the button.
+They live where they do in real life, and in one place only:
+
+| Place | Swimming | On the bottom |
+| --- | --- | --- |
+| River | Tilapia, dalag, hito, ayungin, biya, martiniko, igat | Ulang |
+| Sea | Lapu-lapu, maya-maya, loro, tuna, clownfish, bangus | Alimasag, banagan, halaan, tahong |
+
+There are 110 spots instead of 40 **(call)**, because 16 around the whole coast were too few to ever find one.
+The river has about as many as before.
+
 ### How many spots are used
 
 Trees are 0.7 to 1.5 times the size of their model, bato and iron 0.7 to 1.3 times, and the rest 0.6
@@ -77,7 +88,7 @@ to 1.4 times. Bigger ones give more, which the brother asked for: 6 to 14 kahoy,
 medium or large. The average stays the number in the
 table, so the island gives as much in total as before.
 
-The island has 2,490 spots, enough for 40 players. We use only part of each list:
+The island has 2,560 spots, enough for 40 players. We use only part of each list:
 
 `share = minimum + (1 - minimum) x players / 40`, with a minimum of 60% for trees, 10% for iron and
 25% for the rest. The brother asked for more trees after his first test.

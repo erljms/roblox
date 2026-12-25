@@ -4,11 +4,16 @@ local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
 local CutShapes = require("../src/shared/Island/CutShapes")
 local Look = require("../src/shared/Config/Scenery")
+local NumberStream = require("../src/shared/Island/NumberStream")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Plants = require("../src/shared/Island/Plants")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Scenery = require("../src/shared/Island/Scenery")
+local SeaCreatures = require("../src/shared/Island/SeaCreatures")
+local SeaFloor = require("../src/shared/Island/SeaFloor")
+local SeaPlants = require("../src/shared/Island/SeaPlants")
+local SeaSwim = require("../src/shared/Island/SeaSwim")
 local Shape = require("../src/shared/Island/Shape")
 local Shipwreck = require("../src/shared/Island/Shipwreck")
 local Spawns = require("../src/shared/Island/Spawns")
@@ -19,7 +24,8 @@ local WaterScenery = require("../src/shared/Island/WaterScenery")
 local WreckShape = require("../src/shared/Island/WreckShape")
 local Zones = require("../src/shared/Island/Zones")
 
-local REACH = math.ceil((Config.coast.radius + 40) / Look.plants.cellSize)
+-- The whole map, with the sea.
+local REACH = math.ceil(Config.terrain.wallDistance / Look.plants.cellSize)
 
 local FLOWERS = {
 	Daisies = true,
@@ -66,7 +72,9 @@ return {
 		local field, shop = Config.strawberryField, Config.shop
 		forEachPlant(function(plant)
 			local x, z = plant.x, plant.z
-			if WaterScenery.waterAt(x, z, Shape.heightAt(x, z)) then
+			if
+				WaterScenery.waterAt(x, z, Shape.heightAt(x, z)) or SeaPlants.heights[plant.kind]
+			then
 				return
 			end
 			local where = `{plant.kind} at {x}, {z}`
@@ -124,6 +132,103 @@ return {
 		for kind in WaterPlants.stones do
 			assert((middle[kind] or 0) >= 10, `{middle[kind]} {kind} in the middle`)
 			assert((sides[kind] or 0) >= 5, `{sides[kind]} {kind} at the sides`)
+		end
+	end,
+
+	["corals and seaweed stand on the sea floor, under water and away from the wreck"] = function()
+		local onReef = 0
+		forEachPlant(function(plant)
+			local height = SeaPlants.heights[plant.kind]
+			if height == nil then
+				return
+			end
+			local where = `{plant.kind} at {plant.x}, {plant.z}`
+			assert(plant.y == Shape.heightAt(plant.x, plant.z), `{where} floats`)
+			assert(plant.y + height * plant.scale < Config.seaLevel - 1, `{where} sticks out`)
+			assert(plant.scale > 0.2, `{where} is only {plant.scale} large`)
+			assert(not Shipwreck.isNear(plant.x, plant.z), `{where} is in the wreck`)
+			assert(Shape.distanceInland(plant.x, plant.z) < 0, `{where} is on land`)
+			onReef += if SeaFloor.isReef(plant.x, plant.z) then 1 else 0
+		end)
+		assert(onReef > 1000, `only {onReef} on reefs`)
+	end,
+
+	["the heights of sea plants are right"] = function()
+		for kind, model in SeaPlants.models do
+			local top = 0
+			for _, piece in model do
+				local tilt, roll = math.rad(piece.tilt), math.rad(piece.roll)
+				local spin = math.rad(piece.spin or 0)
+				local size = piece.size
+				-- How much each side of the piece points up after its turns.
+				local x = math.cos(tilt) * math.sin(roll) * math.cos(spin)
+					+ math.sin(tilt) * math.sin(spin)
+				local y = math.cos(tilt) * math.cos(roll)
+				local z = math.cos(tilt) * math.sin(roll) * math.sin(spin)
+					- math.sin(tilt) * math.cos(spin)
+				local up = (math.abs(x) * size[1] + math.abs(y) * size[2] + math.abs(z) * size[3])
+					/ 2
+				top = math.max(top, piece.y + up)
+			end
+			local height = SeaPlants.heights[kind]
+			assert(height and top <= height + 0.35 and top > height * 0.7, `{kind} is {top} high`)
+		end
+	end,
+
+	["the coral reef for testing is a real reef near the shore"] = function()
+		local wreck = Shipwreck.place()
+		local x, z = SeaFloor.findReef(wreck.x, wreck.z)
+		assert(SeaFloor.isReef(x, z), `no reef at {x}, {z}`)
+		assert(Shape.distance(x, z, wreck.x, wreck.z) < 450, "it is far from the wreck")
+	end,
+
+	["fish swim only in free water, and leave when a player comes"] = function()
+		local random = NumberStream.new(77)
+		for index = 1, 30 do
+			local angle = index / 30 * 2 * math.pi
+			local x, z = math.cos(angle) * 1230, math.sin(angle) * 1230
+			local swimmer = SeaSwim.new(random, x, z, index % 3 == 0)
+			if swimmer == nil then
+				continue
+			end
+			for _ = 1, 1500 do
+				if
+					SeaSwim.hasArrived(swimmer)
+					or not SeaSwim.step(swimmer, 1 / 30, 5, Look.swimming.turnSpeed)
+				then
+					SeaSwim.turn(swimmer, random)
+				end
+				assert(SeaSwim.isFree(swimmer.x, swimmer.z), "it left the open water")
+				local floor = Shape.heightAt(swimmer.x, swimmer.z)
+				assert(swimmer.y > floor + 1 and swimmer.y <= -2.9, `it is at {swimmer.y}`)
+			end
+			-- A player just inland of it.
+			local playerX, playerZ = swimmer.x * 0.992, swimmer.z * 0.992
+			local before = Shape.distance(swimmer.x, swimmer.z, playerX, playerZ)
+			SeaSwim.turn(swimmer, random, playerX, playerZ)
+			for _ = 1, 45 do
+				SeaSwim.step(swimmer, 1 / 30, 24, Look.swimming.turnSpeed * 4)
+			end
+			local after = Shape.distance(swimmer.x, swimmer.z, playerX, playerZ)
+			assert(after > before + 5, `school {index} stayed: {before} to {after}`)
+		end
+		assert(SeaSwim.new(random, 0, 0, false) == nil, "fish on land")
+	end,
+
+	["river and sea creatures live in one place only, and none is only for looks"] = function()
+		local home: { [string]: string } = {}
+		for name, kinds in SeaCreatures.homes do
+			for _, kind in kinds do
+				assert(home[kind] == nil, `{kind} lives in two places`)
+				home[kind] = name
+				local creature = assert(SeaCreatures.kinds[kind], kind)
+				local onFloor = name == "RiverFloor" or name == "SeaFloor"
+				assert(creature.swims ~= onFloor, `{kind} is in the wrong list`)
+				assert(Plants.markers[kind] and not Plants.seaAnimals[kind], kind)
+			end
+		end
+		for kind in SeaCreatures.kinds do
+			assert(home[kind], `{kind} lives nowhere`)
 		end
 	end,
 
@@ -207,18 +312,19 @@ return {
 			local up = math.rad(plane.up)
 			return out * math.cos(up) + y * math.sin(up) - plane.distance
 		end
-		for _, plane in assert(CutShapes.planes("Cone", 8, 6)) do
+		for _, plane in assert(CutShapes.planes("Cone", 8, 6, 8)) do
 			assert(math.abs(beyond(plane, 0, 3)) < 0.001, "the point is cut off")
 			assert(math.abs(beyond(plane, 4, -3)) < 0.001, "the edge is in the wrong place")
 		end
-		for _, plane in assert(CutShapes.planes("Round", 8, 6)) do
+		for _, plane in assert(CutShapes.planes("Round", 8, 6, 8)) do
 			assert(plane.distance >= 3 and plane.distance <= 4, `cut at {plane.distance}`)
 		end
-		assert(CutShapes.planes("Block", 8, 6) == nil)
+		assert(CutShapes.planes("Block", 8, 6, 8) == nil)
 	end,
 
 	["models that stand everywhere are made of few, simple pieces"] = function()
-		local groups = { Plants.scenery, Plants.markers } :: { { [string]: Plants.Model } }
+		local groups =
+			{ Plants.scenery, Plants.markers, Plants.seaAnimals } :: { { [string]: Plants.Model } }
 		for _, models in groups do
 			for kind, model in models do
 				-- There is at most one carnation.

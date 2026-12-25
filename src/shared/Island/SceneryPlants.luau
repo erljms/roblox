@@ -1,11 +1,13 @@
 --!strict
--- Flowers, reeds and shells that are only for looks, joined with GrassPlants, RockPlants and WaterPlants.
+-- Flowers, reeds and shells that are only for looks, joined with GrassPlants, RockPlants, WaterPlants
+-- and SeaPlants.
 -- Nothing here may look like something players can gather.
 
 local GrassPlants = require("./GrassPlants")
 local NumberStream = require("./NumberStream")
 local PlantShapes = require("./PlantShapes")
 local RockPlants = require("./RockPlants")
+local SeaPlants = require("./SeaPlants")
 local WaterPlants = require("./WaterPlants")
 
 type Model = PlantShapes.Model
@@ -106,7 +108,7 @@ local SceneryPlants = {
 	Shells = shells(),
 } :: { [string]: Model }
 
-for _, group in { GrassPlants, RockPlants, WaterPlants.models } do
+for _, group in { GrassPlants, RockPlants, WaterPlants.models, SeaPlants.models } do
 	for name, model in group do
 		SceneryPlants[name] = model
 	end

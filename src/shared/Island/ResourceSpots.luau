@@ -98,6 +98,22 @@ local function inRiver(x: number, z: number): number?
 	return -2
 end
 
+-- Shellfish are never deeper than players at the surface can reach.
+local DEEPEST_CATCH = -7.5
+
+local function onRiverFloor(x: number, z: number): number?
+	local bed = Shape.heightAt(x, z)
+	return if inRiver(x, z) and bed > DEEPEST_CATCH then bed else nil
+end
+
+local function onSeaFloor(x: number, z: number): number?
+	local inland = Shape.distanceInland(x, z)
+	if inland > -9 or inland < -23 or Shipwreck.isNear(x, z) then
+		return nil
+	end
+	return Shape.heightAt(x, z)
+end
+
 local function inShallowSea(x: number, z: number): number?
 	local inland = Shape.distanceInland(x, z)
 	if inland > -15 or inland < -60 or Shipwreck.isNear(x, z) then
@@ -198,8 +214,13 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 		local field = Config.strawberryField
 		scatter(spots, random, rule, rule.amount, field, field.radius, inStrawberryField)
 	elseif kind == "Fish" then
+		local onFloorShare = Config.spots.onFloorShare
 		local inRiverAmount = math.round(rule.amount * Config.spots.riverShare)
-		scatter(spots, random, rule, inRiverAmount, whole, islandSize, inRiver)
+		local onRiverFloorAmount = math.round(inRiverAmount * onFloorShare)
+		scatter(spots, random, rule, onRiverFloorAmount, whole, islandSize, onRiverFloor)
+		scatter(spots, random, rule, inRiverAmount - #spots, whole, islandSize, inRiver)
+		local onSeaFloorAmount = math.round((rule.amount - #spots) * onFloorShare)
+		scatter(spots, random, rule, onSeaFloorAmount, whole, islandSize + 60, onSeaFloor)
 		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize + 60, inShallowSea)
 	else
 		scatter(spots, random, rule, rule.amount, whole, islandSize, onLowGround)

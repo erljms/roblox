@@ -39,7 +39,7 @@ function PieceTurns.turnZ(degrees: number): Turn
 end
 
 function PieceTurns.piece(
-	shape: "Block" | "Ball" | "Cylinder" | "Wedge",
+	shape: PlantShapes.Shape,
 	size: { number },
 	color: { number },
 	place: { number },
