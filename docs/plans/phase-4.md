@@ -140,6 +140,7 @@ Files marked * don't touch Roblox objects and get automated tests.
 | --- | --- |
 | `src/shared/Config/Building.luau` * | Every number above |
 | `src/shared/Building/Grid.luau` * | Where pieces go, and snapping |
+| `src/shared/Building/Aiming.luau` * | Which place the player means when they point at something |
 | `src/shared/Building/Support.luau` * | Which pieces stand and which fall |
 | `src/shared/Building/Rooms.luau` * | Which squares are indoors |
 | `src/shared/Building/Health.luau` * | Damage, wet and repair |

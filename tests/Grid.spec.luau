@@ -71,6 +71,35 @@ return {
 		end
 	end,
 
+	["both halves of the first square are the same square"] = function()
+		for _, kind in
+			{ "Post", "Floor", "Wall", "Window", "Door", "Stairs", "Roof", "Baul" } :: { Grid.Kind }
+		do
+			for _, height in { -1, 5 } do
+				-- A post stands on the corner of its square.
+				local middle = if kind == "Post" then -4 else 0
+				for _, offset in { { -3, -1 }, { -1, -3 }, { -1, 1 }, { 1, -1 } } do
+					local x, z = HOUSE.x + middle + offset[1], HOUSE.z + middle + offset[2]
+					local slot = Grid.nearest(HOUSE, kind, x, HOUSE.y + height, z, 0)
+					for _, claim in Grid.claims(slot) do
+						assert(not string.find(claim, "-0", 1, true), `{kind} gives {claim}`)
+					end
+				end
+			end
+		end
+		local x, z = Grid.cellAt(HOUSE, HOUSE.x - 1, HOUSE.y + 3, HOUSE.z - 1)
+		assert(Grid.floorKey(x, z, 1) == "F:0:0:1", Grid.floorKey(x, z, 1))
+	end,
+
+	["a client can't send minus zero to build in a taken place"] = function()
+		local floor = Grid.fromClient({ kind = "Floor", x = -0, z = -0, storey = 1 })
+		assert(floor and Grid.key(floor) == "F:0:0:1", "a second first floor")
+		local ladder = Grid.fromClient({ kind = "Stairs", x = 0, z = 0, storey = -0, turn = -0 })
+		assert(ladder and Grid.key(ladder) == "L:0:0:0", "a second ladder")
+		local post = Grid.fromClient({ kind = "Post", x = 0, z = 0, storey = -0 })
+		assert(post and Grid.key(post) == "P:0:0:0", "a second post")
+	end,
+
 	["a turned house turns its pieces around its middle"] = function()
 		local slot: Grid.Slot = { kind = "Floor", x = 1, z = 0, storey = 1 }
 		local at = Grid.toWorld({ x = 0, y = 0, z = 0, turn = 90 }, slot)

@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Building"))
 local Building = Shared:WaitForChild("Building")
+local Aiming = require(Building:WaitForChild("Aiming"))
 local Grid = require(Building:WaitForChild("Grid"))
 local PieceModels = require(Building:WaitForChild("PieceModels"))
 local Site = require(Building:WaitForChild("Site"))
@@ -80,32 +81,6 @@ local function show(place: Grid.HousePlace, slot: Grid.Slot, length: number?, co
 	end
 end
 
--- The closest slot isn't always the one the player means, so this picks between the likely ones.
-local function pickSlot(house: OwnHouse.OwnHouse, choice: Choice, aim: Vector3): Grid.Slot
-	local slot = Grid.nearest(house.place, choice.kind, aim.X, aim.Y, aim.Z, choice.turn)
-	if Grid.isLadder(slot) then
-		-- The same edge seen from the other side: use the side that has a floor.
-		local turn = slot.turn or 0
-		local alongX, alongZ = Grid.direction(turn)
-		local other: Grid.Slot = {
-			kind = "Stairs",
-			x = slot.x + alongX,
-			z = slot.z + alongZ,
-			storey = 0,
-			turn = (turn + 2) % 4,
-		}
-		local hasFloor = house.slots[Grid.floorKey(slot.x, slot.z, 1)] ~= nil
-		local otherHasFloor = house.slots[Grid.floorKey(other.x, other.z, 1)] ~= nil
-		return if otherHasFloor and not hasFloor then other else slot
-	elseif slot.kind == "Roof" and house.claimed[Grid.key(slot)] then
-		-- Upstairs, aiming low on a wall still means the roof above.
-		local above = table.clone(slot)
-		above.storey += 1
-		return if Grid.isValid(above) then above else slot
-	end
-	return slot
-end
-
 local function isFar(place: Grid.HousePlace, slot: Grid.Slot): boolean
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -155,7 +130,7 @@ function Preview.update(choice: Choice): Result
 	local aim = Aim.point(ghost)
 	local house = OwnHouse.get()
 	if house then
-		local slot = pickSlot(house, choice, aim)
+		local slot = Aiming.pick(house, choice.kind, aim.X, aim.Y, aim.Z, choice.turn)
 		return finish(house, slot, house.folder, "Place", slot)
 	end
 
