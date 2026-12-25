@@ -27,6 +27,8 @@ local BLOCK = Voxels.BLOCK
 -- Ground deeper than this under the surface is slate.
 local SOIL_DEPTH = 6
 local CAVE_MARGIN = 8
+-- Blocks this far under the stream's bed can't hold its water.
+local UNDER_STREAM = 4
 -- Rock this close to the cave is dark, so the walls look different from the hillside.
 local CAVE_WALL_DEPTH = 8
 
@@ -68,9 +70,14 @@ function Voxels.chunk(
 	for i = 1, blocks do
 		local row = table.create(blocks, 0)
 		for k = 1, blocks do
-			local height = Shape.heightAt(cornerX + (i - 0.5) * BLOCK, cornerZ + (k - 0.5) * BLOCK)
+			local x, z = cornerX + (i - 0.5) * BLOCK, cornerZ + (k - 0.5) * BLOCK
+			local height = Shape.heightAt(x, z)
 			row[k] = height
 			lowest = math.min(lowest, height)
+			-- The river can reach under a leaning wall.
+			if Shape.distanceToRiver(x, z) < Config.river.wallDistance + BLOCK then
+				lowest = math.min(lowest, Shape.riverFloorAt(x, z))
+			end
 			highest = math.max(highest, height)
 		end
 		heights[i] = row
@@ -100,14 +107,12 @@ function Voxels.chunk(
 			local slope = Shape.slopeAt(x, z)
 			local surface = materials[Surface.materialAt(x, z, height, slope)]
 			local waterY = Shape.waterLevelAt(x, z, height)
-			-- On a slope the ground is nearer than it is straight down. Using that keeps cliffs smooth
-			-- instead of jagged.
-			local tilt = math.cos(math.rad(slope))
+			local depthAt = Shape.depthMeter(x, z, height, slope)
 
 			for j = 1, layers do
 				local blockY = bottomY + (j - 1) * BLOCK
 				local above = height - (blockY + BLOCK / 2)
-				local filled = fillAt(above * tilt)
+				local filled = fillAt(depthAt(blockY + BLOCK / 2))
 				local nearCave = false
 				if caveFloor and filled > 0 then
 					local distance = Cave.distanceTo(x, blockY + BLOCK / 2, z)
@@ -123,8 +128,10 @@ function Voxels.chunk(
 						else surface
 					solid[i][j][k] = filled
 				end
-				if blockY < waterY and filled < 1 then
-					liquid[i][j][k] = fillAt(waterY - (blockY + BLOCK / 2))
+				-- Under the edge of the waterfall there is air below the stream, and then the pool.
+				local surfaceY = if blockY < height - UNDER_STREAM then Config.seaLevel else waterY
+				if blockY < surfaceY and filled < 1 then
+					liquid[i][j][k] = fillAt(surfaceY - (blockY + BLOCK / 2))
 				end
 			end
 		end

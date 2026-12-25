@@ -106,24 +106,24 @@ local function withTerraces(x: number, z: number, height: number): number
 	return height + (stepHeight - height) * share
 end
 
--- Digs the river, the stream, the waterfall's pool and the yard of the cave.
+-- Digs the stream and the yard of the cave.
 local function digHeight(x: number, z: number): number
-	local pool = Config.river.path[1]
 	local stream = Config.stream
 	local pond = stream.path[#stream.path]
 	local yard = Config.cave.yard
 	return math.min(
-		readProfile(Config.river.profile, Shape.distanceToRiver(x, z)),
-		readProfile(Config.poolProfile, Shape.distance(x, z, pool.x, pool.z)),
 		readProfile(stream.profile, Shape.distanceToPath(stream.path, x, z)),
 		readProfile(stream.pondProfile, Shape.distance(x, z, pond.x, pond.z)),
 		readProfile(yard.profile, Shape.distanceToPath(yard.path, x, z))
 	)
 end
 
--- Ground height at a point. Below 0 is under the sea or river.
-function Shape.heightAt(x: number, z: number): number
+-- Ground height as if the river wasn't there.
+function Shape.hillHeightAt(x: number, z: number): number
 	local height = withTerraces(x, z, mountainHeight(x, z))
+	local pool = Config.river.path[1]
+	local fromPool = Shape.distance(x, z, pool.x, pool.z)
+	height = math.max(height, readProfile(Config.waterfall.outcrop, fromPool))
 
 	local inland = Shape.distanceInland(x, z)
 	local coastProfile = Config.coast.profile
@@ -134,21 +134,78 @@ function Shape.heightAt(x: number, z: number): number
 	return math.min(height, digHeight(x, z))
 end
 
+-- Height of the river's bed and banks. Only means something between the river's walls.
+function Shape.riverFloorAt(x: number, z: number): number
+	local pool = Config.river.path[1]
+	return math.min(
+		readProfile(Config.river.profile, Shape.distanceToRiver(x, z)),
+		readProfile(Config.poolProfile, Shape.distance(x, z, pool.x, pool.z))
+	)
+end
+
+-- Distance from the middle of the river to its walls. They get closer higher up.
+function Shape.riverWallDistance(y: number): number
+	local river = Config.river
+	return river.wallDistance - math.max(y - river.wallBaseY, 0) * river.wallLean
+end
+
+-- Height of the highest ground at a point. Below 0 is under the sea or river.
+function Shape.heightAt(x: number, z: number): number
+	local hill = Shape.hillHeightAt(x, z)
+	if Shape.distanceToRiver(x, z) < Shape.riverWallDistance(hill) then
+		return math.min(hill, Shape.riverFloorAt(x, z))
+	end
+	return hill
+end
+
 -- Height of the calm-day water surface at a point: the stream's, or the sea's everywhere else.
 function Shape.waterLevelAt(x: number, z: number, groundHeight: number): number
 	local waterY = Config.stream.waterY
-	-- The second check keeps the stream's water from hanging in the air past the cliff.
+	-- The second check ends the water where the cliff starts.
 	if Shape.distanceToStream(x, z) <= 0 and groundHeight > waterY - 6 then
 		return waterY
 	end
 	return Config.seaLevel
 end
 
--- How steep the ground is, in degrees.
-function Shape.slopeAt(x: number, z: number): number
-	local riseX = (Shape.heightAt(x + 2, z) - Shape.heightAt(x - 2, z)) / 4
-	local riseZ = (Shape.heightAt(x, z + 2) - Shape.heightAt(x, z - 2)) / 4
+-- How steep a surface is, in degrees.
+local function slopeOf(height: (x: number, z: number) -> number, x: number, z: number): number
+	local riseX = (height(x + 2, z) - height(x - 2, z)) / 4
+	local riseZ = (height(x, z + 2) - height(x, z - 2)) / 4
 	return math.deg(math.atan(math.sqrt(riseX * riseX + riseZ * riseZ)))
+end
+
+function Shape.slopeAt(x: number, z: number): number
+	return slopeOf(Shape.heightAt, x, z)
+end
+
+-- Measures how deep points are inside the ground of one column, before caves. The result is positive
+-- inside and negative in the air, and is measured to the nearest surface: the ground or a river wall.
+-- Takes the ground's height and slope there, because the caller already has them and they are slow.
+function Shape.depthMeter(
+	x: number,
+	z: number,
+	height: number,
+	slope: number
+): (y: number) -> number
+	-- On a slope the ground is nearer than it is straight down. Using that keeps slopes smooth.
+	local toRiver = Shape.distanceToRiver(x, z)
+	if toRiver > Config.river.wallDistance + 8 then
+		local tilt = math.cos(math.rad(slope))
+		return function(y)
+			return (height - y) * tilt
+		end
+	end
+
+	local hill = Shape.hillHeightAt(x, z)
+	local hillTilt = math.cos(math.rad(slopeOf(Shape.hillHeightAt, x, z)))
+	local floor = Shape.riverFloorAt(x, z)
+	local floorTilt = math.cos(math.rad(slopeOf(Shape.riverFloorAt, x, z)))
+	return function(y)
+		local insideFloorOrWall =
+			math.max((floor - y) * floorTilt, toRiver - Shape.riverWallDistance(y))
+		return math.min((hill - y) * hillTilt, insideFloorOrWall)
+	end
 end
 
 return Shape

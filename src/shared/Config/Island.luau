@@ -58,14 +58,20 @@ local Island = {
 			{ x = 345, z = 930 },
 			{ x = 300, z = 1185 },
 		} :: { Place },
-		-- { distance from the middle of the river, highest ground allowed there }
-		profile = { { 0, -5 }, { 12, -4 }, { 30, 5.5 }, { 45, 60 }, { 60, 400 } },
+		-- { distance from the middle of the river, height of the ground between its walls }
+		profile = { { 0, -5 }, { 12, -4 }, { 30, 5.5 }, { 34, 6 } },
+		-- Where the river cuts through the hill, its rock walls lean out over it, so players can't climb
+		-- them. Distances are from the middle of the river, at height wallBaseY.
+		wallDistance = 32,
+		wallBaseY = 6,
+		-- How far the wall comes forward for each stud up.
+		wallLean = 0.1,
 	},
 
 	-- The stream on the hill that feeds the waterfall: from the top of the cliff up to a pond.
 	stream = {
 		path = {
-			{ x = 352, z = 252 },
+			{ x = 364, z = 269 },
 			{ x = 335, z = 209 },
 			{ x = 302, z = 183 },
 		} :: { Place },
@@ -78,11 +84,15 @@ local Island = {
 		pondRadius = 17,
 	},
 	-- Digs the pool deeper and wider than the river, so the water lands in it.
-	poolProfile = { { 0, -9 }, { 26, -7 }, { 32, 20 }, { 36, 60 }, { 60, 400 } },
+	poolProfile = { { 0, -9 }, { 26, -7 }, { 32, 6 } },
 	waterfall = {
 		-- Distances from the middle of the pool, toward the mountain.
-		topDistance = 48,
-		bottomDistance = 23,
+		topDistance = 28,
+		bottomDistance = 13,
+		-- Nobody may build stairs up the cliff.
+		noBuildRadius = 60,
+		-- Raises the hill around the falls above the stream: { distance from the pool, height }
+		outcrop = { { 0, 71 }, { 50, 71 }, { 120, 24 }, { 140, -100 } },
 		width = 14,
 		strands = 7,
 	},

@@ -36,6 +36,27 @@ local function checkCave(params: RaycastParams)
 	)
 end
 
+-- Looks at the rock walls around the waterfall from the middle of the pool. A wall that leans out has a
+-- surface that points down, and nobody can walk or jump up that.
+local function checkCliff(params: RaycastParams)
+	local pool, bend = Config.river.path[1], Config.river.path[2]
+	local downstream = math.atan2(bend.z - pool.z, bend.x - pool.x)
+	local climbable, total = 0, 0
+	-- Everything except the side where the river leaves.
+	for angle = 45, 315, 5 do
+		local radians = downstream + math.rad(angle)
+		local direction = Vector3.new(math.cos(radians), 0, math.sin(radians)) * 60
+		for y = 10, 56, 2 do
+			local hit = Workspace:Raycast(Vector3.new(pool.x, y, pool.z), direction, params)
+			total += 1
+			if hit == nil or hit.Normal.Y > 0 then
+				climbable += 1
+			end
+		end
+	end
+	print(`Cliff check: {climbable} of {total} spots beside the waterfall could be climbed`)
+end
+
 -- The water should be exactly as high as the rules say, or floods would start at the wrong height.
 local function checkWater()
 	local params = RaycastParams.new()
@@ -120,6 +141,7 @@ function GroundCheck.run()
 		)
 	)
 	checkCave(params)
+	checkCliff(params)
 	checkWater()
 end
 

@@ -26,6 +26,10 @@ function Zones.canBuildAt(x: number, y: number, z: number): boolean
 	if height < Shape.waterLevelAt(x, z, height) then
 		return false
 	end
+	local pool = Config.river.path[1]
+	if Shape.distance(x, z, pool.x, pool.z) < Config.waterfall.noBuildRadius then
+		return false
+	end
 	-- Nobody may wall off the entrance of the cave.
 	local yard = Config.cave.yard
 	if Shape.distanceToPath(yard.path, x, z) < yard.noBuildDistance then

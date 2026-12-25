@@ -18,10 +18,10 @@ local STONE = Color3.fromRGB(105, 105, 108)
 
 -- { distance from the pool toward the mountain, distance to the side, size }
 local CLIFF_BOULDERS = {
-	{ 49, -13, 8 },
-	{ 50, 13, 9 },
-	{ 54, -15, 6 },
-	{ 55, 15, 6 },
+	{ 35, -14, 8 },
+	{ 36, 14, 9 },
+	{ 41, -15, 6 },
+	{ 42, 15, 6 },
 }
 
 -- Tall stones that stand on the bottom of the pool and stick out of the water.
@@ -37,7 +37,7 @@ local function addStrand(top: Attachment, bottom: Attachment, width: number, dro
 	beam.Attachment0 = top
 	beam.Attachment1 = bottom
 	-- Leaves the cliff sideways and lands straight down.
-	beam.CurveSize0 = 14
+	beam.CurveSize0 = 9
 	beam.CurveSize1 = drop * 0.6
 	beam.Width0 = width * 0.8
 	beam.Width1 = width * 1.4

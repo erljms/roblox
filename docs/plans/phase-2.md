@@ -103,8 +103,10 @@ uses them too. They don't touch Roblox objects.
 | `getLandslideAreas()` | Six invisible boxes that nothing collides with, tall enough to cover a house |
 | `getShopSpot()` | Position on the ground, facing the river |
 | `isInCave(position)` | True inside the tunnel or a room |
-| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, and where the ground is under water on a calm day **(call: river, stream and sea)** |
+| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, 60 of the waterfall's pool, and where the ground is under water on a calm day **(call: river, stream and sea)** |
 
+- **Waterfall can't be climbed (the brother's rule):** the rock walls beside it lean out over the river, so
+  players can't walk or jump up them, and nobody can build stairs next to it. The way up is over the hills.
 - **Waiting:** `Island.start()` returns only when the island is finished. `Main` starts the other systems
   after it, so they never see a half-built island.
 - **Resource kinds:** `Kahoy`, `Bato`, `Iron`, `Kogon`, `Strawberry`, `Kamote`, `Fish`. An unknown kind raises
@@ -163,6 +165,8 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 
 - [x] Output shows `Island built in ... seconds`, under 15, and no errors. (7.2 seconds)
 - [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
+- [ ] Output's `Cliff check` says 0 spots could be climbed, and jumping at the rock beside the waterfall gets
+      you nowhere.
 - [ ] Output's `Water check` numbers match its planned numbers.
 - [ ] You land on the beach, not in the sky or under the ground.
 - [ ] The readout at the top is right in the low ground, hills, bundok and cave.

@@ -151,6 +151,55 @@ return {
 		assert(Shape.heightAt(behind, first.z) > first.floor + 17, "no rock over the opening")
 	end,
 
+	["nobody can climb the rock beside the waterfall"] = function()
+		local materials = setmetatable({}, {
+			__index = function(_, name)
+				return name
+			end,
+		}) :: any
+		local block = Voxels.BLOCK
+		local size = 32 * block
+		local pool = Config.river.path[1]
+		local walls = 0
+
+		for cornerX = 256, 384, size do
+			for cornerZ = 128, 384, size do
+				local chunk = Voxels.chunk(cornerX, cornerZ, 32, materials)
+				for i = 1, 32 do
+					for k = 1, 32 do
+						local x = cornerX + (i - 0.5) * block
+						local z = cornerZ + (k - 0.5) * block
+						-- Up to 80 studs from the pool, only where the river's walls are.
+						if
+							Shape.distance(x, z, pool.x, pool.z) > 80
+							or Shape.distanceToRiver(x, z) > 36
+						then
+							continue
+						end
+						local top = Shape.hillHeightAt(x, z)
+						for j = 1, #chunk.solid[i] - 1 do
+							local y = chunk.bottomY + (j - 1) * block
+							if y >= 8 and y + block * 2 < top - 4 then
+								-- A block with less rock above it than in it is a ledge.
+								local here, above = chunk.solid[i][j][k], chunk.solid[i][j + 1][k]
+								assert(above >= here, `a ledge at {x}, {y}, {z}`)
+								if here > 0 then
+									walls += 1
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		assert(walls > 100, `only found {walls} blocks of wall`)
+
+		for _, side in { -40, 0, 40 } do
+			local ground = Shape.heightAt(pool.x + side, pool.z)
+			assert(not Zones.canBuildAt(pool.x + side, ground, pool.z), "stairs beside the falls")
+		end
+	end,
+
 	["the stream runs to the edge of the waterfall and stays in its bed"] = function()
 		local stream = Config.stream
 		for index = 1, #stream.path - 1 do
@@ -170,7 +219,7 @@ return {
 		for x = 260, 400, 2 do
 			for z = 140, 260, 2 do
 				local distance = Shape.distanceToStream(x, z)
-				local nearCliff = Shape.distance(x, z, pool.x, pool.z) < 56
+				local nearCliff = Shape.distance(x, z, pool.x, pool.z) < 30
 				if distance > 3 and distance < 6 and not nearCliff then
 					local ground = Shape.heightAt(x, z)
 					assert(ground > stream.waterY, `the bank is only {ground} at {x}, {z}`)
