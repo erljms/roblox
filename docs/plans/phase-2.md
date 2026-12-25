@@ -246,11 +246,16 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   Bato. They replaced the stone tiles, which the brother didn't want.
 - **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
   side branches carry their own leaves. Roots are separate models, so an outline can leave them out.
-- **Carnation:** one open flower, a smaller one and a bud. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
+- **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
   it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
   grows it if needed and takes you there.
-- **River:** blue-green water, rocks with foam around them, and streaks of foam that float downstream. Grass
-  now grows down to the water.
+- **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
+  and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
+  streaks of foam float downstream. The stream and pond above the waterfall look the same.
+- **Speed:** joined pieces that cross each other need up to four times as many triangles, and a ball as many as
+  30 blocks. So models have at most 60 pieces and no balls (tested, except the one carnation and the wreck).
+  Grass and flowers show up to 130 studs away, bushes and rocks up to 220. New plants take at most about 2
+  milliseconds of a frame. In Studio, the bar at the top shows frames per second, triangles and draw calls.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
 - **Steam:** a white cloud rises where the waterfall lands.
@@ -261,8 +266,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | File | Job |
 | --- | --- |
 | `src/shared/Config/Scenery.luau` | All numbers for the scenery |
-| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants` and `RockPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
+| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants`, `RockPlants` and `WaterPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
+| `src/shared/Island/WaterScenery.luau` | Which stones and grass stand in the river and the stream |
 | `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
@@ -277,8 +283,8 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
 | `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
 | `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
-| `src/shared/Island/RiverFlow.luau` | Finds places along the river |
-| `src/island/client/Island/River.client.luau` | Foam that floats down the river |
+| `src/shared/Island/RiverFlow.luau` | Finds places along the river and the stream |
+| `src/island/client/Island/River.client.luau` | Foam that floats down the river and the stream |
 | `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
 
 **For other phases:**
@@ -302,4 +308,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
+- [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
+- [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
+      numbers in the bar at the top.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

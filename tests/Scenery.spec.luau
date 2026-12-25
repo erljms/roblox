@@ -13,6 +13,8 @@ local Shipwreck = require("../src/shared/Island/Shipwreck")
 local Spawns = require("../src/shared/Island/Spawns")
 local Surface = require("../src/shared/Island/Surface")
 local TreePlants = require("../src/shared/Island/TreePlants")
+local WaterPlants = require("../src/shared/Island/WaterPlants")
+local WaterScenery = require("../src/shared/Island/WaterScenery")
 local WreckShape = require("../src/shared/Island/WreckShape")
 local Zones = require("../src/shared/Island/Zones")
 
@@ -62,10 +64,10 @@ return {
 	["plants stay off water, landslide soil, the store and the strawberry field"] = function()
 		local field, shop = Config.strawberryField, Config.shop
 		forEachPlant(function(plant)
-			if plant.floats then
+			local x, z = plant.x, plant.z
+			if WaterScenery.waterAt(x, z, Shape.heightAt(x, z)) then
 				return
 			end
-			local x, z = plant.x, plant.z
 			local where = `{plant.kind} at {x}, {z}`
 			assert(plant.y > Shape.waterLevelAt(x, z, plant.y), `{where} is under water`)
 			local soil = Surface.materialAt(x, z, plant.y, Shape.slopeAt(x, z))
@@ -84,26 +86,62 @@ return {
 		end)
 	end,
 
-	["rocks and foam stand only in the river"] = function()
+	["only foam floats, and it lies on the river or the stream around a stone"] = function()
+		local river, stream = 0, 0
 		forEachPlant(function(plant)
+			assert((plant.floats == true) == (plant.kind == "Foam"), `{plant.kind} floats`)
 			if plant.floats then
-				local toRiver = Shape.distanceToRiver(plant.x, plant.z)
-				assert(toRiver < Config.river.wallDistance, `{plant.kind} is {toRiver} away`)
-				assert(Shape.heightAt(plant.x, plant.z) < 0.5, `{plant.kind} is on dry ground`)
+				local waterY =
+					WaterScenery.waterAt(plant.x, plant.z, Shape.heightAt(plant.x, plant.z))
+				assert(waterY and math.abs(plant.y - waterY) < 0.1, `foam at {plant.y}`)
+				if waterY == Config.seaLevel then
+					river += 1
+				else
+					stream += 1
+				end
 			end
 		end)
+		assert(river > 60, `{river} stones stick out of the river`)
+		assert(stream >= 5, `{stream} stones stick out of the stream`)
+	end,
+
+	["stones of every size stand on the bed, all across the river"] = function()
+		-- Counts per kind near the middle and near the sides.
+		local middle: { [string]: number }, sides: { [string]: number } = {}, {}
+		forEachPlant(function(plant)
+			if WaterPlants.stones[plant.kind] then
+				local bed = Shape.heightAt(plant.x, plant.z)
+				assert(plant.y == bed, `{plant.kind} hangs {plant.y - bed} above the bed`)
+				if bed < 0 then
+					local counts = if Shape.distanceToRiver(plant.x, plant.z) < 11
+						then middle
+						else sides
+					counts[plant.kind] = (counts[plant.kind] or 0) + 1
+				end
+			end
+		end)
+		for kind in WaterPlants.stones do
+			assert((middle[kind] or 0) >= 10, `{middle[kind]} {kind} in the middle`)
+			assert((sides[kind] or 0) >= 5, `{sides[kind]} {kind} at the sides`)
+		end
 	end,
 
 	["there are never too many plants on a screen"] = function()
-		local amounts: { [number]: { [number]: number } } = {}
-		for cellX = -REACH, REACH do
-			amounts[cellX] = {}
-			for cellZ = -REACH, REACH do
-				amounts[cellX][cellZ] = #Scenery.plantsIn(cellX, cellZ)
+		-- The most plants of one group around any square.
+		local function most(isLarge: boolean, distance: number): number
+			local amounts: { [number]: { [number]: number } } = {}
+			for cellX = -REACH, REACH do
+				amounts[cellX] = {}
+				for cellZ = -REACH, REACH do
+					amounts[cellX][cellZ] = 0
+				end
 			end
-		end
-		-- The most plants around any square.
-		local function most(distance: number): number
+			forEachPlant(function(plant)
+				if (Look.plants.largeKinds[plant.kind] == true) == isLarge then
+					local x, z = Scenery.cellAt(plant.x, plant.z)
+					amounts[x][z] += 1
+				end
+			end)
 			local cells = math.ceil(distance / Look.plants.cellSize)
 			local fullest = 0
 			for middleX = -REACH, REACH do
@@ -121,9 +159,27 @@ return {
 			end
 			return fullest
 		end
-		local computer, phone = most(Look.plants.distance), most(Look.plants.phoneDistance)
-		assert(computer < 2500, `{computer} on a computer`)
-		assert(phone < 1200, `{phone} on a phone`)
+		local plants = Look.plants
+		local computer = most(true, plants.distance) + most(false, plants.smallDistance)
+		local phone = most(true, plants.phoneDistance) + most(false, plants.phoneSmallDistance)
+		assert(computer < 1100, `{computer} on a computer`)
+		assert(phone < 600, `{phone} on a phone`)
+	end,
+
+	["models that stand everywhere are made of few, simple pieces"] = function()
+		local groups = { Plants.scenery, Plants.markers } :: { { [string]: Plants.Model } }
+		for _, models in groups do
+			for kind, model in models do
+				-- There is at most one carnation.
+				if kind == "Carnation" then
+					continue
+				end
+				assert(#model <= 60, `{kind} has {#model} pieces`)
+				for _, piece in model do
+					assert(piece.shape ~= "Ball", `{kind} has a ball, which needs many triangles`)
+				end
+			end
+		end
 	end,
 
 	["most of the island has grass that moves"] = function()
@@ -140,19 +196,37 @@ return {
 	end,
 
 	["points along the river stay in it and flow to the sea"] = function()
-		local length = RiverFlow.length()
+		local path = RiverFlow.river
+		local length = RiverFlow.length(path)
 		for along = 0, length, 10 do
 			for _, side in { -Look.river.halfWidth, 0, Look.river.halfWidth } do
-				local x, z = RiverFlow.pointAt(along, side)
+				local x, z = RiverFlow.pointAt(path, along, side)
 				local toRiver = Shape.distanceToRiver(x, z)
 				assert(toRiver <= Look.river.halfWidth + 0.01, `{along}, {side} is {toRiver} away`)
 			end
-			local x, z = RiverFlow.pointAt(along, 0)
-			local found = RiverFlow.nearest(x, z)
+			local x, z = RiverFlow.pointAt(path, along, 0)
+			local found = RiverFlow.nearest(path, x, z)
 			assert(math.abs(found - along) < 0.1, `{along} was found at {found}`)
 		end
-		local x, z = RiverFlow.pointAt(length, 0)
+		local x, z = RiverFlow.pointAt(path, length, 0)
 		assert(Shape.distanceInland(x, z) < 30, "the river doesn't reach the sea")
+	end,
+
+	["foam on the stream stays on its water and flows to the waterfall"] = function()
+		local path, river = RiverFlow.stream, Look.river
+		local last = RiverFlow.length(path) - river.streamEnd
+		for along = 0, last, 4 do
+			for _, side in { -river.streamHalfWidth, 0, river.streamHalfWidth } do
+				local x, z = RiverFlow.pointAt(path, along, side)
+				local ground = Shape.heightAt(x, z)
+				local waterY = Shape.waterLevelAt(x, z, ground)
+				assert(waterY == Config.stream.waterY, `no water at {along}, {side}`)
+				assert(ground < waterY, `ground at {along}, {side}`)
+			end
+		end
+		local pool = Config.river.path[1]
+		local x, z = RiverFlow.pointAt(path, last, 0)
+		assert(Shape.distance(x, z, pool.x, pool.z) < 40, "it flows the wrong way")
 	end,
 
 	["the pine forest has no flowers in it"] = function()

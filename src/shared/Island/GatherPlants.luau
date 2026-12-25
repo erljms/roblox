@@ -13,7 +13,6 @@ local DARK_STONE = PlantShapes.colors.DARK_STONE
 local STRAW = PlantShapes.colors.STRAW
 
 local piece = PlantShapes.piece
-local ball = PlantShapes.ball
 local blades = PlantShapes.blades
 local lump = PlantShapes.lump
 local stone = PlantShapes.stone
@@ -44,13 +43,15 @@ local function kogon(): Model
 end
 
 local function strawberryPlant(): Model
-	local model: Model = {
-		ball(1.3, GREEN, 0.4, 0.5, 0),
-		ball(1.4, DARK_GREEN, 0.4, 0.5, 120),
-		ball(1.3, GREEN, 0.4, 0.5, 240),
-	}
+	local model: Model = {}
+	lump(model, 1.6, 0.9, GREEN, 0.4, 0.5, 0)
+	lump(model, 1.7, 0.9, DARK_GREEN, 0.4, 0.5, 120)
+	lump(model, 1.6, 0.9, GREEN, 0.4, 0.5, 240)
 	for index = 1, 5 do
-		table.insert(model, ball(0.5, { 214, 42, 54 }, 0.55, 1.05, index * 72))
+		table.insert(
+			model,
+			piece("Block", { 0.42, 0.42, 0.42 }, { 214, 42, 54 }, 0.55, 1.1, index * 72, 35, 35)
+		)
 	end
 	return model
 end
@@ -64,7 +65,7 @@ local function kamotePlant(): Model
 			piece("Block", { 0.8, 0.12, 0.9 }, color, 0.4 + index % 3 * 0.12, 0.85, index * 45, 16)
 		)
 	end
-	table.insert(model, ball(0.9, { 156, 82, 110 }, 0.15))
+	lump(model, 1, 0.9, { 156, 82, 110 }, 0.15, 0, 0)
 	return model
 end
 

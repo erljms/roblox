@@ -1,5 +1,6 @@
 --!strict
--- How the carnation looks: one open flower, a smaller one and a bud, with ruffled pink and red petals.
+-- How the carnation looks: one open flower, a smaller one and a bud, with ruffled petals that
+-- go from deep blue in the middle to white at the edges.
 
 local NumberStream = require("./NumberStream")
 local PieceTurns = require("./PieceTurns")
@@ -17,24 +18,24 @@ local times, turnX, turnY, turnZ =
 local STEM = { 98, 140, 100 }
 local STEM_LIGHT = { 132, 168, 124 }
 local CUP = { 120, 158, 84 }
-local WINE = { 158, 24, 48 }
-local RED = { 212, 48, 72 }
-local ROSE = { 236, 96, 122 }
-local PINK = { 248, 156, 174 }
-local BLUSH = { 255, 218, 222 }
+local NAVY = { 34, 48, 142 }
+local DEEP_BLUE = { 48, 88, 198 }
+local BLUE = { 86, 140, 228 }
+local SKY = { 146, 192, 246 }
+local WHITE = { 240, 248, 255 }
 
 -- Petals from the outside in: { amount, how far out, height, length, width, how steep, color, edge }
 local OPEN: { { any } } = {
-	{ 9, 0.44, 0.02, 0.6, 0.46, 2, PINK, BLUSH },
-	{ 9, 0.36, 0.14, 0.54, 0.42, 24, ROSE, BLUSH },
-	{ 7, 0.25, 0.25, 0.46, 0.36, 46, PINK, BLUSH },
-	{ 6, 0.14, 0.33, 0.4, 0.3, 64, RED, PINK },
-	{ 3, 0.06, 0.37, 0.36, 0.24, 80, WINE, ROSE },
+	{ 9, 0.44, 0.02, 0.6, 0.46, 2, SKY, WHITE },
+	{ 9, 0.36, 0.14, 0.54, 0.42, 24, BLUE, WHITE },
+	{ 7, 0.25, 0.25, 0.46, 0.36, 46, SKY, WHITE },
+	{ 6, 0.14, 0.33, 0.4, 0.3, 64, DEEP_BLUE, SKY },
+	{ 3, 0.06, 0.37, 0.36, 0.24, 80, NAVY, BLUE },
 }
 local HALF_OPEN: { { any } } = {
-	{ 8, 0.26, 0.08, 0.56, 0.42, 34, ROSE, BLUSH },
-	{ 6, 0.17, 0.2, 0.5, 0.36, 56, RED, PINK },
-	{ 4, 0.08, 0.28, 0.42, 0.28, 74, WINE, ROSE },
+	{ 8, 0.26, 0.08, 0.56, 0.42, 34, BLUE, WHITE },
+	{ 6, 0.17, 0.2, 0.5, 0.36, 56, DEEP_BLUE, SKY },
+	{ 4, 0.08, 0.28, 0.42, 0.28, 74, NAVY, BLUE },
 }
 
 -- Adds a block at a place and turn inside a flower.
@@ -142,7 +143,7 @@ local function makeModel(): Model
 	-- The bud is still closed, with only the tips of its petals showing.
 	for index = 0, 1 do
 		put(model, bud, { 0.4, 0.8, 0.4 }, CUP, { 0, 0, 0 }, turnY(index * 45))
-		put(model, bud, { 0.28, 0.5, 0.28 }, ROSE, { 0, 0.42, 0 }, turnY(index * 45 + 20))
+		put(model, bud, { 0.28, 0.5, 0.28 }, BLUE, { 0, 0.42, 0 }, turnY(index * 45 + 20))
 	end
 
 	for index = 1, 6 do

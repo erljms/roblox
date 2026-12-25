@@ -19,6 +19,8 @@ local MODELS_WAIT = 180
 local GROUND_SEARCH = 8
 -- Tall enough to notice the floor or roof of a house on top of a plant.
 local HOUSE_SEARCH = 14
+-- New squares before the far ones are cleaned up again, or a player who keeps running would collect them.
+local MOST_NEW_CELLS = 20
 -- Squares with their middle this many squares away or less are checked for houses all the time.
 local NEAR_CELLS = 1.5
 -- Still rocks and shells look wrong when they lean.
@@ -30,12 +32,21 @@ local STIFF = {
 	GrassRock = true,
 	MossSlab = true,
 	MossRock = true,
-	RiverRocks = true,
+	SmallStones = true,
+	MediumStones = true,
+	LargeStones = true,
 	Foam = true,
 }
 
 type Plant = { model: PVInstance, place: CFrame, stiff: boolean, hidden: boolean }
 type Cell = { plants: { Plant }, x: number, z: number }
+-- Large plants are shown further away than small ones, so each kind has squares of its own.
+type Layer = {
+	isLarge: boolean,
+	viewDistance: number,
+	cells: { [string]: Cell },
+	checkedKey: string?,
+}
 
 local models = ReplicatedStorage:WaitForChild("PlantModels", MODELS_WAIT)
 if models == nil then
@@ -43,7 +54,6 @@ if models == nil then
 end
 
 local isPhone = DeviceSpeed.isPhone()
-local viewDistance = if isPhone then Config.plants.phoneDistance else Config.plants.distance
 local cellSize = Config.plants.cellSize
 
 local folder = Instance.new("Folder")
@@ -60,7 +70,22 @@ notTerrain.FilterType = Enum.RaycastFilterType.Exclude
 notTerrain.FilterDescendantsInstances = { Workspace.Terrain, folder }
 notTerrain.RespectCanCollide = true
 
-local cells: { [string]: Cell } = {}
+local layers: { Layer } = {
+	{
+		isLarge = true,
+		viewDistance = if isPhone then Config.plants.phoneDistance else Config.plants.distance,
+		cells = {},
+		checkedKey = nil,
+	},
+	{
+		isLarge = false,
+		viewDistance = if isPhone
+			then Config.plants.phoneSmallDistance
+			else Config.plants.smallDistance,
+		cells = {},
+		checkedKey = nil,
+	},
+}
 local swaying: { Plant } = {}
 
 -- True under a house or a landmark, where grass would stick through the floor.
@@ -71,9 +96,17 @@ local function isCovered(position: Vector3): boolean
 	return hit ~= nil and hit.Instance.Anchored
 end
 
-local function growCell(cellX: number, cellZ: number): Cell
+local function growCell(cellX: number, cellZ: number, isLarge: boolean): Cell
 	local plants: { Plant } = {}
+	local startedAt = os.clock()
 	for _, plant in Scenery.plantsIn(cellX, cellZ) do
+		if (Config.plants.largeKinds[plant.kind] == true) ~= isLarge then
+			continue
+		end
+		if os.clock() - startedAt > Config.plants.growBudget then
+			task.wait()
+			startedAt = os.clock()
+		end
 		local template = models:FindFirstChild(plant.kind)
 		if template == nil then
 			continue
@@ -106,20 +139,21 @@ local function flatDistance(cell: Cell, position: Vector3): number
 	return math.sqrt((cell.x - position.X) ^ 2 + (cell.z - position.Z) ^ 2)
 end
 
-local function removeFarCells(position: Vector3)
-	for key, cell in cells do
+local function removeFarCells(layer: Layer, position: Vector3)
+	for key, cell in layer.cells do
 		-- A little further than where they appear, so walking back and forth doesn't rebuild them.
-		if flatDistance(cell, position) > viewDistance + cellSize then
+		if flatDistance(cell, position) > layer.viewDistance + cellSize then
 			for _, plant in cell.plants do
 				plant.model:Destroy()
 			end
-			cells[key] = nil
+			layer.cells[key] = nil
 		end
 	end
 end
 
 -- Adds the nearest missing square. One at a time, so the game never stutters.
-local function growNearest(position: Vector3): boolean
+local function growNearest(layer: Layer, position: Vector3): boolean
+	local cells, viewDistance = layer.cells, layer.viewDistance
 	local middleX, middleZ = Scenery.cellAt(position.X, position.Z)
 	local reach = math.ceil(viewDistance / cellSize)
 	local bestX, bestZ, bestDistance = 0, 0, viewDistance
@@ -139,7 +173,7 @@ local function growNearest(position: Vector3): boolean
 	if bestDistance >= viewDistance then
 		return false
 	end
-	cells[`{bestX},{bestZ}`] = growCell(bestX, bestZ)
+	cells[`{bestX},{bestZ}`] = growCell(bestX, bestZ, layer.isLarge)
 	return true
 end
 
@@ -159,7 +193,8 @@ local function pickSwaying(position: Vector3)
 	local reach = Config.sway.distance
 	local picked: { Plant } = {}
 	if not GuiService.ReducedMotionEnabled then
-		for _, cell in cells do
+		-- Large plants are too stiff to lean.
+		for _, cell in layers[2].cells do
 			if flatDistance(cell, position) > reach + cellSize then
 				continue
 			end
@@ -221,29 +256,38 @@ RunService.Heartbeat:Connect(function(delta)
 	end
 end)
 
-local checkedKey: string? = nil
+local function checkSomeHouses(layer: Layer, position: Vector3)
+	-- Squares next to the player every time, so grass doesn't stick through a floor they just built.
+	local cells = layer.cells
+	for _, near in cells do
+		if flatDistance(near, position) < NEAR_CELLS * cellSize then
+			checkHouses(near)
+		end
+	end
+	-- The rest take turns, one each time, because plants far away are hard to see.
+	local last = layer.checkedKey
+	local key, cell = next(cells, if last and cells[last] then last else nil)
+	layer.checkedKey = key
+	if cell then
+		checkHouses(cell)
+	end
+end
+
 while true do
 	local camera = Workspace.CurrentCamera
 	if camera then
 		local position = camera.CFrame.Position
-		removeFarCells(position)
-		while growNearest(Workspace.CurrentCamera.CFrame.Position) do
-			task.wait()
+		for _, layer in layers do
+			removeFarCells(layer, position)
+			for _ = 1, MOST_NEW_CELLS do
+				if not growNearest(layer, Workspace.CurrentCamera.CFrame.Position) then
+					break
+				end
+				task.wait()
+			end
+			checkSomeHouses(layer, position)
 		end
 		pickSwaying(position)
-
-		-- Squares next to the player every time, so grass doesn't stick through a floor they just built.
-		for _, near in cells do
-			if flatDistance(near, position) < NEAR_CELLS * cellSize then
-				checkHouses(near)
-			end
-		end
-		-- The rest take turns, one each time, because plants far away are hard to see.
-		local key, cell = next(cells, if checkedKey and cells[checkedKey] then checkedKey else nil)
-		checkedKey = key
-		if cell then
-			checkHouses(cell)
-		end
 	end
 	task.wait(Config.plants.updateSeconds)
 end

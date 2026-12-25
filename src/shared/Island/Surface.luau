@@ -27,6 +27,7 @@ local BUNDOK_PATCH = 45
 local BUNDOK_PATCH_SLOPE = 30
 local BEACH_TOP = 4.5
 local WATERFALL_ROCK = 60
+local STREAM_ROCK = 40
 -- River banks higher than this, and this far from the shore, have grass instead of sand.
 local RIVER_GRASS_BOTTOM = 0.5
 local RIVER_GRASS_INLAND = 90
@@ -48,7 +49,9 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return if Shape.distance(x, z, pool.x, pool.z) < WATERFALL_ROCK then "Slate" else "Sand"
 	end
 	if Shape.distanceToStream(x, z) < 0 then
-		return "Slate"
+		-- Sand like the river below, except at the edge of the cliff.
+		local pool = Config.river.path[1]
+		return if Shape.distance(x, z, pool.x, pool.z) < STREAM_ROCK then "Slate" else "Sand"
 	end
 
 	-- Bare brown soil warns players about landslides.

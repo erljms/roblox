@@ -95,24 +95,25 @@ end
 
 local function pine(): Model
 	local model: Model = { pole(1.8, 12, BARK, -1.5), pole(1.2, 18, BARK, 10) }
-	local tiers = 11
+	local tiers = 10
 	for tier = 1, tiers do
 		local share = (tier - 1) / (tiers - 1)
 		local reach = 5.8 - 4.5 * share
 		-- The layers get closer together as they get smaller, so no gaps show between them.
 		local y = 6.5 + 21.5 * (1.4 - 0.4 * share) * share
-		for index = 1, 9 do
+		for index = 1, 5 do
 			-- Turning each layer hides the gaps of the one below it. Uneven lengths make it jagged.
-			local yaw = index * 40 + tier * 23
+			local yaw = index * 72 + tier * 27
 			local long = reach * (0.86 + (index * 5 + tier) % 4 * 0.07)
+			-- Only the outer part, because pieces that cross inside the tree need many more triangles.
 			table.insert(
 				model,
 				piece(
 					"Block",
-					{ reach * 0.42, 0.75, long },
+					{ reach * 0.9, 0.8, long * 0.7 },
 					if (index + tier) % 3 == 0 then PINE_LIGHT else PINE_GREEN,
-					y,
-					long * 0.46,
+					y - long * 0.09,
+					long * 0.58,
 					yaw,
 					-36
 				)
@@ -125,29 +126,27 @@ end
 
 -- Leaves in three layers around the trunk: dark below, light on the sunny top.
 local function crown(model: Model, bottom: number, size: number)
-	for index = 1, 9 do
-		local color = if index <= 4 then TEAL else DARK_GREEN
+	for index = 1, 6 do
+		local color = if index <= 3 then TEAL else DARK_GREEN
 		local y = bottom + index % 3 * 0.18 * size
-		lump(model, 1.05 * size, 0.85, color, y, 1.05 * size, index * 40)
-	end
-	for index = 1, 7 do
-		local color = if index <= 3 then DARK_GREEN elseif index % 2 == 0 then GREEN else LIME
-		local y = bottom + (0.62 + index % 2 * 0.16) * size
-		lump(model, size, 0.85, color, y, 0.68 * size, index * 51 + 20)
+		lump(model, 1.35 * size, 0.8, color, y, 0.95 * size, index * 60)
 	end
 	for index = 1, 4 do
+		local color = if index == 1 then DARK_GREEN elseif index % 2 == 0 then GREEN else LIME
+		local y = bottom + (0.62 + index % 2 * 0.16) * size
+		lump(model, 1.2 * size, 0.8, color, y, 0.6 * size, index * 90 + 20)
+	end
+	for index = 1, 2 do
 		local color = if index == 1 then GREEN else LIME
-		lump(model, 0.82 * size, 0.85, color, bottom + 1.16 * size, 0.3 * size, index * 90 + 40)
+		lump(model, size, 0.8, color, bottom + 1.14 * size, 0.25 * size, index * 180 + 40)
 	end
 end
 
 -- A small ball of leaves at the end of a side branch.
 local function sideLeaves(model: Model, yaw: number, out: number, y: number, size: number)
 	lump(model, size, 0.8, TEAL, y - 0.1 * size, out + 0.2 * size, yaw)
-	lump(model, 0.9 * size, 0.8, DARK_GREEN, y, out, yaw + 14)
-	lump(model, 0.9 * size, 0.8, DARK_GREEN, y, out, yaw - 14)
-	lump(model, 0.85 * size, 0.8, GREEN, y + 0.35 * size, out, yaw + 5)
-	lump(model, 0.6 * size, 0.8, LIME, y + 0.65 * size, out, yaw - 4)
+	lump(model, 1.1 * size, 0.8, DARK_GREEN, y + 0.05 * size, out, yaw + 6)
+	lump(model, 0.85 * size, 0.8, LIME, y + 0.45 * size, out, yaw - 4)
 end
 
 -- A wide old tree with a thick trunk and big branches.
