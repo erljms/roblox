@@ -13,6 +13,7 @@ local ended = Signal.new() :: Signal.Signal<Contracts.TyphoonInfo>
 local floodGone = Signal.new() :: Signal.Signal<Contracts.TyphoonInfo>
 local droughtStarted = Signal.new() :: Signal.Signal<number>
 local droughtEnded = Signal.new() :: Signal.Signal<number>
+local landslideHit = Signal.new() :: Signal.Signal<number>
 
 local Typhoon: Contracts.Typhoon = {
 	start = function() end,
@@ -43,6 +44,7 @@ local Typhoon: Contracts.Typhoon = {
 	floodGone = floodGone,
 	droughtStarted = droughtStarted,
 	droughtEnded = droughtEnded,
+	landslideHit = landslideHit,
 }
 
 return Typhoon

@@ -47,6 +47,12 @@ export type Match = {
 	setCanAct: (userId: number, canAct: boolean) -> (),
 	-- Ask this before letting a player gather, craft or build.
 	canAct: (userId: number) -> boolean,
+	-- This player's own place on the beach. May wait until the island is built.
+	getBeach: (userId: number) -> CFrame,
+	-- Gives the player a new character there. Survival decides when.
+	spawn: (userId: number, at: CFrame) -> (),
+	-- Sends the player to the lobby for good, without a Rejoin.
+	retire: (userId: number) -> (),
 	-- Ends the match and sends everyone to the lobby.
 	finish: (winners: { number }) -> (),
 	-- First arrival and every rejoin.
@@ -110,7 +116,8 @@ export type Typhoon = {
 	-- 1 to 300.
 	getDay: () -> number,
 	isActive: () -> boolean,
-	-- In studs. 0 when dry.
+	-- How far this exact point is under the flood, in studs. 0 when it is above the water, so raised floors stay
+	-- dry. Only the flood counts, not the river or the sea.
 	getWaterDepth: (position: Vector3) -> number,
 	-- Signal strength felt here, 0 to 5.
 	getWind: (position: Vector3) -> number,
@@ -118,11 +125,14 @@ export type Typhoon = {
 	getNext: () -> (TyphoonInfo?, number),
 	siren: Signal.Signal<TyphoonInfo>,
 	started: Signal.Signal<TyphoonInfo>,
+	-- With number 10, Survival ends the match.
 	ended: Signal.Signal<TyphoonInfo>,
 	floodGone: Signal.Signal<TyphoonInfo>,
 	-- Both fire with the drought's number in this match, 1 or 2.
 	droughtStarted: Signal.Signal<number>,
 	droughtEnded: Signal.Signal<number>,
+	-- Fires with the user id, once for each player caught in a landslide. Survival decides how much it hurts.
+	landslideHit: Signal.Signal<number>,
 }
 
 -- Phase 6 (Owner)
@@ -136,6 +146,8 @@ export type Survival = {
 	isOut: (userId: number) -> boolean,
 	-- Fires with the user id.
 	died: Signal.Signal<number>,
+	-- Once per player: when they are out, end their run, or the match ends. Phase 7 saves the money then.
+	runOver: Signal.Signal<{ userId: number, won: boolean }>,
 }
 
 -- Phase 7 (Owner)

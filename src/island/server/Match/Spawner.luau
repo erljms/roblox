@@ -14,6 +14,10 @@ local BLOCK_SIZE = 5
 export type Spawner = {
 	-- Spawns the player, and again a few seconds after each death. Phase 6 takes over what dying does.
 	add: (self: Spawner, player: Player) -> (),
+	-- The player's own place on the beach.
+	getBeach: (self: Spawner, userId: number) -> CFrame,
+	-- A new character at this place.
+	spawn: (self: Spawner, player: Player, at: CFrame) -> (),
 }
 
 local Spawner = {}
@@ -31,16 +35,19 @@ function Spawner.new(teams: { { number } }?, getSpawnPoints: () -> { CFrame }): 
 		return spawnPoints[assigned[userId] or math.random(#spawnPoints)]
 	end
 
-	local function spawnCharacter(player: Player)
-		local spawnPoint = getSpawnPoint(player.UserId)
+	local function spawnAt(player: Player, place: CFrame)
 		if player.Parent ~= Players then
 			return
 		end
 		player:LoadCharacterAsync()
 		local character = player.Character
 		if character then
-			character:PivotTo(spawnPoint)
+			character:PivotTo(place)
 		end
+	end
+
+	local function spawnCharacter(player: Player)
+		spawnAt(player, getSpawnPoint(player.UserId))
 	end
 
 	return {
@@ -55,6 +62,14 @@ function Spawner.new(teams: { { number } }?, getSpawnPoints: () -> { CFrame }): 
 				end
 			end)
 			spawnCharacter(player)
+		end,
+
+		getBeach = function(_self, userId)
+			return getSpawnPoint(userId)
+		end,
+
+		spawn = function(_self, player, at)
+			spawnAt(player, at)
 		end,
 	}
 end

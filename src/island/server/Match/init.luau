@@ -212,6 +212,25 @@ local Match: Contracts.Match = {
 		return cannotAct[userId] == nil
 	end,
 
+	getBeach = function(userId)
+		return if spawner then spawner:getBeach(userId) else Island.getSpawnPoints()[1]
+	end,
+
+	spawn = function(userId, at)
+		local player = Players:GetPlayerByUserId(userId)
+		if player and spawner then
+			spawner:spawn(player, at)
+		end
+	end,
+
+	-- Phase 6 makes this final. For now the lobby still offers Rejoin.
+	retire = function(userId)
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			sendToLobby({ player })
+		end
+	end,
+
 	finish = finish,
 
 	playerJoined = playerJoined,

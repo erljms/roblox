@@ -1,7 +1,7 @@
 # Phase 6 build plan: Survival and match end
 
-Status: approved by the owner on 2026-12-25. Coding starts after the brother agrees to the shared functions below
-and Phase 3 is merged.
+Status: approved by the owner on 2026-12-25, and the brother agreed to the shared functions below. They are in
+`Contracts.luau`, and Phase 3 is merged, so building has started.
 
 **Goal:** players can get hungry, cold and hurt, be helped up, use up 3 lives and be out, and the match ends in
 a win or a loss.

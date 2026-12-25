@@ -8,6 +8,7 @@ local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local died = Signal.new() :: Signal.Signal<number>
+local runOver = Signal.new() :: Signal.Signal<{ userId: number, won: boolean }>
 
 local Survival: Contracts.Survival = {
 	start = function() end,
@@ -25,6 +26,7 @@ local Survival: Contracts.Survival = {
 	end,
 
 	died = died,
+	runOver = runOver,
 }
 
 return Survival
