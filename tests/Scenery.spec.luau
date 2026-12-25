@@ -199,17 +199,22 @@ return {
 		assert(Plants.scenery.Carnation == nil, "it would grow everywhere")
 	end,
 
-	["the peak is thick with grass"] = function()
+	["the peak has more grass than other places, and a few flowers"] = function()
 		local mountain = Config.mountain
-		local plants, squares = 0, 0
-		for cellX = -1, 0 do
-			for cellZ = -7, -6 do
-				plants += #Scenery.plantsIn(cellX, cellZ)
+		assert(Shape.heightAt(mountain.x, mountain.z) > 200, "the peak moved")
+		local plants, flowers, squares = 0, 0, 0
+		for cellX = -2, 1 do
+			for cellZ = -7, -5 do
 				squares += 1
+				for _, plant in Scenery.plantsIn(cellX, cellZ) do
+					plants += 1
+					flowers += if FLOWERS[plant.kind] then 1 else 0
+				end
 			end
 		end
-		assert(Shape.heightAt(mountain.x, mountain.z) > 200, "the peak moved")
-		assert(plants / squares > 30, `only {plants / squares} per square`)
+		local each, share = plants / squares, flowers / plants
+		assert(each > 17 and each < 28, `{each} plants per square`)
+		assert(share > 0.05 and share < 0.15, `{share} of them are flowers`)
 	end,
 
 	["trees fit their ground, and every tree has a model, a trunk and a stump"] = function()

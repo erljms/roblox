@@ -235,7 +235,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   the same places.
 - **Terraces:** one connected set of steps that curves along the hillside, instead of a round patch. Dirt paths
   go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
-- **Peak:** the mountain top has moving grass and about four times as many plants as other places. Grass also
+- **Peak:** the mountain top has moving grass, about twice as many plants as other places, and a few flowers. Grass also
   reaches down the bundok in patches.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
   edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
@@ -289,7 +289,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] Grass moves, and plants stand on the ground instead of floating.
 - [ ] Nobody can climb the tall rocks beside the waterfall.
 - [ ] The three paths through the terraces can be walked up, and the steps look like one set.
-- [ ] The peak is thick with grass and still smooth.
+- [ ] The peak has grass with a few flowers, and is still smooth.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.

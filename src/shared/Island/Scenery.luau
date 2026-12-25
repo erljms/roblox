@@ -58,17 +58,22 @@ local RIVER_BANK: Mix = {
 	{ kind = "LeafClump", share = 0.1 },
 	{ kind = "MossSlab", share = 0.02 },
 }
--- The mountain top is thick with grass. It gets the second list on top of the first.
+-- The mountain top has more grass than other places, with a few flowers in it. It gets the second list on
+-- top of the first.
 local PEAK: Mix = {
-	{ kind = "Tuft", share = 0.5 },
-	{ kind = "BroadLeaf", share = 0.12 },
-	{ kind = "LeafClump", share = 0.12 },
-	{ kind = "RoundLeaf", share = 0.05 },
-	{ kind = "Fern", share = 0.05 },
+	{ kind = "Tuft", share = 0.26 },
+	{ kind = "BroadLeaf", share = 0.08 },
+	{ kind = "LeafClump", share = 0.08 },
+	{ kind = "RoundLeaf", share = 0.04 },
+	{ kind = "Fern", share = 0.04 },
 	{ kind = "Bush", share = 0.02 },
 	{ kind = "MossRock", share = 0.01 },
+	{ kind = "Everlasting", share = 0.03 },
+	{ kind = "Daisies", share = 0.025 },
+	{ kind = "Buttercups", share = 0.02 },
+	{ kind = "Milflores", share = 0.015 },
 }
-local PEAK_EXTRA: Mix = { { kind = "Tuft", share = 0.7 }, { kind = "LeafClump", share = 0.15 } }
+local PEAK_EXTRA: Mix = { { kind = "Tuft", share = 0.26 }, { kind = "LeafClump", share = 0.08 } }
 -- Old places: around the ruins and the store, and along the edges of the path to the cave.
 local ROCKY: Mix = {
 	{ kind = "GrassRock", share = 0.07 },
