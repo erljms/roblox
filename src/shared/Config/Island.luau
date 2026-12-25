@@ -202,6 +202,15 @@ local Island = {
 		noBuildRadius = 20,
 	},
 
+	-- A wrecked boat beside every group of spawns, because that is how players got stuck here.
+	wrecks = {
+		-- From the middle of the group: along the beach, and up from the water, where arriving players look.
+		aside = 17,
+		inland = 5,
+		-- In degrees. How differently the boats lie.
+		turn = 18,
+	},
+
 	-- Amounts are for a full match of 40. Phase 3 uses fewer when fewer people play.
 	spots = {
 		maxSlope = 35,

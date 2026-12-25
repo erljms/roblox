@@ -3,13 +3,16 @@
 local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
 local Look = require("../src/shared/Config/Scenery")
+local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Plants = require("../src/shared/Island/Plants")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Scenery = require("../src/shared/Island/Scenery")
 local Shape = require("../src/shared/Island/Shape")
+local Spawns = require("../src/shared/Island/Spawns")
 local Surface = require("../src/shared/Island/Surface")
 local TreePlants = require("../src/shared/Island/TreePlants")
+local Wrecks = require("../src/shared/Island/Wrecks")
 
 local REACH = math.ceil((Config.coast.radius + 40) / Look.plants.cellSize)
 
@@ -225,6 +228,39 @@ return {
 			assert(Plants.markers[kind] and TreePlants.trunks[kind], kind)
 			assert(Plants.markers[`{kind}Roots`], `{kind} has no roots`)
 			assert(Plants.markers[TreePlants.stumps[kind]], `{kind} has no stump`)
+		end
+	end,
+
+	["a wreck lies on the beach beside every spawn group, out of the way"] = function()
+		local wrecks, centers = Wrecks.all(), Spawns.groupCenters()
+		assert(#wrecks == #centers, `{#wrecks} wrecks`)
+		for index, wreck in wrecks do
+			local center = centers[index]
+			for _, corner in Wrecks.corners(wreck) do
+				-- Players appear 6 studs from the middle and need room to walk away.
+				local gap = Shape.distance(corner.x, corner.z, center.x, center.z)
+				assert(gap > Config.spawns.groupRadius + 3, `wreck {index} is only {gap} away`)
+				assert(gap < Config.spots.clearOfLandmarks, `wreck {index} may stand in a tree`)
+				local height = Shape.heightAt(corner.x, corner.z)
+				assert(height > 0.5 and height < 7, `wreck {index} lies at {height}`)
+			end
+		end
+	end,
+
+	["turning pieces doesn't move them"] = function()
+		local turn = PieceTurns.times(PieceTurns.turnY(50), PieceTurns.turnX(20))
+		local made = PieceTurns.piece("Block", { 1, 1, 1 }, { 0, 0, 0 }, { 3, 2, -4 }, turn)
+		local yaw = math.rad(made.yaw)
+		assert(math.abs(-math.sin(yaw) * made.out - 3) < 1e-6, "x moved")
+		assert(math.abs(-math.cos(yaw) * made.out + 4) < 1e-6, "z moved")
+		local again = PieceTurns.times(
+			PieceTurns.times(PieceTurns.turnY(made.yaw), PieceTurns.turnX(made.tilt)),
+			PieceTurns.times(PieceTurns.turnZ(made.roll), PieceTurns.turnY(made.spin or 0))
+		)
+		for row = 1, 3 do
+			for column = 1, 3 do
+				assert(math.abs(again[row][column] - turn[row][column]) < 1e-6, "it turned")
+			end
 		end
 	end,
 }

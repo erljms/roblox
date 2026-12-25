@@ -2,14 +2,17 @@
 -- How the carnation looks: one open flower, a smaller one and a bud, with ruffled pink and red petals.
 
 local NumberStream = require("./NumberStream")
+local PieceTurns = require("./PieceTurns")
 local PlantShapes = require("./PlantShapes")
 
 type Model = PlantShapes.Model
 type Color = { number }
--- Three rows of three numbers.
-type Turn = { { number } }
+type Turn = PieceTurns.Turn
 -- Where a flower sits: its middle, the direction it leans to and how far, in degrees.
 type Seat = { x: number, y: number, z: number, yaw: number, lean: number, size: number }
+
+local times, turnX, turnY, turnZ =
+	PieceTurns.times, PieceTurns.turnX, PieceTurns.turnY, PieceTurns.turnZ
 
 local STEM = { 98, 140, 100 }
 local STEM_LIGHT = { 132, 168, 124 }
@@ -34,35 +37,7 @@ local HALF_OPEN: { { any } } = {
 	{ 4, 0.08, 0.28, 0.42, 0.28, 74, WINE, ROSE },
 }
 
-local function times(a: Turn, b: Turn): Turn
-	local result: Turn = { {}, {}, {} }
-	for row = 1, 3 do
-		for column = 1, 3 do
-			result[row][column] = a[row][1] * b[1][column]
-				+ a[row][2] * b[2][column]
-				+ a[row][3] * b[3][column]
-		end
-	end
-	return result
-end
-
-local function turnX(degrees: number): Turn
-	local c, s = math.cos(math.rad(degrees)), math.sin(math.rad(degrees))
-	return { { 1, 0, 0 }, { 0, c, -s }, { 0, s, c } }
-end
-
-local function turnY(degrees: number): Turn
-	local c, s = math.cos(math.rad(degrees)), math.sin(math.rad(degrees))
-	return { { c, 0, s }, { 0, 1, 0 }, { -s, 0, c } }
-end
-
-local function turnZ(degrees: number): Turn
-	local c, s = math.cos(math.rad(degrees)), math.sin(math.rad(degrees))
-	return { { c, -s, 0 }, { s, c, 0 }, { 0, 0, 1 } }
-end
-
--- Adds a block at any place and turn inside a flower. Pieces are described around the middle of the plant,
--- so this works out the angles that give the same result there.
+-- Adds a block at a place and turn inside a flower.
 local function put(
 	model: Model,
 	seat: Seat,
@@ -76,20 +51,8 @@ local function put(
 	for row = 1, 3 do
 		place[row] += seat.size * (lean[row][1] * at[1] + lean[row][2] * at[2] + lean[row][3] * at[3])
 	end
-	local yaw = math.deg(math.atan2(-place[1], -place[3]))
-	local left = times(turnY(-yaw), times(lean, turn))
-	local block = PlantShapes.piece(
-		"Block",
-		{ size[1] * seat.size, size[2] * seat.size, size[3] * seat.size },
-		color,
-		place[2],
-		math.sqrt(place[1] ^ 2 + place[3] ^ 2),
-		yaw,
-		math.deg(math.atan2(left[3][2], left[2][2])),
-		math.deg(math.asin(math.clamp(-left[1][2], -1, 1)))
-	)
-	block.spin = math.deg(math.atan2(left[1][3], left[1][1]))
-	table.insert(model, block)
+	local scaled = { size[1] * seat.size, size[2] * seat.size, size[3] * seat.size }
+	table.insert(model, PieceTurns.piece("Block", scaled, color, place, times(lean, turn)))
 end
 
 local function bloom(model: Model, seed: number, seat: Seat, rings: { { any } })
