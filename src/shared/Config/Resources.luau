@@ -120,8 +120,6 @@ local Resources = {
 
 	-- Smallest and largest, compared to the model. A big tree gives as much kahoy as a small one.
 	treeSizes = { 0.7, 1.5 },
-	-- Leafy trees of this size and up have side branches with their own leaves.
-	tallTreeSize = 1.2,
 	otherSizes = { 0.85, 1.15 },
 
 	-- How the server puts spots in the world: a little work, many times a second.

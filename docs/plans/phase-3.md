@@ -214,7 +214,7 @@ still runs smoothly on a phone.
 
 ## Keeping it light
 
-- Two parts per spot, so about 5,000 parts in a full match, all anchored. Streaming loads only what is near.
+- Two parts per spot and three per tree, so about 6,400 parts in a full match, all anchored. Streaming loads only what is near.
 - One loop on the server for everything that grows, with at most 4 milliseconds of work every 0.1 seconds. No
   loop or script per tree.
 - The client looks for the nearest spot 5 times a second, only among the ones that are loaded.

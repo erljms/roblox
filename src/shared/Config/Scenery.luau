@@ -13,6 +13,8 @@ local Scenery = {
 		phoneDistance = 120,
 		-- Flowers grow in patches about this wide.
 		patchSize = 70,
+		-- The mountain top, which is thick with grass, starts at this height.
+		peakY = 200,
 		-- Keeps plants out of the middle of the store.
 		clearOfShop = 14,
 		updateSeconds = 0.2,

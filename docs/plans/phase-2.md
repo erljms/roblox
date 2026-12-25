@@ -58,7 +58,7 @@ Centers in studs as X, Z. They can move a little while building.
 | Waterfall | 375, 285 | Edge of hills | Falls about 68 studs from a stream on the hill into the river's pool |
 | River | Waterfall to 300, 1185 | Low | About 25 studs wide, open to the sea |
 | Pine forest | -570, -150 | Hills | About 250 studs in radius |
-| Rice terraces | -345, 345 | Hills | 8-stud steps |
+| Rice terraces | -271, 383 | Hills | 8-stud steps, about 630 studs along the hillside, with three dirt paths up |
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
 | Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
@@ -233,10 +233,16 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   reeds and shells. None in the pine forest are flowers. The grasses stay green and low, so tall straw-colored
   grass means Kogon. Landslide soil stays bare, because it is a warning. Every player sees the same plants in
   the same places.
+- **Terraces:** one connected set of steps that curves along the hillside, instead of a round patch. Dirt paths
+  go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
+- **Peak:** the mountain top has moving grass and about four times as many plants as other places. Grass also
+  reaches down the bundok in patches.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
   edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
   Bato. They replaced the stone tiles, which the brother didn't want.
-- **Carnation:** at most one on the island, with a chance of 0.01% per match. The server decides if and where
+- **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
+  side branches carry their own leaves. Roots are separate models, so an outline can leave them out.
+- **Carnation:** one open flower, a smaller one and a bud. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
   it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
   grows it if needed and takes you there.
 - **River:** blue-green water, rocks with foam around them, and streaks of foam that float downstream. Grass
@@ -253,7 +259,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/shared/Config/Scenery.luau` | All numbers for the scenery |
 | `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants` and `RockPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
-| `src/shared/Island/Carnation.luau` | How the carnation looks, its chance, and where it can stand |
+| `src/shared/Island/TreePlants.luau` | Trees, roots and stumps: how they look, which grows where, and how thick the trunks are |
+| `src/shared/Island/CarnationShape.luau` | How the carnation looks |
+| `src/shared/Island/Carnation.luau` | The carnation's chance, and where it can stand |
 | `src/island/server/Island/RareFlower.luau` | Puts the carnation in the world |
 | `src/shared/Island/PlantCopy.luau` | Copies a plant onto the ground |
 | `src/shared/Island/NumberStream.luau` | Random numbers that repeat for the same seed |
@@ -280,6 +288,8 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] No red text in Output, and no `Could not join the plant` line.
 - [ ] Grass moves, and plants stand on the ground instead of floating.
 - [ ] Nobody can climb the tall rocks beside the waterfall.
+- [ ] The three paths through the terraces can be walked up, and the steps look like one set.
+- [ ] The peak is thick with grass and still smooth.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.

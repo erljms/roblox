@@ -10,6 +10,7 @@ local Plants = require("../src/shared/Island/Plants")
 local PropShapes = require("../src/shared/Resources/PropShapes")
 local RegrowQueue = require("../src/shared/Resources/RegrowQueue")
 local SpotShare = require("../src/shared/Resources/SpotShare")
+local TreePlants = require("../src/shared/Island/TreePlants")
 
 local function bagWith(items: { [string]: number }): Bag.Bag
 	local bag = Bag.new(Config.bagLimit)
@@ -244,6 +245,9 @@ return {
 				assert(PropShapes.shapes[tool.item], tool.item)
 			end
 		end
-		assert(Plants.markers.Pine and Plants.markers.LeafyTree and Plants.markers.Stump)
+		for tree in TreePlants.trunks do
+			assert(Plants.markers[tree] and Plants.markers[TreePlants.stumps[tree]], tree)
+			assert(Plants.markers[`{tree}Roots`], `{tree} has no roots`)
+		end
 	end,
 }

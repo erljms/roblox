@@ -9,6 +9,7 @@ local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Scenery = require("../src/shared/Island/Scenery")
 local Shape = require("../src/shared/Island/Shape")
 local Surface = require("../src/shared/Island/Surface")
+local TreePlants = require("../src/shared/Island/TreePlants")
 
 local REACH = math.ceil((Config.coast.radius + 40) / Look.plants.cellSize)
 
@@ -89,20 +90,35 @@ return {
 	end,
 
 	["there are never too many plants on a screen"] = function()
-		local fullest = 0
+		local amounts: { [number]: { [number]: number } } = {}
 		for cellX = -REACH, REACH do
+			amounts[cellX] = {}
 			for cellZ = -REACH, REACH do
-				fullest = math.max(fullest, #Scenery.plantsIn(cellX, cellZ))
+				amounts[cellX][cellZ] = #Scenery.plantsIn(cellX, cellZ)
 			end
 		end
+		-- The most plants around any square.
 		local function most(distance: number): number
-			return fullest * math.pi * (distance / Look.plants.cellSize + 1) ^ 2
+			local cells = math.ceil(distance / Look.plants.cellSize)
+			local fullest = 0
+			for middleX = -REACH, REACH do
+				for middleZ = -REACH, REACH do
+					local total = 0
+					for x = math.max(middleX - cells, -REACH), math.min(middleX + cells, REACH) do
+						for z = math.max(middleZ - cells, -REACH), math.min(middleZ + cells, REACH) do
+							if (x - middleX) ^ 2 + (z - middleZ) ^ 2 <= cells * cells then
+								total += amounts[x][z]
+							end
+						end
+					end
+					fullest = math.max(fullest, total)
+				end
+			end
+			return fullest
 		end
-		assert(most(Look.plants.distance) < 4000, `{most(Look.plants.distance)} on a computer`)
-		assert(
-			most(Look.plants.phoneDistance) < 1500,
-			`{most(Look.plants.phoneDistance)} on a phone`
-		)
+		local computer, phone = most(Look.plants.distance), most(Look.plants.phoneDistance)
+		assert(computer < 2500, `{computer} on a computer`)
+		assert(phone < 1200, `{phone} on a phone`)
 	end,
 
 	["most of the island has grass that moves"] = function()
@@ -181,5 +197,29 @@ return {
 
 	["the carnation is not one of the normal plants"] = function()
 		assert(Plants.scenery.Carnation == nil, "it would grow everywhere")
+	end,
+
+	["the peak is thick with grass"] = function()
+		local mountain = Config.mountain
+		local plants, squares = 0, 0
+		for cellX = -1, 0 do
+			for cellZ = -7, -6 do
+				plants += #Scenery.plantsIn(cellX, cellZ)
+				squares += 1
+			end
+		end
+		assert(Shape.heightAt(mountain.x, mountain.z) > 200, "the peak moved")
+		assert(plants / squares > 30, `only {plants / squares} per square`)
+	end,
+
+	["trees fit their ground, and every tree has a model, a trunk and a stump"] = function()
+		assert(TreePlants.kindFor(60, 1.4) == "Pine")
+		assert(TreePlants.kindFor(6, 0.8) == "LeafyTree")
+		assert(TreePlants.kindFor(6, 1.4) == "TallTree")
+		for _, kind in { "Pine", "LeafyTree", "TallTree" } do
+			assert(Plants.markers[kind] and TreePlants.trunks[kind], kind)
+			assert(Plants.markers[`{kind}Roots`], `{kind} has no roots`)
+			assert(Plants.markers[TreePlants.stumps[kind]], `{kind} has no stump`)
+		end
 	end,
 }

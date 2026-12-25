@@ -39,6 +39,7 @@ local function isClear(x: number, z: number): boolean
 		Shape.distanceToPath(cave.trail, x, z) < Config.spots.clearOfTrail
 		or Shape.distanceToPath(cave.yard.path, x, z) < gap
 		or Shape.distanceToStream(x, z) < 5
+		or Shape.terracePathShare(x, z) > 0
 	then
 		return false
 	end
