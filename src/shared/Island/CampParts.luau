@@ -72,13 +72,16 @@ function CampParts.frame(x: number, z: number, yaw: number): Frame
 	return { place = { x, 0, z }, turn = PieceTurns.turnY(yaw) }
 end
 
+-- For something that turns around a joint: the joint becomes the middle of its model.
+function CampParts.joint(x: number, y: number, z: number): Frame
+	return { place = { -x, -y, -z }, turn = PieceTurns.turnY(0) }
+end
+
 CampParts.places = {
 	bigTent = CampParts.frame(0, -1, 0),
 	smallTent = CampParts.frame(-16, -1.5, 40),
 	stall = CampParts.frame(16, -0.5, -34),
 	fire = CampParts.frame(-1, 11, 0),
-	merchant = CampParts.frame(3.4, 2.6, -14),
-	pig = CampParts.frame(8, 6, -62),
 	-- Things that stand by themselves.
 	ground = CampParts.frame(0, 0, 0),
 }

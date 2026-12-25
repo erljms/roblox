@@ -7,7 +7,8 @@ local PlantShapes = require("./PlantShapes")
 
 type Model = PlantShapes.Model
 
-local FRAME = CampParts.places.merchant
+-- Turns with the neck: see MerchantShape.
+local FRAME = CampParts.joint(0, 4.1, 0)
 local HAIR = CampParts.colors.HAIR
 local LID = { 190, 134, 96 }
 local LIP = { 160, 58, 52 }
