@@ -1,6 +1,6 @@
 --!strict
--- Studio-only: a button switches the shop camp to its next look, because there is no weather yet. It shows a
--- sheet of water to stand in for the flood.
+-- Studio-only: one button switches the shop camp to its next look, and another goes to the next day, because
+-- there is no weather and no calendar yet. A sheet of water stands in for the flood.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,6 +22,7 @@ local WATER_COLOR = Color3.fromRGB(125, 122, 96)
 type Step = { look: CampShape.LookName, depth: number }
 local STEPS: { Step } = {
 	{ look = "Open", depth = 0 },
+	{ look = "Leaving", depth = 0 },
 	{ look = "Closed", depth = 0.65 },
 	{ look = "Flooded", depth = Config.shop.goneAtDepth },
 	{ look = "AfterFlood", depth = 0 },
@@ -35,6 +36,11 @@ function ShopCampTest.start(parent: Instance)
 	local ground = Shape.heightAt(shop.x, shop.z)
 	local water: Part? = nil
 	local step = 1
+	local day = 1
+	Remotes.create("ShopDayTest").OnServerEvent:Connect(function()
+		day += 1
+		ShopCamp.setDay(day)
+	end)
 	Remotes.create("ShopLookTest").OnServerEvent:Connect(function()
 		step = step % #STEPS + 1
 		local look, depth = STEPS[step].look, STEPS[step].depth

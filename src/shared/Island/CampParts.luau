@@ -61,6 +61,9 @@ CampParts.colors = {
 	DARK_LEAF = { 70, 92, 50 },
 	MOSS = { 130, 156, 58 },
 	GLASS = { 240, 220, 150 },
+	STRAW = { 222, 190, 116 },
+	DARK_STRAW = { 192, 156, 86 },
+	HAIR = { 46, 34, 32 },
 }
 local colors = CampParts.colors
 
@@ -74,6 +77,8 @@ CampParts.places = {
 	smallTent = CampParts.frame(-16, -1.5, 40),
 	stall = CampParts.frame(16, -0.5, -34),
 	fire = CampParts.frame(-1, 11, 0),
+	merchant = CampParts.frame(3.4, 2.6, -14),
+	pig = CampParts.frame(8, 6, -62),
 	-- Things that stand by themselves.
 	ground = CampParts.frame(0, 0, 0),
 }

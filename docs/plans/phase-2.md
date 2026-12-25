@@ -245,11 +245,16 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   with a raised cover, crates, log seats and a campfire. It is only for looks. The goods are what the store will
   sell in Phase 7. The shop spot itself, right in front of the counter's tent, stays free. All of it is within
   24 studs, and no plants or rocks grow inside. Low walls keep players out of the sides of the tents.
-- **Shop in bad weather:** the camp has four looks. "Open" is the normal one. "Closed" is for a storm: goods packed
+- **Shop in bad weather:** the camp has five looks. "Open" is the normal one. "Leaving" is the first
+  10 seconds after the siren: the merchant is still there, worried, but the shop is closed. "Closed" is for a storm: goods packed
   away, tents tied shut, crates covered, fire out, and a CLOSED sign. "Flooded" is for water of chest depth or more:
   only bare poles, the sign on a post and floating driftwood. "AfterFlood" adds mud and puddles, until the
   shopkeeper comes back 60 seconds after the water is gone. The numbers are in `Config.shop`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
+- **Merchant:** stands in front of the camp in a salakot and a yellow kapote, with a small pig that carries a stall.
+  The merchant has another face every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. The
+  worried face is only for "Leaving". A day is about 24 seconds, so the face changes often. They don't move, and they
+  disappear when the shop closes. In Studio, the **Next day** button changes the face.
 - **Campfire:** always burns for now, except when the shop is closed or gone. When Phase 6 has added day and night, set `nightFire.onlyAtNight` to
   true in `Config/Island.luau`, and it burns from 18:00 to 6:00 and goes out at sunrise, as the brother wants.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
@@ -288,9 +293,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
-| `src/shared/Island/CampShape.luau` | The four looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
+| `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
+| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau` | The merchant, the pig, and the face of each day |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
-| `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** button |
+| `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** and **Next day** buttons |
 | `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
 | `src/shared/Island/NightFire.luau`, `src/island/client/Island/NightFire.client.luau` | Lights campfires and puts them out |
 | `src/shared/Island/PieceTurns.luau` | Puts a piece of a model at any place and turn |
@@ -314,9 +320,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 4: plants disappear under anything anchored that players can't walk through. Roblox's own grass
   can't be hidden that way, so floors close to the ground may show blades through them.
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
-- Phases 5 and 7, not agreed yet: both brothers have to OK two new functions in `Contracts`,
-  `Island.setShopLook(look, waterDepth)` and `Island.getShopLook()`. `ShopCamp.setLook` and `getLook` already do the
-  work. Phase 5 would call the first about once a second in bad weather, with the answer of `ShopLook.next`, so the
+- Phases 5 and 7, not agreed yet: both brothers have to OK three new functions in `Contracts`,
+  `Island.setShopLook(look, waterDepth)`, `Island.getShopLook()` and `Island.setShopDay(day)`. `ShopCamp.setLook`,
+  `getLook` and `setDay` already do the work. Phase 5 would call `setShopDay` every new day, and `setShopLook` about once a second in bad weather, with the answer of `ShopLook.next`, so the
   driftwood floats with the water. Phase 7 would sell only while the look is "Open".
 - Phase 5: the shop camp's cloth is not solid and doesn't count for raycasts, so its tents give no shelter from wind or
   rain. Its solid blocks end below 5 studs, so the flood covers them. Its campfire doesn't go out in rain or under
@@ -339,8 +345,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] The **Shop spot** button takes you in front of the camp. The cloth has no holes or pieces sticking out (its
       triangles are wedges, and only Studio shows if they face the right way), and the campfire burns.
 - [ ] You can walk between the tents and up to the counter and the stall without getting stuck.
-- [ ] The **Shop weather** button goes through all four looks, and the CLOSED sign can be read. Standing where a tent
+- [ ] The **Shop weather** button goes through all five looks, and the CLOSED sign can be read. Standing where a tent
       comes back puts you on top of it, not inside.
+- [ ] The merchant and the pig stand on the ground in front of the camp, and nobody gets stuck between them.
+- [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.

@@ -1,5 +1,5 @@
 --!strict
--- Puts the shop camp at the shop spot, and changes how it looks with the weather. It is only for looks:
+-- Puts the shop camp at the shop spot, and changes how it looks with the weather and the day. It is only for looks:
 -- Phase 7 adds the buying and selling.
 
 local CollectionService = game:GetService("CollectionService")
@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CampParts = require(ReplicatedStorage.Shared.Island.CampParts)
 local CampShape = require(ReplicatedStorage.Shared.Island.CampShape)
 local Config = require(ReplicatedStorage.Shared.Config.Island)
+local MerchantFaces = require(ReplicatedStorage.Shared.Island.MerchantFaces)
 local NightFire = require(ReplicatedStorage.Shared.Island.NightFire)
 local PlantShapes = require(ReplicatedStorage.Shared.Island.PlantShapes)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
@@ -33,6 +34,7 @@ local camp: Model? = nil
 local pieces: { [string]: Model } = {}
 local currentLook: CampShape.LookName = "Open"
 local currentDepth = 0
+local currentDay = 1
 
 -- The front of the camp is its +z side, and it has to point east, to the river.
 local function campPlace(): CFrame
@@ -194,6 +196,9 @@ local function show()
 	for _, name in CampShape.looks[currentLook].models do
 		isShown[name] = true
 	end
+	if isShown.Merchant then
+		isShown[MerchantFaces.pick(currentDay, currentLook == "Leaving")] = true
+	end
 	for name, model in pieces do
 		if not isShown[name] then
 			model.Parent = nil
@@ -218,6 +223,12 @@ function ShopCamp.setLook(look: CampShape.LookName, waterDepth: number?)
 	show()
 end
 
+-- Gives the merchant the face of this day.
+function ShopCamp.setDay(day: number)
+	currentDay = day
+	show()
+end
+
 function ShopCamp.getLook(): CampShape.LookName
 	return currentLook
 end
@@ -225,11 +236,16 @@ end
 function ShopCamp.build(parent: Instance)
 	camp = PartMaker.model("ShopCamp", parent)
 	makePieces(CampShape.looks.Open.models)
+	makePieces({ MerchantFaces.pick(currentDay, false) })
 	show()
 	-- Joining takes a moment, so what isn't needed yet doesn't hold up the match.
 	task.spawn(function()
 		for _, look in CampShape.looks do
 			makePieces(look.models)
+			show()
+		end
+		for name in MerchantFaces.models do
+			makePieces({ name })
 			show()
 		end
 	end)
