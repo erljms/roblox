@@ -61,7 +61,7 @@ Centers in studs as X, Z. They can move a little while building.
 | Rice terraces | -271, 383 | Hills | 8-stud steps, about 630 studs along the hillside, with three dirt paths up |
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
-| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name, lamps and dirt path show the entrance |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
 | Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil. The warning signs are gone, because the brother asked |
 | Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil |
