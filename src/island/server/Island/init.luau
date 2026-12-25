@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Island)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local Cave = require(ReplicatedStorage.Shared.Island.Cave)
+local Landslides = require(ReplicatedStorage.Shared.Island.Landslides)
 local ResourceSpots = require(ReplicatedStorage.Shared.Island.ResourceSpots)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local Spawns = require(ReplicatedStorage.Shared.Island.Spawns)
@@ -121,6 +122,10 @@ local Island: Contracts.Island = {
 
 	canBuildAt = function(position)
 		return Zones.canBuildAt(position.X, position.Y, position.Z)
+	end,
+
+	isLandslideRisk = function(position)
+		return Landslides.isRiskAt(position.X, position.Z)
 	end,
 }
 

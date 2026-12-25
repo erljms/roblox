@@ -197,6 +197,10 @@ outside get pushed by the wind up high and carried by the flood down low.
 - **Eye, Signal No. 5 only:** about 30 calm seconds in the middle, then wind from the opposite side.
 - **Landslides:** long rain at any signal, only in marked steep areas. They destroy houses there. Each
   marked area has a 50% chance, after a 10-second rumble **(call)**.
+- **The slope below the hills:** players can build on the steep ground between low ground and the hills, but
+  it is marked for landslides too. Agreed by both brothers on 2026-12-25. In long rain, each house there has
+  a 50% chance of its own landslide, after the same rumble. It destroys the pieces on the slope, and what
+  they held up falls. "Steep" is over 20 degrees **(call)**.
 - Caves fill with water during typhoons.
 
 ### Wet, dry and drought

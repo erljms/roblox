@@ -2,6 +2,7 @@
 
 local Cave = require("../src/shared/Island/Cave")
 local Config = require("../src/shared/Config/Island")
+local Landslides = require("../src/shared/Island/Landslides")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local Shape = require("../src/shared/Island/Shape")
 local Spawns = require("../src/shared/Island/Spawns")
@@ -291,6 +292,74 @@ return {
 			local soil = Surface.materialAt(area.x, area.z, 50, 25)
 			assert(soil == "Mud", `area {index} isn't marked with bare soil`)
 		end
+	end,
+
+	["marked landslide areas are a landslide risk"] = function()
+		for index, area in Config.landslides.areas do
+			assert(Landslides.isRiskAt(area.x, area.z), `area {index} has no risk`)
+			assert(
+				Landslides.isRiskAt(area.x + 39, area.z - 39),
+				`area {index}'s corner has no risk`
+			)
+		end
+	end,
+
+	["low ground above the flat part is always a landslide risk"] = function()
+		local count = 0
+		forEachPoint(function(x, z, height)
+			if height > 7 and height <= Config.lowMaxY then
+				count += 1
+				assert(Landslides.isRiskAt(x, z), `{x}, {z} is {height} high with no risk`)
+			end
+		end)
+		assert(count > 500, `only {count} points on the slope below the hills`)
+	end,
+
+	["flat low ground, beaches, river banks and the rest of the hills have no landslide risk"] = function()
+		local half = Config.landslides.size / 2
+		forEachPoint(function(x, z, height)
+			for _, area in Config.landslides.areas do
+				if math.abs(x - area.x) <= half and math.abs(z - area.z) <= half then
+					return
+				end
+			end
+			if height <= 6 or height > 26 then
+				assert(not Landslides.isRiskAt(x, z), `{x}, {z} at {height} has a risk`)
+			end
+		end)
+		assert(not Landslides.isRiskAt(Config.shop.x, Config.shop.z), "the shop has a risk")
+	end,
+
+	["the slope below the hills is bare brown soil and can be built on"] = function()
+		local slope, buildable = 0, 0
+		forEachPoint(function(x, z, height)
+			if height > 7 and height <= Config.lowMaxY then
+				slope += 1
+				local soil = Surface.materialAt(x, z, height, Shape.slopeAt(x, z))
+				assert(soil == "Mud", `{x}, {z} is {soil}`)
+				if Zones.canBuildAt(x, height, z) then
+					buildable += 1
+				end
+			end
+		end)
+		assert(buildable / slope > 0.9, `only {buildable} of {slope} points can be built on`)
+	end,
+
+	["a warning sign is near every part of the slope below the hills"] = function()
+		local signs = Landslides.signSpots()
+		assert(#signs <= 60, `{#signs} signs are too many`)
+		for index, sign in signs do
+			assert(Landslides.isRiskAt(sign.x, sign.z), `sign {index} is off the slope`)
+		end
+		forEachPoint(function(x, z, height)
+			if height > 7 and height <= Config.lowMaxY then
+				local nearest = math.huge
+				for _, sign in signs do
+					nearest = math.min(nearest, Shape.distance(x, z, sign.x, sign.z))
+				end
+				assert(nearest <= 120, `{x}, {z} is {nearest} studs from a sign`)
+			end
+		end)
 	end,
 
 	["spawns are 20 groups of 5 on the beach"] = function()

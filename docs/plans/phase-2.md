@@ -65,6 +65,7 @@ Centers in studs as X, Z. They can move a little while building.
 | View deck | 288, -456 | Edge of bundok | No roof or walls |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
 | Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
+| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil, and a sign about every 130 studs |
 | Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
@@ -75,11 +76,12 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
+| `src/shared/Island/Landslides.luau` | Where the landslide risk is, and where its signs go |
 | `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
 | `src/shared/Island/Spawns.luau` | The 100 spawn places |
 | `src/shared/Island/ResourceSpots.luau` | Shuffled spots for each resource from a match seed |
 | `src/shared/Island/Voxels.luau` | Turns the shape into terrain blocks |
-| `src/island/server/Island/init.luau` | The seven public functions, and starting the build |
+| `src/island/server/Island/init.luau` | The eight public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
 | `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
 | `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
@@ -100,6 +102,7 @@ uses them too. They don't touch Roblox objects.
 | `getSpawnPoints()` | 100 places. Each block of 5 in the list is one group, so a team takes one block |
 | `getResourceSpots(kind)` | All spots for that kind, already shuffled for this match |
 | `getLandslideAreas()` | Six invisible boxes that nothing collides with, tall enough to cover a house |
+| `isLandslideRisk(position)` | True in the six areas, and on ground steeper than 20 degrees between 6.5 and 26 high |
 | `getShopSpot()` | Position on the ground, facing the river |
 | `isInCave(position)` | True inside the tunnel or a room |
 | `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, 60 of the waterfall's pool, and where the ground is under water on a calm day **(call: river, stream and sea)** |
@@ -175,6 +178,8 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 - [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
 - [x] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
       ground and nothing else. (9 spots of thousands)
+- [ ] The slope below the hills is brown all the way around, with readable signs, and the readout says
+      `landslide: yes` there but not on the flat ground above and below it.
 - [ ] Two players: both land on the beach and see the same island.
 - [ ] A real phone, in a published test place: smooth all over the island.
 
@@ -183,12 +188,9 @@ not timed.
 
 ## After the merge
 
-From the owner's review of this phase. Neither blocks the merge.
+From the owner's review of this phase. It doesn't block the merge.
 
 - **The hills are mostly flat:** about 82% is under 10 degrees. Rougher ground would make building there harder.
-- **The slope below the hills** gets the weak wind of `Low` and sits just above the flood. The Phase 4 plan
-  answers this with a landslide risk there, through `Island.isLandslideRisk`. Phase 2 adds that function and
-  the warning signs once both agree on it.
 
 ## Keeping it light
 

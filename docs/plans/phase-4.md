@@ -1,7 +1,6 @@
 # Phase 4 build plan: Building
 
-Status: approved by the owner on 2026-12-25. Coding starts after Phase 2 is merged and both brothers agree on
-"To agree with the brother first".
+Status: approved by the owner on 2026-12-25. Coding starts after Phase 2 is merged.
 
 **Goal:** a team can build, upgrade, repair and lock a house together, unsupported pieces fall, and nobody
 else can change it or take from it.
@@ -43,7 +42,7 @@ are marked **(call)**. All numbers are starting values to tune in playtests.
 6. **Slopes can be built on, but long rain can bring a landslide (the owner's decision).** The slope between
    low ground and the hills has weak wind and little flood, so without a danger of its own it would be the
    best place on the island. The preview turns yellow there and says "Landslide risk". The details are
-   under "To agree with the brother first".
+   under "Agreed with the brother".
 7. **Doors open only for the team unless unlocked.** From the inside, anyone can open them, so a stranger
    can't be locked in (call).
 8. **If a house falls, its baul drops to the ground and keeps everything.** If the baul itself is destroyed,
@@ -93,10 +92,10 @@ their support.
 - One repair hit takes 1 second. The Karpintero bonuses, `BuildCost` and `RepairSpeed`, multiply the cost and
   that second. Costs are rounded, and never go below 1.
 
-## To agree with the brother first
+## Agreed with the brother
 
-These change `Contracts.luau`. Both agree, then they go to `main` by themselves before any code that needs
-them.
+Agreed by both on 2026-12-25 and added to `Contracts.luau`, with empty stand-ins for now. The brother also
+asked for the two drought events.
 
 ```lua
 type DamageCause = ... | "Fire"
@@ -111,14 +110,17 @@ Match.canAct(userId: number): boolean                -- Inventory and Building b
 Inventory.getFires(): { Model }                      -- as the Phase 3 plan asks
 
 Island.isLandslideRisk(position: Vector3): boolean   -- the marked areas, and the slope below the hills
+
+Typhoon.droughtStarted: Signal<number>               -- the drought's number, 1 or 2
+Typhoon.droughtEnded: Signal<number>
 ```
 
 - `Match.setCanAct` replaces the `Inventory.setCanAct` in the Phase 3 plan. Knocked-down players shouldn't
   build either, and this way there's one switch instead of two.
 - **Typhoon reads these attributes on each piece:** `Kind`, `Material`, `HouseId`, `Storey`, `Health`,
   `MaxHealth` and `Wet`. It never writes them.
-- **Landslides on the slope below the hills** add to the design's rule, which now covers only the six marked
-  areas. The proposal, with numbers marked **(call)**:
+- **Landslides on the slope below the hills** add to the design's rule, which covered only the six marked
+  areas. Numbers are **(call)**:
   - It covers ground steeper than 20 degrees between the flat low ground and the top of that slope. The rest
     of the hills and bundok keep their marked areas only.
   - In a typhoon with long rain, each house standing there has a 50% chance of a landslide, after the same
@@ -127,7 +129,6 @@ Island.isLandslideRisk(position: Vector3): boolean   -- the marked areas, and th
     7 in 8 chance of being hit.
   - The slope gets the brown soil and warning signs of the other areas, because dangers must be marked.
   - Phase 2 marks it and answers `isLandslideRisk`. Phase 5 makes it happen. Phase 4 only shows the warning.
-    The design changes together with `Contracts.luau`.
 - **Phase 5 decides damage.** Taller houses are hit harder by using the piece's height above the ground.
 
 ## Files

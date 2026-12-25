@@ -1,10 +1,11 @@
 --!strict
--- The places where landslides can happen: an invisible box for Phase 5 to use, and warning signs at the
--- corners for players. The brown soil comes from Surface.
+-- The places where landslides can happen. Each marked area gets an invisible box for Phase 5 to use, and
+-- warning signs at its corners. The slope below the hills gets only signs. Brown soil comes from Surface.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Island)
+local Landslides = require(ReplicatedStorage.Shared.Island.Landslides)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local PartMaker = require(script.Parent.PartMaker)
 
@@ -95,6 +96,12 @@ function LandslideAreas.build(parent: Instance): { BasePart }
 		for _, corner in { { -half, -half }, { -half, half }, { half, -half }, { half, half } } do
 			buildSign(area.x + corner[1], area.z + corner[2], center, model)
 		end
+	end
+
+	local slope = PartMaker.model("LandslideSlope", parent)
+	local peak = Vector3.new(Config.mountain.x, 0, Config.mountain.z)
+	for _, spot in Landslides.signSpots() do
+		buildSign(spot.x, spot.z, peak, slope)
 	end
 	return boxes
 end

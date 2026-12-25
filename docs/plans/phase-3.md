@@ -199,12 +199,12 @@ still runs smoothly on a phone.
 
 ## Needed from the owner
 
-1. **Two new functions in `Contracts.luau`.** Both of you agree first, then they go to `main` by themselves
-   before the code that needs them:
+1. **New functions in `Contracts.luau`.** Agreed by both, and in `main` since 2026-12-25:
    - `Inventory.getFires(): { Model }`: every lit siga. Phase 6 uses it for warmth. Phase 5 uses it to
      put out the ones under water, by destroying them.
-   - `Inventory.setCanAct(userId, canAct: boolean)`: Phase 6 turns it off while a player is knocked down, so
-     they can't gather or craft. Inventory loads before Survival, so it can't ask Survival itself.
+   - `Match.canAct(userId): boolean`: check it before letting a player gather or craft. Phase 6 turns it off
+     with `Match.setCanAct` while a player is knocked down. It replaces the `Inventory.setCanAct` this plan
+     asked for, because Phase 4 needs the same switch.
 2. **Phase 4, item ids:** use the ids in "Items" for building costs and check for `Martilyo` with `count`. The
    storage box can read each item's group from `Config/Resources.luau`.
 3. **Phase 4, costs:** with the basic axe a player cuts at most 60 kahoy a minute, before walking. There are
