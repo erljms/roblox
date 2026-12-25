@@ -1,6 +1,6 @@
 # Phase 3 build plan: Resources
 
-Status: waiting for the brother's OK. Coding starts after that OK and after Phases 1 and 2 are merged.
+Status: approved by the brother on 2026-12-25. Coding starts after Phases 1 and 2 are merged.
 
 Follows "Phase 3: Resources" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
 the `Inventory` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
