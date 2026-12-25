@@ -99,7 +99,7 @@ local Island: Contracts.Island = {
 		PlantModels.share()
 		pickResourceSpots()
 		RareFlower.start(getTakenSpots(), folder)
-		DebugView.build(resourceSpots :: any, folder)
+		DebugView.build(folder)
 
 		if Debug.enabled then
 			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))

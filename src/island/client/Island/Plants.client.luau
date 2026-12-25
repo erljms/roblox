@@ -36,6 +36,15 @@ local STIFF = {
 	MediumStones = true,
 	LargeStones = true,
 	Foam = true,
+	StagCoral = true,
+	RoseCoral = true,
+	TubeCoral = true,
+	ChimneyCoral = true,
+	FanCoral = true,
+	BrainCoral = true,
+	FingerCoral = true,
+	ReefRock = true,
+	SeaRock = true,
 }
 
 type Box = { place: CFrame, size: Vector3 }

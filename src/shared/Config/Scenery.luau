@@ -21,6 +21,8 @@ local Scenery = {
 			MediumStones = true,
 			LargeStones = true,
 			Foam = true,
+			SeaRock = true,
+			ReefRock = true,
 		} :: { [string]: boolean },
 		-- Seconds of each frame that growing new plants may take.
 		growBudget = 0.002,
@@ -45,6 +47,79 @@ local Scenery = {
 		edgeGrass = 0.55,
 		-- The share of the grass along the edges that is reeds.
 		reeds = 0.3,
+	},
+
+	-- The sea floor.
+	sea = {
+		-- Width of the patches of reef, and how rare they are.
+		reefSize = 85,
+		reefEdge = 0.06,
+		-- Reefs start this far from the shore. Closer by, players catch shellfish.
+		reefStart = 28,
+		-- Nothing grows in shallower water than this, or this close to the surface.
+		shallowest = 2.5,
+		underSurface = 1.2,
+		kelpScale = 1.5,
+		-- Free space at the walls around the map, and beside the middle of the river's mouth.
+		edgeGap = 12,
+		riverGap = 45,
+	},
+
+	-- Schools of small fish. They are only for looks, and swim away from players.
+	schools = {
+		amount = 4,
+		phoneAmount = 2,
+		fishEach = 13,
+		phoneFishEach = 8,
+		speed = 5,
+		-- How close a player can come, and how fast the school leaves then.
+		scaredAt = 17,
+		scaredSpeed = 24,
+	},
+
+	-- Single animals that are only for looks: { how many, on phones, studs per second }
+	seaAnimals = {
+		Stingray = { amount = 2, phoneAmount = 1, speed = 4 },
+		MantaRay = { amount = 1, phoneAmount = 1, speed = 7 },
+		Seahorse = { amount = 3, phoneAmount = 1, speed = 0.6 },
+	} :: { [string]: { amount: number, phoneAmount: number, speed: number } },
+
+	-- For everything that swims in the sea.
+	swimming = {
+		-- How far from the camera animals appear, and how far away they move somewhere new.
+		nearest = 45,
+		farthest = 100,
+		tooFar = 150,
+		-- Free water above the sea floor and below the surface.
+		overFloor = 2.5,
+		underSurface = 3,
+		-- They stay at least this far from the shore.
+		offshore = 45,
+		-- How far they swim before they turn.
+		legLength = 40,
+		-- How fast they turn, in degrees per second.
+		turnSpeed = 70,
+		-- How far fish that can be caught swim from the middle of their spot, and how close the camera has to be.
+		circle = 1.8,
+		circleSpeed = 0.7,
+		circleDistance = 110,
+		-- The names above everything that can be caught show from this close.
+		nameDistance = 45,
+	},
+
+	-- The sea gets darker the deeper players go or look.
+	seaShade = {
+		-- Far things fade to this color at the bottom, instead of the water's own: { red, green, blue }
+		deepColor = { 16, 62, 104 },
+		-- The shade over the screen, and how much of the view it may hide at most. More would hide corals and fish.
+		shadeColor = { 4, 22, 52 },
+		most = 0.5,
+		-- The depth where it is darkest: the floor of the open sea.
+		darkestDepth = 24,
+		-- How far down or up a player looks through the water.
+		lookLength = 22,
+		-- The shade starts softly over this depth, so it doesn't jump when the camera dips under.
+		fadeDepth = 2,
 	},
 
 	-- One carnation on the whole island, in very few matches.

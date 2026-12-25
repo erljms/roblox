@@ -241,13 +241,17 @@ local Island = {
 			Kogon = { amount = 450, spacing = 8 },
 			Strawberry = { amount = 80, spacing = 8 },
 			Kamote = { amount = 120, spacing = 8 },
-			Fish = { amount = 40, spacing = 20 },
+			Fish = { amount = 200, spacing = 16 },
 		} :: { [string]: SpotRule },
 		-- The share of Kahoy in the pine forest, and in the rest of the hills. What is left is on low ground.
 		forestShare = 0.55,
 		hillsShare = 0.17,
 		-- The share of Fish found in the river. The rest is in the sea near the beach.
-		riverShare = 0.6,
+		riverShare = 0.25,
+		-- The share of the spots in the river and in the sea that lie on the bottom, for shellfish.
+		onFloorShare = 0.3,
+		-- Every match uses these fish spots at the big reef near the shipwreck, where players first look for fish.
+		reefFish = { amount = 8, radius = 45 },
 	},
 
 	terrain = {
@@ -288,7 +292,6 @@ local Island = {
 		showAreaReadout = true,
 		-- Buttons that jump to each place.
 		showPlaceButtons = true,
-		showResourceSpots = true,
 		-- Measures the finished ground and prints how far it is from the plan.
 		checkGround = true,
 		-- A see-through sheet at maxFloodY, to check that the hills stay dry.

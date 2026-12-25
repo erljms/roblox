@@ -1,0 +1,56 @@
+--!strict
+-- Test buttons for items, only while Debug.enabled is on.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config.Resources)
+
+local Bags = require(script.Parent.Bags)
+local Spots = require(script.Parent.Spots)
+
+local DebugTools = {}
+
+local FREE: { [string]: number } =
+	{ Kahoy = 30, Bato = 15, Iron = 15, Kogon = 5, Kamote = 2, Fish = 2, Medkit = 1, Phone = 1 }
+
+local isFast = false
+
+-- Must be the same before and after fake requests.
+local function printSnapshot(userId: number)
+	local parts: { string } = {}
+	for item, amount in Bags.get(userId):contents() do
+		table.insert(parts, `{item} {amount}`)
+	end
+	table.sort(parts)
+	print(`Bag snapshot: {table.concat(parts, ", ")}`)
+end
+
+function DebugTools.run(player: Player, tool: any): string?
+	local userId = player.UserId
+	local bag = Bags.get(userId)
+	if tool == "BigBag" then
+		local isBig = bag:limit() == Config.testBagLimit
+		bag:setLimit(if isBig then Config.bagLimit else Config.testBagLimit)
+		Bags.changed(userId)
+		return `Your bag holds {bag:limit()} now`
+	elseif tool == "Items" then
+		for item, amount in FREE do
+			Bags.give(userId, item, amount)
+		end
+		return "You got free items"
+	elseif tool == "Empty" then
+		Bags.clearCarried(userId)
+		return "Your bag is empty, like after dying"
+	elseif tool == "FastGrowing" then
+		isFast = not isFast
+		Spots.setFast(isFast)
+		return if isFast
+			then "Everything grows back in 5 seconds"
+			else "Growing takes its normal time"
+	elseif tool == "Snapshot" then
+		printSnapshot(userId)
+	end
+	return nil
+end
+
+return DebugTools

@@ -2,6 +2,7 @@
 -- Trees, rocks and plants that players will gather. Shown only in Studio until Phase 3 uses them.
 
 local PlantShapes = require("./PlantShapes")
+local SeaCreatures = require("./SeaCreatures")
 local TreePlants = require("./TreePlants")
 
 type Model = PlantShapes.Model
@@ -69,24 +70,20 @@ local function kamotePlant(): Model
 	return model
 end
 
-local function fish(): Model
-	return {
-		piece("Block", { 0.5, 0.9, 1.8 }, { 110, 150, 190 }, 0),
-		piece("Block", { 0.3, 0.8, 0.8 }, { 84, 122, 170 }, 0, -1.1, 0, 45),
-	}
-end
-
 local GatherPlants = {
 	Bato = rock(STONE, DARK_STONE),
 	Iron = ironRock(),
 	Kogon = kogon(),
 	Strawberry = strawberryPlant(),
 	Kamote = kamotePlant(),
-	Fish = fish(),
 } :: { [string]: Model }
 
 for name, model in TreePlants.models do
 	GatherPlants[name] = model
+end
+
+for name, creature in SeaCreatures.kinds do
+	GatherPlants[name] = creature.model
 end
 
 return GatherPlants

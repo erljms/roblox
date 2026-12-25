@@ -5,6 +5,7 @@
 local Config = require("../Config/Island")
 local Look = require("../Config/Scenery")
 local NumberStream = require("./NumberStream")
+local SeaFloor = require("./SeaFloor")
 local Shape = require("./Shape")
 local Surface = require("./Surface")
 local WaterScenery = require("./WaterScenery")
@@ -233,6 +234,9 @@ function Scenery.plantsIn(cellX: number, cellZ: number): { Plant }
 			if waterY then
 				WaterScenery.add(plants, x, z, height, waterY, roll, turn, scale)
 				continue
+			end
+			if Shape.distanceInland(x, z) < 0 then
+				SeaFloor.add(plants, x, z, height, roll, turn, scale)
 			end
 			-- Under the sea, the river or the stream.
 			if height < Shape.waterLevelAt(x, z, height) + 0.3 then

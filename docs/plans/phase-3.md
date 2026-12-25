@@ -1,13 +1,24 @@
 # Phase 3 build plan: Resources
 
-Status: approved by the brother on 2026-12-25. Coding starts after Phases 1 and 2 are merged.
+Status: approved by the brother on 2026-12-25 and built. Waiting for his Studio test.
 
 Follows "Phase 3: Resources" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
 the `Inventory` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
 **(call)**. All numbers in the tables are starting values **(call)**, to tune in playtests.
 
-It builds on the island in [PR 3](https://github.com/erljms/roblox/pull/3), which is not merged yet. If the
-resource spots change there, the amounts here change with them.
+It uses the tree, rock and plant models of [PR 5](https://github.com/erljms/roblox/pull/5), so that one has to
+be merged first.
+
+**Changed while building,** because Phases 1 and 4 were finished first:
+
+- Gathering uses **F**, because doors and the baul use E. The button hides while the building, martilyo or bag
+  screen is open. **C** opens the bag.
+- `Match.canAct` is asked before every request.
+- The shared `RateLimit`, `Remotes` and `Ui` replace what this plan wanted to make itself.
+- Trees and rocks get an invisible solid part, so nobody can walk through them or build into them.
+- Filling a balde uses the shape of the river instead of a new `Tubig` kind, so `Island` stays the same.
+- A test button makes the bag bigger, because Phase 4's free items don't fit in 100.
+- Food can only be eaten when the `Hunger` attribute from Phase 6 is below 95, or not there yet.
 
 ## What gets built
 
@@ -23,7 +34,7 @@ box (Phase 4), what a splash of water does (Phase 5), the store and its prices (
 ## How it plays
 
 1. A player lands on the beach with the basic palakol (axe).
-2. Walking up to a tree shows one big **Kunin** button. Holding it, or holding E, swings until the tree is
+2. Walking up to a tree shows one big **Kunin** button. Holding it, or holding F, swings until the tree is
    used up or the bag is full.
 3. A used-up tree becomes a stump and grows back later.
 4. The bag screen shows what they carry, what they can craft, and what is missing.
@@ -34,7 +45,7 @@ break **(call)**.
 
 ## Resources
 
-| Resource | Needs | In one spot | Grows back after |
+| Resource | Needs | In an average spot | Grows back after |
 | --- | --- | --- | --- |
 | Kahoy | Any axe | 10 | 3 minutes |
 | Bato | Pickaxe, or an axe slowly | 8 | 4 minutes |
@@ -58,18 +69,37 @@ By hand: kogon 0.6, strawberry and kamote 1.0, fish 3.0.
 The basic axe can chip bato, because the first pickaxe is made from bato. The Minero bonus (`MiningYield`)
 adds extra bato and iron on top, and leftover fractions are saved until they make a whole piece.
 
+**River and sea creatures** all give the same item, `Fish`, but each has its own look and name on the button.
+They live where they do in real life, and in one place only:
+
+| Place | Swimming | On the bottom |
+| --- | --- | --- |
+| River | Tilapia, dalag, hito, ayungin, biya, martiniko, igat | Ulang |
+| Sea | Lapu-lapu, maya-maya, loro, tuna, clownfish, bangus | Alimasag, banagan, halaan, tahong |
+
+There are 200 spots instead of 40 **(call)**, and one player gets 60% of them, because the brother found nothing
+to catch in test 10. At least 6 are always at the reef near the shipwreck. A name floats above each one,
+because schools, rays and seahorses are only for looks.
+
 ### How many spots are used
 
-The island has 1,990 spots, enough for 40 players. We use only part of each list:
+Trees are 0.7 to 1.5 times the size of their model, bato and iron 0.7 to 1.3 times, and the rest 0.6
+to 1.4 times. Bigger ones give more, which the brother asked for: 6 to 14 kahoy, 6 to 10 bato, 7 to 13 iron,
+3 to 7 kogon, 2 to 4 strawberries, 1 to 3 kamote and 1 to 3 fish. The Kunin button says if a spot is small,
+medium or large. The average stays the number in the
+table, so the island gives as much in total as before.
 
-`share = minimum + (1 - minimum) x players / 40`, with a minimum of 25%, or 10% for iron.
+The island has 2,650 spots, enough for 40 players. We use only part of each list:
+
+`share = minimum + (1 - minimum) x players / 40`, with a minimum of 60% for trees, 60% for fish, 10% for iron and
+25% for the rest. The brother asked for more trees after his first test.
 
 | Players | Trees | Bato | Iron | Kogon |
 | --- | --- | --- | --- | --- |
-| 1 | 242 | 97 | 5 | 121 |
-| 10 | 394 | 158 | 13 | 197 |
-| 20 | 563 | 225 | 22 | 282 |
-| 40 | 900 | 360 | 40 | 450 |
+| 1 | 854 | 97 | 5 | 121 |
+| 10 | 980 | 158 | 13 | 197 |
+| 20 | 1,120 | 225 | 22 | 282 |
+| 40 | 1,400 | 360 | 40 | 450 |
 
 - Spots are added as players arrive, and never removed when someone leaves.
 - **Iron is meant to be scarce.** In a full match it grows back at about 1.7 per player per minute, so about
@@ -121,16 +151,25 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `src/shared/Resources/Gathering.luau` * | Best tool, seconds per piece, bonus fractions |
 | `src/shared/Resources/SpotShare.luau` * | How many spots to use for a number of players |
 | `src/shared/Resources/RegrowQueue.luau` * | Which spots are due to grow back |
-| `src/shared/Resources/RequestLimit.luau` * | How often a player may ask for something |
+| `src/shared/Resources/PropShapes.luau` * | What the tools, torch and campfire look like |
+| `src/shared/Resources/Messages.luau` * | What the server and the screens send each other |
 | `src/island/server/Inventory/init.luau` | The agreed functions, and starting everything |
 | `.../Inventory/Requests.luau` | The only place that listens to clients. Checks every value |
+| `.../Inventory/Bags.luau` | Everyone's bag, and telling them what is in it |
 | `.../Inventory/Spots.luau` | Which spots are in use, what is left in them, growing back |
-| `.../Inventory/SpotModels.luau` | What a tree, rock, bush and fish look like |
+| `.../Inventory/SpotModels.luau` | Puts a tree, rock or plant on a spot, with its solid part |
+| `.../Inventory/PropModels.luau` | Makes the tools, torch and campfire from their shapes |
+| `.../Inventory/UseItem.luau` | What using an item does |
 | `.../Inventory/Fires.luau` | Placing, burning out and removing campfires |
 | `.../Inventory/HeldItem.luau` | The tool or torch in the player's hand |
-| `src/island/client/Inventory/Gather.client.luau` | Finds the nearest spot, the Kunin button, the swing |
-| `src/island/client/Inventory/BagScreen.client.luau` | Bag and crafting screen |
-| `src/island/client/Inventory/TestButtons.client.luau` | Studio only: free items, fast regrowing, fake requests |
+| `.../Inventory/Where.luau` | Where a living player is |
+| `.../Inventory/DebugTools.luau` | What the test buttons do |
+| `src/island/client/Inventory/init.luau` | Starts the screens below, and shows notices |
+| `.../client/Inventory/BagData.luau` | What this player carries |
+| `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button, the swing |
+| `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |
+| `.../client/Inventory/SpeedTest.luau` | Testing only: measures how smoothly the game runs |
+| `.../client/Inventory/TestButtons.luau` | Testing only: bigger bag, free items, fast growing, fake requests |
 | `tests/Resources.spec.luau` | Tests for the files marked * |
 
 ## How the agreed functions work
@@ -152,12 +191,13 @@ The client can send only these. It never sends an amount gathered, a price or a 
 
 | Request | The server checks |
 | --- | --- |
-| Gather this spot | The spot exists and has some left, the player is alive and within 12 studs (30 for the river), has the tool, has room, and enough time passed since the last swing |
+| Gather this spot | The spot exists and has some left, the player is alive and close enough (8 to 12 studs, plus 4 for a moving player), has the tool, has room, and enough time passed since the last swing |
+| Fill the balde | The player stands at the river and has an empty balde |
 | Craft this recipe, 1 to 10 times | The recipe exists, the count is a whole number in range, they have everything, the result fits, and a lit siga is within 12 studs if needed |
 | Use this item | The item can be used and they have one. A siga also needs dry ground and a free place |
 | Throw away this many | They have that many, and it isn't a tool or gear |
 
-- Each request type also has a limit per second. Extra requests are ignored.
+- A player can send at most 12 requests a second. Extra requests are ignored.
 - Checking and changing the bag happen in one step with no waiting in between, so two fast requests can't
   spend the same kahoy twice.
 
@@ -173,8 +213,7 @@ Each step is one or more commits that work on their own.
 4. **Gathering on screen.** Test in Studio: every resource, with keyboard and with the phone view.
 5. **Bag and crafting screen.**
 6. **Siga, melting, cooking, sulo.**
-7. **Balde.** Adds a `Tubig` kind to `Island.getResourceSpots`: fixed points along the river that never run
-   out. It is a new value for the same function, so the agreed type doesn't change.
+7. **Balde.**
 8. **Two-player check, fake requests, then a real phone.**
 9. **Full check** against the table below, then set the status and ask before merging.
 
@@ -192,10 +231,11 @@ still runs smoothly on a phone.
 
 ## Keeping it light
 
-- At most 3 parts per tree and 2 for the rest, so under 5,000 parts in a full match, all anchored. Streaming
-  loads only what is near.
-- One loop on the server, once a second, for everything that grows back. No loop or script per tree.
-- The client looks for the nearest spot 5 times a second with one search around the player.
+- Two parts per spot and three per tree, so about 6,400 parts in a full match, all anchored. Streaming loads only what is near.
+- One loop on the server for everything that grows, with at most 4 milliseconds of work every 0.1 seconds. No
+  loop or script per tree.
+- The client looks for the nearest spot 5 times a second, only in the squares around the
+  player. Things further than 600 studs away aren't loaded.
 
 ## Needed from the owner
 
