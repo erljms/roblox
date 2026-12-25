@@ -32,6 +32,8 @@ onlyTerrain.FilterDescendantsInstances = { Workspace.Terrain }
 local gui = Instance.new("ScreenGui")
 gui.Name = "AreaReadout"
 gui.ResetOnSpawn = false
+-- Behind the notices of the bag, which appear at the same place.
+gui.DisplayOrder = -1
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local label = Instance.new("TextLabel")

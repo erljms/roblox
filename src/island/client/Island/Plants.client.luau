@@ -12,13 +12,13 @@ local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Rules = Shared:WaitForChild("Island")
 local PlantCopy = require(Rules:WaitForChild("PlantCopy"))
+local Plants = require(Rules:WaitForChild("Plants"))
 local Scenery = require(Rules:WaitForChild("Scenery"))
+local HouseCover = require(script.Parent:WaitForChild("HouseCover"))
 
 -- The server shares the models when the island is finished, which takes a while.
 local MODELS_WAIT = 180
 local GROUND_SEARCH = 8
--- Tall enough to notice the floor or roof of a house on top of a plant.
-local HOUSE_SEARCH = 14
 -- New squares before the far ones are cleaned up again, or a player who keeps running would collect them.
 local MOST_NEW_CELLS = 20
 -- Squares with their middle this many squares away or less are checked for houses all the time.
@@ -38,7 +38,15 @@ local STIFF = {
 	Foam = true,
 }
 
-type Plant = { model: PVInstance, place: CFrame, stiff: boolean, hidden: boolean }
+type Box = { place: CFrame, size: Vector3 }
+type Plant = {
+	model: PVInstance,
+	place: CFrame,
+	stiff: boolean,
+	hidden: boolean,
+	-- The box around a solid rock. Nil for everything else.
+	box: Box?,
+}
 type Cell = { plants: { Plant }, x: number, z: number }
 -- Large plants are shown further away than small ones, so each kind has squares of its own.
 type Layer = {
@@ -65,10 +73,7 @@ onlyTerrain.FilterType = Enum.RaycastFilterType.Include
 onlyTerrain.FilterDescendantsInstances = { Workspace.Terrain }
 onlyTerrain.IgnoreWater = true
 
-local notTerrain = RaycastParams.new()
-notTerrain.FilterType = Enum.RaycastFilterType.Exclude
-notTerrain.FilterDescendantsInstances = { Workspace.Terrain, folder }
-notTerrain.RespectCanCollide = true
+HouseCover.start(folder)
 
 local layers: { Layer } = {
 	{
@@ -88,12 +93,19 @@ local layers: { Layer } = {
 }
 local swaying: { Plant } = {}
 
--- True under a house or a landmark, where grass would stick through the floor.
-local function isCovered(position: Vector3): boolean
-	local up = Vector3.new(0, HOUSE_SEARCH, 0)
-	local hit = Workspace:Raycast(position + up, -up, notTerrain)
-	-- Players and animals move, and buildings don't.
-	return hit ~= nil and hit.Instance.Anchored
+local function boxAround(model: PVInstance): Box?
+	if model:IsA("Model") then
+		local place, size = model:GetBoundingBox()
+		return { place = place, size = size }
+	elseif model:IsA("BasePart") then
+		return { place = model.CFrame, size = model.Size }
+	end
+	return nil
+end
+
+local function isCovered(place: CFrame, box: Box?): boolean
+	return HouseCover.isUnder(place.Position)
+		or (box ~= nil and HouseCover.isTouching(box.place, box.size))
 end
 
 local function growCell(cellX: number, cellZ: number, isLarge: boolean): Cell
@@ -123,13 +135,15 @@ local function growCell(cellX: number, cellZ: number, isLarge: boolean): Cell
 		local place = CFrame.new(if hit then hit.Position else planned)
 			* CFrame.Angles(0, plant.turn, 0)
 		local model = PlantCopy.make(template :: PVInstance, place, plant.scale)
-		local hidden = isCovered(place.Position)
+		local box = if Plants.solid[plant.kind] then boxAround(model) else nil
+		local hidden = isCovered(place, box)
 		model.Parent = if hidden then nil else folder
 		table.insert(plants, {
 			model = model,
 			place = place,
 			stiff = STIFF[plant.kind] == true or not model:IsA("BasePart"),
 			hidden = hidden,
+			box = box,
 		})
 	end
 	return { plants = plants, x = (cellX + 0.5) * cellSize, z = (cellZ + 0.5) * cellSize }
@@ -180,7 +194,7 @@ end
 -- Hides plants where someone built a house, and brings them back when it is gone.
 local function checkHouses(cell: Cell)
 	for _, plant in cell.plants do
-		local covered = isCovered(plant.place.Position)
+		local covered = isCovered(plant.place, plant.box)
 		if covered ~= plant.hidden then
 			plant.hidden = covered
 			plant.model.Parent = if covered then nil else folder
