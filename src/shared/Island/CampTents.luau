@@ -219,5 +219,8 @@ return {
 		CampParts.solid(BIG, { 10.4, 4.5, 3.7 }, 0, -12.2),
 		CampParts.solid(BIG, { 6.6, 3.3, 2.2 }, 0, -3.2),
 		CampParts.solid(SMALL, { 8.4, 4.5, 8.4 }, 0, 0),
+		-- The mossy stones beside its front.
+		CampParts.solid(SMALL, { 1.4, 1.1, 1.4 }, -5.3, 4.6),
+		CampParts.solid(SMALL, { 1.4, 1.1, 1.4 }, 5.3, 4.6),
 	} :: { CampParts.Solid },
 }

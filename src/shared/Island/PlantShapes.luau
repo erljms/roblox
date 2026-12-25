@@ -19,6 +19,8 @@ export type Piece = {
 	color: { number },
 	-- Turns the piece around its own middle first, for petals and other crossed pieces.
 	spin: number?,
+	-- The name of a Roblox material. Smooth plastic without it.
+	material: string?,
 }
 export type Model = { Piece }
 

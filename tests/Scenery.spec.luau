@@ -127,6 +127,40 @@ return {
 		end
 	end,
 
+	["solid stones help nobody up the waterfall or out of the flood"] = function()
+		local pool = Config.river.path[1]
+		for kind in Plants.solid do
+			assert(Plants.scenery[kind], `there is no {kind}`)
+		end
+		forEachPlant(function(plant)
+			if not Plants.solid[plant.kind] then
+				return
+			end
+			local stone = WaterPlants.stones[plant.kind]
+			if stone and plant.y < Config.seaLevel then
+				local top = plant.y + stone.height * plant.scale
+				assert(top < Config.maxFloodY - 4, `{plant.kind} reaches {top}`)
+			end
+			-- Only at the bottom of the cliff or on top of it, never in between.
+			if Shape.distance(plant.x, plant.z, pool.x, pool.z) < 60 then
+				local isBetween = plant.y > 3 and plant.y < Config.stream.waterY - 8
+				assert(not isBetween, `{plant.kind} on the cliff at height {plant.y}`)
+			end
+		end)
+	end,
+
+	["every piece of a tree is made of wood or leaves"] = function()
+		for kind, model in TreePlants.models do
+			local materials: { [string]: boolean } = {}
+			for _, piece in model do
+				materials[assert(piece.material, `{kind} has a plain piece`)] = true
+			end
+			local hasLeaves = TreePlants.trunks[kind] ~= nil
+			assert(materials.Wood, `{kind} has no wood`)
+			assert((materials.Grass == true) == hasLeaves, `leaves of {kind}`)
+		end
+	end,
+
 	["there are never too many plants on a screen"] = function()
 		-- The most plants of one group around any square.
 		local function most(isLarge: boolean, distance: number): number

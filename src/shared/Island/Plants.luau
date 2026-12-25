@@ -9,7 +9,18 @@ local SceneryPlants = require("./SceneryPlants")
 export type Piece = PlantShapes.Piece
 export type Model = PlantShapes.Model
 
+-- Players bump into these. Pebbles are left out, because nobody should trip over them.
+local solid: { [string]: boolean } = {
+	SmallStones = true,
+	MediumStones = true,
+	LargeStones = true,
+	GrassRock = true,
+	MossSlab = true,
+	MossRock = true,
+}
+
 return {
+	solid = solid,
 	scenery = SceneryPlants,
 	markers = GatherPlants,
 }

@@ -223,7 +223,7 @@ No agreed function changes its name or types.
 ## Scenery
 
 Added after the phase was merged, because the brother asked for a livelier island. It is only for looks: nothing
-here can be gathered, bumped into or stood on, and nothing changes the ground, areas or resource spots.
+here can be gathered, only stones can be bumped into, and nothing changes the ground, areas or resource spots.
 
 - **Grass that moves:** Roblox's own terrain grass, turned on in `island.project.json`. It only grows on the
   `Grass` material, so hills are now mostly `Grass`, with darker `LeafyGrass` patches and forest floor.
@@ -252,7 +252,11 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   Bato. They replaced the stone tiles, which the brother didn't want.
 - **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
   side branches carry their own leaves. Pine layers are cones and leaf clumps are round, with no corners that
-  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Roots are separate models, so an outline can leave them out.
+  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Bark has
+  Roblox's `Wood` material and leaves have `Grass`, both chosen in `TreePlants.luau`. A joined part has one
+  material, so a tree is two parts, plus its roots.
+- **Solid stones:** players bump into every stone except pebbles, because the brother asked. They exist only on
+  each player's screen, so the server doesn't know about them. They also block building, like bato does. Roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
   it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
   grows it if needed and takes you there.
@@ -329,6 +333,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
 - [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".
+- [ ] Players can't walk through any stone, in the river, the stream, the forest or at the camp, and never get stuck.
+- [ ] Standing on the stones doesn't help to climb the waterfall.
+- [ ] Trees have a soft texture on the bark and the leaves.
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
 - [ ] A real phone: still smooth in the meadow and the pine forest.
