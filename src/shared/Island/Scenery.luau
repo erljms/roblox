@@ -22,15 +22,19 @@ export type Plant = {
 local Scenery = {}
 
 local FLOWERS = { "Daisies", "Everlasting", "Milflores", "Buttercups" }
-local PATCH_EDGE = 0.12
-local FOREST_FERNS = 0.65
+local PATCH_EDGE = 0.18
+-- How full a flower patch is.
+local FLOWER_SHARE = 0.3
+-- The forest floor is mostly bare, so the trees stand out.
+local FOREST_FERNS = 0.14
+local FOREST_BUSHES = 0.17
 local REED_DISTANCE = 32
 -- River banks are full of flowers this close to the middle of the river.
 local BANK_DISTANCE = 46
 -- Rocks stand where the river's bed is between these heights, along both sides.
 local ROCK_LOWEST, ROCK_HIGHEST = -4, 0.3
 local ROCK_SHARE = 0.55
-local TILE_SHARE = 0.75
+local TILE_SHARE = 0.4
 
 -- Which flower belongs to the patch at a point, or nil between patches.
 local function flowerAt(x: number, z: number): string?
@@ -77,37 +81,36 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 	end
 
 	local forest = Config.pineForest
-	if
-		height > Config.lowMaxY
-		and Shape.distance(x, z, forest.x, forest.z) < forest.radius
-		and roll < FOREST_FERNS
-	then
-		return "Fern"
+	if height > Config.lowMaxY and Shape.distance(x, z, forest.x, forest.z) < forest.radius then
+		if roll < FOREST_FERNS then
+			return "Fern"
+		end
+		return if roll < FOREST_BUSHES then "Bush" else nil
 	end
 
 	if height < Config.lowMaxY and Shape.distanceToRiver(x, z) < BANK_DISTANCE then
-		if roll < 0.4 then
+		if roll < 0.28 then
 			return "Gumamela"
-		elseif roll < 0.55 then
+		elseif roll < 0.4 then
 			return "Buttercups"
-		elseif roll < 0.7 then
+		elseif roll < 0.55 then
 			return "Reeds"
 		end
-		return if roll < 0.9 then "Tuft" else nil
+		return if roll < 0.8 then "Tuft" else nil
 	end
 
 	local flower = flowerAt(x, z)
-	if flower and roll < 0.55 then
+	if flower and roll < FLOWER_SHARE then
 		return flower
-	elseif roll < 0.62 then
+	elseif roll < 0.42 then
 		return "Tuft"
-	elseif roll < 0.66 then
+	elseif roll < 0.45 then
 		return "Fern"
-	elseif roll < 0.69 then
+	elseif roll < 0.47 then
 		return "Bush"
-	elseif roll < 0.71 then
+	elseif roll < 0.485 then
 		return "MossyRocks"
-	elseif roll < 0.73 then
+	elseif roll < 0.5 then
 		return "Pebbles"
 	end
 	return nil

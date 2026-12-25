@@ -42,11 +42,13 @@ local PATCH_SIZE = 90
 local PATCH_EDGE = 0.2
 -- The same for patches of old stone tiles. They are only on ground flat enough for a floor.
 local STONE_SIZE = 65
-local STONE_EDGE = 0.42
+local STONE_EDGE = 0.62
 local STONE_MAX_SLOPE = 14
 -- Stone tiles also surround the ruins and the store.
-local RUIN_STONE = 24
-local SHOP_STONE = 17
+local RUIN_STONE = 20
+local SHOP_STONE = 14
+-- Loose patches stay this far from the river, or they would hang over its cliffs.
+local STONE_RIVER_GAP = 60
 
 local function isStoneFloor(x: number, z: number, slope: number): boolean
 	if slope > STONE_MAX_SLOPE then
@@ -57,8 +59,17 @@ local function isStoneFloor(x: number, z: number, slope: number): boolean
 			return true
 		end
 	end
-	return Shape.distance(x, z, Config.shop.x, Config.shop.z) < SHOP_STONE
-		or math.noise(x / STONE_SIZE + 0.7, z / STONE_SIZE + 0.7, 5.3) > STONE_EDGE
+	if Shape.distance(x, z, Config.shop.x, Config.shop.z) < SHOP_STONE then
+		return true
+	end
+	local forest = Config.pineForest
+	if
+		Shape.distance(x, z, forest.x, forest.z) < forest.radius
+		or Shape.distanceToRiver(x, z) < STONE_RIVER_GAP
+	then
+		return false
+	end
+	return math.noise(x / STONE_SIZE + 0.7, z / STONE_SIZE + 0.7, 5.3) > STONE_EDGE
 end
 
 function Surface.materialAt(x: number, z: number, height: number, slope: number): MaterialName

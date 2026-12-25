@@ -31,6 +31,8 @@ local PILLARS = {
 }
 local PILLAR_DISTANCE = 30
 local CAP_HEIGHT = 5
+-- Height of the middle of the place that steam comes from, just above the water.
+local STEAM_START = 1.5
 
 -- { distance from the pool toward the mountain, distance to the side, size }
 local CLIFF_BOULDERS = {
@@ -85,6 +87,32 @@ local function addMist(parent: Instance, rate: number, size: number, speed: numb
 	mist.Parent = parent
 end
 
+-- A white cloud that rises from the river where the water lands.
+local function addSteam(parent: Instance)
+	local steam = Instance.new("ParticleEmitter")
+	steam.Texture = SOFT_TEXTURE
+	steam.Color = ColorSequence.new(FOAM)
+	steam.EmissionDirection = Enum.NormalId.Top
+	steam.Size = NumberSequence.new(6, 18)
+	steam.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, 0.45),
+		NumberSequenceKeypoint.new(0.5, 0.65),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	steam.Lifetime = NumberRange.new(3, 5)
+	steam.Speed = NumberRange.new(3, 6)
+	steam.SpreadAngle = Vector2.new(25, 25)
+	steam.Rotation = NumberRange.new(0, 360)
+	steam.RotSpeed = NumberRange.new(-15, 15)
+	steam.LightInfluence = 1
+	-- In front of the falling water instead of cut off by it.
+	steam.ZOffset = 2
+	-- About 90 at a time, because phones slow down on big see-through ones.
+	steam.Rate = 22
+	steam.Parent = parent
+end
+
 function Waterfall.build(parent: Instance)
 	local model = PartMaker.model("Waterfall", parent)
 	-- Keeps the top and bottom together on phones, since each strand needs both.
@@ -119,6 +147,16 @@ function Waterfall.build(parent: Instance)
 	local top = anchor("Top", poolCenter + uphill * fall.topDistance + Vector3.new(0, topY, 0))
 	local bottom = anchor("Bottom", poolCenter + uphill * fall.bottomDistance)
 
+	-- A wide place on the water, so the steam comes up all along the bottom of the fall.
+	local function anchorSteam(): Part
+		local part = anchor(
+			"Steam",
+			poolCenter + uphill * (fall.bottomDistance - 2) + Vector3.new(0, STEAM_START, 0)
+		)
+		part.Size = Vector3.new(fall.width * 1.6, 1, 10)
+		return part
+	end
+
 	local strandWidth = fall.width / fall.strands
 	for strand = 1, fall.strands do
 		local side = (strand - (fall.strands + 1) / 2) * strandWidth
@@ -152,9 +190,8 @@ function Waterfall.build(parent: Instance)
 		foam.ZOffset = 0.5
 	end
 
-	-- Low, thick spray in front of high, thin mist.
 	addMist(bottom, 16, 4, 9)
-	addMist(bottom, 10, 8, 6)
+	addSteam(anchorSteam())
 	addMist(top, 3, 3, 2)
 
 	for index, pillar in PILLARS do

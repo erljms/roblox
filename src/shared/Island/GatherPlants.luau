@@ -113,6 +113,17 @@ local function rock(top: { number }, spots: { number }): Model
 	return model
 end
 
+-- Gray rock with bright orange lumps on every side, easy to spot in a dark cave.
+local function ironRock(): Model
+	local gray, ore = { 116, 114, 120 }, { 232, 116, 34 }
+	local model = rock(gray, gray)
+	for index = 1, 5 do
+		lump(model, 1.2 + index % 2 * 0.4, 0.9, ore, 0.9 + index % 3 * 0.3, 1.6, index * 72)
+	end
+	lump(model, 1.5, 0.9, ore, 2.3, 0.3, 40)
+	return model
+end
+
 local function kogon(): Model
 	local model: Model = {}
 	blades(model, 51, 14, 4.4, 24, STRAW, 0.24)
@@ -155,7 +166,7 @@ local GatherPlants = {
 	Pine = pine(),
 	LeafyTree = leafyTree(),
 	Bato = rock(STONE, DARK_STONE),
-	Iron = rock({ 128, 118, 122 }, { 190, 104, 62 }),
+	Iron = ironRock(),
 	Kogon = kogon(),
 	Strawberry = strawberryPlant(),
 	Kamote = kamotePlant(),

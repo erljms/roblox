@@ -147,7 +147,6 @@ local Island = {
 		trailWidth = 5,
 	},
 
-	viewDeck = { x = 288, z = -456, width = 36, depth = 24 },
 	ruins = {
 		{ x = -840, z = 225 },
 		{ x = 720, z = 570 },
@@ -197,7 +196,7 @@ local Island = {
 		clearOfRiver = 45,
 		clearOfTrail = 9,
 		rules = {
-			Kahoy = { amount = 900, spacing = 10 },
+			Kahoy = { amount = 1400, spacing = 9 },
 			Bato = { amount = 360, spacing = 12 },
 			Iron = { amount = 40, spacing = 7 },
 			Kogon = { amount = 450, spacing = 8 },
@@ -205,8 +204,9 @@ local Island = {
 			Kamote = { amount = 120, spacing = 8 },
 			Fish = { amount = 40, spacing = 20 },
 		} :: { [string]: SpotRule },
-		-- The share of Kahoy found in the pine forest. The rest is on low ground.
-		forestShare = 0.65,
+		-- The share of Kahoy in the pine forest, and in the rest of the hills. What is left is on low ground.
+		forestShare = 0.55,
+		hillsShare = 0.17,
 		-- The share of Fish found in the river. The rest is in the sea near the beach.
 		riverShare = 0.6,
 	},

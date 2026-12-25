@@ -35,7 +35,8 @@ function DebugView.build(spots: { [ResourceSpots.Kind]: { CFrame } }, parent: In
 		for kind, places in spots do
 			for index, place in places do
 				local template = markers:FindFirstChild(markerName(kind, place)) :: PVInstance
-				local marker = PlantCopy.make(template, place, 0.85 + index % 7 * 0.05)
+				local scale = if kind == "Kahoy" then 0.7 + index % 9 * 0.1 else 1
+				local marker = PlantCopy.make(template, place, scale)
 				marker.Parent = model
 			end
 		end

@@ -23,7 +23,6 @@ local LandslideAreas = require(script.Landmarks.LandslideAreas)
 local PlantModels = require(script.PlantModels)
 local Ruins = require(script.Landmarks.Ruins)
 local TerrainWriter = require(script.TerrainWriter)
-local ViewDeck = require(script.Landmarks.ViewDeck)
 local Waterfall = require(script.Landmarks.Waterfall)
 
 local landslideAreas: { BasePart } = {}
@@ -76,7 +75,6 @@ local Island: Contracts.Island = {
 		folder.Parent = Workspace
 
 		TerrainWriter.build(folder)
-		ViewDeck.build(folder)
 		Ruins.build(folder)
 		Waterfall.build(folder)
 		CaveEntrance.build(folder)

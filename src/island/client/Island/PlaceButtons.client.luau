@@ -40,13 +40,6 @@ local STOPS: { Stop } = {
 		lookZ = Config.mountain.z,
 	},
 	{
-		name = "View deck",
-		x = Config.viewDeck.x,
-		z = Config.viewDeck.z + 40,
-		lookX = Config.viewDeck.x,
-		lookZ = Config.viewDeck.z,
-	},
-	{
 		name = "Terraces",
 		x = Config.terraces.x,
 		z = Config.terraces.z + 150,
