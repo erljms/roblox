@@ -36,8 +36,13 @@ function Ui.screen(name: string, parent: Instance): ScreenGui
 end
 
 -- A row for buttons beside Roblox's own ones at the very top. The chat covers the top left of the normal
--- screen, and nothing of ours can go above it.
+-- screen, and nothing of ours can go above it. Asking for the same name again gives the same row, so several
+-- systems can add buttons to it.
 function Ui.topBar(name: string, parent: Instance): Frame
+	local existing = parent:FindFirstChild(name)
+	if existing then
+		return existing:FindFirstChild("Buttons") :: Frame
+	end
 	local screen = Ui.screen(name, parent)
 	screen.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
 

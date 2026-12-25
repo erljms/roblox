@@ -1,38 +1,69 @@
 --!strict
--- The houses players build.
--- Stand-in: Phase 4 replaces the insides. The functions must keep matching Contracts.Building.
+-- The houses players build. This file has the functions other systems use; the work is in the modules inside.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config.Building)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local Signal = require(ReplicatedStorage.Shared.Signal)
+local Touching = require(ReplicatedStorage.Shared.Building.Touching)
 
-local pieceFell = Signal.new() :: Signal.Signal<Model>
+local Bauls = require(script.Bauls)
+local Homes = require(script.Homes)
+local Houses = require(script.Houses)
+local Requests = require(script.Requests)
+local Team = require(script.Team)
 
 local Building: Contracts.Building = {
-	start = function() end,
-
-	getPieces = function()
-		return {}
+	start = function()
+		Houses.start()
+		Bauls.start()
+		Requests.start()
+		task.spawn(function()
+			while true do
+				Houses.update()
+				task.wait(Config.updateSeconds)
+			end
+		end)
 	end,
 
-	damage = function(_piece, _amount, _cause) end,
+	getPieces = Houses.list,
 
-	setWet = function(_piece, _isWet) end,
-
-	getTouching = function(_piece)
-		return {}
+	-- Every cause does the same to a house. Typhoon decides how much, by material and height.
+	damage = function(piece, amount, _cause)
+		local found = Houses.pieceOf(piece)
+		if found then
+			Houses.damage(found, amount)
+		end
 	end,
 
-	isIndoors = function(_position)
-		return false
+	setWet = function(piece, isWet)
+		local found = Houses.pieceOf(piece)
+		if found then
+			Houses.setWet(found, isWet)
+		end
 	end,
 
-	getHome = function(_userId)
-		return nil
+	getTouching = function(piece)
+		local touching: { Model } = {}
+		local found = Houses.pieceOf(piece)
+		local house = found and not found.isLoose and Houses.get(found.houseId)
+		if found and house then
+			for _, other in house.pieces do
+				if other ~= found and Touching.touches(found.slot, other.slot) then
+					table.insert(touching, other.model)
+				end
+			end
+		end
+		return touching
 	end,
 
-	pieceFell = pieceFell,
+	isIndoors = Homes.isIndoors,
+
+	getHome = function(userId)
+		return Homes.home(Team.houseId(userId))
+	end,
+
+	pieceFell = Houses.pieceFell,
 }
 
 return Building
