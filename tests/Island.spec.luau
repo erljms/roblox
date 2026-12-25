@@ -368,23 +368,6 @@ return {
 		assert(buildable / slope > 0.9, `only {buildable} of {slope} points can be built on`)
 	end,
 
-	["a warning sign is near every part of the slope below the hills"] = function()
-		local signs = Landslides.signSpots()
-		assert(#signs <= 60, `{#signs} signs are too many`)
-		for index, sign in signs do
-			assert(Landslides.isRiskAt(sign.x, sign.z), `sign {index} is off the slope`)
-		end
-		forEachPoint(function(x, z, height)
-			if height > 7 and height <= Config.lowMaxY then
-				local nearest = math.huge
-				for _, sign in signs do
-					nearest = math.min(nearest, Shape.distance(x, z, sign.x, sign.z))
-				end
-				assert(nearest <= 120, `{x}, {z} is {nearest} studs from a sign`)
-			end
-		end)
-	end,
-
 	["spawns are 20 groups of 5 on the beach"] = function()
 		local spawns = Spawns.all()
 		assert(#spawns == 100, `got {#spawns}`)

@@ -63,8 +63,8 @@ Centers in studs as X, Z. They can move a little while building.
 | Shop spot | 0, 780 | Low | |
 | Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
-| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
-| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil, and a sign about every 130 studs |
+| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil. The warning signs are gone, because the brother asked |
+| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil |
 | Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
@@ -75,7 +75,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
-| `src/shared/Island/Landslides.luau` | Where the landslide risk is, and where its signs go |
+| `src/shared/Island/Landslides.luau` | Where the landslide risk is |
 | `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
 | `src/shared/Island/Spawns.luau` | The 100 spawn places |
 | `src/shared/Island/ResourceSpots.luau` | Shuffled spots for each resource from a match seed |
@@ -245,7 +245,8 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
   Bato. They replaced the stone tiles, which the brother didn't want.
 - **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
-  side branches carry their own leaves. Roots are separate models, so an outline can leave them out.
+  side branches carry their own leaves. Pine layers are cones and leaf clumps are round, with no corners that
+  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
   it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
   grows it if needed and takes you there.
@@ -274,6 +275,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/PieceTurns.luau` | Puts a piece of a model at any place and turn |
 | `src/shared/Island/TreePlants.luau` | Trees, roots and stumps: how they look, which grows where, and how thick the trunks are |
+| `src/shared/Island/CutShapes.luau` | Where to cut a block to make a cone or a round clump |
 | `src/shared/Island/CarnationShape.luau` | How the carnation looks |
 | `src/shared/Island/Carnation.luau` | The carnation's chance, and where it can stand |
 | `src/island/server/Island/RareFlower.luau` | Puts the carnation in the world |
@@ -309,6 +311,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
+- [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
 - [ ] A real phone: still smooth in the meadow and the pine forest.
