@@ -1,0 +1,139 @@
+--!strict
+-- Every number for typhoons, floods, wind, droughts and fire (Phase 5). Times are in seconds of the match's
+-- clock, lengths in studs.
+
+export type RainLength = "Short" | "Normal" | "Long"
+export type WindRule = {
+	-- Damage per second to a side that faces the wind, for wind of strength 1 to 5.
+	perSecond: { number },
+	-- Damage per second under water.
+	inWater: number,
+	burns: boolean,
+}
+
+local Typhoon = {
+	days = 300,
+	calmDaySeconds = 17,
+	-- Days that take another time than a calm one, for the repair break between the last two typhoons.
+	longDays = { [296] = 60, [297] = 60, [298] = 60 } :: { [number]: number },
+	typhoonDays = 2,
+	typhoons = {
+		{ day = 30, signal = 1 },
+		{ day = 63, signal = 1 },
+		{ day = 96, signal = 2 },
+		{ day = 129, signal = 2 },
+		{ day = 162, signal = 3 },
+		{ day = 195, signal = 3 },
+		{ day = 228, signal = 4 },
+		{ day = 261, signal = 4 },
+		{ day = 294, signal = 5 },
+		{ day = 299, signal = 5 },
+	},
+	rainSeconds = { Short = 120, Normal = 240, Long = 360 } :: { [RainLength]: number },
+	-- How many typhoons of a match have each length. They are shuffled.
+	rainCounts = { Short = 3, Normal = 4, Long = 3 } :: { [RainLength]: number },
+	-- At least one of this many last typhoons has long rain.
+	longAmongLast = 2,
+	-- How long before a typhoon nature shows signs, and the siren sounds.
+	signsBefore = 100,
+	sirenBefore = 60,
+
+	droughts = {
+		{ firstDay = 113, lastDay = 122 },
+		{ firstDay = 212, lastDay = 221 },
+	},
+	droughtWarningBefore = 60,
+
+	-- In the middle of a typhoon with this signal, the wind stops for a while.
+	eye = { signal = 5, seconds = 30 },
+
+	flood = {
+		-- The low ground, where the depths below are measured.
+		groundY = 6,
+		-- How deep it is when the rain ends, for signals 1 to 5.
+		depths = {
+			Short = { 0.7, 2.2, 2.2, 3, 4 },
+			Normal = { 2.2, 3, 4, 7, 7 },
+			Long = { 4, 4, 7, 14, 14 },
+		} :: { [RainLength]: { number } },
+		-- The water takes this long between the sea and the low ground, both when it comes and when it goes.
+		beachSeconds = 20,
+		goneSeconds = 120,
+		-- Water this deep carries people, this many studs per second. It is faster while it goes back to the sea.
+		carryDepth = 3,
+		carrySpeed = 3,
+		carrySpeedGoing = 5,
+	},
+	cave = {
+		-- Just below the lowest floor, and just above the highest ceiling.
+		bottomY = 94,
+		topY = 138,
+		fillSeconds = 60,
+	},
+
+	wind = {
+		-- Added to the signal in each area. Never above 5 or below 0.
+		areas = { Low = -2, Hills = 0, Bundok = 0.5 } :: { [string]: number },
+		strongest = 5,
+		-- Studs per second that wind of strength 1 to 5 pushes people outside. They walk 16.
+		push = { 0, 1.5, 3.5, 6, 9 },
+		-- Sides that don't face the wind take this share of the damage.
+		otherSides = 0.6,
+		-- Each storey above the first adds this share.
+		perStorey = 0.15,
+		-- Pieces are a little lucky or unlucky, so a house breaks bit by bit.
+		luck = { 0.7, 1.3 },
+		-- How much of the wind each kind of piece takes.
+		kinds = {
+			Wall = 1,
+			Window = 1,
+			Door = 1,
+			Roof = 1,
+			Post = 0.2,
+			Floor = 0.2,
+			Stairs = 0.2,
+			Baul = 0,
+		} :: { [string]: number },
+	},
+	materials = {
+		Kogon = { perSecond = { 0.6, 1.5, 3, 5, 8 }, inWater = 0.1, burns = true },
+		Kahoy = { perSecond = { 0, 0.1, 1, 2, 5 }, inWater = 0.1, burns = true },
+		KahoyPako = { perSecond = { 0, 0, 0.1, 0.2, 3 }, inWater = 0.1, burns = true },
+		Yero = { perSecond = { 0, 0, 0.1, 0.2, 1 }, inWater = 0.05, burns = false },
+		Bato = { perSecond = { 0, 0, 0, 0.1, 2.7 }, inWater = 0.03, burns = false },
+		Baul = { perSecond = { 0, 0, 0, 0, 0 }, inWater = 0, burns = false },
+	} :: { [string]: WindRule },
+
+	-- A piece dries this long after rain, water or a balde last reached it.
+	drySeconds = 120,
+	-- Rain and wind reach a piece when nothing of a house is this close on that side.
+	coverDistance = 60,
+	-- How long one round over all pieces takes, and how often a part of them gets its turn. In real seconds.
+	roundSeconds = 5,
+	stepSeconds = 0.1,
+
+	fire = {
+		rollSeconds = 30,
+		firstChance = 0.05,
+		addedChance = 0.01,
+		-- Share of its full health that a burning piece loses each second.
+		burnShare = 0.03,
+		spreadSeconds = 10,
+		spreadChance = 0.25,
+		-- A balde wets every piece this close to where the water lands.
+		splashRadius = 10,
+		splashDistance = 6,
+	},
+
+	landslides = {
+		chance = 0.5,
+		rumbleSeconds = 10,
+		-- When it comes, as a share of the typhoon.
+		earliest = 0.3,
+		latest = 0.8,
+		-- People this close to a house on the slope are caught with it.
+		reach = 12,
+	},
+}
+
+return Typhoon
