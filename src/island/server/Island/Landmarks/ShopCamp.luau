@@ -9,13 +9,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CampParts = require(ReplicatedStorage.Shared.Island.CampParts)
 local CampShape = require(ReplicatedStorage.Shared.Island.CampShape)
 local Config = require(ReplicatedStorage.Shared.Config.Island)
-local MerchantFaces = require(ReplicatedStorage.Shared.Island.MerchantFaces)
 local NightFire = require(ReplicatedStorage.Shared.Island.NightFire)
 local PlantShapes = require(ReplicatedStorage.Shared.Island.PlantShapes)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 
 local PartMaker = require(script.Parent.PartMaker)
 local PlantModels = require(script.Parent.Parent.PlantModels)
+local ShopPeople = require(script.Parent.ShopPeople)
 
 local ShopCamp = {}
 
@@ -196,9 +196,6 @@ local function show()
 	for _, name in CampShape.looks[currentLook].models do
 		isShown[name] = true
 	end
-	if isShown.Merchant then
-		isShown[MerchantFaces.pick(currentDay, currentLook == "Leaving")] = true
-	end
 	for name, model in pieces do
 		if not isShown[name] then
 			model.Parent = nil
@@ -218,6 +215,7 @@ end
 
 -- `waterDepth` is how deep the flood is at the shop, for the driftwood that floats on it.
 function ShopCamp.setLook(look: CampShape.LookName, waterDepth: number?)
+	ShopPeople.setLook(currentLook, look)
 	currentLook = look
 	currentDepth = waterDepth or 0
 	show()
@@ -226,7 +224,12 @@ end
 -- Gives the merchant the face of this day.
 function ShopCamp.setDay(day: number)
 	currentDay = day
-	show()
+	ShopPeople.setDay(day)
+end
+
+-- Phase 7 asks this before every purchase. The merchant must be there, not leaving, away or walking back.
+function ShopCamp.canSell(): boolean
+	return ShopPeople.canSell()
 end
 
 function ShopCamp.getLook(): CampShape.LookName
@@ -236,16 +239,12 @@ end
 function ShopCamp.build(parent: Instance)
 	camp = PartMaker.model("ShopCamp", parent)
 	makePieces(CampShape.looks.Open.models)
-	makePieces({ MerchantFaces.pick(currentDay, false) })
 	show()
+	ShopPeople.build(currentDay)
 	-- Joining takes a moment, so what isn't needed yet doesn't hold up the match.
 	task.spawn(function()
 		for _, look in CampShape.looks do
 			makePieces(look.models)
-			show()
-		end
-		for name in MerchantFaces.models do
-			makePieces({ name })
 			show()
 		end
 	end)

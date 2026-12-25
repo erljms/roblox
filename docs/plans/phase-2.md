@@ -251,10 +251,16 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   only bare poles, the sign on a post and floating driftwood. "AfterFlood" adds mud and puddles, until the
   shopkeeper comes back 60 seconds after the water is gone. The numbers are in `Config.shop`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
-- **Merchant:** stands in front of the camp in a salakot and a yellow kapote, with a small pig that carries a stall.
-  The merchant has another face every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. The
-  worried face is only for "Leaving". A day is about 24 seconds, so the face changes often. They don't move, and they
-  disappear when the shop closes. In Studio, the **Next day** button changes the face.
+- **Merchant and pig:** the merchant walks around the camp and feeds the pig, sweeps, waves toward the river, arranges
+  the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The
+  merchant also waves at a player who comes close. The pig roams, sniffs and naps on a leash tied to a post. Both are
+  only for looks, and players can walk through them. What they do depends only on the time, so all players see the
+  same and the server sends nothing for it.
+- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
+  day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
+- **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, hurries to
+  the pig and leads it out of the camp, and both are gone within 10 seconds. If the water comes first, they disappear at
+  once. When the camp opens again they walk back, and the shop sells again once they are there.
 - **Campfire:** always burns for now, except when the shop is closed or gone. When Phase 6 has added day and night, set `nightFire.onlyAtNight` to
   true in `Config/Island.luau`, and it burns from 18:00 to 6:00 and goes out at sunrise, as the brother wants.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
@@ -310,7 +316,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau` | The merchant, the pig, and the face of each day |
+| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau` | The parts of the merchant and the pig, and the face of each day |
+| `src/shared/Island/CampLife.luau`, `CampPaths.luau` | What the merchant and the pig do and where, and the way around the tents |
+| `src/shared/Island/PeopleRig.luau` | How their arms, legs and heads move |
+| `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the pig, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
 | `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** and **Next day** buttons |
 | `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
@@ -338,11 +347,13 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
 - Phase 5: `SeaShade.client.luau` only knows the calm sea at height 0. A flood needs to tell it how high the water is,
   and it sets `Terrain.WaterColor` while the camera is under water.
-- Phases 5 and 7, not agreed yet: both brothers have to OK three new functions in `Contracts`,
-  `Island.setShopLook(look, waterDepth)`, `Island.getShopLook()` and `Island.setShopDay(day)`. `ShopCamp.setLook`,
-  `getLook` and `setDay` already do the work. Phase 5 would call `setShopDay` every new day, and `setShopLook`
-  about once a second in bad weather, with the answer of `ShopLook.next`, so the driftwood floats with the water.
-  Phase 7 would sell only while the look is "Open".
+- Phases 5 and 7, not agreed yet: both brothers have to OK three new functions in `Contracts`. `ShopCamp.setLook`,
+  `canSell` and `setDay` already do the work.
+  - `Island.setShopLook(look, waterDepth)`: Phase 5 calls it about once a second in bad weather, with the answer of
+    `ShopLook.next`, so the driftwood floats with the water.
+  - `Island.setShopDay(day)`: Phase 5 calls it every new day.
+  - `Island.canShopSell()`: Phase 7 asks it on the server before every purchase. It is false from the siren until the
+    merchant is back, so nobody can buy from a merchant who is leaving or gone.
 - Phase 5: the shop camp's cloth is not solid and doesn't count for raycasts, so its tents give no shelter from wind or
   rain. Its solid blocks end below 5 studs, so the flood covers them. Its campfire doesn't go out in rain or under
   water yet.
@@ -366,7 +377,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] You can walk between the tents and up to the counter and the stall without getting stuck.
 - [ ] The **Shop weather** button goes through all five looks, and the CLOSED sign can be read. Standing where a tent
       comes back puts you on top of it, not inside.
-- [ ] The merchant and the pig stand on the ground in front of the camp, and nobody gets stuck between them.
+- [ ] The merchant and the pig walk on the ground, not above or in it, and no arm, leg or head comes loose.
+- [ ] The leash hangs between the post and the pig's collar.
+- [ ] The merchant turns and waves when you come close.
+- [ ] **Shop weather**: at "Leaving" they walk away and disappear, and at "Open" they walk back.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.

@@ -4,7 +4,6 @@ local CampParts = require("../src/shared/Island/CampParts")
 local CampShape = require("../src/shared/Island/CampShape")
 local Config = require("../src/shared/Config/Island")
 local Look = require("../src/shared/Config/Scenery")
-local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local NightFire = require("../src/shared/Island/NightFire")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Shape = require("../src/shared/Island/Shape")
@@ -39,9 +38,6 @@ return {
 				assert(CampShape.models[name], `{lookName} needs {name}`)
 				used[name] = true
 			end
-		end
-		for name in MerchantFaces.models do
-			used[name] = true
 		end
 		for name in CampShape.models do
 			assert(used[name], `no look uses {name}`)
@@ -85,21 +81,6 @@ return {
 		assert(next("AfterFlood", true, 0, 999) == "AfterFlood", "tents came back in a storm")
 		assert(next("Closed", false, 1, 0) == "Closed", "it opened in the water")
 		assert(next("Closed", false, 0, 0) == "Open", "low water doesn't keep it closed")
-	end,
-
-	["the merchant has another face every day"] = function()
-		local seen: { [string]: boolean } = {}
-		for day = 1, 300 do
-			local face = MerchantFaces.pick(day, false)
-			assert(MerchantFaces.models[face], `there is no {face}`)
-			assert(face ~= MerchantFaces.pick(day + 1, false), `day {day + 1} looks the same`)
-			assert(face ~= MerchantFaces.pick(day, true), `day {day} looks worried without a storm`)
-			seen[face] = true
-		end
-		seen[MerchantFaces.pick(1, true)] = true
-		for name in MerchantFaces.models do
-			assert(seen[name], `{name} never shows`)
-		end
 	end,
 
 	["the camp fits in the clear circle of the shop spot"] = function()

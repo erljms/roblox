@@ -5,11 +5,9 @@
 local CampClosed = require("./CampClosed")
 local CampFlooded = require("./CampFlooded")
 local CampParts = require("./CampParts")
+local CampSpots = require("./CampSpots")
 local CampStall = require("./CampStall")
 local CampTents = require("./CampTents")
-local MerchantFaces = require("./MerchantFaces")
-local MerchantShape = require("./MerchantShape")
-local PigShape = require("./PigShape")
 local PlantShapes = require("./PlantShapes")
 
 type Model = PlantShapes.Model
@@ -44,8 +42,6 @@ local solids: { [string]: { Solid } } = {
 	SmallTent = CampTents.smallTentSolids,
 	Stall = CampStall.solids,
 	TiedCurtains = CampClosed.curtainSolids,
-	Merchant = MerchantShape.solids,
-	Pig = PigShape.solids,
 	Supplies = {},
 	Seats = {},
 	Campfire = {},
@@ -139,6 +135,22 @@ local function campfire(hasFallen: boolean): Model
 	return model
 end
 
+-- Where the pig is tied up, and what it eats from.
+local function pigPost(): Model
+	local model: Model = {}
+	local post, trough = CampSpots.post, CampSpots.trough
+	can(model, GROUND, 0.5, 2.6, colors.POLE, { post[1], 0, post[2] })
+	can(model, GROUND, 0.62, 0.3, colors.ROPE, { post[1], 1.9, post[2] })
+	local x, z = trough[1], trough[2]
+	box(model, GROUND, { 1.1, 0.5, 2.2 }, colors.OLD_WOOD, { x, 0.3, z })
+	box(model, GROUND, { 0.8, 0.1, 1.9 }, colors.GREEN, { x, 0.55, z })
+	for _, side in { -1, 1 } do
+		box(model, GROUND, { 0.16, 0.7, 2.3 }, colors.PALE_WOOD, { x + side * 0.52, 0.35, z })
+		box(model, GROUND, { 1.1, 0.7, 0.16 }, colors.PALE_WOOD, { x, 0.35, z + side * 1.1 })
+	end
+	return model
+end
+
 -- The boards of a sign. The words are added in the game.
 local function signBoards(sign: Sign): Model
 	local model: Model = {}
@@ -159,7 +171,7 @@ local signs: { [string]: Sign } = {
 	SignOnPost = { place = { 5.35, 7.6, -1.65 }, roll = -3 },
 }
 
--- The merchant's face is added to these, because it changes every day.
+-- The merchant and the pig aren't in here, because they move: see CampLife.
 local withMerchant: Look = {
 	models = {
 		"BigTent",
@@ -173,10 +185,7 @@ local withMerchant: Look = {
 		"Supplies",
 		"Seats",
 		"Campfire",
-		"Merchant",
-		"MerchantHat",
-		"Pig",
-		"PigStall",
+		"PigPost",
 	},
 	fireBurns = true,
 }
@@ -198,6 +207,7 @@ local looks: { [LookName]: Look } = {
 			"Tarps",
 			"Seats",
 			"DeadFire",
+			"PigPost",
 		},
 		fireBurns = false,
 	},
@@ -228,14 +238,8 @@ local models: { [string]: Model } = {
 	BarePoles = CampFlooded.barePoles(),
 	Driftwood = CampFlooded.driftwood(),
 	Mud = CampFlooded.mud(),
-	Merchant = MerchantShape.body(),
-	MerchantHat = MerchantShape.hat(),
-	Pig = PigShape.pig(),
-	PigStall = PigShape.stall(),
+	PigPost = pigPost(),
 }
-for name, face in MerchantFaces.models do
-	models[name] = face
-end
 
 return {
 	models = models,
@@ -250,9 +254,6 @@ return {
 		Stall = true,
 		Supplies = true,
 		BarePoles = true,
-		Merchant = true,
-		Pig = true,
-		PigStall = true,
 	} :: { [string]: boolean },
 	solids = solids,
 	-- The middle of the flames.
