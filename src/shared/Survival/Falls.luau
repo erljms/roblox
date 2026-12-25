@@ -31,6 +31,10 @@ function Falls.step(fall: Fall, y: number, seconds: number, isInWater: boolean):
 		return 0
 	end
 	local speed = (fall.lastY - y) / seconds
+	if speed > rule.moved then
+		Falls.reset(fall, y)
+		return 0
+	end
 	fall.lastY = y
 	if speed > rule.falling then
 		fall.isFalling = true

@@ -66,4 +66,12 @@ return {
 		Falls.reset(fall, 3)
 		assert(Falls.step(fall, 3, TICK, false) == 0, "hurt by a move")
 	end,
+
+	["jumping far down in an instant isn't a fall either"] = function()
+		-- The buttons for testing move players this way, and the server isn't told.
+		local fall = Falls.new(240)
+		Falls.step(fall, 240, TICK, false)
+		assert(Falls.step(fall, 6, TICK, false) == 0, "hurt at once")
+		assert(Falls.step(fall, 6, TICK, false) == 0, "hurt by a move")
+	end,
 }

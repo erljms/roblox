@@ -44,6 +44,8 @@ local Survival = {
 		walking = 17,
 		falling = 30,
 		landed = 5,
+		-- Nothing falls this fast on the island, so the player was moved.
+		moved = 500,
 	},
 
 	collapse = {
@@ -53,6 +55,8 @@ local Survival = {
 		mostSeconds = 3,
 		-- How far below a falling piece it still hits.
 		reach = 12,
+		-- How far beside it.
+		margin = 1,
 	},
 	landslideDamage = 80,
 
