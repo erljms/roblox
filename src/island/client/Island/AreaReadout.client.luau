@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -31,12 +32,14 @@ onlyTerrain.FilterDescendantsInstances = { Workspace.Terrain }
 local gui = Instance.new("ScreenGui")
 gui.Name = "AreaReadout"
 gui.ResetOnSpawn = false
+-- Behind the notices of the bag, which appear at the same place.
+gui.DisplayOrder = -1
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 8)
-label.Size = UDim2.fromOffset(620, 48)
+label.Size = UDim2.fromOffset(620, 68)
 label.BackgroundColor3 = Color3.new(0, 0, 0)
 label.BackgroundTransparency = 0.4
 label.TextColor3 = Color3.new(1, 1, 1)
@@ -44,6 +47,17 @@ label.TextSize = 16
 label.Font = Enum.Font.Code
 label.Text = ""
 label.Parent = gui
+
+-- Shows up in every screenshot of a test, so a slow place can be found from the picture.
+local function speedText(): string
+	return string.format(
+		"%.0f frames/s   triangles %.0fk   shadows %.0fk   draw calls %d",
+		1 / math.max(Stats.FrameTime, 0.001),
+		Stats.SceneTriangleCount / 1000,
+		Stats.ShadowsTriangleCount / 1000,
+		Stats.SceneDrawcallCount
+	)
+end
 
 while true do
 	local character = player.Character
@@ -53,7 +67,7 @@ while true do
 		local x, y, z = position.X, position.Y, position.Z
 		local hit = Workspace:Raycast(position, Vector3.new(0, -100, 0), onlyTerrain)
 		label.Text = string.format(
-			"%s   cave: %s   can build: %s   landslide: %s\nx %.0f  y %.0f  z %.0f   planned ground %.1f  real %s",
+			"%s   cave: %s   can build: %s   landslide: %s\nx %.0f  y %.0f  z %.0f   planned ground %.1f  real %s\n%s",
 			Zones.areaAt(x, z, y),
 			if Cave.contains(x, y, z) then "yes" else "no",
 			if Zones.canBuildAt(x, y, z) then "yes" else "no",
@@ -62,7 +76,8 @@ while true do
 			y,
 			z,
 			Shape.heightAt(x, z),
-			if hit then string.format("%.1f", hit.Position.Y) else "-"
+			if hit then string.format("%.1f", hit.Position.Y) else "-",
+			speedText()
 		)
 	end
 	task.wait(UPDATE_SECONDS)

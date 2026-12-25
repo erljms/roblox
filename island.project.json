@@ -6,6 +6,13 @@
     "Workspace": {
       "$properties": {
         "StreamingEnabled": true
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true,
+          "GrassLength": 0.35
+        }
       }
     },
     "Players": {

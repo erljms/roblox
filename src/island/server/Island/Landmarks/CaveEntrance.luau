@@ -1,5 +1,5 @@
 --!strict
--- Makes the iron cave easy to find: a wooden frame with a sign and lamps at the entrance, and one lamp
+-- Makes the iron cave easy to find: a wooden frame with a blank sign and lamps at the entrance, and one lamp
 -- in each room.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,8 +64,8 @@ function CaveEntrance.build(parent: Instance)
 		model
 	)
 
-	-- The front of the sign faces west, out of the cave.
-	local sign = PartMaker.make(
+	-- A plain board, because the brother wanted no name on it.
+	PartMaker.make(
 		"Sign",
 		Vector3.new(14, 4, 0.6),
 		CFrame.lookAlong(door + Vector3.new(-2, HEIGHT + 3, 0), -Vector3.xAxis),
@@ -73,19 +73,6 @@ function CaveEntrance.build(parent: Instance)
 		WOOD,
 		model
 	)
-	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Front
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 40
-	gui.Parent = sign
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(255, 240, 210)
-	label.Text = "IRON CAVE"
-	label.Parent = gui
 
 	-- The rooms are listed as pairs of points, so one lamp for every second wide point.
 	local wide = 0

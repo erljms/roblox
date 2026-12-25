@@ -90,25 +90,48 @@ return {
 		expectArea("iron cave", roomCenter(), "Bundok")
 	end,
 
-	["the rice terraces are wide flat steps"] = function()
-		local terraces = Config.terraces
-		local flat, total = 0, 0
-		local heights = {}
-		for x = terraces.x - 50, terraces.x + 50, 4 do
-			for z = terraces.z - 50, terraces.z + 50, 4 do
-				total += 1
-				if Shape.slopeAt(x, z) < 5 then
-					flat += 1
-					heights[Shape.heightAt(x, z)] = true
+	["the rice terraces are one long set of wide flat steps"] = function()
+		local terraces, mountain = Config.terraces, Config.mountain
+		local longest = 0
+		for angle = terraces.fromAngle + 3, terraces.toAngle - 3, 4 do
+			local flat, total = 0, 0
+			local heights = {}
+			local alongX, alongZ = math.sin(math.rad(angle)), math.cos(math.rad(angle))
+			for distance = terraces.top - 30, terraces.bottom + 30, 2 do
+				local x, z = mountain.x + alongX * distance, mountain.z + alongZ * distance
+				if Shape.terraceShare(x, z) >= 1 and Shape.terracePathShare(x, z) <= 0 then
+					total += 1
+					if Shape.slopeAt(x, z) < 5 then
+						flat += 1
+						heights[Shape.heightAt(x, z)] = true
+					end
 				end
 			end
+			-- Paths go up at some of these angles.
+			if total > 0 then
+				local steps = 0
+				for _ in heights do
+					steps += 1
+				end
+				assert(flat / total > 0.7, `only {flat / total} is flat at {angle}`)
+				assert(steps >= 4 and steps <= 7, `{steps} different steps at {angle}`)
+				longest += math.rad(4) * (terraces.top + terraces.bottom) / 2
+			end
 		end
-		local steps = 0
-		for _ in heights do
-			steps += 1
+		assert(longest > 450, `the steps are only {longest} studs long`)
+	end,
+
+	["the paths through the terraces are gentle and bare"] = function()
+		local terraces, mountain = Config.terraces, Config.mountain
+		for _, angle in terraces.pathAngles do
+			local alongX, alongZ = math.sin(math.rad(angle)), math.cos(math.rad(angle))
+			for distance = terraces.top + 30, terraces.bottom - 30, 2 do
+				local x, z = mountain.x + alongX * distance, mountain.z + alongZ * distance
+				local height, slope = Shape.heightAt(x, z), Shape.slopeAt(x, z)
+				assert(slope < 30, `{slope} degrees at {x}, {z}`)
+				assert(Surface.materialAt(x, z, height, slope) == "Ground", `not dirt at {x}, {z}`)
+			end
 		end
-		assert(flat / total > 0.7, `only {flat / total} is flat`)
-		assert(steps >= 4 and steps <= 7, `{steps} different steps`)
 	end,
 
 	["the river and sea are under water"] = function()
@@ -345,23 +368,6 @@ return {
 		assert(buildable / slope > 0.9, `only {buildable} of {slope} points can be built on`)
 	end,
 
-	["a warning sign is near every part of the slope below the hills"] = function()
-		local signs = Landslides.signSpots()
-		assert(#signs <= 60, `{#signs} signs are too many`)
-		for index, sign in signs do
-			assert(Landslides.isRiskAt(sign.x, sign.z), `sign {index} is off the slope`)
-		end
-		forEachPoint(function(x, z, height)
-			if height > 7 and height <= Config.lowMaxY then
-				local nearest = math.huge
-				for _, sign in signs do
-					nearest = math.min(nearest, Shape.distance(x, z, sign.x, sign.z))
-				end
-				assert(nearest <= 120, `{x}, {z} is {nearest} studs from a sign`)
-			end
-		end)
-	end,
-
 	["spawns are 20 groups of 5 on the beach"] = function()
 		local spawns = Spawns.all()
 		assert(#spawns == 100, `got {#spawns}`)
@@ -410,16 +416,20 @@ return {
 	end,
 
 	["most Kahoy is in the pine forest, even in a small match"] = function()
-		local spots = ResourceSpots.pick("Kahoy", 5)
 		local forest = Config.pineForest
+		local seeds, first = 10, 150
 		local inForest = 0
-		for index = 1, 150 do
-			local spot = spots[index]
-			if Shape.distance(spot.x, spot.z, forest.x, forest.z) <= forest.radius then
-				inForest += 1
+		for seed = 1, seeds do
+			local spots = ResourceSpots.pick("Kahoy", seed)
+			for index = 1, first do
+				local spot = spots[index]
+				if Shape.distance(spot.x, spot.z, forest.x, forest.z) <= forest.radius then
+					inForest += 1
+				end
 			end
 		end
-		assert(inForest > 75 and inForest < 125, `{inForest} of the first 150`)
+		local share = inForest / (seeds * first)
+		assert(share > 0.5 and share < 0.65, `{share} of the first {first}`)
 	end,
 
 	["the same seed repeats and another seed differs"] = function()

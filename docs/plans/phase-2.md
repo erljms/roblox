@@ -17,7 +17,7 @@ seconds. The brother asked for it after seeing the island in Studio, and told us
 ## What gets built
 
 - One fixed island made by code when the server starts. Only the resource spots change each match.
-- The river, waterfall, iron cave, terraces, strawberry field, view deck, three ruins and marked landslide
+- The river, waterfall, iron cave, terraces, strawberry field, three ruins and marked landslide
   areas.
 - All seven `Island` functions, with the names and types already agreed.
 - Light fog that thickens as the camera goes up the bundok.
@@ -58,14 +58,13 @@ Centers in studs as X, Z. They can move a little while building.
 | Waterfall | 375, 285 | Edge of hills | Falls about 68 studs from a stream on the hill into the river's pool |
 | River | Waterfall to 300, 1185 | Low | About 25 studs wide, open to the sea |
 | Pine forest | -570, -150 | Hills | About 250 studs in radius |
-| Rice terraces | -345, 345 | Hills | 8-stud steps |
+| Rice terraces | -271, 383 | Hills | 8-stud steps, about 630 studs along the hillside, with three dirt paths up |
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
-| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
-| View deck | 288, -456 | Edge of bundok | No roof or walls |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name, lamps and dirt path show the entrance |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
-| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
-| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil, and a sign about every 130 studs |
+| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil. The warning signs are gone, because the brother asked |
+| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil |
 | Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
@@ -76,14 +75,14 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
-| `src/shared/Island/Landslides.luau` | Where the landslide risk is, and where its signs go |
+| `src/shared/Island/Landslides.luau` | Where the landslide risk is |
 | `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
 | `src/shared/Island/Spawns.luau` | The 100 spawn places |
 | `src/shared/Island/ResourceSpots.luau` | Shuffled spots for each resource from a match seed |
 | `src/shared/Island/Voxels.luau` | Turns the shape into terrain blocks |
 | `src/island/server/Island/init.luau` | The eight public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
-| `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
+| `.../Island/Landmarks/*.luau` | `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
 | `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
@@ -120,7 +119,7 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 
 | Kind | Spots | Where |
 | --- | --- | --- |
-| Kahoy | 900 | 65% pine forest, 35% low ground |
+| Kahoy | 1,400 | 55% pine forest, 17% other hills, 28% low ground |
 | Bato | 360 | Hills |
 | Iron | 40 | Iron cave |
 | Kogon | 450 | Low ground |
@@ -141,7 +140,7 @@ Each step is one or more commits that work on their own.
    4,194,304 blocks and a long loop freezes the server. Test: walk it in Studio; time the build, aiming for
    under 15 seconds.
 3. **Cave.** Carved while writing the ground. Test: walk every part, `isInCave` right inside and outside.
-4. **`Surface` and landmarks.** Test: look at each one, and stand in the ruins and deck to confirm no real
+4. **`Surface` and landmarks.** Test: look at each one, and stand in the ruins to confirm no real
    shelter.
 5. **`Spawns` and `canBuildAt`.** Test: 100 spots on dry sand, groups together, blocked areas correct.
 6. **`ResourceSpots`.** Test: same seed gives the same spots, different seeds differ, all spots are in the
@@ -175,7 +174,7 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 - [x] The readout at the top is right in the low ground, hills, bundok and cave.
 - [x] Output says `Cave check: open`.
 - [x] The cave can be walked into and through both rooms.
-- [x] The waterfall, deck, ruins, terraces, field and warning signs look right.
+- [x] The waterfall, ruins, terraces, field and warning signs look right.
 - [x] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
       ground and nothing else. (9 spots of thousands)
 - [x] The slope below the hills is brown all the way around, with readable signs, and the readout says
@@ -220,3 +219,161 @@ No agreed function changes its name or types.
   says. The Studio check covers it. The fix is a steeper bank.
 - **Hills are mostly gentle** in the draft (about three quarters is under 15 degrees). If building there feels
   too easy, add rougher ground.
+
+## Scenery
+
+Added after the phase was merged, because the brother asked for a livelier island. It is only for looks: nothing
+here can be gathered, only stones can be bumped into, and nothing changes the ground, areas or resource spots.
+
+- **Grass that moves:** Roblox's own terrain grass, turned on in `island.project.json`. It only grows on the
+  `Grass` material, so hills are now mostly `Grass`, with darker `LeafyGrass` patches and forest floor.
+- **Look:** follows the brother's style pictures: warm greens, tan stones with cool shade, dark brown cliffs.
+  They are guides only, and nothing is copied from them.
+- **Plants:** mostly green grasses and bushes in six shapes, a few flowers (under 5% of all plants, tested),
+  reeds and shells. None in the pine forest are flowers. The grasses stay green and low, so tall straw-colored
+  grass means Kogon. Landslide soil stays bare, because it is a warning. Every player sees the same plants in
+  the same places.
+- **Terraces:** one connected set of steps that curves along the hillside, instead of a round patch. Dirt paths
+  go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
+- **Peak:** the mountain top has moving grass, about twice as many plants as other places, and a few flowers. Grass also
+  reaches down the bundok in patches.
+- **Shipwreck:** one big sailing ship, broken in two, on the south beach between two groups of spawns. It shows
+  how players got stuck here. The hull is solid up to the deck, so nobody can get trapped or shelter in it, and
+  the deck is under water in the deepest flood. Nobody can build within 55 studs, and nothing on it can be used.
+  It is always loaded, so its mast shows from far down the beach.
+- **Shop camp:** at the shop spot, facing the river: a big red tent with a counter, a market stall, a small tent
+  with a raised cover, crates, log seats and a campfire. It is only for looks. The goods are what the store will
+  sell in Phase 7. The shop spot itself, right in front of the counter's tent, stays free. All of it is within
+  24 studs, and no plants or rocks grow inside. Low walls keep players out of the sides of the tents.
+- **Shop in bad weather:** the camp has five looks. "Open" is the normal one. "Leaving" is the first
+  10 seconds after the siren: the merchant is still there, worried, but the shop is closed. "Closed" is for a storm: goods packed
+  away, tents tied shut, crates covered, fire out, and a CLOSED sign. "Flooded" is for water of chest depth or more:
+  only bare poles, the sign on a post and floating driftwood. "AfterFlood" adds mud and puddles, until the
+  shopkeeper comes back 60 seconds after the water is gone. The numbers are in `Config.shop`. In Studio, the **Shop
+  weather** button goes to the next look, with a sheet of water in place of a flood.
+- **Merchant and pig:** the merchant walks around the camp and feeds the pig, sweeps, waves toward the river, arranges
+  the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The
+  merchant also waves at a player who comes close. The pig roams, sniffs and naps on a leash tied to a post. Both are
+  only for looks, and players can walk through them. What they do depends only on the time, so all players see the
+  same and the server sends nothing for it.
+- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
+  day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
+- **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, hurries to
+  the pig and leads it out of the camp, and both are gone within 10 seconds. If the water comes first, they disappear at
+  once. When the camp opens again they walk back, and the shop sells again once they are there.
+- **Campfire:** always burns for now, except when the shop is closed or gone. When Phase 6 has added day and night, set `nightFire.onlyAtNight` to
+  true in `Config/Island.luau`, and it burns from 18:00 to 6:00 and goes out at sunrise, as the brother wants.
+- **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
+  edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
+  Bato. They replaced the stone tiles, which the brother didn't want.
+- **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
+  side branches carry their own leaves. Pine layers are cones and leaf clumps are round, with no corners that
+  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Bark has
+  Roblox's `Wood` material and leaves have `Grass`, both chosen in `TreePlants.luau`. A joined part has one
+  material, so a tree is two parts, plus its roots.
+- **Solid stones:** players bump into every stone except pebbles, because the brother asked. They exist only on
+  each player's screen, so the server doesn't know about them. They don't block building: they hide
+  while a house touches them. Tree roots are separate models, so an outline can leave them out.
+- **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
+  it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
+  grows it if needed and takes you there.
+- **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
+  and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
+  streaks of foam float downstream. The stream and pond above the waterfall look the same.
+- **Speed:** joined pieces that cross each other need up to four times as many triangles, and a ball as many as
+  30 blocks. So models have at most 60 pieces and no balls (tested, except the one carnation and the wreck).
+  Grass and flowers show up to 130 studs away, bushes and rocks up to 220. New plants take at most about 2
+  milliseconds of a frame. In Studio, the bar at the top shows frames per second, triangles and draw calls.
+- **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
+  don't give players a way to climb.
+- **Steam:** a white cloud rises where the waterfall lands.
+- **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
+- **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
+- **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.
+
+| File | Job |
+| --- | --- |
+| `src/shared/Config/Scenery.luau` | All numbers for the scenery |
+| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants`, `RockPlants` and `WaterPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
+| `src/shared/Island/Scenery.luau` | Which plant grows where |
+| `src/shared/Island/WaterScenery.luau` | Which stones and grass stand in the river and the stream |
+| `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
+| `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
+| `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
+| `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
+| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau` | The parts of the merchant and the pig, and the face of each day |
+| `src/shared/Island/CampLife.luau`, `CampPaths.luau` | What the merchant and the pig do and where, and the way around the tents |
+| `src/shared/Island/PeopleRig.luau` | How their arms, legs and heads move |
+| `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the pig, and moves them on each screen |
+| `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
+| `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** and **Next day** buttons |
+| `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
+| `src/shared/Island/NightFire.luau`, `src/island/client/Island/NightFire.client.luau` | Lights campfires and puts them out |
+| `src/shared/Island/PieceTurns.luau` | Puts a piece of a model at any place and turn |
+| `src/shared/Island/TreePlants.luau` | Trees, roots and stumps: how they look, which grows where, and how thick the trunks are |
+| `src/shared/Island/CutShapes.luau` | Where to cut a block to make a cone or a round clump |
+| `src/shared/Island/CarnationShape.luau` | How the carnation looks |
+| `src/shared/Island/Carnation.luau` | The carnation's chance, and where it can stand |
+| `src/island/server/Island/RareFlower.luau` | Puts the carnation in the world |
+| `src/shared/Island/PlantCopy.luau` | Copies a plant onto the ground |
+| `src/shared/Island/NumberStream.luau` | Random numbers that repeat for the same seed |
+| `src/shared/DeviceSpeed.luau` | Tells phones from computers |
+| `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
+| `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
+| `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
+| `src/shared/Island/RiverFlow.luau` | Finds places along the river and the stream |
+| `src/island/client/Island/River.client.luau` | Foam that floats down the river and the stream |
+| `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
+
+**For other phases:**
+
+- Phase 4: plants disappear under anything anchored that players can't walk through, and solid rocks also when any
+  piece in the `Houses` folder touches them (`HouseCover.luau`). Roblox's own grass
+  can't be hidden that way, so floors close to the ground may show blades through them.
+- Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
+- Phases 5 and 7, not agreed yet: both brothers have to OK three new functions in `Contracts`. `ShopCamp.setLook`,
+  `canSell` and `setDay` already do the work.
+  - `Island.setShopLook(look, waterDepth)`: Phase 5 calls it about once a second in bad weather, with the answer of
+    `ShopLook.next`, so the driftwood floats with the water.
+  - `Island.setShopDay(day)`: Phase 5 calls it every new day.
+  - `Island.canShopSell()`: Phase 7 asks it on the server before every purchase. It is false from the siren until the
+    merchant is back, so nobody can buy from a merchant who is leaving or gone.
+- Phase 5: the shop camp's cloth is not solid and doesn't count for raycasts, so its tents give no shelter from wind or
+  rain. Its solid blocks end below 5 studs, so the flood covers them. Its campfire doesn't go out in rain or under
+  water yet.
+- Phase 6: nothing here sets the time of day. The shop's campfire is only for looks and warms nobody unless you
+  add it. It can follow `Lighting.ClockTime`; see **Campfire** above.
+- Phase 7: `getShopSpot()` is the free place in front of the counter's tent.
+- Phases 3 and 7, later: the brother wants players to harvest the carnation for an achievement, and to claim
+  bonus money through it. Not built, and both brothers still have to agree on it, because money is Phase 7 and
+  the design has no achievements yet.
+
+**Studio check:**
+
+- [ ] No red text in Output, and no `Could not join the plant` line.
+- [ ] Grass moves, and plants stand on the ground instead of floating.
+- [ ] Nobody can climb the tall rocks beside the waterfall.
+- [ ] The three paths through the terraces can be walked up, and the steps look like one set.
+- [ ] The peak has grass with a few flowers, and is still smooth.
+- [ ] The **Shipwreck** button takes you to one big wreck. You can walk around it and between its halves.
+- [ ] The **Shop spot** button takes you in front of the camp. The cloth has no holes or pieces sticking out (its
+      triangles are wedges, and only Studio shows if they face the right way), and the campfire burns.
+- [ ] You can walk between the tents and up to the counter and the stall without getting stuck.
+- [ ] The **Shop weather** button goes through all five looks, and the CLOSED sign can be read. Standing where a tent
+      comes back puts you on top of it, not inside.
+- [ ] The merchant and the pig walk on the ground, not above or in it, and no arm, leg or head comes loose.
+- [ ] The leash hangs between the post and the pig's collar.
+- [ ] The merchant turns and waves when you come close.
+- [ ] **Shop weather**: at "Leaving" they walk away and disappear, and at "Open" they walk back.
+- [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
+- [ ] Green rocks are easy to tell apart from Bato.
+- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
+- [ ] Butterflies, birds, clouds and falling leaves show up.
+- [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
+- [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".
+- [ ] Players can't walk through any stone, in the river, the stream, the forest or at the camp, and never get stuck.
+- [ ] Standing on the stones doesn't help to climb the waterfall.
+- [ ] Trees have a soft texture on the bark and the leaves.
+- [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
+      numbers in the bar at the top.
+- [ ] A real phone: still smooth in the meadow and the pine forest.

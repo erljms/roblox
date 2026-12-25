@@ -97,19 +97,52 @@ local Island = {
 		strands = 7,
 	},
 
+	-- One set of steps that curves along the hillside.
 	terraces = {
-		x = -345,
-		z = 345,
-		radius = 110,
+		-- The middle.
+		x = -271,
+		z = 383,
+		-- From end to end, in degrees around the peak. 0 is south and negative is west.
+		fromAngle = -50,
+		toAngle = 3,
+		-- Distances from the peak.
+		top = 575,
+		bottom = 785,
 		fade = 15,
+		-- Longer at both ends, because the steps are up to 20 studs above the hill there.
+		endFade = 60,
 		-- Two terrain blocks, so the steps come out crisp.
 		step = 8,
 		-- The slope that gets cut into steps: { distance from the peak, ground height }
 		profile = { { 565, 76 }, { 800, 28 } },
+		-- Dirt paths that go straight up through the steps, so the walls don't cut the hill in two.
+		pathAngles = { -41, -24, -7 },
+		pathWidth = 7,
+		pathFade = 5,
 	},
 	strawberryField = { x = -525, z = 720, radius = 90, rowWidth = 8 },
 	pineForest = { x = -570, z = -150, radius = 250 },
-	shop = { x = 0, z = 780, noBuildRadius = 30 },
+	shop = {
+		x = 0,
+		z = 780,
+		noBuildRadius = 30,
+		-- Bare soil where people walk around the campfire.
+		soilRadius = 18,
+		-- The tents and goods are gone when the flood is this deep, which is up to a player's chest.
+		goneAtDepth = 3.5,
+		-- The shopkeeper comes back this many seconds after the water of such a flood is gone.
+		returnSeconds = 60,
+		-- How long the merchant stays after the siren, worried and no longer selling.
+		leaveSeconds = 10,
+	},
+	-- Every fire tagged NightFire follows this.
+	nightFire = {
+		-- Turn this on when Phase 6 has added day and night. Until then, fires always burn.
+		onlyAtNight = false,
+		-- Hours of Lighting.ClockTime. The same as `Sky.isNight` in the Phase 6 plan.
+		lightsAt = 18,
+		goesOutAt = 6,
+	},
 
 	-- One tunnel that widens into two rooms. Floors are flat and `radius` sets the width and height.
 	cave = {
@@ -147,7 +180,6 @@ local Island = {
 		trailWidth = 5,
 	},
 
-	viewDeck = { x = 288, z = -456, width = 36, depth = 24 },
 	ruins = {
 		{ x = -840, z = 225 },
 		{ x = 720, z = 570 },
@@ -172,11 +204,6 @@ local Island = {
 			minY = 6.5,
 			maxY = 26,
 			minSlope = 20,
-			-- Signs around it, about 130 studs apart. searchFrom and searchTo are distances from the peak
-			-- that the slope is always between.
-			signs = 40,
-			searchFrom = 920,
-			searchTo = 740,
 		},
 	},
 
@@ -190,6 +217,17 @@ local Island = {
 		noBuildRadius = 20,
 	},
 
+	-- One big wreck on the beach, because that is how players got stuck here.
+	shipwreck = {
+		-- It lies at the middle between two groups of spawns, on the side of this place. This is the shop's
+		-- side, so people pass it.
+		near = { x = 0, z = 1100 },
+		-- In degrees. 0 points straight up the beach.
+		turn = 16,
+		-- No building, trees or fish this close to its middle. A house on the wreck would be free height.
+		radius = 55,
+	},
+
 	-- Amounts are for a full match of 40. Phase 3 uses fewer when fewer people play.
 	spots = {
 		maxSlope = 35,
@@ -197,7 +235,7 @@ local Island = {
 		clearOfRiver = 45,
 		clearOfTrail = 9,
 		rules = {
-			Kahoy = { amount = 900, spacing = 10 },
+			Kahoy = { amount = 1400, spacing = 9 },
 			Bato = { amount = 360, spacing = 12 },
 			Iron = { amount = 40, spacing = 7 },
 			Kogon = { amount = 450, spacing = 8 },
@@ -205,8 +243,9 @@ local Island = {
 			Kamote = { amount = 120, spacing = 8 },
 			Fish = { amount = 40, spacing = 20 },
 		} :: { [string]: SpotRule },
-		-- The share of Kahoy found in the pine forest. The rest is on low ground.
-		forestShare = 0.65,
+		-- The share of Kahoy in the pine forest, and in the rest of the hills. What is left is on low ground.
+		forestShare = 0.55,
+		hillsShare = 0.17,
 		-- The share of Fish found in the river. The rest is in the sea near the beach.
 		riverShare = 0.6,
 	},
@@ -221,14 +260,14 @@ local Island = {
 		workSlice = 0.1,
 		-- Invisible walls that stop players from swimming off the edge.
 		wallDistance = 1380,
-		-- { red, green, blue } for each ground material. Roblox's own greens are very dark.
+		-- { red, green, blue } for each ground material. Slate is the dark brown rock of the cliffs. Roblox's own greens are very dark.
 		colors = {
-			Sand = { 222, 203, 150 },
-			Grass = { 112, 152, 72 },
-			LeafyGrass = { 78, 124, 66 },
-			Ground = { 128, 96, 66 },
+			Sand = { 226, 204, 156 },
+			Grass = { 122, 156, 62 },
+			LeafyGrass = { 88, 130, 58 },
+			Ground = { 164, 136, 98 },
 			Mud = { 150, 88, 56 },
-			Slate = { 108, 108, 112 },
+			Slate = { 98, 76, 62 },
 			Basalt = { 74, 74, 80 },
 		} :: { [string]: { number } },
 	},

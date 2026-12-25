@@ -4,13 +4,15 @@
 
 local Config = require("../Config/Island")
 local Cave = require("./Cave")
+local NumberStream = require("./NumberStream")
 local Shape = require("./Shape")
+local Shipwreck = require("./Shipwreck")
 local Spawns = require("./Spawns")
 local Zones = require("./Zones")
 
 export type Kind = "Kahoy" | "Bato" | "Iron" | "Kogon" | "Strawberry" | "Kamote" | "Fish"
 export type Spot = { x: number, y: number, z: number, turn: number }
-type NextRandom = () -> number
+type NextRandom = NumberStream.NextRandom
 type HeightAt = (x: number, z: number) -> number?
 
 local ResourceSpots = {}
@@ -20,16 +22,6 @@ ResourceSpots.kinds =
 
 local TRIES_PER_SPOT = 400
 local CAVE_WALL_GAP = 3
-
--- Roblox's Random doesn't exist in the test runner, so this is a small one of our own. It returns
--- numbers from 0 up to 1.
-local function newRandom(seed: number): NextRandom
-	local state = seed % 2147483646 + 1
-	return function()
-		state = state * 48271 % 2147483647
-		return (state - 1) / 2147483646
-	end
-end
 
 local function isClear(x: number, z: number): boolean
 	local gap = Config.spots.clearOfLandmarks
@@ -48,12 +40,13 @@ local function isClear(x: number, z: number): boolean
 		Shape.distanceToPath(cave.trail, x, z) < Config.spots.clearOfTrail
 		or Shape.distanceToPath(cave.yard.path, x, z) < gap
 		or Shape.distanceToStream(x, z) < 5
+		or Shape.terracePathShare(x, z) > 0
+		or Shipwreck.isNear(x, z)
 	then
 		return false
 	end
-	local deck, shop, entrance = Config.viewDeck, Config.shop, cave.points[1]
-	return Shape.distance(x, z, deck.x, deck.z) >= gap
-		and Shape.distance(x, z, shop.x, shop.z) >= gap
+	local shop, entrance = Config.shop, cave.points[1]
+	return Shape.distance(x, z, shop.x, shop.z) >= gap
 		and Shape.distance(x, z, entrance.x, entrance.z) >= gap
 		and Shape.distanceToRiver(x, z) >= Config.spots.clearOfRiver
 end
@@ -107,7 +100,10 @@ end
 
 local function inShallowSea(x: number, z: number): number?
 	local inland = Shape.distanceInland(x, z)
-	return if inland < -15 and inland > -60 then -2 else nil
+	if inland > -15 or inland < -60 or Shipwreck.isNear(x, z) then
+		return nil
+	end
+	return -2
 end
 
 local function inCaveRooms(x: number, z: number): number?
@@ -171,7 +167,8 @@ end
 
 function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 	-- Each kind gets its own numbers, or trees and stones would land on the same places.
-	local random = newRandom(seed * 7 + (table.find(ResourceSpots.kinds, kind) or 0) * 1000003)
+	local random =
+		NumberStream.new(seed * 7 + (table.find(ResourceSpots.kinds, kind) or 0) * 1000003)
 	-- The first few numbers of nearby seeds look alike.
 	for _ = 1, 10 do
 		random()
@@ -186,6 +183,8 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 		local inForestAmount = math.round(rule.amount * Config.spots.forestShare)
 		local forest = Config.pineForest
 		scatter(spots, random, rule, inForestAmount, forest, forest.radius, inForest)
+		local inHillsAmount = math.round(rule.amount * Config.spots.hillsShare)
+		scatter(spots, random, rule, inHillsAmount, whole, islandSize, inHills)
 		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize, onLowGround)
 	elseif kind == "Bato" then
 		scatter(spots, random, rule, rule.amount, whole, islandSize, inHills)

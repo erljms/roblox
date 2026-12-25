@@ -1,0 +1,149 @@
+--!strict
+-- Every number for the island's scenery: plants, animals, sky and wind. It is only for looks, so nothing
+-- here changes how the game plays. Lengths are in studs.
+
+local Scenery = {
+	plants = {
+		-- The island is split into squares of this size, and only squares near the camera get plants.
+		cellSize = 40,
+		-- Places tried along each side of a square.
+		triesPerSide = 5,
+		-- How far away the large kinds are still shown, and the grass and flowers, which look like dots there.
+		distance = 220,
+		phoneDistance = 120,
+		smallDistance = 130,
+		phoneSmallDistance = 80,
+		largeKinds = {
+			Bush = true,
+			GrassRock = true,
+			MossSlab = true,
+			MossRock = true,
+			MediumStones = true,
+			LargeStones = true,
+			Foam = true,
+		} :: { [string]: boolean },
+		-- Seconds of each frame that growing new plants may take.
+		growBudget = 0.002,
+		-- Flowers grow in patches about this wide.
+		patchSize = 70,
+		-- The mountain top, which has more grass, starts at this height.
+		peakY = 200,
+		-- Keeps plants out of the tents and the stall of the shop camp.
+		clearOfShop = 25,
+		updateSeconds = 0.2,
+	},
+
+	-- In the river and the stream above the waterfall: how likely each thing is at each place that is tried.
+	waterPlants = {
+		large = 0.08,
+		medium = 0.09,
+		small = 0.13,
+		-- The stream has this many times as many stones.
+		streamMore = 1.6,
+		-- Grass on the bed, and in the shallow water along the edges.
+		deepGrass = 0.16,
+		edgeGrass = 0.55,
+		-- The share of the grass along the edges that is reeds.
+		reeds = 0.3,
+	},
+
+	-- One carnation on the whole island, in very few matches.
+	carnation = {
+		-- Per match: 0.01%, or 1 in 10,000.
+		chance = 0.0001,
+		-- Free space around it, so it isn't hidden in a tree or a bush.
+		clearance = 4,
+		-- In degrees.
+		steepest = 20,
+	},
+
+	river = {
+		-- Clear blue-green, for the river and the sea: { red, green, blue }
+		color = { 62, 168, 160 },
+		transparency = 0.55,
+		reflectance = 0.35,
+		-- Low waves, so the foam that floats on them doesn't sink.
+		waveSize = 0.06,
+		waveSpeed = 12,
+		-- Streaks of foam that float down the river near the camera.
+		streaks = 48,
+		phoneStreaks = 18,
+		speed = 7,
+		-- How far along the river they reach from the camera, both ways.
+		reach = 110,
+		-- They stay this close to the middle of the river.
+		halfWidth = 13,
+		-- The same for the stream above the waterfall. The streaks stop before the edge of the cliff.
+		streamStreaks = 18,
+		streamPhoneStreaks = 7,
+		streamReach = 60,
+		streamHalfWidth = 5.5,
+		streamEnd = 12,
+		-- No streaks when the river is further than this.
+		tooFar = 200,
+	},
+
+	-- Plants near the camera lean with the wind.
+	sway = {
+		distance = 55,
+		most = 100,
+		phoneMost = 50,
+		updateSeconds = 1 / 30,
+		-- In degrees, on a calm day.
+		angle = 5,
+		speed = 1.8,
+	},
+
+	butterflies = {
+		amount = 8,
+		phoneAmount = 4,
+		-- How far from the camera they start, and how far away they move somewhere new.
+		nearest = 12,
+		farthest = 45,
+		tooFar = 75,
+	},
+
+	birds = {
+		flocks = 3,
+		phoneFlocks = 1,
+		perFlock = 5,
+		circleRadius = 110,
+		-- Above the ground under the middle of the circle.
+		height = 70,
+		-- In studs per second.
+		speed = 22,
+		-- How far from the camera the middle of a flock's circle is.
+		distance = 90,
+	},
+
+	-- Leaves that fall around the camera in the pine forest.
+	leaves = {
+		amount = 16,
+		phoneAmount = 8,
+		distance = 40,
+		height = 26,
+		fallSpeed = 3,
+	},
+
+	wind = {
+		-- Studs per second. Phase 5 replaces this during typhoons.
+		calm = { x = 6, z = 2.5 },
+		-- A gust makes the wind this many times stronger.
+		gust = 2.2,
+		gustSeconds = 5,
+		secondsBetweenGusts = { 8, 20 },
+		updateSeconds = 0.25,
+	},
+
+	sky = {
+		cloudCover = 0.55,
+		cloudDensity = 0.35,
+		saturation = 0.12,
+		contrast = 0.06,
+		-- A slightly warm light: { red, green, blue }
+		tint = { 255, 250, 240 },
+		sunRays = 0.06,
+	},
+}
+
+return Scenery
