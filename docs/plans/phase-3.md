@@ -1,0 +1,221 @@
+# Phase 3 build plan: Resources
+
+Status: approved by the brother on 2026-12-25. Coding starts after Phases 1 and 2 are merged.
+
+Follows "Phase 3: Resources" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
+the `Inventory` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
+**(call)**. All numbers in the tables are starting values **(call)**, to tune in playtests.
+
+It builds on the island in [PR 3](https://github.com/erljms/roblox/pull/3), which is not merged yet. If the
+resource spots change there, the amounts here change with them.
+
+## What gets built
+
+- Trees, stone, iron, kogon, strawberry, kamote and fish that players gather and that grow back.
+- A bag with a limit, and a bag screen that works with a thumb.
+- Better axes and pickaxes, a hammer, a bucket, a torch and a campfire, all crafted.
+- Melting iron into pako and yero, and cooking food, next to a lit campfire.
+- The server decides everything. The client only asks and displays.
+
+**Not in this phase:** what food and warmth do to the player (Phase 6), what the hammer does and the storage
+box (Phase 4), what a splash of water does (Phase 5), the store and its prices (Phase 7).
+
+## How it plays
+
+1. A player lands on the beach with the basic palakol (axe).
+2. Walking up to a tree shows one big **Kunin** button. Holding it, or holding E, swings until the tree is
+   used up or the bag is full.
+3. A used-up tree becomes a stump and grows back later.
+4. The bag screen shows what they carry, what they can craft, and what is missing.
+5. For pako and yero they put down a siga (campfire), stand next to it and melt iron.
+
+The game always uses the best tool the player has, so nobody needs to switch tools **(call)**. Tools never
+break **(call)**.
+
+## Resources
+
+| Resource | Needs | In one spot | Grows back after |
+| --- | --- | --- | --- |
+| Kahoy | Any axe | 10 | 3 minutes |
+| Bato | Pickaxe, or an axe slowly | 8 | 4 minutes |
+| Iron | Pickaxe | 10 | 6 minutes |
+| Kogon | Hands | 5 | 2 minutes |
+| Strawberry | Hands | 3 | 3 minutes |
+| Kamote | Hands | 2 | 3 minutes |
+| Fish | Hands | 2 | 3 minutes |
+
+Seconds for each piece gathered:
+
+| | Basic | Bato tool | Iron tool |
+| --- | --- | --- | --- |
+| Kahoy, with an axe | 1.0 | 0.7 | 0.5 |
+| Bato, with an axe | 2.5 | 2.5 | 2.5 |
+| Bato, with a pickaxe | No basic pickaxe | 1.0 | 0.6 |
+| Iron, with a pickaxe | No basic pickaxe | 2.0 | 1.2 |
+
+By hand: kogon 0.6, strawberry and kamote 1.0, fish 3.0.
+
+The basic axe can chip bato, because the first pickaxe is made from bato. The Minero bonus (`MiningYield`)
+adds extra bato and iron on top, and leftover fractions are saved until they make a whole piece.
+
+### How many spots are used
+
+The island has 1,990 spots, enough for 40 players. We use only part of each list:
+
+`share = minimum + (1 - minimum) x players / 40`, with a minimum of 25%, or 10% for iron.
+
+| Players | Trees | Bato | Iron | Kogon |
+| --- | --- | --- | --- | --- |
+| 1 | 242 | 97 | 5 | 121 |
+| 10 | 394 | 158 | 13 | 197 |
+| 20 | 563 | 225 | 22 | 282 |
+| 40 | 900 | 360 | 40 | 450 |
+
+- Spots are added as players arrive, and never removed when someone leaves.
+- **Iron is meant to be scarce.** In a full match it grows back at about 1.7 per player per minute, so about
+  130 each over the roughly 80 minutes without a typhoon, if nobody misses any. The cave floods in typhoons.
+- **Growing back under a house:** before something grows, the server checks that the space is free. If a
+  house or player is there, it moves to an unused spot. If there is none, it tries again later.
+
+## Items
+
+The bag holds **100**. Every resource, food, torch and campfire takes 1 space. Tools and store gear take none
+and can't be thrown away. A player can throw away the rest to make room, and it disappears **(call)**.
+Teammates share through the storage box from Phase 4.
+
+| Item id | Shown as | Made from | Near a lit siga | Lost on death |
+| --- | --- | --- | --- | --- |
+| `Kahoy`, `Bato`, `Iron`, `Kogon` | Same | Gathered | | Yes |
+| `Pako` x5 | Pako | 1 iron, 1 kahoy | Yes | Yes |
+| `Yero` x1 | Yero | 2 iron, 1 kahoy | Yes | Yes |
+| `Strawberry`, `Kamote`, `Fish` | Same | Gathered | | Yes |
+| `CookedKamote`, `CookedFish` | Nilagang kamote, Inihaw na isda | 1 of the raw food | Yes | Yes |
+| `Sulo` | Sulo (torch) | 3 kahoy, 2 kogon | | Yes |
+| `Siga` | Siga (campfire) | 10 kahoy | | Yes |
+| `PalakolBasic` | Palakol | Everyone starts with it | | No |
+| `PalakolBato` | Stone palakol | 10 kahoy, 10 bato | | No |
+| `PalakolIron` | Iron palakol | 10 kahoy, 10 iron | Yes | No |
+| `PikoBato` | Stone piko (pickaxe) | 10 kahoy, 10 bato | | No |
+| `PikoIron` | Iron piko | 10 kahoy, 10 iron | Yes | No |
+| `Martilyo` | Martilyo (hammer) | 10 kahoy | | No |
+| `Balde`, `BaldeTubig` | Balde, empty or full | 10 kahoy | | No |
+| `Phone`, `Flashlight`, `Medkit`, `Kapote`, `Salbabida` | Same | Bought in Phase 7 | | No |
+
+- The hammer needs only kahoy, so someone living on low ground isn't forced into the hills first.
+- **Siga:** placed on the ground in front of the player. It burns for 4 minutes, about one night, and each
+  player can have 2 lit. Nothing collides with it, so it can't block a door, and it never sets a house on
+  fire. Anyone can cook or melt at it.
+- **Sulo:** gives light in the hand for 4 minutes, then is gone.
+- **Balde:** filled at the river with the same Kunin button. Using it empties it and announces it, and
+  Phase 5 makes the splash work.
+
+## Files
+
+Files marked * don't touch Roblox objects, so they get automated tests.
+
+| File | Job |
+| --- | --- |
+| `src/shared/Config/Resources.luau` * | Every number above: resources, items, recipes, limits |
+| `src/shared/Resources/Bag.luau` * | Adding, taking, the limit, what is lost on death |
+| `src/shared/Resources/Crafting.luau` * | Whether a recipe can be made, and its result |
+| `src/shared/Resources/Gathering.luau` * | Best tool, seconds per piece, bonus fractions |
+| `src/shared/Resources/SpotShare.luau` * | How many spots to use for a number of players |
+| `src/shared/Resources/RegrowQueue.luau` * | Which spots are due to grow back |
+| `src/shared/Resources/RequestLimit.luau` * | How often a player may ask for something |
+| `src/island/server/Inventory/init.luau` | The agreed functions, and starting everything |
+| `.../Inventory/Requests.luau` | The only place that listens to clients. Checks every value |
+| `.../Inventory/Spots.luau` | Which spots are in use, what is left in them, growing back |
+| `.../Inventory/SpotModels.luau` | What a tree, rock, bush and fish look like |
+| `.../Inventory/Fires.luau` | Placing, burning out and removing campfires |
+| `.../Inventory/HeldItem.luau` | The tool or torch in the player's hand |
+| `src/island/client/Inventory/Gather.client.luau` | Finds the nearest spot, the Kunin button, the swing |
+| `src/island/client/Inventory/BagScreen.client.luau` | Bag and crafting screen |
+| `src/island/client/Inventory/TestButtons.client.luau` | Studio only: free items, fast regrowing, fake requests |
+| `tests/Resources.spec.luau` | Tests for the files marked * |
+
+## How the agreed functions work
+
+| Function | Behavior |
+| --- | --- |
+| `give` | Adds what fits and returns that number. A tool the player already has returns 0 |
+| `take` | All or nothing |
+| `count` | How many they carry |
+| `clearCarried` | Clears everything marked "Lost on death" |
+| `itemUsed` | Fires after the server accepts the use. Food is already gone from the bag by then |
+
+An unknown item id, or an amount that isn't a whole number above 0, raises an error, so a typo is noticed.
+Bags are kept by user id, so leaving and rejoining keeps everything.
+
+## Stopping fake requests
+
+The client can send only these. It never sends an amount gathered, a price or a position.
+
+| Request | The server checks |
+| --- | --- |
+| Gather this spot | The spot exists and has some left, the player is alive and within 12 studs (30 for the river), has the tool, has room, and enough time passed since the last swing |
+| Craft this recipe, 1 to 10 times | The recipe exists, the count is a whole number in range, they have everything, the result fits, and a lit siga is within 12 studs if needed |
+| Use this item | The item can be used and they have one. A siga also needs dry ground and a free place |
+| Throw away this many | They have that many, and it isn't a tool or gear |
+
+- Each request type also has a limit per second. Extra requests are ignored.
+- Checking and changing the bag happen in one step with no waiting in between, so two fast requests can't
+  spend the same kahoy twice.
+
+## Order of work
+
+Each step is one or more commits that work on their own.
+
+1. **Config, `Bag`, `Crafting`, `Gathering`.** Tests first: full bag, not enough, tool order, every recipe
+   uses real items, Minero fractions.
+2. **`Inventory` functions and `Requests`.** Test: bad values are refused.
+3. **`SpotShare`, `RegrowQueue`, `Spots`, `SpotModels`.** Everything appears on the island and grows back.
+   Turn off the Phase 2 markers.
+4. **Gathering on screen.** Test in Studio: every resource, with keyboard and with the phone view.
+5. **Bag and crafting screen.**
+6. **Siga, melting, cooking, sulo.**
+7. **Balde.** Adds a `Tubig` kind to `Island.getResourceSpots`: fixed points along the river that never run
+   out. It is a new value for the same function, so the agreed type doesn't change.
+8. **Two-player check, fake requests, then a real phone.**
+9. **Full check** against the table below, then set the status and ask before merging.
+
+## Checking "Done when"
+
+| Done when | How we check it |
+| --- | --- |
+| Two players can gather | Studio with 2 players: both gather all 7 resources, and both see a tree disappear and grow back |
+| They can craft every tool | Start with only the basic axe and make all 6 others, without the free items |
+| They can make pako and yero | Mine iron, place a siga, melt both |
+| Nobody can get items by faking requests | Automated tests, plus a Studio button that sends about 20 bad requests: too far, too fast, negative, huge, not a number, unknown item. The bag must not change |
+
+Also checked: rejoining keeps the bag (in the published game, because Studio can't test it), and the island
+still runs smoothly on a phone.
+
+## Keeping it light
+
+- At most 3 parts per tree and 2 for the rest, so under 5,000 parts in a full match, all anchored. Streaming
+  loads only what is near.
+- One loop on the server, once a second, for everything that grows back. No loop or script per tree.
+- The client looks for the nearest spot 5 times a second with one search around the player.
+
+## Needed from the owner
+
+1. **Two new functions in `Contracts.luau`.** Both of you agree first, then they go to `main` by themselves
+   before the code that needs them:
+   - `Inventory.getFires(): { Model }`: every lit siga. Phase 6 uses it for warmth. Phase 5 uses it to
+     put out the ones under water, by destroying them.
+   - `Inventory.setCanAct(userId, canAct: boolean)`: Phase 6 turns it off while a player is knocked down, so
+     they can't gather or craft. Inventory loads before Survival, so it can't ask Survival itself.
+2. **Phase 4, item ids:** use the ids in "Items" for building costs and check for `Martilyo` with `count`. The
+   storage box can read each item's group from `Config/Resources.luau`.
+3. **Phase 4, costs:** with the basic axe a player cuts at most 60 kahoy a minute, before walking. There are
+   about 8 minutes before the first typhoon, so a first small house should cost around 100 kahoy or less.
+4. **Phase 4, placing:** treat a standing tree or rock as something in the way.
+5. **Phase 6:** decide how much each food fills, and make cooked food warm the player.
+
+## Risks
+
+- **Amounts are guesses** until Phase 4 sets building costs. Tune both together after round 2.
+- **Long walks:** the island is wider than first designed. Beach to iron cave is about 45 to 100 seconds in a
+  straight line, more on the slopes. If trips feel too slow, raise the bag limit first.
+- **Many parts on phones:** if the forest is slow, use 2 parts per tree and stream a shorter distance.
+- **Crowded cave:** 40 players share two rooms. If it feels unfair, make iron grow back faster.
