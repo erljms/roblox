@@ -94,6 +94,7 @@ local Survival = {
 	-- It gets dark and light this many hours around them.
 	twilight = 1,
 	light = {
+		updateSeconds = 0.25,
 		dayBrightness = 3,
 		nightBrightness = 0.4,
 		-- { red, green, blue }. Nights are dark, but not black.

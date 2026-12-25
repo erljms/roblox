@@ -32,7 +32,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Phase 3: Resources | Brother | Testing |
 | Phase 4: Building | Owner | Done |
 | Phase 5: Typhoon | Brother | Not started |
-| Phase 6: Survival and match end | Owner | Building |
+| Phase 6: Survival and match end | Owner | Testing |
 | Phase 7: Money, shop, classes | Owner | Not started |
 | Phase 8: Polish | Brother | Not started |
 
@@ -227,5 +227,5 @@ Who does what where two phases meet:
 - **Typhoon** fires `landslideHit` when a landslide catches a player. **Survival** takes the health.
 - **Survival** sets `Lighting.ClockTime`, `Brightness` and `Ambient`. **Typhoon** uses `Atmosphere`, `Clouds` and
   color effects for dark clouds and rain, so the two don't fight.
-- **Survival** decides when players spawn, with `Match.spawn`. Until Phase 6 is done, **Match** still spawns them itself.
+- **Survival** decides when players spawn, with `Match.spawn`.
 - Phases 3 to 6 call `Classes.getBonus` wherever a class bonus applies, so Phase 7 only fills in the values.

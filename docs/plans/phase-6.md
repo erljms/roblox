@@ -337,6 +337,18 @@ Each of these has a check in the task named.
 4. The oldest teammate ends their run: the team keeps its house and baul (Task 4).
 5. The last two players die at the same moment the last typhoon ends: the server decides once (Task 7).
 
+## Changed while building
+
+- **The bars are at the bottom,** in the middle on a phone and at the left on a computer. The top row is full of
+  buttons there.
+- **The river and sea come from the island's shape** (`Survival/Water.luau`) instead of reading the terrain, which
+  is exact and faster.
+- **Watching asks for the next or previous player** instead of naming one, so there is nothing to fake.
+- **A medkit comes back** when nobody nearby is hurt.
+- **Rejoining puts you at home or on the beach** if someone built a house where you left, because its door may be
+  locked.
+- Two more files with tests: `Collapse.luau` (who a falling piece hits) and `Watching.luau` (whom to watch).
+
 ## Not included
 
 Pushing players with wind and water, and the landslides themselves (Phase 5). Money, saving it, selling the medkit,
