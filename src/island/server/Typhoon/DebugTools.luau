@@ -20,6 +20,9 @@ local DebugTools = {}
 local SPEEDS: { [number]: boolean } = { [1] = true, [10] = true, [60] = true }
 local BUSY = "Other weather is going on. Press Skip ahead until it is calm"
 
+-- As deep as a flood gets, with this many seconds until the rain ends and the water sinks.
+local DEEP_SIGNAL, DEEP_SECONDS = 4, 60
+
 local limit = RateLimit.new(5, 1)
 
 -- Returns what to tell the player.
@@ -38,6 +41,10 @@ local function run(player: Player, tool: unknown, first: unknown, second: unknow
 		end
 		return if Clock.testTyphoon(first, rain)
 			then `Signal {first} with {string.lower(second)} rain comes in {Config.signsBefore} seconds`
+			else BUSY
+	elseif tool == "DeepFlood" then
+		return if Clock.testFlood(DEEP_SIGNAL, "Long", DEEP_SECONDS)
+			then "The deepest flood. It sinks after 1 minute"
 			else BUSY
 	elseif tool == "Drought" then
 		return if Clock.testDrought() then "A drought comes in 1 minute" else BUSY

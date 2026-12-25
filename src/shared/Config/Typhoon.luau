@@ -182,9 +182,21 @@ local Typhoon = {
 		lightningSignal = 2,
 		lightningSeconds = { 9, 24 },
 
-		rocks = 16,
-		phoneRocks = 8,
 		shakeReach = 220,
+		mud = {
+			thickness = 3.5,
+			-- How far the mud goes, next to the size of the place that slides.
+			spread = 1.3,
+			-- It breaks loose this long before the rumble ends, so it arrives when the damage does.
+			headStart = 1.5,
+			slideSeconds = 5,
+			staySeconds = 15,
+			sinkSeconds = 6,
+			updateSeconds = 0.07,
+			phoneUpdateSeconds = 0.2,
+			-- Mud further away than this isn't shown. All the ground this close is loaded.
+			showDistance = 300,
+		},
 	},
 }
 

@@ -231,6 +231,20 @@ function Clock.testTyphoon(signal: number, rain: Config.RainLength): boolean
 	return true
 end
 
+-- Starts a typhoon, and goes on to this long before its rain ends, when its water is almost the highest.
+function Clock.testFlood(signal: number, rain: Config.RainLength, secondsLeft: number): boolean
+	if not Clock.testTyphoon(signal, rain) then
+		return false
+	end
+	local typhoon = Clock.nextTyphoon()
+	if typhoon then
+		setClock(typhoon.startsAt)
+		-- The plan still stands at "Started", so the other modules hear about this typhoon.
+		passed = typhoon.endsAt - secondsLeft
+	end
+	return true
+end
+
 function Clock.testDrought(): boolean
 	if not CAN_JUMP[Clock.state()] then
 		return false

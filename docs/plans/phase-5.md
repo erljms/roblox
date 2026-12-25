@@ -92,7 +92,7 @@ off, but not the damage, which the server decides.
 ### Landslides
 
 Only in long rain. Each marked area, and each house on the slope below the hills, has a 50% chance. It comes once,
-somewhere between 30% and 80% of the typhoon **(call)**, after 10 seconds of rumble, shaking and falling pebbles.
+somewhere between 30% and 80% of the typhoon **(call)**, after 10 seconds of rumble, shaking and creeping mud.
 Everything built there is destroyed, and `landslideHit` fires once for each player in its way in each landslide.
 
 ### Wet, drought and fire

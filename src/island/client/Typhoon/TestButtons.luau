@@ -1,6 +1,7 @@
 --!strict
 -- Buttons for testing the weather, only while Debug.enabled is on. The server checks that too.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -8,10 +9,28 @@ local Messages = require(Shared:WaitForChild("Typhoon"):WaitForChild("Messages")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local Weather = require(script.Parent:WaitForChild("Weather"))
+
 local TestButtons = {}
+
+local FEET_BELOW_MIDDLE = 3
+local METER_SECONDS = 0.25
 
 local RAINS = { "Short", "Normal", "Long" }
 local SPEEDS = { 1, 10, 60 }
+
+-- How deep this player stands in the flood, and whether Roblox lets them swim. For screenshots.
+local function meterText(): string
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local y = Weather.floodY()
+	if y == nil or humanoid == nil or root == nil or not root:IsA("BasePart") then
+		return "No flood"
+	end
+	local depth = math.max(y - (root.Position.Y - FEET_BELOW_MIDDLE), 0)
+	return string.format("Water: %.1f studs. %s", depth, humanoid:GetState().Name)
+end
 
 function TestButtons.start(screen: ScreenGui, topBar: Frame)
 	local remote = Remotes.get(Messages.test)
@@ -54,6 +73,9 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 	add("Start this typhoon", function()
 		remote:FireServer("Typhoon", signal, RAINS[rain])
 	end)
+	add("Deep flood now", function()
+		remote:FireServer("DeepFlood")
+	end)
 	add("Skip ahead", function()
 		remote:FireServer("Skip")
 	end)
@@ -71,6 +93,14 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 	end)
 	add("Landslides now", function()
 		remote:FireServer("Landslide")
+	end)
+
+	local meter = Ui.text("No flood", 16, count + 1, panel)
+	task.spawn(function()
+		while true do
+			meter.Text = meterText()
+			task.wait(METER_SECONDS)
+		end
 	end)
 
 	Ui.topBarButton("Weather", Ui.colors.warning, 7, topBar, function()
