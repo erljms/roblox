@@ -32,7 +32,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Phase 3: Resources | Brother | Not started |
 | Phase 4: Building | Owner | Done |
 | Phase 5: Typhoon | Brother | Not started |
-| Phase 6: Survival and match end | Owner | Not started |
+| Phase 6: Survival and match end | Owner | Planning |
 | Phase 7: Money, shop, classes | Owner | Not started |
 | Phase 8: Polish | Brother | Not started |
 
