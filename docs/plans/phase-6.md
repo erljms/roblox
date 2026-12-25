@@ -1,6 +1,7 @@
 # Phase 6 build plan: Survival and match end
 
-Status: waiting for the owner's OK. Coding starts after Phase 3 is merged.
+Status: approved by the owner on 2026-12-25. Coding starts after the brother agrees to the shared functions below
+and Phase 3 is merged.
 
 **Goal:** players can get hungry, cold and hurt, be helped up, use up 3 lives and be out, and the match ends in
 a win or a loss.
@@ -28,7 +29,7 @@ Choices the design doesn't settle are marked **(call)**. All numbers are startin
 4. After the third life, or any death from Day 294, they are out. They can keep watching or go to the lobby.
 5. Whoever is alive when the last typhoon ends wins.
 
-## Choices for the owner to check
+## Choices the owner approved
 
 1. **Rain makes you cold too, only slower than water (call).** The design says only water does. But then
    standing outside in a weak typhoon would be safe, and nobody would need a house for Signals 1 and 2.
