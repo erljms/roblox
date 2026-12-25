@@ -229,15 +229,20 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   `Grass` material, so hills are now mostly `Grass`, with darker `LeafyGrass` patches and forest floor.
 - **Look:** follows the brother's style pictures: warm greens, tan stones with cool shade, dark brown cliffs.
   They are guides only, and nothing is copied from them.
-- **Plants:** grass, ferns, bushes, daisies, strawflowers, buttercups, milflores, reeds, pebbles, shells, and
-  gumamela beside the river. Stones that are only for looks are mossy or in the river, so bare stone means Bato. Landslide soil
-  stays bare, because it is a warning. Every player sees the same plants in the same places.
+- **Plants:** mostly green grasses and bushes in six shapes, a few flowers (under 5% of all plants, tested),
+  reeds and shells. None in the pine forest are flowers. The grasses stay green and low, so tall straw-colored
+  grass means Kogon. Landslide soil stays bare, because it is a warning. Every player sees the same plants in
+  the same places.
+- **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
+  edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
+  Bato. They replaced the stone tiles, which the brother didn't want.
+- **Carnation:** at most one on the island, with a chance of 0.01% per match. The server decides if and where
+  it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
+  grows it if needed and takes you there.
 - **River:** blue-green water, rocks with foam around them, and streaks of foam that float downstream. Grass
   now grows down to the water.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
-- **Stone tiles:** old tan and gray tiles around the ruins and the shop spot, along the cave path, and in a few
-  small patches. None in the forest or beside the river. No wood tiles (the brother's choice).
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
@@ -246,8 +251,10 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | File | Job |
 | --- | --- |
 | `src/shared/Config/Scenery.luau` | All numbers for the scenery |
-| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
+| `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants` and `RockPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
+| `src/shared/Island/Carnation.luau` | How the carnation looks, its chance, and where it can stand |
+| `src/island/server/Island/RareFlower.luau` | Puts the carnation in the world |
 | `src/shared/Island/PlantCopy.luau` | Copies a plant onto the ground |
 | `src/shared/Island/NumberStream.luau` | Random numbers that repeat for the same seed |
 | `src/shared/DeviceSpeed.luau` | Tells phones from computers |
@@ -264,11 +271,16 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   can't be hidden that way, so floors close to the ground may show blades through them.
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
 - Phase 6: nothing here sets the time of day.
+- Phases 3 and 7, later: the brother wants players to harvest the carnation for an achievement, and to claim
+  bonus money through it. Not built, and both brothers still have to agree on it, because money is Phase 7 and
+  the design has no achievements yet.
 
 **Studio check:**
 
 - [ ] No red text in Output, and no `Could not join the plant` line.
 - [ ] Grass moves, and plants stand on the ground instead of floating.
 - [ ] Nobody can climb the tall rocks beside the waterfall.
+- [ ] Green rocks are easy to tell apart from Bato.
+- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

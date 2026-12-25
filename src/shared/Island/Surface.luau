@@ -5,15 +5,7 @@ local Config = require("../Config/Island")
 local Landslides = require("./Landslides")
 local Shape = require("./Shape")
 
-export type MaterialName =
-	"Sand"
-	| "Grass"
-	| "LeafyGrass"
-	| "Ground"
-	| "Cobblestone"
-	| "Mud"
-	| "Slate"
-	| "Basalt"
+export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate" | "Basalt"
 
 local Surface = {}
 
@@ -23,7 +15,6 @@ Surface.materials = {
 	"Grass",
 	"LeafyGrass",
 	"Ground",
-	"Cobblestone",
 	"Mud",
 	"Slate",
 	"Basalt",
@@ -40,37 +31,6 @@ local TERRACE_WALL_SLOPE = 20
 -- Width of the patches of darker grass, and how rare they are.
 local PATCH_SIZE = 90
 local PATCH_EDGE = 0.2
--- The same for patches of old stone tiles. They are only on ground flat enough for a floor.
-local STONE_SIZE = 65
-local STONE_EDGE = 0.62
-local STONE_MAX_SLOPE = 14
--- Stone tiles also surround the ruins and the store.
-local RUIN_STONE = 20
-local SHOP_STONE = 14
--- Loose patches stay this far from the river, or they would hang over its cliffs.
-local STONE_RIVER_GAP = 60
-
-local function isStoneFloor(x: number, z: number, slope: number): boolean
-	if slope > STONE_MAX_SLOPE then
-		return false
-	end
-	for _, ruin in Config.ruins do
-		if Shape.distance(x, z, ruin.x, ruin.z) < RUIN_STONE then
-			return true
-		end
-	end
-	if Shape.distance(x, z, Config.shop.x, Config.shop.z) < SHOP_STONE then
-		return true
-	end
-	local forest = Config.pineForest
-	if
-		Shape.distance(x, z, forest.x, forest.z) < forest.radius
-		or Shape.distanceToRiver(x, z) < STONE_RIVER_GAP
-	then
-		return false
-	end
-	return math.noise(x / STONE_SIZE + 0.7, z / STONE_SIZE + 0.7, 5.3) > STONE_EDGE
-end
 
 function Surface.materialAt(x: number, z: number, height: number, slope: number): MaterialName
 	-- Grass grows down to the river's water, away from the beach.
@@ -113,10 +73,6 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return "Slate"
 	elseif height >= Config.bundokMinY then
 		return if slope < BUNDOK_GRASS_SLOPE then "LeafyGrass" else "Slate"
-	end
-
-	if isStoneFloor(x, z, slope) then
-		return "Cobblestone"
 	end
 
 	-- Only Grass has blades that move in the wind, so most of the island is Grass. Darker patches keep it

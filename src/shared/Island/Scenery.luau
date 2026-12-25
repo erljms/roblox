@@ -22,19 +22,61 @@ export type Plant = {
 local Scenery = {}
 
 local FLOWERS = { "Daisies", "Everlasting", "Milflores", "Buttercups" }
-local PATCH_EDGE = 0.18
+local PATCH_EDGE = 0.38
 -- How full a flower patch is.
-local FLOWER_SHARE = 0.3
+local FLOWER_SHARE = 0.06
+
+-- What grows on each kind of ground, and how likely it is at each place that is tried. The rest stays bare.
+type Mix = { { kind: string, share: number } }
+local MEADOW: Mix = {
+	{ kind = "Tuft", share = 0.13 },
+	{ kind = "BroadLeaf", share = 0.07 },
+	{ kind = "LeafClump", share = 0.06 },
+	{ kind = "RoundLeaf", share = 0.05 },
+	{ kind = "Fern", share = 0.03 },
+	{ kind = "Bush", share = 0.025 },
+	{ kind = "GrassRock", share = 0.008 },
+	{ kind = "MossSlab", share = 0.008 },
+	{ kind = "MossRock", share = 0.008 },
+	{ kind = "Pebbles", share = 0.015 },
+}
 -- The forest floor is mostly bare, so the trees stand out.
-local FOREST_FERNS = 0.14
-local FOREST_BUSHES = 0.17
+local FOREST: Mix = {
+	{ kind = "Fern", share = 0.05 },
+	{ kind = "RoundLeaf", share = 0.03 },
+	{ kind = "LeafClump", share = 0.03 },
+	{ kind = "Tuft", share = 0.03 },
+	{ kind = "Bush", share = 0.02 },
+	{ kind = "MossRock", share = 0.01 },
+}
+local RIVER_BANK: Mix = {
+	{ kind = "Gumamela", share = 0.12 },
+	{ kind = "Buttercups", share = 0.02 },
+	{ kind = "Reeds", share = 0.15 },
+	{ kind = "Tuft", share = 0.2 },
+	{ kind = "BroadLeaf", share = 0.1 },
+	{ kind = "LeafClump", share = 0.1 },
+	{ kind = "MossSlab", share = 0.02 },
+}
+-- Old places: around the ruins and the store, and along the edges of the path to the cave.
+local ROCKY: Mix = {
+	{ kind = "GrassRock", share = 0.07 },
+	{ kind = "MossSlab", share = 0.09 },
+	{ kind = "MossRock", share = 0.09 },
+	{ kind = "Pebbles", share = 0.12 },
+	{ kind = "Tuft", share = 0.15 },
+	{ kind = "BroadLeaf", share = 0.06 },
+}
+local RUIN_ROCKS = 22
+local SHOP_ROCKS = 24
+-- Rocks beside the cave path start and end this many path widths from its middle.
+local PATH_ROCKS = { 1, 1.7 }
 local REED_DISTANCE = 32
--- River banks are full of flowers this close to the middle of the river.
+-- River banks have their own plants this close to the middle of the river.
 local BANK_DISTANCE = 46
 -- Rocks stand where the river's bed is between these heights, along both sides.
 local ROCK_LOWEST, ROCK_HIGHEST = -4, 0.3
 local ROCK_SHARE = 0.55
-local TILE_SHARE = 0.4
 
 -- Which flower belongs to the patch at a point, or nil between patches.
 local function flowerAt(x: number, z: number): string?
@@ -45,6 +87,29 @@ local function flowerAt(x: number, z: number): string?
 		end
 	end
 	return nil
+end
+
+local function pickFrom(mix: Mix, roll: number): string?
+	for _, choice in mix do
+		roll -= choice.share
+		if roll < 0 then
+			return choice.kind
+		end
+	end
+	return nil
+end
+
+local function isRocky(x: number, z: number): boolean
+	for _, ruin in Config.ruins do
+		if Shape.distance(x, z, ruin.x, ruin.z) < RUIN_ROCKS then
+			return true
+		end
+	end
+	if Shape.distance(x, z, Config.shop.x, Config.shop.z) < SHOP_ROCKS then
+		return true
+	end
+	local widths = Shape.distanceToPath(Config.cave.trail, x, z) / Config.cave.trailWidth
+	return widths > PATH_ROCKS[1] and widths < PATH_ROCKS[2]
 end
 
 -- `roll` is a random number from 0 to 1.
@@ -68,52 +133,32 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 	elseif material == "Slate" then
 		return if height > Config.lowMaxY and roll < 0.3 then "Pebbles" else nil
 	elseif material == "Ground" then
+		-- Only flat pebbles, because players walk here.
 		local onTrail = Shape.distanceToPath(Config.cave.trail, x, z) < Config.cave.trailWidth
-		return if onTrail and slope < 25 and roll < TILE_SHARE then "StoneTiles" else nil
-	elseif material == "Cobblestone" then
-		if roll < TILE_SHARE then
-			return "StoneTiles"
-		end
-		return if roll < 0.9 then "Tuft" else "Bush"
+		return if onTrail and roll < 0.25 then "Pebbles" else nil
 	elseif material ~= "Grass" and material ~= "LeafyGrass" then
 		-- Bare soil has to stay bare, because it warns players about landslides.
 		return nil
 	end
 
+	if isRocky(x, z) then
+		return pickFrom(ROCKY, roll)
+	end
+
 	local forest = Config.pineForest
 	if height > Config.lowMaxY and Shape.distance(x, z, forest.x, forest.z) < forest.radius then
-		if roll < FOREST_FERNS then
-			return "Fern"
-		end
-		return if roll < FOREST_BUSHES then "Bush" else nil
+		return pickFrom(FOREST, roll)
 	end
 
 	if height < Config.lowMaxY and Shape.distanceToRiver(x, z) < BANK_DISTANCE then
-		if roll < 0.28 then
-			return "Gumamela"
-		elseif roll < 0.4 then
-			return "Buttercups"
-		elseif roll < 0.55 then
-			return "Reeds"
-		end
-		return if roll < 0.8 then "Tuft" else nil
+		return pickFrom(RIVER_BANK, roll)
 	end
 
 	local flower = flowerAt(x, z)
 	if flower and roll < FLOWER_SHARE then
 		return flower
-	elseif roll < 0.42 then
-		return "Tuft"
-	elseif roll < 0.45 then
-		return "Fern"
-	elseif roll < 0.47 then
-		return "Bush"
-	elseif roll < 0.485 then
-		return "MossyRocks"
-	elseif roll < 0.5 then
-		return "Pebbles"
 	end
-	return nil
+	return pickFrom(MEADOW, roll)
 end
 
 -- True in the shallow sides of the river, where rocks stand in the water.

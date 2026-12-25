@@ -1,19 +1,19 @@
 --!strict
--- Plants, stones and foam that are only for looks. Nothing here may look like something players can gather.
+-- Flowers, river rocks and small things that are only for looks, joined with GrassPlants and RockPlants.
+-- Nothing here may look like something players can gather.
 
+local GrassPlants = require("./GrassPlants")
 local NumberStream = require("./NumberStream")
 local PlantShapes = require("./PlantShapes")
+local RockPlants = require("./RockPlants")
 
 type Model = PlantShapes.Model
 
 local GREEN = PlantShapes.colors.GREEN
-local LIME = PlantShapes.colors.LIME
 local DARK_GREEN = PlantShapes.colors.DARK_GREEN
 local TEAL = PlantShapes.colors.TEAL
 local BARK = PlantShapes.colors.BARK
 local STONE = PlantShapes.colors.STONE
-local DARK_STONE = PlantShapes.colors.DARK_STONE
-local MOSS = PlantShapes.colors.MOSS
 local WHITE = PlantShapes.colors.WHITE
 local YELLOW = PlantShapes.colors.YELLOW
 local ORANGE = PlantShapes.colors.ORANGE
@@ -28,19 +28,6 @@ local flowers = PlantShapes.flowers
 local blueSprigs = PlantShapes.blueSprigs
 local lump = PlantShapes.lump
 local stone = PlantShapes.stone
-
-local function tuft(): Model
-	local model: Model = {}
-	blades(model, 11, 9, 2, 42, GREEN, 0.22)
-	blades(model, 12, 6, 1.3, 55, DARK_GREEN, 0.26)
-	return model
-end
-
-local function fern(): Model
-	local model: Model = {}
-	leaves(model, 13, 9, 1.4, 0.42)
-	return model
-end
 
 local function daisies(): Model
 	local model: Model = {}
@@ -90,30 +77,6 @@ local function milflores(): Model
 	return model
 end
 
--- A small bush with light leaves on the sunny top.
-local function bush(): Model
-	local model: Model = {}
-	for index = 1, 6 do
-		lump(model, 1.7, 1, if index % 2 == 0 then TEAL else DARK_GREEN, 0.7, 1, index * 60)
-	end
-	for index = 1, 4 do
-		lump(model, 1.3, 1, if index % 2 == 0 then LIME else GREEN, 1.7, 0.7, index * 90 + 20)
-	end
-	return model
-end
-
--- Every stone that is only for looks is mossy or stands in the river, so nobody takes it for bato.
-local function mossyRocks(): Model
-	local model: Model = {}
-	stone(model, 2.6, 0.2, 0, STONE)
-	stone(model, 1.7, 1.7, 120, STONE)
-	stone(model, 1.3, 1.8, 235, STONE)
-	lump(model, 2.3, 0.45, MOSS, 1.75, 0.2, 20)
-	lump(model, 1.4, 0.45, GREEN, 1.15, 1.7, 130)
-	blades(model, 71, 8, 1.5, 60, GREEN, 0.2)
-	return model
-end
-
 local function riverRocks(): Model
 	local model: Model = {}
 	stone(model, 2.9, 0.3, 10, STONE)
@@ -144,50 +107,6 @@ local function foam(): Model
 	return model
 end
 
--- Old floor tiles in mixed sizes, tan and gray, with moss growing between them.
-local function stoneTiles(): Model
-	local model: Model = {}
-	local tan, darkTan, gray = STONE, { 154, 132, 106 }, { 164, 160, 154 }
-	-- { x, z, width, depth, color }
-	local tiles: { { any } } = {
-		{ -2.1, -2.1, 2.5, 2.1, tan },
-		{ 0.6, -2.1, 2.7, 2.1, gray },
-		{ 2.8, -1.4, 1.5, 3.4, darkTan },
-		{ -2.6, 0.1, 1.6, 2.1, darkTan },
-		{ -0.2, 0.1, 3, 2.1, tan },
-		{ 2.8, 1.6, 1.5, 2.3, tan },
-		{ -1.7, 2.3, 3.3, 2, gray },
-		{ 0.95, 2.2, 1.8, 1.8, darkTan },
-	}
-	for index, tile in tiles do
-		local x, z = tile[1], tile[2]
-		local yaw = math.deg(math.atan2(-x, -z))
-		local part = piece(
-			"Block",
-			{ tile[3], 0.4, tile[4] },
-			tile[5],
-			0.02 + index % 3 * 0.03,
-			math.sqrt(x * x + z * z),
-			yaw,
-			index % 3 - 1
-		)
-		-- Undoes the turn that put it there, so all tiles line up.
-		part.spin = -yaw + index % 2 * 3
-		table.insert(model, part)
-	end
-	lump(model, 0.9, 0.4, MOSS, 0.15, 2.9, 40)
-	lump(model, 0.7, 0.4, GREEN, 0.15, 1.2, 190)
-	return model
-end
-
-local function pebbles(): Model
-	return {
-		piece("Block", { 0.8, 0.45, 0.6 }, STONE, 0.12, 0, 20, 8, 6),
-		piece("Block", { 0.5, 0.35, 0.45 }, DARK_STONE, 0.08, 0.75, 130, -10, 5),
-		piece("Block", { 0.35, 0.25, 0.4 }, STONE, 0.06, 0.8, 270, 6, -12),
-	}
-end
-
 local function reeds(): Model
 	local model: Model = {}
 	blades(model, 41, 10, 4.2, 18, GREEN, 0.22)
@@ -207,21 +126,21 @@ local function shells(): Model
 end
 
 local SceneryPlants = {
-	Tuft = tuft(),
-	Fern = fern(),
 	Daisies = daisies(),
 	Everlasting = everlasting(),
 	Buttercups = buttercups(),
 	Gumamela = gumamela(),
-	Bush = bush(),
-	MossyRocks = mossyRocks(),
 	RiverRocks = riverRocks(),
 	Foam = foam(),
-	StoneTiles = stoneTiles(),
 	Milflores = milflores(),
-	Pebbles = pebbles(),
 	Reeds = reeds(),
 	Shells = shells(),
 } :: { [string]: Model }
+
+for _, group in { GrassPlants, RockPlants } do
+	for name, model in group do
+		SceneryPlants[name] = model
+	end
+end
 
 return SceneryPlants

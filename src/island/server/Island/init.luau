@@ -21,6 +21,7 @@ local DebugView = require(script.DebugView)
 local GroundCheck = require(script.GroundCheck)
 local LandslideAreas = require(script.Landmarks.LandslideAreas)
 local PlantModels = require(script.PlantModels)
+local RareFlower = require(script.RareFlower)
 local Ruins = require(script.Landmarks.Ruins)
 local TerrainWriter = require(script.TerrainWriter)
 local Waterfall = require(script.Landmarks.Waterfall)
@@ -49,6 +50,16 @@ local function pickResourceSpots()
 		end
 		resourceSpots[kind] = places
 	end
+end
+
+local function getTakenSpots(): { { x: number, y: number, z: number } }
+	local taken = {}
+	for _, places in resourceSpots do
+		for _, place in places do
+			table.insert(taken, { x = place.X, y = place.Y, z = place.Z })
+		end
+	end
+	return taken
 end
 
 local function getSpawnPoints(): { CFrame }
@@ -81,6 +92,7 @@ local Island: Contracts.Island = {
 		landslideAreas = LandslideAreas.build(folder)
 		PlantModels.share()
 		pickResourceSpots()
+		RareFlower.start(getTakenSpots(), folder)
 		DebugView.build(folder)
 
 		if Debug.enabled then
