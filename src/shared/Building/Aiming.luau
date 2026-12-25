@@ -35,29 +35,31 @@ local function pickLadder(house: House, slot: Grid.Slot): Grid.Slot
 end
 
 -- From outside, the point on a wall belongs to the square next to the room. This gives the room behind the
--- wall, or nil when the player didn't point at a wall of a room without a roof.
-local function roomBehindWall(house: House, roof: Grid.Slot, x: number, z: number): Grid.Slot?
-	if hasFloor(house, roof.x, roof.z, roof.storey) then
+-- wall, or nil when the player didn't point at a wall of a room that is still open on top.
+local function roomBehindWall(house: House, cover: Grid.Slot, x: number, z: number): Grid.Slot?
+	-- A roof belongs to the storey under it, and a floor to the one above it.
+	local storey = if cover.kind == "Floor" then cover.storey - 1 else cover.storey
+	if hasFloor(house, cover.x, cover.z, storey) then
 		return nil
 	end
 	local localX, localZ = Grid.pointToHouse(house.place, x, z)
-	local fromX, fromZ = localX - roof.x * Config.square, localZ - roof.z * Config.square
+	local fromX, fromZ = localX - cover.x * Config.square, localZ - cover.z * Config.square
 	-- All four edges, because near the end of a wall another edge can be closer than the wall's own.
 	for turn = 0, 3 do
 		local alongX, alongZ = Grid.direction(turn)
 		local toEdge = Config.square / 2 - (fromX * alongX + fromZ * alongZ)
 		local wallKey = Grid.edgeKey(
-			roof.x + math.max(alongX, 0),
-			roof.z + math.max(alongZ, 0),
-			roof.storey,
+			cover.x + math.max(alongX, 0),
+			cover.z + math.max(alongZ, 0),
+			storey,
 			if alongX ~= 0 then "X" else "Z"
 		)
 		if toEdge <= Config.wallThickness and house.slots[wallKey] then
-			local behind = table.clone(roof)
+			local behind = table.clone(cover)
 			behind.x += alongX
 			behind.z += alongZ
 			if
-				hasFloor(house, behind.x, behind.z, behind.storey)
+				hasFloor(house, behind.x, behind.z, storey)
 				and not house.claimed[Grid.key(behind)]
 			then
 				return behind
@@ -67,8 +69,14 @@ local function roomBehindWall(house: House, roof: Grid.Slot, x: number, z: numbe
 	return nil
 end
 
-local function pickRoof(house: House, slot: Grid.Slot, x: number, z: number): Grid.Slot
+local function pickRoof(house: House, slot: Grid.Slot, x: number, y: number, z: number): Grid.Slot
 	local behind = roomBehindWall(house, slot, x, z)
+	if behind == nil then
+		-- The bottom of a wall upstairs is still close to the roof below it.
+		local upper = table.clone(slot)
+		upper.storey = Grid.nearest(house.place, "Wall", x, y, z, 0).storey
+		behind = roomBehindWall(house, upper, x, z)
+	end
 	if behind then
 		return behind
 	elseif house.claimed[Grid.key(slot)] then
@@ -93,7 +101,9 @@ function Aiming.pick(
 	if Grid.isLadder(slot) then
 		return pickLadder(house, slot)
 	elseif kind == "Roof" then
-		return pickRoof(house, slot, x, z)
+		return pickRoof(house, slot, x, y, z)
+	elseif kind == "Floor" then
+		return roomBehindWall(house, slot, x, z) or slot
 	end
 	return slot
 end

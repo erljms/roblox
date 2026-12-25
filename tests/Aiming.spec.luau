@@ -61,6 +61,35 @@ return {
 		end
 	end,
 
+	["a roof goes over the upper room from the bottom to the top of its wall"] = function()
+		local pieces = room()
+		table.insert(pieces, { kind = "Floor", x = 0, z = 0, storey = 2 })
+		table.insert(pieces, { kind = "Wall", x = 1, z = 0, storey = 2, side = "X" })
+		local house = houseOf(PLACE, pieces)
+		for _, height in { 10.1, 11, 12, 18 } do
+			for _, along in { 0, 3.9, -3.9 } do
+				local key = pick(house, "Roof", 4.4, height, along)
+				assert(key == "F:0:0:3", `aiming at height {height} gives {key}`)
+			end
+		end
+		-- The wall below it is where a roof over a porch goes.
+		assert(pick(house, "Roof", 4.4, 6, 0) == "F:1:0:2")
+	end,
+
+	["an upper floor goes over the room when aiming at a wall from outside"] = function()
+		local house = houseOf(PLACE, room())
+		for _, along in { 0, 3.9, -3.9 } do
+			local key = pick(house, "Floor", 4.4, 8, along)
+			assert(key == "F:0:0:2", `aiming at {along} gives {key}`)
+		end
+		-- Low on the wall still means the ground floor next to it.
+		assert(pick(house, "Floor", 4.4, 1, 0) == "F:1:0:1")
+		-- With a floor there already, it is a balcony.
+		local pieces = room()
+		table.insert(pieces, { kind = "Floor", x = 0, z = 0, storey = 2 })
+		assert(pick(houseOf(PLACE, pieces), "Floor", 4.4, 8, 0) == "F:1:0:2")
+	end,
+
 	["a roof can still go beside the room"] = function()
 		local house = houseOf(PLACE, room())
 		-- Away from the wall.
