@@ -14,17 +14,17 @@ local SeaFloor = {}
 
 -- What grows on a reef, and how likely it is at each place that is tried. The rest stays sand.
 local REEF: Mix = {
-	{ kind = "StagCoral", share = 0.05 },
-	{ kind = "RoseCoral", share = 0.05 },
-	{ kind = "FanCoral", share = 0.04 },
-	{ kind = "FingerCoral", share = 0.04 },
-	{ kind = "BrainCoral", share = 0.04 },
-	{ kind = "TubeCoral", share = 0.025 },
-	{ kind = "ChimneyCoral", share = 0.025 },
-	{ kind = "ReefRock", share = 0.03 },
+	{ kind = "StagCoral", share = 0.07 },
+	{ kind = "RoseCoral", share = 0.07 },
+	{ kind = "FanCoral", share = 0.06 },
+	{ kind = "FingerCoral", share = 0.055 },
+	{ kind = "BrainCoral", share = 0.055 },
+	{ kind = "TubeCoral", share = 0.035 },
+	{ kind = "ChimneyCoral", share = 0.03 },
+	{ kind = "ReefRock", share = 0.04 },
 	{ kind = "SeaRock", share = 0.012 },
 	{ kind = "Kelp", share = 0.05 },
-	{ kind = "SeaGrass", share = 0.08 },
+	{ kind = "SeaGrass", share = 0.1 },
 }
 -- Between the reefs.
 local SAND: Mix = {

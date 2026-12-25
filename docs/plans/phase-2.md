@@ -125,7 +125,7 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 | Kogon | 450 | Low ground |
 | Strawberry | 80 | Strawberry field |
 | Kamote | 120 | Low ground |
-| Fish | 40 | River and shallow sea |
+| Fish | 110 | 30 in the river and 80 in the shallow sea. 3 in 10 lie on the bottom, for shellfish |
 
 Spots keep a minimum distance from each other, and stay off spawns, the shop, landmarks and very steep
 ground.
@@ -267,6 +267,12 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   30 blocks. So models have at most 60 pieces and no balls (tested, except the one carnation and the wreck).
   Grass and flowers show up to 130 studs away, bushes and rocks up to 220. New plants take at most about 2
   milliseconds of a frame. In Studio, the bar at the top shows frames per second, triangles and draw calls.
+- **Sea floor:** patches of reef with seven kinds of coral, rocks, kelp and sea grass, around the whole island.
+  They start 28 studs from the shore and stay under water. Rocks always carry coral or weed, so bare stone still
+  means Bato. Two kinds of rock are solid, and none comes near the surface.
+- **Sea animals:** schools of galunggong and dalagang bukid that flee from players, rays, a manta ray and
+  seahorses. They are only for looks. Fish that can be caught are bigger, swim alone in small circles, and are
+  the only ones with an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
 - **Steam:** a white cloud rises where the waterfall lands.
@@ -280,6 +286,13 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants`, `RockPlants` and `WaterPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
 | `src/shared/Island/WaterScenery.luau` | Which stones and grass stand in the river and the stream |
+| `src/shared/Island/SeaPlants.luau` | How corals, sea rocks and seaweed look |
+| `src/shared/Island/SeaFloor.luau` | Where they grow, and where the sea is free to swim in |
+| `src/shared/Island/SeaCreatures.luau` | Fish and shellfish players can catch, and which live in the river or the sea |
+| `src/shared/Island/SeaAnimals.luau` | Animals in the sea that are only for looks |
+| `src/shared/Island/SeaPieces.luau` | Fish bodies and branches, which the files above are made of |
+| `src/shared/Island/SeaSwim.luau` | How schools, rays and seahorses find their way |
+| `src/island/client/Island/SeaLife.client.luau` | Moves everything that swims |
 | `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
@@ -338,4 +351,6 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] Trees have a soft texture on the bark and the leaves.
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
+- [ ] The **Coral reef** button: corals stand on the sand, schools flee when you swim close, and it is smooth.
+- [ ] Fish in the river and near the beach swim in circles, and the Kunin button says their own names.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

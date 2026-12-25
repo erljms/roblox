@@ -245,7 +245,7 @@ local function kelp(): Model
 				model,
 				PieceTurns.piece(
 					"Block",
-					{ 0.86 - part * 0.09, 1.86, 0.1 },
+					{ 0.5 - part * 0.045, 1.86, 0.08 },
 					if part % 2 == 0 then WEED else LIGHT_WEED,
 					middle,
 					PieceTurns.times(PieceTurns.turnY(yaw + 50), PieceTurns.turnX(-lean))
