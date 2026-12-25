@@ -84,7 +84,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/island/server/Island/init.luau` | The eight public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
 | `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
-| `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
+| `.../Island/DebugView.luau` | Studio only: the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
 | `src/island/client/Island/AreaReadout.client.luau` | Studio only: shows area, cave and can-build where you stand |

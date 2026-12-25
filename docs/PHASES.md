@@ -29,7 +29,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Foundation | Owner | Done |
 | Phase 1: Joining | Owner | Done |
 | Phase 2: Island | Brother | Done |
-| Phase 3: Resources | Brother | Not started |
+| Phase 3: Resources | Brother | Testing |
 | Phase 4: Building | Owner | Done |
 | Phase 5: Typhoon | Brother | Not started |
 | Phase 6: Survival and match end | Owner | Planning |

@@ -250,7 +250,6 @@ local Island = {
 		showAreaReadout = true,
 		-- Buttons that jump to each place.
 		showPlaceButtons = true,
-		showResourceSpots = true,
 		-- Measures the finished ground and prints how far it is from the plan.
 		checkGround = true,
 		-- A see-through sheet at maxFloodY, to check that the hills stay dry.

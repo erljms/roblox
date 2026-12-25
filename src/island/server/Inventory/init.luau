@@ -1,57 +1,36 @@
 --!strict
--- What each player carries.
--- Stand-in: Phase 3 replaces the insides. The functions must keep matching Contracts.Inventory.
+-- What players carry, and everything they gather and make. The functions match Contracts.Inventory.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local Signal = require(ReplicatedStorage.Shared.Signal)
 
-local itemUsed = Signal.new() :: Signal.Signal<{ userId: number, itemId: string }>
-
--- User id -> item id -> amount. Kept by user id so it survives a rejoin.
-local carried: { [number]: { [string]: number } } = {}
-
-local function count(userId: number, itemId: string): number
-	local items = carried[userId]
-	return if items then items[itemId] or 0 else 0
-end
-
-local function set(userId: number, itemId: string, amount: number)
-	local items = carried[userId] or {}
-	items[itemId] = amount
-	carried[userId] = items
-end
+local Bags = require(script.Bags)
+local Fires = require(script.Fires)
+local HeldItem = require(script.HeldItem)
+local Requests = require(script.Requests)
+local Spots = require(script.Spots)
+local UseItem = require(script.UseItem)
 
 local Inventory: Contracts.Inventory = {
-	start = function() end,
-
-	give = function(userId, itemId, amount)
-		set(userId, itemId, count(userId, itemId) + amount)
-		return amount
+	start = function()
+		Spots.start()
+		Fires.start()
+		HeldItem.start()
+		Requests.start()
 	end,
 
-	take = function(userId, itemId, amount)
-		local owned = count(userId, itemId)
-		if owned < amount then
-			return false
-		end
-		set(userId, itemId, owned - amount)
-		return true
-	end,
+	give = Bags.give,
+	take = Bags.take,
+	count = Bags.count,
 
-	count = count,
-
-	-- The stand-in can't tell tools from resources, so it clears everything.
 	clearCarried = function(userId)
-		carried[userId] = nil
+		Bags.clearCarried(userId)
+		HeldItem.clear(userId)
 	end,
 
-	getFires = function()
-		return {}
-	end,
-
-	itemUsed = itemUsed,
+	getFires = Fires.list,
+	itemUsed = UseItem.itemUsed,
 }
 
 return Inventory

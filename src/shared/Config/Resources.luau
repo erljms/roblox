@@ -131,8 +131,6 @@ local Resources = {
 
 	-- Filling the balde. The river is about 20 studs from its middle to the edge of the water.
 	river = {
-		-- Between the points along the river where a balde can be filled.
-		spacing = 12,
 		reach = 27,
 		height = 14,
 		seconds = 1.5,
@@ -144,6 +142,8 @@ local Resources = {
 		-- How close to stand for melting and cooking. Phase 6 warms players from as far.
 		reach = 12,
 		placeDistance = 5,
+		-- Between two sigas.
+		gap = 4,
 	},
 	torchSeconds = 240,
 
@@ -271,6 +271,9 @@ local Resources = {
 		},
 	} :: { Recipe },
 	mostAtOnce = 10,
+
+	-- A tool goes away this long after the last swing.
+	toolSeconds = 2,
 
 	-- Requests one player may send in `requestSeconds`.
 	requestLimit = 12,

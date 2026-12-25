@@ -35,10 +35,10 @@ local function piko(head: { number }, tip: { number }): Model
 		pole(0.32, 3.4, WOOD, -1),
 		pole(0.42, 0.5, DARK_WOOD, -1),
 		piece("Block", { 0.44, 0.5, 0.7 }, head, 2.1),
-		piece("Block", { 0.34, 0.38, 1.2 }, head, 2, 0.8, 0, 14),
-		piece("Block", { 0.34, 0.38, 1.2 }, head, 2, 0.8, 180, 14),
-		piece("Block", { 0.22, 0.26, 0.6 }, tip, 1.7, 1.55, 0, 28),
-		piece("Block", { 0.22, 0.26, 0.6 }, tip, 1.7, 1.55, 180, 28),
+		piece("Block", { 0.34, 0.38, 1.2 }, head, 2, 0.8, 0, -14),
+		piece("Block", { 0.34, 0.38, 1.2 }, head, 2, 0.8, 180, -14),
+		piece("Block", { 0.22, 0.26, 0.6 }, tip, 1.72, 1.6, 0, -28),
+		piece("Block", { 0.22, 0.26, 0.6 }, tip, 1.72, 1.6, 180, -28),
 	}
 end
 

@@ -83,7 +83,7 @@ local Island: Contracts.Island = {
 		landslideAreas = LandslideAreas.build(folder)
 		PlantModels.share()
 		pickResourceSpots()
-		DebugView.build(resourceSpots :: any, folder)
+		DebugView.build(folder)
 
 		if Debug.enabled then
 			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))

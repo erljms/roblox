@@ -2,6 +2,7 @@
 -- How fast a player gathers something, and how much they get.
 
 local Config = require("../Config/Resources")
+local Shape = require("../Island/Shape")
 
 export type Swing = {
 	seconds: number,
@@ -38,6 +39,15 @@ function Gathering.withBonus(saved: number, bonus: number): (number, number)
 	local total = saved + bonus + 1e-6
 	local whole = math.floor(total)
 	return whole, math.max(total - whole - 1e-6, 0)
+end
+
+-- Close enough to the river to fill a balde.
+function Gathering.isAtRiver(x: number, y: number, z: number): boolean
+	local river = Config.river
+	-- The surface of the water is at height 0.
+	return math.abs(y) <= river.height
+		and Shape.distanceToRiver(x, z) <= river.reach
+		and Shape.distanceInland(x, z) > 0
 end
 
 function Gathering.newTimer(): SwingTimer

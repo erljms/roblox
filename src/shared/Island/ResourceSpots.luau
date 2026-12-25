@@ -202,23 +202,4 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 	return spots
 end
 
--- Points along the middle of the river, from the waterfall to the sea, where a balde can be filled.
-function ResourceSpots.riverPoints(spacing: number): { Config.Place }
-	local points: { Config.Place } = {}
-	local path = Config.river.path
-	for index = 1, #path - 1 do
-		local from, to = path[index], path[index + 1]
-		local steps = math.ceil(Shape.distance(from.x, from.z, to.x, to.z) / spacing)
-		for step = 0, steps - 1 do
-			local share = step / steps
-			local x = from.x + (to.x - from.x) * share
-			local z = from.z + (to.z - from.z) * share
-			if Shape.distanceInland(x, z) > 0 then
-				table.insert(points, { x = x, z = z })
-			end
-		end
-	end
-	return points
-end
-
 return ResourceSpots

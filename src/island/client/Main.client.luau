@@ -7,10 +7,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local BuildingScreens = require(script.Parent:WaitForChild("Building"))
+local InventoryScreens = require(script.Parent:WaitForChild("Inventory"))
 local MatchScreen = require(script.Parent:WaitForChild("Match"))
 
 MatchScreen.start()
 BuildingScreens.start()
+InventoryScreens.start()
 
 if Debug.enabled then
 	print("Island client started")

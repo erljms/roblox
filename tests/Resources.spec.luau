@@ -198,6 +198,13 @@ return {
 		end
 	end,
 
+	["a balde fills at the river, and not in the hills or the sea"] = function()
+		local bend = IslandConfig.river.path[2]
+		assert(Gathering.isAtRiver(bend.x, 3, bend.z))
+		assert(not Gathering.isAtRiver(bend.x + 60, 3, bend.z))
+		assert(not Gathering.isAtRiver(bend.x, 40, bend.z))
+	end,
+
 	["more players get more spots, up to all of them"] = function()
 		assert(SpotShare.amount("Kahoy", 1, 900) == 242)
 		assert(SpotShare.amount("Iron", 1, 40) == 5 and SpotShare.amount("Iron", 10, 40) == 13)
