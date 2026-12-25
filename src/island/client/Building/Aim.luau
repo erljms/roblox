@@ -2,8 +2,12 @@
 -- What the player points at: with the mouse, or with the middle of the screen on a phone.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Site = require(Shared:WaitForChild("Building"):WaitForChild("Site"))
 
 local Aim = {}
 
@@ -25,6 +29,11 @@ local function cast(at: Vector2, ignore: { Instance }): (Vector3, Instance?)
 	local character = Players.LocalPlayer.Character
 	if character then
 		table.insert(ignore, character)
+	end
+	-- Pieces go over decorative rocks, so players aim at the ground behind them.
+	local scenery = Workspace:FindFirstChild(Site.SCENERY)
+	if scenery then
+		table.insert(ignore, scenery)
 	end
 	params.FilterDescendantsInstances = ignore
 	local hit = Workspace:Raycast(ray.Origin, ray.Direction * REACH, params)
