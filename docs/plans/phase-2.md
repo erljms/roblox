@@ -317,7 +317,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau` | The parts of the merchant and the pig, and the face of each day |
+| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau`, `PigFaces.luau` | The parts of the merchant and the pig, the merchant's face of each day, and the pig's awake and sleeping face |
 | `src/shared/Island/CampLife.luau`, `CampPaths.luau` | What the merchant and the pig do and where, and the way around the tents |
 | `src/shared/Island/PeopleRig.luau` | How their arms, legs and heads move |
 | `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the pig, and moves them on each screen |

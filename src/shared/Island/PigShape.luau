@@ -12,7 +12,8 @@ local colors, joint = CampParts.colors, CampParts.joint
 
 local PINK, DARK_PINK = { 226, 158, 150 }, { 204, 130, 124 }
 local SNOUT = { 238, 178, 168 }
-local SPOT = { 92, 70, 72 }
+local NOSTRIL = { 168, 96, 94 }
+local EAR = { 240, 184, 176 }
 local HOOF = { 70, 54, 50 }
 local SIDES = { -1, 1 }
 -- Makes the whole pig and its stall larger or smaller.
@@ -89,18 +90,19 @@ local function body(): Model
 	return model
 end
 
+-- Without eyes and mouth: see PigFaces.
 local function head(): Model
 	local model: Model = {}
 	pole(model, NECK, { 0, 1.95, 1.6 }, { 0, 1.9, 2.7 }, 1.45, PINK)
-	pole(model, NECK, { 0, 1.75, 2.6 }, { 0, 1.72, 3.1 }, 0.8, SNOUT)
-	box(model, NECK, { 0.5, 0.07, 0.08 }, DARK_PINK, { 0, 1.34, 2.72 })
+	-- Short, so it doesn't hide the mouth from a player who looks down at it.
+	pole(model, NECK, { 0, 1.91, 2.6 }, { 0, 1.9, 2.98 }, 0.64, SNOUT)
 	for _, side in SIDES do
-		local yaw, roll = side * 25, side * -35
-		box(model, NECK, { 0.14, 0.22, 0.06 }, HOOF, { side * 0.17, 1.74, 3.11 })
-		box(model, NECK, { 0.16, 0.2, 0.1 }, colors.HAIR, { side * 0.42, 2.2, 2.68 })
-		local ear = { side * 0.62, 2.62, 2.15 }
-		box(model, NECK, { 0.62, 0.12, 0.6 }, DARK_PINK, ear, yaw, 38, roll)
-		box(model, NECK, { 0.4, 0.1, 0.36 }, SPOT, { side * 0.68, 2.66, 2.2 }, yaw, 38, roll)
+		box(model, NECK, { 0.11, 0.18, 0.06 }, NOSTRIL, { side * 0.14, 1.9, 2.98 })
+		-- Soft ears that tip forward at the ends.
+		local yaw, roll = side * 20, side * -22
+		box(model, NECK, { 0.56, 0.12, 0.5 }, DARK_PINK, { side * 0.56, 2.64, 2.1 }, yaw, 20, roll)
+		box(model, NECK, { 0.36, 0.1, 0.34 }, EAR, { side * 0.57, 2.69, 2.14 }, yaw, 20, roll)
+		box(model, NECK, { 0.46, 0.12, 0.34 }, DARK_PINK, { side * 0.66, 2.5, 2.44 }, yaw, 62, roll)
 	end
 	return model
 end

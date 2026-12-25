@@ -8,6 +8,7 @@ local Config = require("../src/shared/Config/Island")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
 local PeopleRig = require("../src/shared/Island/PeopleRig")
+local PigFaces = require("../src/shared/Island/PigFaces")
 local PigShape = require("../src/shared/Island/PigShape")
 
 local STEP = 0.1
@@ -38,12 +39,17 @@ local function pigEdges(pig: any): { { number } }
 end
 
 local function modelOf(name: string): any
-	return MerchantShape.models[name] or PigShape.models[name] or MerchantFaces.models[name]
+	return MerchantShape.models[name]
+		or PigShape.models[name]
+		or PigFaces.models[name]
+		or MerchantFaces.models[name]
 end
 
 return {
 	["every part of them stays light"] = function()
-		for _, list in { MerchantShape.models, PigShape.models, MerchantFaces.models } do
+		for _, list in
+			{ MerchantShape.models, PigShape.models, PigFaces.models, MerchantFaces.models }
+		do
 			for name, model in list do
 				assert(#model > 0 and #model <= 60, `{name} has {#model} pieces`)
 				for _, piece in model do
@@ -87,6 +93,13 @@ return {
 				assert(gap > 1.2, `they touch at {time}, {gap}`)
 			end
 		end
+	end,
+
+	["the pig closes its eyes only for a nap"] = function()
+		for _, activity in { "Walk", "Eat", "Sniff", "Look" } do
+			assert(PigFaces.pick(activity) == "PigFaceHappy", activity)
+		end
+		assert(PigFaces.pick("Nap") == "PigFaceAsleep")
 	end,
 
 	["the pig stays on its leash"] = function()
@@ -180,9 +193,9 @@ return {
 				MerchantFaces.pick(1, false),
 				tool
 			)
-			local pig = PeopleRig.pig(PeopleRig.pigPose(now.pig))
+			local pig = PeopleRig.pig(PeopleRig.pigPose(now.pig), PigFaces.pick(now.pig.activity))
 			assert(#person == if tool then 11 else 10)
-			assert(#pig == 8)
+			assert(#pig == 9)
 			for _, list in { person, pig } do
 				for _, item in list do
 					assert(modelOf(item.model), `there is no {item.model}`)
@@ -217,7 +230,7 @@ return {
 		local state: any = { at = { 0, 0 }, yaw = 0, activity = "None", seconds = 0, walked = 0 }
 		local head = PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy")[2]
 		assert(math.abs(head.place[2] - 4.1) < 0.01, `the neck is at {head.place[2]}`)
-		local _, collar = PeopleRig.pig(PeopleRig.pigPose(state))
+		local _, collar = PeopleRig.pig(PeopleRig.pigPose(state), PigFaces.pick("Look"))
 		-- A player's chest is between 2 and 4 studs.
 		assert(collar[2] > 3 and collar[2] < 3.8, `the back of the pig is {collar[2]} high`)
 	end,

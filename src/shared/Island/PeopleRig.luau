@@ -219,15 +219,17 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): ({ Placed 
 	return placed, rightHand
 end
 
--- The last answer is where the leash is tied to its collar.
-function PeopleRig.pig(pose: Pose): ({ Placed }, { number })
+-- `face` is the name of a face. The last answer is where the leash is tied to its collar.
+function PeopleRig.pig(pose: Pose, face: string): ({ Placed }, { number })
 	local joints = PigShape.joints
 	local body = { 0, pose.lift, 0 }
 	local head = PieceTurns.times(PieceTurns.turnY(pose.headSide), PieceTurns.turnX(pose.headDown))
+	local neck = add(body, NONE, joints.head)
 	local placed: { Placed } = {
 		{ model = "PigBody", place = body, turn = NONE },
 		{ model = "PigStall", place = body, turn = NONE },
-		{ model = "PigHead", place = add(body, NONE, joints.head), turn = head },
+		{ model = "PigHead", place = neck, turn = head },
+		{ model = face, place = neck, turn = head },
 		{
 			model = "PigTail",
 			place = add(body, NONE, joints.tail),
