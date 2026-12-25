@@ -342,7 +342,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 
 **For other phases:**
 
-- Phase 4: plants disappear under anything anchored that players can't walk through. Roblox's own grass
+- Phase 4: plants disappear under anything anchored that players can't walk through, and solid rocks also when any
+  piece in the `Houses` folder touches them (`HouseCover.luau`). Roblox's own grass
   can't be hidden that way, so floors close to the ground may show blades through them.
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
 - Phase 5: `SeaShade.client.luau` only knows the calm sea at height 0. A flood needs to tell it how high the water is,
