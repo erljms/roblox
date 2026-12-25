@@ -1,6 +1,6 @@
 # Phase 2 build plan: Island
 
-Status: approved by the brother and coded. It builds in Studio, and the rest of the checks are in "Studio check" below.
+Status: done. Merged into `main` on 2026-12-25.
 
 Follows "Phase 2: Island" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
 the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
@@ -169,19 +169,22 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
       version 7. Version 8 does the block math in about half the time.)
 - [x] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0. (-0.03)
 - [x] Jumping at the rock beside the waterfall gets you nowhere. (tian, version 7)
-- [ ] Output's `Cliff check` says 0 footholds and no rock at 0.
-- [ ] Output's `Water check` numbers match its planned numbers. (Version 7 was 2 studs too low, now fixed.)
-- [ ] You land on the beach, not in the sky or under the ground.
-- [ ] The readout at the top is right in the low ground, hills, bundok and cave.
+- [x] Output's `Cliff check` says 0 footholds and no rock at 0.
+- [x] Output's `Water check` numbers match its planned numbers. (Version 7 was 2 studs too low, now fixed.)
+- [x] You land on the beach, not in the sky or under the ground.
+- [x] The readout at the top is right in the low ground, hills, bundok and cave.
 - [x] Output says `Cave check: open`.
-- [ ] The cave can be walked into and through both rooms.
-- [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
+- [x] The cave can be walked into and through both rooms.
+- [x] The waterfall, deck, ruins, terraces, field and warning signs look right.
 - [x] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
       ground and nothing else. (9 spots of thousands)
-- [ ] The slope below the hills is brown all the way around, with readable signs, and the readout says
+- [x] The slope below the hills is brown all the way around, with readable signs, and the readout says
       `landslide: yes` there but not on the flat ground above and below it.
-- [ ] Two players: both land on the beach and see the same island.
-- [ ] A real phone, in a published test place: smooth all over the island.
+- [x] Two players: both land on the beach and see the same island.
+- [x] A real phone, in a published test place: smooth all over the island.
+
+The owner reported on 2026-12-25 that the whole list is done on the newest version, with two players and a
+phone.
 
 Beach to beach is 2,340 studs, which is 146 seconds at Roblox's normal 16 studs a second. That is worked out,
 not timed.
