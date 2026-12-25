@@ -49,6 +49,18 @@ return {
 		end
 	end,
 
+	["a roof goes over the room when aiming near the end of a wall from outside"] = function()
+		for _, place in { PLACE, TURNED } do
+			local house = houseOf(place, room())
+			for _, along in { 3.7, 3.95, -3.7, -3.95 } do
+				for _, at in { { 4.4, along }, { -4.4, along }, { along, 4.4 }, { along, -4.4 } } do
+					local key = pick(house, "Roof", at[1], 6, at[2])
+					assert(key == "F:0:0:2", `aiming at {at[1]}, {at[2]} gives {key}`)
+				end
+			end
+		end
+	end,
+
 	["a roof can still go beside the room"] = function()
 		local house = houseOf(PLACE, room())
 		-- Away from the wall.
