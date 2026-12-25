@@ -174,6 +174,8 @@ function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 
 	highlight = Instance.new("Highlight")
 	highlight.FillTransparency = 1
+	-- The ground covers it, or the outline would also show what is under the grass.
+	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.OutlineColor = Color3.fromRGB(255, 244, 200)
 	highlight.Enabled = false
 	highlight.Parent = Workspace

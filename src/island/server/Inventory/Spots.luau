@@ -30,7 +30,7 @@ export type Spot = {
 local Spots = {}
 
 -- What a grown tree and everything else needs to be free around it.
-local TREE_ROOM = Vector3.new(6, 16, 6)
+local TREE_ROOM = Vector3.new(8, 16, 8)
 local PLANT_ROOM = Vector3.new(4, 4, 4)
 -- Folders that players fill. Nothing grows into these.
 local PLAYER_MADE = { "Houses", "LooseBauls" }
