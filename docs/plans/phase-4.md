@@ -39,9 +39,10 @@ are marked **(call)**. All numbers are starting values to tune in playtests.
 5. **Wet pieces are 25% weaker only while wet.** Health is kept as a share of the maximum: a kahoy wall at
    80 of 100 becomes 60 of 75 in the rain, and 80 of 100 again when dry. Phase 5 picks wind damage with
    the wet numbers in mind, so rain isn't an extra penalty.
-6. **No building on the slope between low ground and the hills.** It has weak wind and little flood, so it
-   would be the best place on the island. The rule: in the `Low` area, no posts or floors on ground steeper than
-   20 degrees. The flat low ground, the beach and the hills aren't affected.
+6. **Slopes can be built on, but long rain can bring a landslide (the owner's decision).** The slope between
+   low ground and the hills has weak wind and little flood, so without a danger of its own it would be the
+   best place on the island. The preview turns yellow there and says "Landslide risk". The details are
+   under "To agree with the brother first".
 7. **Doors open only for the team unless unlocked.** From the inside, anyone can open them, so a stranger
    can't be locked in (call).
 8. **If a house falls, its baul drops to the ground and keeps everything.** If the baul itself is destroyed,
@@ -107,12 +108,25 @@ Match.setCanAct(userId: number, canAct: boolean)     -- Survival turns it off wh
 Match.canAct(userId: number): boolean                -- Inventory and Building both ask this
 
 Inventory.getFires(): { Model }                      -- as the Phase 3 plan asks
+
+Island.isLandslideRisk(position: Vector3): boolean   -- the marked areas, and the slope below the hills
 ```
 
 - `Match.setCanAct` replaces the `Inventory.setCanAct` in the Phase 3 plan. Knocked-down players shouldn't
   build either, and this way there's one switch instead of two.
 - **Typhoon reads these attributes on each piece:** `Kind`, `Material`, `HouseId`, `Storey`, `Health`,
   `MaxHealth` and `Wet`. It never writes them.
+- **Landslides on the slope below the hills** add to the design's rule, which now covers only the six marked
+  areas. The proposal, with numbers marked **(call)**:
+  - It covers ground steeper than 20 degrees between the flat low ground and the top of that slope. The rest
+    of the hills and bundok keep their marked areas only.
+  - In a typhoon with long rain, each house standing there has a 50% chance of a landslide, after the same
+    10-second rumble. It destroys the pieces on the slope, and whatever they held up falls.
+  - Three typhoons per match have long rain, so a house that stays there for the whole match has about a
+    7 in 8 chance of being hit.
+  - The slope gets the brown soil and warning signs of the other areas, because dangers must be marked.
+  - Phase 2 marks it and answers `isLandslideRisk`. Phase 5 makes it happen. Phase 4 only shows the warning.
+    The design changes together with `Contracts.luau`.
 - **Phase 5 decides damage.** Taller houses are hit harder by using the piece's height above the ground.
 
 ## Files
@@ -235,13 +249,14 @@ The client sends the kind and slot, or a spot and height for a first piece. The 
 | Within 24 studs | Too far away |
 | The team's piece limit, one house, one baul per member | You've reached the limit |
 | The slot is free, and the piece would stand | Needs support |
-| `Island.canBuildAt` at its middle and corners, 12 studs from other houses, not steep | You can't build here |
+| `Island.canBuildAt` at its middle and corners, 12 studs from other houses | You can't build here |
 | The real ground isn't above the floor, and no post is over 18 studs | The ground is in the way / Too high |
 | No tree, rock or player in the way, and no stranger in a square it touches | Something is in the way |
 | `Inventory.take` for every material, or none at all | You need 8 kahoy |
 
 - Everything from the first check to placing happens with no waiting in between. Two teammates who place in
   the same slot at once can't both pay.
+- On ground where `Island.isLandslideRisk` is true, the piece is allowed and the preview turns yellow.
 - On a phone: aim with the middle of the screen, with big Place, Turn, Higher and Close buttons.
 - Test items come from a button that exists only while `Debug.enabled` is true. The server checks that too.
 
