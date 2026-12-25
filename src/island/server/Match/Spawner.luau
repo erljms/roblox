@@ -1,19 +1,15 @@
 --!strict
--- Puts players on the island. The island place doesn't spawn characters by itself, so nobody appears
--- before the ground exists.
+-- Puts players on the island, when Survival asks for it. The island place doesn't spawn characters by itself,
+-- so nobody appears before the ground exists.
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- The island's spawn points come in blocks of this many, close together.
 local BLOCK_SIZE = 5
 
 export type Spawner = {
-	-- Spawns the player, and again a few seconds after each death. Phase 6 takes over what dying does.
-	add: (self: Spawner, player: Player) -> (),
 	-- The player's own place on the beach.
 	getBeach: (self: Spawner, userId: number) -> CFrame,
 	-- A new character at this place.
@@ -32,44 +28,26 @@ function Spawner.new(teams: { { number } }?, getSpawnPoints: () -> { CFrame }): 
 		local spawnPoints = getSpawnPoints()
 		local assigned = places or SpawnPlan.assign(shuffled, #spawnPoints, BLOCK_SIZE)
 		places = assigned
-		return spawnPoints[assigned[userId] or math.random(#spawnPoints)]
-	end
-
-	local function spawnAt(player: Player, place: CFrame)
-		if player.Parent ~= Players then
-			return
-		end
-		player:LoadCharacterAsync()
-		local character = player.Character
-		if character then
-			character:PivotTo(place)
-		end
-	end
-
-	local function spawnCharacter(player: Player)
-		spawnAt(player, getSpawnPoint(player.UserId))
+		-- Remembered, so someone without a team also keeps the same place.
+		local index = assigned[userId] or math.random(#spawnPoints)
+		assigned[userId] = index
+		return spawnPoints[index]
 	end
 
 	return {
-		add = function(_self, player)
-			player.CharacterAdded:Connect(function(character)
-				local humanoid = character:WaitForChild("Humanoid", 10)
-				if humanoid and humanoid:IsA("Humanoid") then
-					humanoid.Died:Once(function()
-						task.wait(Joining.respawnTime)
-						spawnCharacter(player)
-					end)
-				end
-			end)
-			spawnCharacter(player)
-		end,
-
 		getBeach = function(_self, userId)
 			return getSpawnPoint(userId)
 		end,
 
 		spawn = function(_self, player, at)
-			spawnAt(player, at)
+			if player.Parent ~= Players then
+				return
+			end
+			player:LoadCharacterAsync()
+			local character = player.Character
+			if character then
+				character:PivotTo(at)
+			end
 		end,
 	}
 end

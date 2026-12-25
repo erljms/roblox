@@ -37,6 +37,8 @@ export type MatchRecords = {
 	) -> (MatchRecord?, ClaimProblem?),
 	-- The match this player can rejoin.
 	findFor: (self: MatchRecords, userId: number) -> string?,
+	-- This player can't rejoin their match any more. The others still can.
+	forget: (self: MatchRecords, userId: number) -> (),
 	-- Nobody can join or rejoin after this. What we remember about its players expires by itself.
 	close: (self: MatchRecords, matchId: string) -> (),
 }
@@ -121,6 +123,13 @@ function MatchRecords.new(matches: Map, playerMatches: Map, options: Options): M
 				end
 			end
 			return nil
+		end,
+
+		forget = function(_self, userId)
+			try(function()
+				playerMatches:RemoveAsync(tostring(userId))
+				return true
+			end)
 		end,
 
 		close = function(_self, matchId)

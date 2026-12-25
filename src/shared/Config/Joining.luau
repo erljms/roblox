@@ -26,8 +26,6 @@ local Joining = {
 
 	-- How long the result stays on screen before everyone goes back to the lobby.
 	resultTime = 10,
-	-- Until Phase 6 decides what dying does.
-	respawnTime = 5,
 
 	-- Most requests one player can send, and per how many seconds.
 	requestLimit = 10,

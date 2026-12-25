@@ -9,6 +9,8 @@ export type Roster = {
 	isHere: (self: Roster, userId: number) -> boolean,
 	-- True for a player who belongs to the match but isn't here, so they can still come (back).
 	isAway: (self: Roster, userId: number) -> boolean,
+	-- They can't come back, and stay in their team, because that decides whose house it is.
+	retire: (self: Roster, userId: number) -> (),
 	getTeam: (self: Roster, userId: number) -> { number },
 }
 
@@ -18,6 +20,7 @@ local Roster = {}
 function Roster.new(teams: { { number } }?): Roster
 	local teamOf: { [number]: { number } } = {}
 	local here: { [number]: boolean } = {}
+	local retired: { [number]: boolean } = {}
 
 	for _, team in teams or {} do
 		for _, userId in team do
@@ -27,6 +30,9 @@ function Roster.new(teams: { { number } }?): Roster
 
 	return {
 		arrive = function(_self, userId)
+			if retired[userId] then
+				return false
+			end
 			if teamOf[userId] == nil then
 				if teams ~= nil then
 					return false
@@ -48,7 +54,11 @@ function Roster.new(teams: { { number } }?): Roster
 		end,
 
 		isAway = function(_self, userId)
-			return teamOf[userId] ~= nil and here[userId] == nil
+			return teamOf[userId] ~= nil and here[userId] == nil and not retired[userId]
+		end,
+
+		retire = function(_self, userId)
+			retired[userId] = true
 		end,
 
 		getTeam = function(_self, userId)

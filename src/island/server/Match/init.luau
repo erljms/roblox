@@ -102,9 +102,9 @@ local function admit(player: Player)
 
 	if state ~= "Running" then
 		sendToLobby({ player }, "MatchEnded")
-	elseif roster and spawner and roster:arrive(player.UserId) then
+	elseif roster and roster:arrive(player.UserId) then
+		-- Survival gives them a character.
 		playerJoined:fire(player)
-		spawner:add(player)
 	else
 		sendToLobby({ player }, "NotInMatch")
 	end
@@ -223,12 +223,20 @@ local Match: Contracts.Match = {
 		end
 	end,
 
-	-- Phase 6 makes this final. For now the lobby still offers Rejoin.
 	retire = function(userId)
-		local player = Players:GetPlayerByUserId(userId)
-		if player then
-			sendToLobby({ player })
+		if roster then
+			roster:retire(userId)
 		end
+		task.spawn(function()
+			-- First, so the lobby doesn't offer a Rejoin that would be refused.
+			if matchId then
+				MatchStore:forget(userId)
+			end
+			local player = Players:GetPlayerByUserId(userId)
+			if player then
+				sendToLobby({ player })
+			end
+		end)
 	end,
 
 	finish = finish,

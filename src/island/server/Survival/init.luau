@@ -7,11 +7,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 
+local Match = require(script.Parent.Match)
+
 local died = Signal.new() :: Signal.Signal<number>
 local runOver = Signal.new() :: Signal.Signal<{ userId: number, won: boolean }>
 
 local Survival: Contracts.Survival = {
-	start = function() end,
+	start = function()
+		Match.playerJoined:connect(function(player)
+			Match.spawn(player.UserId, Match.getBeach(player.UserId))
+		end)
+	end,
 
 	damage = function(_userId, _amount, _cause) end,
 

@@ -103,4 +103,20 @@ return {
 		assert(record == nil and problem == "StoreFailed", `got {problem}`)
 		records:close("m")
 	end,
+
+	["a forgotten player can't rejoin, but the others can"] = function()
+		local records = new()
+		records:create("m", { { 1, 2 } })
+		records:remember(1, "m")
+		records:remember(2, "m")
+		records:forget(1)
+		assert(records:findFor(1) == nil, "can still rejoin")
+		assert(records:findFor(2) == "m", "lost the teammate's match")
+	end,
+
+	["forgetting survives a store that is down"] = function()
+		local players = fakeMap(99)
+		new(nil, players):forget(1)
+		assert(players.calls == 3, `tried {players.calls} times`)
+	end,
 }

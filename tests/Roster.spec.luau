@@ -47,4 +47,24 @@ return {
 		roster:leave(2)
 		assert(roster:isAway(2), "not away")
 	end,
+
+	["a retired player can't come back, but stays in the team"] = function()
+		local roster = Roster.new({ { 1, 2 } })
+		roster:arrive(1)
+		roster:retire(1)
+		-- Until the trip to the lobby works, they are still in this server.
+		assert(roster:isHere(1), "gone too early")
+		assert(roster:leave(1), "didn't leave")
+		assert(not roster:isAway(1), "still expected back")
+		assert(roster:arrive(1) == false, "came back")
+		assert(table.concat(roster:getTeam(2), ",") == "1,2", "the team lost its house")
+	end,
+
+	["without teams a retired player can't come back either"] = function()
+		local roster = Roster.new(nil)
+		roster:arrive(5)
+		roster:retire(5)
+		roster:leave(5)
+		assert(roster:arrive(5) == false and not roster:isAway(5), "came back")
+	end,
 }
