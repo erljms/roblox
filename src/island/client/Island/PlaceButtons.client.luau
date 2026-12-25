@@ -54,6 +54,13 @@ local STOPS: { Stop } = {
 		lookZ = Config.terraces.z,
 	},
 	{
+		name = "Pine forest",
+		x = Config.pineForest.x + 60,
+		z = Config.pineForest.z,
+		lookX = Config.pineForest.x,
+		lookZ = Config.pineForest.z,
+	},
+	{
 		name = "Shop spot",
 		x = Config.shop.x - 40,
 		z = Config.shop.z,

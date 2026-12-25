@@ -18,6 +18,9 @@ local BUNDOK_GRASS_SLOPE = 26
 local BEACH_TOP = 4.5
 local WATERFALL_ROCK = 60
 local TERRACE_WALL_SLOPE = 20
+-- Width of the patches of darker grass, and how rare they are.
+local PATCH_SIZE = 90
+local PATCH_EDGE = 0.2
 
 function Surface.materialAt(x: number, z: number, height: number, slope: number): MaterialName
 	if height < BEACH_TOP then
@@ -54,10 +57,16 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return "Slate"
 	elseif height >= Config.bundokMinY then
 		return if slope < BUNDOK_GRASS_SLOPE then "LeafyGrass" else "Slate"
-	elseif height > Config.lowMaxY then
+	end
+
+	-- Only Grass has blades that move in the wind, so most of the island is Grass. Darker patches keep it
+	-- from looking like one flat color, and the floor of the pine forest is dark everywhere.
+	local forest = Config.pineForest
+	if height > Config.lowMaxY and Shape.distance(x, z, forest.x, forest.z) < forest.radius then
 		return "LeafyGrass"
 	end
-	return "Grass"
+	local patch = math.noise(x / PATCH_SIZE + 0.4, z / PATCH_SIZE + 0.4, 0.4)
+	return if patch > PATCH_EDGE then "LeafyGrass" else "Grass"
 end
 
 return Surface
