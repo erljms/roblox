@@ -77,7 +77,8 @@ local ROCKY: Mix = {
 	{ kind = "BroadLeaf", share = 0.06 },
 }
 local RUIN_ROCKS = 22
-local SHOP_ROCKS = 24
+-- Reaches past the shop camp, which has no plants inside.
+local SHOP_ROCKS = 33
 -- Rocks beside the cave path start and end this many path widths from its middle.
 local PATH_ROCKS = { 1, 1.7 }
 local REED_DISTANCE = 32

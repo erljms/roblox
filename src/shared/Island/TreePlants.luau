@@ -25,6 +25,11 @@ local round = PlantShapes.round
 -- Leafy trees at least this large are the tall kind, with side branches.
 local TALL_SIZE = 1.1
 
+-- Roblox's own materials, so there is nothing to upload and all trees share the same two.
+local WOOD_MATERIAL = "Wood"
+local LEAF_MATERIAL = "Grass"
+local WOOD_COLORS = { BARK, DARK_BARK, STRAW }
+
 local TreePlants = {}
 
 -- Which tree belongs on ground this high, for a tree of this size.
@@ -188,5 +193,11 @@ TreePlants.models = {
 	Stump = stump(2),
 	WideStump = stump(3.6),
 } :: { [string]: Model }
+
+for _, model in TreePlants.models do
+	for _, part in model do
+		part.material = if table.find(WOOD_COLORS, part.color) then WOOD_MATERIAL else LEAF_MATERIAL
+	end
+end
 
 return TreePlants

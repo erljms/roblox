@@ -38,7 +38,7 @@ local CAP_HEIGHT = 5
 local STEAM_START = 1.5
 
 -- { distance from the pool toward the mountain, distance to the side, height above the ground }. Like the
--- stones in the river. They aren't solid, so they are no help for climbing.
+-- stones in the river. They are solid, but the ones in the pool end far below the first ledge.
 local STONES = {
 	-- Beside the edge of the cliff.
 	{ 34, -15, 6.5 },
