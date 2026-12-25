@@ -5,8 +5,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Island)
+local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
+local WaterPlants = require(ReplicatedStorage.Shared.Island.WaterPlants)
 local PartMaker = require(script.Parent.PartMaker)
+local PlantModels = require(script.Parent.Parent.PlantModels)
 
 local Waterfall = {}
 
@@ -34,21 +37,23 @@ local CAP_HEIGHT = 5
 -- Height of the middle of the place that steam comes from, just above the water.
 local STEAM_START = 1.5
 
--- { distance from the pool toward the mountain, distance to the side, size }
-local CLIFF_BOULDERS = {
-	{ 35, -14, 8 },
-	{ 36, 14, 9 },
-	{ 41, -15, 6 },
-	{ 42, 15, 6 },
+-- { distance from the pool toward the mountain, distance to the side, height above the ground }. Like the
+-- stones in the river. They aren't solid, so they are no help for climbing.
+local STONES = {
+	-- Beside the edge of the cliff.
+	{ 34, -15, 6.5 },
+	{ 35, 15, 7 },
+	{ 42, -16, 4.5 },
+	{ 43, 16, 5 },
+	-- In the pool.
+	{ 21, -13, 10 },
+	{ 20, 13, 9.5 },
+	{ 14, -19, 8.6 },
+	{ 12, 20, 9 },
 }
-
--- Tall stones that stand on the bottom of the pool and stick out of the water.
-local POOL_BOULDERS = {
-	{ 21, -13, 8 },
-	{ 20, 13, 7 },
-	{ 14, -19, 5 },
-	{ 12, 20, 6 },
-}
+local STONE_KIND = "LargeStones"
+-- How deep they sit in the ground.
+local STONE_ROOTS = 0.8
 
 local function addStrand(top: Attachment, bottom: Attachment, width: number, drop: number): Beam
 	local beam = Instance.new("Beam")
@@ -96,8 +101,8 @@ local function addSteam(parent: Instance)
 	steam.Size = NumberSequence.new(6, 18)
 	steam.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.15, 0.45),
-		NumberSequenceKeypoint.new(0.5, 0.65),
+		NumberSequenceKeypoint.new(0.15, 0.35),
+		NumberSequenceKeypoint.new(0.5, 0.55),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	steam.Lifetime = NumberRange.new(3, 5)
@@ -108,8 +113,8 @@ local function addSteam(parent: Instance)
 	steam.LightInfluence = 1
 	-- In front of the falling water instead of cut off by it.
 	steam.ZOffset = 2
-	-- About 90 at a time, because phones slow down on big see-through ones.
-	steam.Rate = 22
+	-- About 50 at a time, because big see-through ones on top of each other are slow to draw.
+	steam.Rate = 12
 	steam.Parent = parent
 end
 
@@ -190,7 +195,7 @@ function Waterfall.build(parent: Instance)
 		foam.ZOffset = 0.5
 	end
 
-	addMist(bottom, 16, 4, 9)
+	addMist(bottom, 10, 4, 9)
 	addSteam(anchorSteam())
 	addMist(top, 3, 3, 2)
 
@@ -220,38 +225,16 @@ function Waterfall.build(parent: Instance)
 		)
 	end
 
-	local function addBoulder(boulder: { number }, bottomY: number, height: number, turn: CFrame)
-		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
-		PartMaker.make(
-			"Boulder",
-			Vector3.new(boulder[3], height, boulder[3] * 1.1),
-			CFrame.new(spot + Vector3.new(0, bottomY + height / 2, 0)) * turn,
-			Enum.Material.Slate,
-			STONE,
-			model
-		)
+	local templates = PlantModels.build({ [STONE_KIND] = WaterPlants.models[STONE_KIND] })
+	local template = templates:FindFirstChild(STONE_KIND) :: PVInstance
+	for index, stone in STONES do
+		local spot = poolCenter + uphill * stone[1] + sideways * stone[2]
+		local ground = Shape.heightAt(spot.X, spot.Z) - STONE_ROOTS
+		local place = CFrame.new(spot.X, ground, spot.Z) * CFrame.Angles(0, index * 1.9, 0)
+		local scale = (stone[3] + STONE_ROOTS) / WaterPlants.stones[STONE_KIND].height
+		PlantCopy.make(template, place, scale).Parent = model
 	end
-
-	for index, boulder in CLIFF_BOULDERS do
-		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
-		local height = boulder[3] * 0.8
-		addBoulder(
-			boulder,
-			Shape.heightAt(spot.X, spot.Z) - height * 0.5,
-			height,
-			CFrame.Angles(index * 0.2, index * 1.9, index * 0.15)
-		)
-	end
-	for index, boulder in POOL_BOULDERS do
-		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]
-		local bottomY = Shape.heightAt(spot.X, spot.Z) - 2
-		addBoulder(
-			boulder,
-			bottomY,
-			Config.seaLevel + boulder[3] * 0.5 - bottomY,
-			CFrame.Angles(0.15, index * 1.3, -0.12)
-		)
-	end
+	templates:Destroy()
 end
 
 return Waterfall

@@ -70,16 +70,6 @@ function PlantShapes.piece(
 	}
 end
 
-function PlantShapes.ball(
-	size: number,
-	color: { number },
-	y: number,
-	out: number?,
-	yaw: number?
-): Piece
-	return PlantShapes.piece("Ball", { size, size, size }, color, y, out, yaw)
-end
-
 -- A round pole that stands up, starting at height `from`.
 function PlantShapes.pole(width: number, height: number, color: { number }, from: number): Piece
 	return PlantShapes.piece(
@@ -176,7 +166,8 @@ function PlantShapes.leaf(
 	tipColor: { number }
 )
 	local half = length / 2
-	local out, y = 0.1, 0
+	-- Not from the very middle, where all leaves would cut through each other and need more triangles.
+	local out, y = 0.22, 0
 	for part = 1, 2 do
 		local angle = rise - (part - 1) * bend
 		local across, up = math.cos(math.rad(angle)) * half, math.sin(math.rad(angle)) * half
@@ -232,21 +223,32 @@ function PlantShapes.flowers(
 			model,
 			PlantShapes.piece("Block", { 0.12, tall, 0.12 }, colors.DARK_GREEN, tall / 2, out, yaw)
 		)
-		-- Four crossed strips look like eight petals. They lean outward, so they show from the side.
-		for strip = 0, 3 do
+		-- Three crossed strips look like six petals. They lean outward, so they show from the side.
+		for strip = 0, 2 do
 			local turned = PlantShapes.piece(
 				"Block",
-				{ width * 0.27, 0.1, width },
+				{ width * 0.36, 0.1, width },
 				color,
 				tall + strip * 0.012,
 				out,
 				yaw
 			)
-			turned.spin = strip * 45
+			turned.spin = strip * 60
 			turned.tilt = -28
 			table.insert(model, turned)
 		end
-		table.insert(model, PlantShapes.ball(width * 0.32, middle, tall + 0.07, out, yaw))
+		-- Turned, because a ball needs as many triangles as thirty blocks.
+		local center = PlantShapes.piece(
+			"Block",
+			{ width * 0.28, width * 0.24, width * 0.28 },
+			middle,
+			tall + 0.08,
+			out,
+			yaw
+		)
+		center.spin = 45
+		center.tilt = -28
+		table.insert(model, center)
 	end
 end
 

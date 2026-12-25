@@ -1,11 +1,12 @@
 --!strict
--- Flowers, river rocks and small things that are only for looks, joined with GrassPlants and RockPlants.
+-- Flowers, reeds and shells that are only for looks, joined with GrassPlants, RockPlants and WaterPlants.
 -- Nothing here may look like something players can gather.
 
 local GrassPlants = require("./GrassPlants")
 local NumberStream = require("./NumberStream")
 local PlantShapes = require("./PlantShapes")
 local RockPlants = require("./RockPlants")
+local WaterPlants = require("./WaterPlants")
 
 type Model = PlantShapes.Model
 
@@ -77,36 +78,6 @@ local function milflores(): Model
 	return model
 end
 
-local function riverRocks(): Model
-	local model: Model = {}
-	stone(model, 2.9, 0.3, 10, STONE)
-	stone(model, 1.9, 2, 100, { 194, 166, 136 })
-	stone(model, 1.5, 2, 215, STONE)
-	return model
-end
-
--- White water that lies flat around the river's rocks.
-local function foam(): Model
-	local model: Model = {}
-	local random = NumberStream.new(81)
-	for index = 1, 26 do
-		-- An inner ring that touches the rocks, and broken bits further out.
-		local out = if index <= 16 then 2.3 + random() * 0.4 else 3 + random() * 0.8
-		table.insert(
-			model,
-			piece(
-				"Block",
-				{ 0.5 + random() * 0.9, 0.08, 0.18 + random() * 0.3 },
-				WHITE,
-				index % 2 * 0.02,
-				out,
-				index * 22.5 + random() * 14
-			)
-		)
-	end
-	return model
-end
-
 local function reeds(): Model
 	local model: Model = {}
 	blades(model, 41, 10, 4.2, 18, GREEN, 0.22)
@@ -130,14 +101,12 @@ local SceneryPlants = {
 	Everlasting = everlasting(),
 	Buttercups = buttercups(),
 	Gumamela = gumamela(),
-	RiverRocks = riverRocks(),
-	Foam = foam(),
 	Milflores = milflores(),
 	Reeds = reeds(),
 	Shells = shells(),
 } :: { [string]: Model }
 
-for _, group in { GrassPlants, RockPlants } do
+for _, group in { GrassPlants, RockPlants, WaterPlants.models } do
 	for name, model in group do
 		SceneryPlants[name] = model
 	end

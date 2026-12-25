@@ -7,17 +7,9 @@ local Look = require("../Config/Scenery")
 local NumberStream = require("./NumberStream")
 local Shape = require("./Shape")
 local Surface = require("./Surface")
+local WaterScenery = require("./WaterScenery")
 
-export type Plant = {
-	kind: string,
-	x: number,
-	y: number,
-	z: number,
-	turn: number,
-	scale: number,
-	-- Lies on the water instead of the ground.
-	floats: boolean?,
-}
+export type Plant = WaterScenery.Plant
 
 local Scenery = {}
 
@@ -90,9 +82,8 @@ local PATH_ROCKS = { 1, 1.7 }
 local REED_DISTANCE = 32
 -- River banks have their own plants this close to the middle of the river.
 local BANK_DISTANCE = 46
--- Rocks stand where the river's bed is between these heights, along both sides.
-local ROCK_LOWEST, ROCK_HIGHEST = -4, 0.3
-local ROCK_SHARE = 0.55
+-- The same for the stream above the waterfall, from the edge of its water.
+local STREAM_BANK = 20
 
 -- Which flower belongs to the patch at a point, or nil between patches.
 local function flowerAt(x: number, z: number): string?
@@ -166,7 +157,8 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 		return pickFrom(FOREST, roll)
 	end
 
-	if height < Config.lowMaxY and Shape.distanceToRiver(x, z) < BANK_DISTANCE then
+	local byRiver = height < Config.lowMaxY and Shape.distanceToRiver(x, z) < BANK_DISTANCE
+	if byRiver or Shape.distanceToStream(x, z) < STREAM_BANK then
 		return pickFrom(RIVER_BANK, roll)
 	end
 
@@ -179,14 +171,6 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 		return flower
 	end
 	return pickFrom(MEADOW, roll)
-end
-
--- True in the shallow sides of the river, where rocks stand in the water.
-local function isRockyWater(x: number, z: number, height: number): boolean
-	return height > ROCK_LOWEST
-		and height < ROCK_HIGHEST
-		and Shape.distanceToRiver(x, z) < Config.river.wallDistance
-		and Shape.distanceInland(x, z) > 0
 end
 
 -- The square that holds a point.
@@ -244,28 +228,9 @@ function Scenery.plantsIn(cellX: number, cellZ: number): { Plant }
 			local z = cellZ * Look.plants.cellSize + (k + random()) * gap
 			local roll, turn, scale = random(), random() * 2 * math.pi, 0.8 + random() * 0.5
 			local height = Shape.heightAt(x, z)
-			if isRockyWater(x, z, height) then
-				if roll < ROCK_SHARE then
-					table.insert(plants, {
-						kind = "RiverRocks",
-						x = x,
-						-- Tall enough to stick out of the water.
-						y = math.max(height, Config.seaLevel - 0.7),
-						z = z,
-						turn = turn,
-						scale = scale,
-						floats = true,
-					})
-					table.insert(plants, {
-						kind = "Foam",
-						x = x,
-						y = Config.seaLevel + 0.05,
-						z = z,
-						turn = turn,
-						scale = scale,
-						floats = true,
-					})
-				end
+			local waterY = WaterScenery.waterAt(x, z, height)
+			if waterY then
+				WaterScenery.add(plants, x, z, height, waterY, roll, turn, scale)
 				continue
 			end
 			-- Under the sea, the river or the stream.

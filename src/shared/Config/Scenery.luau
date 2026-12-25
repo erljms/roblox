@@ -8,9 +8,22 @@ local Scenery = {
 		cellSize = 40,
 		-- Places tried along each side of a square.
 		triesPerSide = 5,
-		-- How far away plants are still shown.
+		-- How far away the large kinds are still shown, and the grass and flowers, which look like dots there.
 		distance = 220,
 		phoneDistance = 120,
+		smallDistance = 130,
+		phoneSmallDistance = 80,
+		largeKinds = {
+			Bush = true,
+			GrassRock = true,
+			MossSlab = true,
+			MossRock = true,
+			MediumStones = true,
+			LargeStones = true,
+			Foam = true,
+		} :: { [string]: boolean },
+		-- Seconds of each frame that growing new plants may take.
+		growBudget = 0.002,
 		-- Flowers grow in patches about this wide.
 		patchSize = 70,
 		-- The mountain top, which has more grass, starts at this height.
@@ -18,6 +31,20 @@ local Scenery = {
 		-- Keeps plants out of the middle of the store.
 		clearOfShop = 14,
 		updateSeconds = 0.2,
+	},
+
+	-- In the river and the stream above the waterfall: how likely each thing is at each place that is tried.
+	waterPlants = {
+		large = 0.08,
+		medium = 0.09,
+		small = 0.13,
+		-- The stream has this many times as many stones.
+		streamMore = 1.6,
+		-- Grass on the bed, and in the shallow water along the edges.
+		deepGrass = 0.16,
+		edgeGrass = 0.55,
+		-- The share of the grass along the edges that is reeds.
+		reeds = 0.3,
 	},
 
 	-- One carnation on the whole island, in very few matches.
@@ -46,6 +73,12 @@ local Scenery = {
 		reach = 110,
 		-- They stay this close to the middle of the river.
 		halfWidth = 13,
+		-- The same for the stream above the waterfall. The streaks stop before the edge of the cliff.
+		streamStreaks = 18,
+		streamPhoneStreaks = 7,
+		streamReach = 60,
+		streamHalfWidth = 5.5,
+		streamEnd = 12,
 		-- No streaks when the river is further than this.
 		tooFar = 200,
 	},
@@ -53,7 +86,7 @@ local Scenery = {
 	-- Plants near the camera lean with the wind.
 	sway = {
 		distance = 55,
-		most = 150,
+		most = 100,
 		phoneMost = 50,
 		updateSeconds = 1 / 30,
 		-- In degrees, on a calm day.
