@@ -128,6 +128,10 @@ local Island = {
 		noBuildRadius = 30,
 		-- Bare soil where people walk around the campfire.
 		soilRadius = 18,
+		-- The tents and goods are gone when the flood is this deep, which is up to a player's chest.
+		goneAtDepth = 3.5,
+		-- The shopkeeper comes back this many seconds after the water of such a flood is gone.
+		returnSeconds = 60,
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {

@@ -10,7 +10,7 @@ type Point = CampParts.Point
 local colors = CampParts.colors
 local box, can, cloth, pole = CampParts.box, CampParts.can, CampParts.cloth, CampParts.pole
 
-local STALL = CampParts.frame(16, -0.5, -34)
+local STALL = CampParts.places.stall
 -- Half the width, where the back and front stand, and how high they are.
 local WIDE, BACK, FRONT, BACK_TOP, FRONT_TOP = 5.6, -3, 3.2, 11, 8
 -- The trays lean toward the customers. `bottom` and `top` are { height, z } of their middles.
