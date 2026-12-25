@@ -122,7 +122,21 @@ local Island = {
 	},
 	strawberryField = { x = -525, z = 720, radius = 90, rowWidth = 8 },
 	pineForest = { x = -570, z = -150, radius = 250 },
-	shop = { x = 0, z = 780, noBuildRadius = 30 },
+	shop = {
+		x = 0,
+		z = 780,
+		noBuildRadius = 30,
+		-- Bare soil where people walk around the campfire.
+		soilRadius = 18,
+	},
+	-- Every fire tagged NightFire follows this.
+	nightFire = {
+		-- Turn this on when Phase 6 has added day and night. Until then, fires always burn.
+		onlyAtNight = false,
+		-- Hours of Lighting.ClockTime. The same as `Sky.isNight` in the Phase 6 plan.
+		lightsAt = 18,
+		goesOutAt = 6,
+	},
 
 	-- One tunnel that widens into two rooms. Floors are flat and `radius` sets the width and height.
 	cave = {
