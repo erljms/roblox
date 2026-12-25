@@ -334,5 +334,6 @@ Wind, flood, rain and fire (Phase 5), being hurt by falling pieces (Phase 6), pa
 - The automated tests: every rule in Tasks 1 to 3.
 - The server and preview code in a simulated Roblox, outside Studio: a whole house from first post to roof,
   falling, repair, upgrades, locks, the baul, bad requests and 6,000 pieces.
-- **Not yet:** anything in Studio, on a phone, or in the published game. The buttons and panels were never
-  seen on a screen.
+- Studio: the owner went through the test list on 2026-12-25 and reported that it all works. The list covered
+  building, repairing, falling, the baul, 40 big houses, two teams, one team, and a phone.
+- **Not yet:** the published game, including leaving and rejoining (number 5 under "Easy to miss").
