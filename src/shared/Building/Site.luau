@@ -35,6 +35,9 @@ local Site = {}
 
 -- The server puts all houses in this folder, each in a folder of its own.
 Site.HOUSES = "Houses"
+-- Each client puts its plants and decorative rocks in this folder. The server doesn't have them, and they hide
+-- under a house, so they are never in the way.
+Site.SCENERY = "Scenery"
 
 local GROUND_FROM = 150
 local GROUND_REACH = 400
@@ -248,6 +251,10 @@ function Site.check(
 	local notInTheWay: { Instance } = if ignore then table.clone(ignore) else {}
 	if own then
 		table.insert(notInTheWay, own)
+	end
+	local scenery = Workspace:FindFirstChild(Site.SCENERY)
+	if scenery then
+		table.insert(notInTheWay, scenery)
 	end
 	if isBlocked(cframe, PieceModels.size(slot, length), slot, notInTheWay) then
 		return refuse("Something is in the way")

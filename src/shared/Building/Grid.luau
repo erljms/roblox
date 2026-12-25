@@ -58,6 +58,15 @@ function Grid.isWall(kind: string): boolean
 	return kind == "Wall" or kind == "Window" or kind == "Door"
 end
 
+-- Rounding a small negative number gives -0. It equals 0, but a key would say "-0" and be another place.
+local function withoutMinusZero(value: number): number
+	return if value == 0 then 0 else value
+end
+
+local function squareOf(distance: number): number
+	return withoutMinusZero(math.round(distance / SQUARE))
+end
+
 function Grid.floorKey(x: number, z: number, storey: number): string
 	return `F:{x}:{z}:{storey}`
 end
@@ -137,11 +146,11 @@ function Grid.fromClient(value: any): Slot?
 	local rule = RULES[value.kind]
 	return {
 		kind = value.kind,
-		x = value.x,
-		z = value.z,
-		storey = value.storey,
+		x = withoutMinusZero(value.x),
+		z = withoutMinusZero(value.z),
+		storey = withoutMinusZero(value.storey),
 		side = if rule.hasSide then value.side else nil,
-		turn = if rule.turns then value.turn else nil,
+		turn = if rule.turns then withoutMinusZero(value.turn) else nil,
 	}
 end
 
@@ -162,9 +171,7 @@ end
 -- The square and storey a point in the world is in.
 function Grid.cellAt(house: HousePlace, x: number, y: number, z: number): (number, number, number)
 	local localX, localZ = Grid.pointToHouse(house, x, z)
-	return math.round(localX / SQUARE),
-		math.round(localZ / SQUARE),
-		math.floor((y - house.y) / STOREY) + 1
+	return squareOf(localX), squareOf(localZ), math.floor((y - house.y) / STOREY) + 1
 end
 
 -- The middle of a piece. A post under the house and a ladder reach down to the ground, which this doesn't
@@ -234,12 +241,12 @@ function Grid.nearest(
 	end
 	storey = math.clamp(storey, rule.lowest, rule.highest)
 
-	local squareX, squareZ = math.round(localX / SQUARE), math.round(localZ / SQUARE)
+	local squareX, squareZ = squareOf(localX), squareOf(localZ)
 	if kind == "Post" then
 		return {
 			kind = kind,
-			x = math.round((localX + HALF) / SQUARE),
-			z = math.round((localZ + HALF) / SQUARE),
+			x = squareOf(localX + HALF),
+			z = squareOf(localZ + HALF),
 			storey = storey,
 		}
 	elseif rule.hasSide then
@@ -266,7 +273,7 @@ end
 
 -- A ladder hangs outside its square, so the closest one may belong to the square next to the point's.
 function Grid.nearestLadder(localX: number, localZ: number): Slot
-	local middleX, middleZ = math.round(localX / SQUARE), math.round(localZ / SQUARE)
+	local middleX, middleZ = squareOf(localX), squareOf(localZ)
 	local bestX, bestZ, bestTurn = middleX, middleZ, 0
 	local bestDistance = math.huge
 	for squareX = middleX - 1, middleX + 1 do
