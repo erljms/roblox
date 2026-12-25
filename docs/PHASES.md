@@ -60,7 +60,7 @@ island and return to the lobby, and a player can leave and rejoin while others a
 ### Phase 2: Island (Brother)
 
 - Generate the island: low ground, hills, bundok, river, waterfall, iron cave, terraces, strawberry field,
-  view deck and ruins.
+  and ruins.
 - Area lookup, beach spawn points, resource spots that change each match, marked landslide areas.
 
 **Done when:** the whole island can be walked across in about 145 seconds, every area lookup is right, the hills

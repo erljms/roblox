@@ -71,16 +71,19 @@ adds extra bato and iron on top, and leftover fractions are saved until they mak
 
 ### How many spots are used
 
-The island has 1,990 spots, enough for 40 players. We use only part of each list:
+Trees are 0.7 to 1.5 times the size of their model, and all give the same amount.
 
-`share = minimum + (1 - minimum) x players / 40`, with a minimum of 25%, or 10% for iron.
+The island has 2,490 spots, enough for 40 players. We use only part of each list:
+
+`share = minimum + (1 - minimum) x players / 40`, with a minimum of 60% for trees, 10% for iron and
+25% for the rest. The brother asked for more trees after his first test.
 
 | Players | Trees | Bato | Iron | Kogon |
 | --- | --- | --- | --- | --- |
-| 1 | 242 | 97 | 5 | 121 |
-| 10 | 394 | 158 | 13 | 197 |
-| 20 | 563 | 225 | 22 | 282 |
-| 40 | 900 | 360 | 40 | 450 |
+| 1 | 854 | 97 | 5 | 121 |
+| 10 | 980 | 158 | 13 | 197 |
+| 20 | 1,120 | 225 | 22 | 282 |
+| 40 | 1,400 | 360 | 40 | 450 |
 
 - Spots are added as players arrive, and never removed when someone leaves.
 - **Iron is meant to be scarce.** In a full match it grows back at about 1.7 per player per minute, so about
@@ -211,7 +214,7 @@ still runs smoothly on a phone.
 
 ## Keeping it light
 
-- Two parts per spot, so about 4,000 parts in a full match, all anchored. Streaming loads only what is near.
+- Two parts per spot, so about 5,000 parts in a full match, all anchored. Streaming loads only what is near.
 - One loop on the server for everything that grows, with at most 4 milliseconds of work every 0.1 seconds. No
   loop or script per tree.
 - The client looks for the nearest spot 5 times a second, only among the ones that are loaded.

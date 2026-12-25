@@ -42,9 +42,8 @@ local function isClear(x: number, z: number): boolean
 	then
 		return false
 	end
-	local deck, shop, entrance = Config.viewDeck, Config.shop, cave.points[1]
-	return Shape.distance(x, z, deck.x, deck.z) >= gap
-		and Shape.distance(x, z, shop.x, shop.z) >= gap
+	local shop, entrance = Config.shop, cave.points[1]
+	return Shape.distance(x, z, shop.x, shop.z) >= gap
 		and Shape.distance(x, z, entrance.x, entrance.z) >= gap
 		and Shape.distanceToRiver(x, z) >= Config.spots.clearOfRiver
 end
@@ -178,6 +177,8 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 		local inForestAmount = math.round(rule.amount * Config.spots.forestShare)
 		local forest = Config.pineForest
 		scatter(spots, random, rule, inForestAmount, forest, forest.radius, inForest)
+		local inHillsAmount = math.round(rule.amount * Config.spots.hillsShare)
+		scatter(spots, random, rule, inHillsAmount, whole, islandSize, inHills)
 		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize, onLowGround)
 	elseif kind == "Bato" then
 		scatter(spots, random, rule, rule.amount, whole, islandSize, inHills)

@@ -123,4 +123,21 @@ return {
 		local x, z = RiverFlow.pointAt(length, 0)
 		assert(Shape.distanceInland(x, z) < 30, "the river doesn't reach the sea")
 	end,
+
+	["the pine forest has no flowers or tiles in it"] = function()
+		local forest = Config.pineForest
+		forEachPlant(function(plant)
+			if
+				Shape.distance(plant.x, plant.z, forest.x, forest.z) < forest.radius
+				and plant.y > Config.lowMaxY
+				and plant.y < Config.bundokMinY
+			then
+				local soil =
+					Surface.materialAt(plant.x, plant.z, plant.y, Shape.slopeAt(plant.x, plant.z))
+				if soil == "LeafyGrass" then
+					assert(plant.kind == "Fern" or plant.kind == "Bush", plant.kind)
+				end
+			end
+		end)
+	end,
 }

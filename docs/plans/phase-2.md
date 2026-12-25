@@ -17,7 +17,7 @@ seconds. The brother asked for it after seeing the island in Studio, and told us
 ## What gets built
 
 - One fixed island made by code when the server starts. Only the resource spots change each match.
-- The river, waterfall, iron cave, terraces, strawberry field, view deck, three ruins and marked landslide
+- The river, waterfall, iron cave, terraces, strawberry field, three ruins and marked landslide
   areas.
 - All seven `Island` functions, with the names and types already agreed.
 - Light fog that thickens as the camera goes up the bundok.
@@ -62,7 +62,6 @@ Centers in studs as X, Z. They can move a little while building.
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
 | Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
-| View deck | 288, -456 | Edge of bundok | No roof or walls |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
 | Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
 | Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil, and a sign about every 130 studs |
@@ -83,7 +82,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Island/Voxels.luau` | Turns the shape into terrain blocks |
 | `src/island/server/Island/init.luau` | The eight public functions, and starting the build |
 | `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
-| `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
+| `.../Island/Landmarks/*.luau` | `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
 | `.../Island/DebugView.luau` | Studio only: the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
@@ -120,7 +119,7 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 
 | Kind | Spots | Where |
 | --- | --- | --- |
-| Kahoy | 900 | 65% pine forest, 35% low ground |
+| Kahoy | 1,400 | 55% pine forest, 17% other hills, 28% low ground |
 | Bato | 360 | Hills |
 | Iron | 40 | Iron cave |
 | Kogon | 450 | Low ground |
@@ -141,7 +140,7 @@ Each step is one or more commits that work on their own.
    4,194,304 blocks and a long loop freezes the server. Test: walk it in Studio; time the build, aiming for
    under 15 seconds.
 3. **Cave.** Carved while writing the ground. Test: walk every part, `isInCave` right inside and outside.
-4. **`Surface` and landmarks.** Test: look at each one, and stand in the ruins and deck to confirm no real
+4. **`Surface` and landmarks.** Test: look at each one, and stand in the ruins to confirm no real
    shelter.
 5. **`Spawns` and `canBuildAt`.** Test: 100 spots on dry sand, groups together, blocked areas correct.
 6. **`ResourceSpots`.** Test: same seed gives the same spots, different seeds differ, all spots are in the
@@ -175,7 +174,7 @@ Run `rojo serve island.project.json`, connect in Studio, and press Play.
 - [x] The readout at the top is right in the low ground, hills, bundok and cave.
 - [x] Output says `Cave check: open`.
 - [x] The cave can be walked into and through both rooms.
-- [x] The waterfall, deck, ruins, terraces, field and warning signs look right.
+- [x] The waterfall, ruins, terraces, field and warning signs look right.
 - [x] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
       ground and nothing else. (9 spots of thousands)
 - [x] The slope below the hills is brown all the way around, with readable signs, and the readout says
@@ -237,8 +236,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   now grows down to the water.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
-- **Stone tiles:** patches of old tan and gray tiles mixed into the grass, around the ruins and the shop spot,
-  and along the cave path. No wood tiles (the brother's choice).
+- **Stone tiles:** old tan and gray tiles around the ruins and the shop spot, along the cave path, and in a few
+  small patches. None in the forest or beside the river. No wood tiles (the brother's choice).
+- **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
 - **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.

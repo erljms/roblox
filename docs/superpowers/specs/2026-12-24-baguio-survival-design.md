@@ -126,8 +126,9 @@ seconds to walk straight across. (Was 1,600; made wider after the first Studio t
 | Hills | Strong wind and rain, no flood | Pine trees, stone | Some flat spots, needs strong walls |
 | Bundok | Strongest wind, rain, fog | Iron | Steep and hard |
 
-- Places: pine forest, rice terraces, strawberry field, river and waterfall, iron cave, old view deck,
-  a few small ruins. Ruins and the deck give no real shelter **(call)**.
+- Places: pine forest, rice terraces, strawberry field, river and waterfall, iron cave, a few small
+  ruins. Ruins give no real shelter **(call)**. (The old view deck was removed after a Studio test, asked for
+  by the brother.)
 - The hills start above the highest possible flood.
 - Spawn points are spread along the beach, with teammates together.
 - One island shape for every queue. Resource amounts grow with player count, and their positions change

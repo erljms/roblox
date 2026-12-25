@@ -206,7 +206,7 @@ return {
 	end,
 
 	["more players get more spots, up to all of them"] = function()
-		assert(SpotShare.amount("Kahoy", 1, 900) == 549)
+		assert(SpotShare.amount("Kahoy", 1, 1400) == 854)
 		assert(SpotShare.amount("Iron", 1, 40) == 5 and SpotShare.amount("Iron", 10, 40) == 13)
 		assert(SpotShare.amount("Iron", 40, 40) == 40 and SpotShare.amount("Iron", 60, 40) == 40)
 		for kind in Config.spots do
