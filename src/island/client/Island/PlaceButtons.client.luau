@@ -8,9 +8,11 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 
 local HEIGHT_ABOVE_GROUND = 6
+local CARNATION_DISTANCE = 7
 
 if not (Debug.enabled and RunService:IsStudio() and Config.debug.showPlaceButtons) then
 	return
@@ -72,7 +74,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local list = Instance.new("Frame")
 list.AnchorPoint = Vector2.new(0, 0.5)
 list.Position = UDim2.new(0, 8, 0.5, 0)
-list.Size = UDim2.fromOffset(130, #STOPS * 34)
+list.Size = UDim2.fromOffset(130, (#STOPS + 1) * 34)
 list.BackgroundTransparency = 1
 list.Parent = gui
 
@@ -80,7 +82,7 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 4)
 layout.Parent = list
 
-for _, stop in STOPS do
+local function addButton(name: string, press: () -> ())
 	local button = Instance.new("TextButton")
 	button.Size = UDim2.new(1, 0, 0, 30)
 	button.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -88,19 +90,37 @@ for _, stop in STOPS do
 	button.TextColor3 = Color3.new(1, 1, 1)
 	button.TextSize = 16
 	button.Font = Enum.Font.GothamMedium
-	button.Text = stop.name
+	button.Text = name
 	button.Parent = list
-
 	button.Activated:Connect(function()
-		local character = player.Character
-		if character then
-			local y = Shape.heightAt(stop.x, stop.z) + HEIGHT_ABOVE_GROUND
-			local target = Vector3.new(stop.x, y, stop.z)
-			-- Load the far side first, or the player falls through ground that isn't there yet.
-			pcall(function()
-				player:RequestStreamAroundAsync(target, 5)
-			end)
-			character:PivotTo(CFrame.lookAt(target, Vector3.new(stop.lookX, y, stop.lookZ)))
-		end
+		press()
 	end)
 end
+
+local function goTo(x: number, z: number, lookX: number, lookZ: number)
+	local character = player.Character
+	if character then
+		local y = Shape.heightAt(x, z) + HEIGHT_ABOVE_GROUND
+		local target = Vector3.new(x, y, z)
+		-- Load the far side first, or the player falls through ground that isn't there yet.
+		pcall(function()
+			player:RequestStreamAroundAsync(target, 5)
+		end)
+		character:PivotTo(CFrame.lookAt(target, Vector3.new(lookX, y, lookZ)))
+	end
+end
+
+for _, stop in STOPS do
+	addButton(stop.name, function()
+		goTo(stop.x, stop.z, stop.lookX, stop.lookZ)
+	end)
+end
+
+-- Only the server knows where the carnation is. It grows one first if this match has none.
+local carnation = Remotes.get("CarnationTest")
+carnation.OnClientEvent:Connect(function(position: Vector3)
+	goTo(position.X + CARNATION_DISTANCE, position.Z, position.X, position.Z)
+end)
+addButton("Carnation", function()
+	carnation:FireServer()
+end)

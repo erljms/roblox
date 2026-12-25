@@ -21,6 +21,9 @@ export type Model = { Piece }
 
 local PlantShapes = {}
 
+-- Leaves thinner than this get no pointed end, because nobody would see it.
+local NARROW = 0.25
+
 -- Leaves are light on top and blue-green in the shade, and stone is warm on top and cool below.
 PlantShapes.colors = {
 	GREEN = { 116, 160, 62 },
@@ -159,6 +162,54 @@ function PlantShapes.leaves(
 			)
 		)
 	end
+end
+
+-- One pointed leaf that starts in the middle, rises at the angle `rise` and bends down by `bend` halfway.
+function PlantShapes.leaf(
+	model: Model,
+	yaw: number,
+	length: number,
+	width: number,
+	rise: number,
+	bend: number,
+	color: { number },
+	tipColor: { number }
+)
+	local half = length / 2
+	local out, y = 0.1, 0
+	for part = 1, 2 do
+		local angle = rise - (part - 1) * bend
+		local across, up = math.cos(math.rad(angle)) * half, math.sin(math.rad(angle)) * half
+		table.insert(
+			model,
+			PlantShapes.piece(
+				"Block",
+				{ if part == 1 then width * 0.7 else width, 0.08, half * 1.06 },
+				if part == 1 then color else tipColor,
+				y + up / 2,
+				out + across / 2,
+				yaw,
+				angle
+			)
+		)
+		out += across
+		y += up
+	end
+	if width < NARROW then
+		return
+	end
+	-- A square on its corner makes the end pointed.
+	local tip = PlantShapes.piece(
+		"Block",
+		{ width * 0.7, 0.08, width * 0.7 },
+		tipColor,
+		y,
+		out,
+		yaw,
+		rise - bend
+	)
+	tip.spin = 45
+	table.insert(model, tip)
 end
 
 -- Tall stems with an open flower on top, made of crossed petals.

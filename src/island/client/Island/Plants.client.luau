@@ -27,10 +27,11 @@ local STIFF = {
 	Shells = true,
 	Milflores = true,
 	Bush = true,
-	MossyRocks = true,
+	GrassRock = true,
+	MossSlab = true,
+	MossRock = true,
 	RiverRocks = true,
 	Foam = true,
-	StoneTiles = true,
 }
 
 type Plant = { model: PVInstance, place: CFrame, stiff: boolean, hidden: boolean }
@@ -88,10 +89,6 @@ local function growCell(cellX: number, cellZ: number): Cell
 			)
 		local place = CFrame.new(if hit then hit.Position else planned)
 			* CFrame.Angles(0, plant.turn, 0)
-		if hit and plant.kind == "StoneTiles" then
-			-- Plants grow straight up, but tiles lie flat on the slope.
-			place = CFrame.lookAlong(hit.Position, hit.Normal:Cross(place.RightVector), hit.Normal)
-		end
 		local model = PlantCopy.make(template :: PVInstance, place, plant.scale)
 		local hidden = isCovered(place.Position)
 		model.Parent = if hidden then nil else folder

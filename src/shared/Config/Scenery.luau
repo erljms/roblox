@@ -18,6 +18,16 @@ local Scenery = {
 		updateSeconds = 0.2,
 	},
 
+	-- One carnation on the whole island, in very few matches.
+	carnation = {
+		-- Per match: 0.01%, or 1 in 10,000.
+		chance = 0.0001,
+		-- Free space around it, so it isn't hidden in a tree or a bush.
+		clearance = 4,
+		-- In degrees.
+		steepest = 20,
+	},
+
 	river = {
 		-- Clear blue-green, for the river and the sea: { red, green, blue }
 		color = { 62, 168, 160 },

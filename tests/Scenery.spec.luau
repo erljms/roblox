@@ -1,14 +1,24 @@
 -- Tests for the island's plants in src/shared/Island/Scenery and Plants.
 
+local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
 local Look = require("../src/shared/Config/Scenery")
 local Plants = require("../src/shared/Island/Plants")
+local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Scenery = require("../src/shared/Island/Scenery")
 local Shape = require("../src/shared/Island/Shape")
 local Surface = require("../src/shared/Island/Surface")
 
 local REACH = math.ceil((Config.coast.radius + 40) / Look.plants.cellSize)
+
+local FLOWERS = {
+	Daisies = true,
+	Everlasting = true,
+	Milflores = true,
+	Buttercups = true,
+	Gumamela = true,
+}
 
 local function forEachPlant(visit: (plant: Scenery.Plant) -> ())
 	for cellX = -REACH, REACH do
@@ -54,7 +64,7 @@ return {
 			assert(plant.y > Shape.waterLevelAt(x, z, plant.y), `{where} is under water`)
 			local soil = Surface.materialAt(x, z, plant.y, Shape.slopeAt(x, z))
 			assert(
-				soil ~= "Mud" and (soil ~= "Ground" or plant.kind == "StoneTiles"),
+				soil ~= "Mud" and (soil ~= "Ground" or plant.kind == "Pebbles"),
 				`{where} is on {soil}`
 			)
 			assert(
@@ -124,7 +134,7 @@ return {
 		assert(Shape.distanceInland(x, z) < 30, "the river doesn't reach the sea")
 	end,
 
-	["the pine forest has no flowers or tiles in it"] = function()
+	["the pine forest has no flowers in it"] = function()
 		local forest = Config.pineForest
 		forEachPlant(function(plant)
 			if
@@ -132,12 +142,44 @@ return {
 				and plant.y > Config.lowMaxY
 				and plant.y < Config.bundokMinY
 			then
-				local soil =
-					Surface.materialAt(plant.x, plant.z, plant.y, Shape.slopeAt(plant.x, plant.z))
-				if soil == "LeafyGrass" then
-					assert(plant.kind == "Fern" or plant.kind == "Bush", plant.kind)
-				end
+				assert(not FLOWERS[plant.kind], plant.kind)
 			end
 		end)
+	end,
+
+	["flowers are rare next to grass"] = function()
+		local flowers, all = 0, 0
+		forEachPlant(function(plant)
+			all += 1
+			flowers += if FLOWERS[plant.kind] then 1 else 0
+		end)
+		assert(flowers / all < 0.05, `{flowers} of {all} plants are flowers`)
+	end,
+
+	["the carnation appears in 1 of 10,000 matches"] = function()
+		local found = 0
+		for match = 0, 99999 do
+			found += if Carnation.appears(match / 100000) then 1 else 0
+		end
+		assert(found == 10, `{found} in 100,000 matches`)
+	end,
+
+	["the carnation stands on dry grass, away from trees and plants"] = function()
+		local taken = ResourceSpots.pick("Kahoy", 1)
+		for seed = 1, 40 do
+			local spot = Carnation.pickSpot(seed * 7919, taken)
+			assert(spot, `seed {seed} has no place`)
+			local soil = Surface.materialAt(spot.x, spot.z, spot.y, Shape.slopeAt(spot.x, spot.z))
+			assert(soil == "Grass" or soil == "LeafyGrass", `it is on {soil}`)
+			assert(spot.y > Shape.waterLevelAt(spot.x, spot.z, spot.y), "it is under water")
+			for _, tree in taken do
+				local gap = Shape.distance(spot.x, spot.z, tree.x, tree.z)
+				assert(gap >= Look.carnation.clearance, `a tree is {gap} away`)
+			end
+		end
+	end,
+
+	["the carnation is not one of the normal plants"] = function()
+		assert(Plants.scenery.Carnation == nil, "it would grow everywhere")
 	end,
 }

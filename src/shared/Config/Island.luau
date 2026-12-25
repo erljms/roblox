@@ -229,7 +229,6 @@ local Island = {
 			Ground = { 164, 136, 98 },
 			Mud = { 150, 88, 56 },
 			Slate = { 98, 76, 62 },
-			Cobblestone = { 172, 152, 124 },
 			Basalt = { 74, 74, 80 },
 		} :: { [string]: { number } },
 	},
