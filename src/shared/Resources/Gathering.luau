@@ -1,0 +1,62 @@
+--!strict
+-- How fast a player gathers something, and how much they get.
+
+local Config = require("../Config/Resources")
+
+export type Swing = {
+	seconds: number,
+	-- The tool in the hand, or nil for bare hands.
+	tool: string?,
+}
+export type SwingTimer = {
+	-- True when enough time went by since the last piece. Then the next one takes `seconds`.
+	swing: (self: SwingTimer, userId: number, now: number, seconds: number) -> boolean,
+	forget: (self: SwingTimer, userId: number) -> (),
+}
+
+local Gathering = {}
+
+-- A swing may arrive this much early, because messages don't travel at an even speed. The next one then
+-- has to wait longer, so nobody gets faster from it.
+local EARLY = 0.25
+
+-- Uses the best tool in the bag. Nil when nothing in it works.
+function Gathering.swingFor(kind: string, count: (item: string) -> number): Swing?
+	local rule = Config.spots[kind]
+	for _, tool in rule.tools or {} do
+		if count(tool.item) > 0 then
+			return { seconds = tool.seconds, tool = tool.item }
+		end
+	end
+	local handSeconds = rule.handSeconds
+	return if handSeconds then { seconds = handSeconds } else nil
+end
+
+-- With a bonus of 1.2, every fifth piece comes with an extra one. `saved` is the part of a piece still owed.
+function Gathering.withBonus(saved: number, bonus: number): (number, number)
+	-- The tiny extra makes five times 0.2 count as 1.
+	local total = saved + bonus + 1e-6
+	local whole = math.floor(total)
+	return whole, math.max(total - whole - 1e-6, 0)
+end
+
+function Gathering.newTimer(): SwingTimer
+	-- User id -> when the piece they are working on is done.
+	local ready: { [number]: number } = {}
+	return {
+		swing = function(_self, userId, now, seconds)
+			local readyAt = ready[userId] or 0
+			if now < readyAt - EARLY then
+				return false
+			end
+			ready[userId] = math.max(readyAt, now) + seconds
+			return true
+		end,
+
+		forget = function(_self, userId)
+			ready[userId] = nil
+		end,
+	}
+end
+
+return Gathering

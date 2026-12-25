@@ -1,5 +1,5 @@
 --!strict
--- Trees, rocks and plants that players will gather. Shown only in Studio until Phase 3 uses them.
+-- Trees, rocks and plants that players will gather. The Inventory system puts them on the island.
 
 local PlantShapes = require("./PlantShapes")
 
@@ -105,6 +105,13 @@ local function leafyTree(): Model
 	return model
 end
 
+-- What stays behind when a tree is cut.
+local function stump(): Model
+	local model: Model = { pole(2, 2.2, BARK, -0.6), pole(1.7, 0.12, STRAW, 1.55) }
+	roots(model, 6, 2)
+	return model
+end
+
 local function rock(top: { number }, spots: { number }): Model
 	local model: Model = {}
 	stone(model, 3.6, 0.2, 15, top)
@@ -154,6 +161,7 @@ end
 local GatherPlants = {
 	Pine = pine(),
 	LeafyTree = leafyTree(),
+	Stump = stump(),
 	Bato = rock(STONE, DARK_STONE),
 	Iron = rock({ 128, 118, 122 }, { 190, 104, 62 }),
 	Kogon = kogon(),
