@@ -70,6 +70,17 @@ function PlantShapes.piece(
 	}
 end
 
+-- Needs about as many triangles as thirty blocks, so only for things there are few of.
+function PlantShapes.ball(
+	size: number,
+	color: { number },
+	y: number,
+	out: number?,
+	yaw: number?
+): Piece
+	return PlantShapes.piece("Ball", { size, size, size }, color, y, out, yaw)
+end
+
 -- A round pole that stands up, starting at height `from`.
 function PlantShapes.pole(width: number, height: number, color: { number }, from: number): Piece
 	return PlantShapes.piece(
