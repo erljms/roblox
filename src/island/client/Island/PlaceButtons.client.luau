@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Shipwreck = require(Shared:WaitForChild("Island"):WaitForChild("Shipwreck"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 
 local HEIGHT_ABOVE_GROUND = 6
@@ -22,6 +23,7 @@ type Stop = { name: string, x: number, z: number, lookX: number, lookZ: number }
 
 local pool, door = Config.river.path[1], Config.cave.yard.path[1]
 local room = Config.cave.points[4]
+local wreck = Shipwreck.place()
 
 -- Each stop stands a little away from the place and looks at it.
 local STOPS: { Stop } = {
@@ -54,6 +56,14 @@ local STOPS: { Stop } = {
 		z = Config.pineForest.z,
 		lookX = Config.pineForest.x,
 		lookZ = Config.pineForest.z,
+	},
+	{
+		name = "Shipwreck",
+		-- Up the beach and to the side of the bow.
+		x = wreck.x + wreck.bowX * 45 - wreck.bowZ * 60,
+		z = wreck.z + wreck.bowZ * 45 + wreck.bowX * 60,
+		lookX = wreck.x,
+		lookZ = wreck.z,
 	},
 	{
 		name = "Shop spot",

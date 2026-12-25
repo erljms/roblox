@@ -237,9 +237,10 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
 - **Peak:** the mountain top has moving grass, about twice as many plants as other places, and a few flowers. Grass also
   reaches down the bundok in patches.
-- **Wrecked boats:** a broken bangka beside every group of spawns, in view of arriving players, with planks, a
-  torn sail, crates and a barrel. It shows how they got stuck here. Its hull is one solid block, so nobody can
-  get trapped in it or shelter in it, and nothing in it can be used.
+- **Shipwreck:** one big sailing ship, broken in two, on the south beach between two groups of spawns. It shows
+  how players got stuck here. The hull is solid up to the deck, so nobody can get trapped or shelter in it, and
+  the deck is under water in the deepest flood. Nobody can build within 55 studs, and nothing on it can be used.
+  It is always loaded, so its mast shows from far down the beach.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
   edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
   Bato. They replaced the stone tiles, which the brother didn't want.
@@ -262,8 +263,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/shared/Config/Scenery.luau` | All numbers for the scenery |
 | `src/shared/Island/Plants.luau` | What each plant looks like: `SceneryPlants`, `GrassPlants` and `RockPlants` for looks, `GatherPlants` for Phase 3, both made with `PlantShapes` |
 | `src/shared/Island/Scenery.luau` | Which plant grows where |
-| `src/shared/Island/WreckShape.luau`, `Wrecks.luau` | How the wrecked boats look, and where they lie |
-| `src/island/server/Island/Landmarks/Shipwrecks.luau` | Puts the wrecked boats on the beach |
+| `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
+| `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
+| `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/PieceTurns.luau` | Puts a piece of a model at any place and turn |
 | `src/shared/Island/TreePlants.luau` | Trees, roots and stumps: how they look, which grows where, and how thick the trunks are |
 | `src/shared/Island/CarnationShape.luau` | How the carnation looks |
@@ -296,7 +298,7 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] Nobody can climb the tall rocks beside the waterfall.
 - [ ] The three paths through the terraces can be walked up, and the steps look like one set.
 - [ ] The peak has grass with a few flowers, and is still smooth.
-- [ ] A wrecked boat is beside you when you arrive, and you can walk around it and away.
+- [ ] The **Shipwreck** button takes you to one big wreck. You can walk around it and between its halves.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.

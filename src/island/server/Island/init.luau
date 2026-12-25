@@ -23,9 +23,9 @@ local LandslideAreas = require(script.Landmarks.LandslideAreas)
 local PlantModels = require(script.PlantModels)
 local RareFlower = require(script.RareFlower)
 local Ruins = require(script.Landmarks.Ruins)
-local Shipwrecks = require(script.Landmarks.Shipwrecks)
 local TerrainWriter = require(script.TerrainWriter)
 local Waterfall = require(script.Landmarks.Waterfall)
+local WreckedShip = require(script.Landmarks.WreckedShip)
 
 local landslideAreas: { BasePart } = {}
 local resourceSpots: { [string]: { CFrame } } = {}
@@ -90,7 +90,7 @@ local Island: Contracts.Island = {
 		Ruins.build(folder)
 		Waterfall.build(folder)
 		CaveEntrance.build(folder)
-		Shipwrecks.build(folder)
+		WreckedShip.build(folder)
 		landslideAreas = LandslideAreas.build(folder)
 		PlantModels.share()
 		pickResourceSpots()
