@@ -48,6 +48,8 @@ local function startNotices(screen: ScreenGui)
 	box.ZIndex = 2
 	Ui.scale(box)
 	local label = Ui.text("", 18, 1, box)
+	-- Or the box, which is above the other screens, would cover its own text.
+	label.ZIndex = box.ZIndex
 
 	local latest = 0
 	Remotes.get("BagNotice").OnClientEvent:Connect(function(text: string)
