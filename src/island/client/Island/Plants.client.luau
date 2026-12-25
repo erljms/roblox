@@ -1,0 +1,244 @@
+--!strict
+-- Grows the grass, flowers and ferns around the camera, and leans the nearest ones with the wind. They
+-- exist only on this player's screen, so the server never has to handle them.
+
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
+local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Rules = Shared:WaitForChild("Island")
+local PlantCopy = require(Rules:WaitForChild("PlantCopy"))
+local Scenery = require(Rules:WaitForChild("Scenery"))
+
+-- The server shares the models when the island is finished, which takes a while.
+local MODELS_WAIT = 180
+local GROUND_SEARCH = 8
+-- Tall enough to notice the floor or roof of a house on top of a plant.
+local HOUSE_SEARCH = 14
+-- Still rocks and shells look wrong when they lean.
+local STIFF = {
+	Pebbles = true,
+	Shells = true,
+	Milflores = true,
+	Bush = true,
+	MossyRocks = true,
+	RiverRocks = true,
+	Foam = true,
+	StoneTiles = true,
+}
+
+type Plant = { model: PVInstance, place: CFrame, stiff: boolean, hidden: boolean }
+type Cell = { plants: { Plant }, x: number, z: number }
+
+local models = ReplicatedStorage:WaitForChild("PlantModels", MODELS_WAIT)
+if models == nil then
+	return
+end
+
+local isPhone = DeviceSpeed.isPhone()
+local viewDistance = if isPhone then Config.plants.phoneDistance else Config.plants.distance
+local cellSize = Config.plants.cellSize
+
+local folder = Instance.new("Folder")
+folder.Name = "Scenery"
+folder.Parent = Workspace
+
+local onlyTerrain = RaycastParams.new()
+onlyTerrain.FilterType = Enum.RaycastFilterType.Include
+onlyTerrain.FilterDescendantsInstances = { Workspace.Terrain }
+onlyTerrain.IgnoreWater = true
+
+local notTerrain = RaycastParams.new()
+notTerrain.FilterType = Enum.RaycastFilterType.Exclude
+notTerrain.FilterDescendantsInstances = { Workspace.Terrain, folder }
+notTerrain.RespectCanCollide = true
+
+local cells: { [string]: Cell } = {}
+local swaying: { Plant } = {}
+
+-- True under a house or a landmark, where grass would stick through the floor.
+local function isCovered(position: Vector3): boolean
+	local up = Vector3.new(0, HOUSE_SEARCH, 0)
+	local hit = Workspace:Raycast(position + up, -up, notTerrain)
+	-- Players and animals move, and buildings don't.
+	return hit ~= nil and hit.Instance.Anchored
+end
+
+local function growCell(cellX: number, cellZ: number): Cell
+	local plants: { Plant } = {}
+	for _, plant in Scenery.plantsIn(cellX, cellZ) do
+		local template = models:FindFirstChild(plant.kind)
+		if template == nil then
+			continue
+		end
+		-- The real ground is a little smoother than the plan.
+		local planned = Vector3.new(plant.x, plant.y, plant.z)
+		local hit = if plant.floats
+			then nil
+			else Workspace:Raycast(
+				planned + Vector3.new(0, GROUND_SEARCH, 0),
+				Vector3.new(0, -2 * GROUND_SEARCH, 0),
+				onlyTerrain
+			)
+		local place = CFrame.new(if hit then hit.Position else planned)
+			* CFrame.Angles(0, plant.turn, 0)
+		if hit and plant.kind == "StoneTiles" then
+			-- Plants grow straight up, but tiles lie flat on the slope.
+			place = CFrame.lookAlong(hit.Position, hit.Normal:Cross(place.RightVector), hit.Normal)
+		end
+		local model = PlantCopy.make(template :: PVInstance, place, plant.scale)
+		local hidden = isCovered(place.Position)
+		model.Parent = if hidden then nil else folder
+		table.insert(plants, {
+			model = model,
+			place = place,
+			stiff = STIFF[plant.kind] == true or not model:IsA("BasePart"),
+			hidden = hidden,
+		})
+	end
+	return { plants = plants, x = (cellX + 0.5) * cellSize, z = (cellZ + 0.5) * cellSize }
+end
+
+local function flatDistance(cell: Cell, position: Vector3): number
+	return math.sqrt((cell.x - position.X) ^ 2 + (cell.z - position.Z) ^ 2)
+end
+
+local function removeFarCells(position: Vector3)
+	for key, cell in cells do
+		-- A little further than where they appear, so walking back and forth doesn't rebuild them.
+		if flatDistance(cell, position) > viewDistance + cellSize then
+			for _, plant in cell.plants do
+				plant.model:Destroy()
+			end
+			cells[key] = nil
+		end
+	end
+end
+
+-- Adds the nearest missing square. One at a time, so the game never stutters.
+local function growNearest(position: Vector3): boolean
+	local middleX, middleZ = Scenery.cellAt(position.X, position.Z)
+	local reach = math.ceil(viewDistance / cellSize)
+	local bestX, bestZ, bestDistance = 0, 0, viewDistance
+	for x = middleX - reach, middleX + reach do
+		for z = middleZ - reach, middleZ + reach do
+			if cells[`{x},{z}`] == nil then
+				local distance = math.sqrt(
+					((x + 0.5) * cellSize - position.X) ^ 2
+						+ ((z + 0.5) * cellSize - position.Z) ^ 2
+				)
+				if distance < bestDistance then
+					bestX, bestZ, bestDistance = x, z, distance
+				end
+			end
+		end
+	end
+	if bestDistance >= viewDistance then
+		return false
+	end
+	cells[`{bestX},{bestZ}`] = growCell(bestX, bestZ)
+	return true
+end
+
+-- Hides plants where someone built a house, and brings them back when it is gone.
+local function checkHouses(cell: Cell)
+	for _, plant in cell.plants do
+		local covered = isCovered(plant.place.Position)
+		if covered ~= plant.hidden then
+			plant.hidden = covered
+			plant.model.Parent = if covered then nil else folder
+		end
+	end
+end
+
+local function pickSwaying(position: Vector3)
+	local most = if isPhone then Config.sway.phoneMost else Config.sway.most
+	local reach = Config.sway.distance
+	local picked: { Plant } = {}
+	if not GuiService.ReducedMotionEnabled then
+		for _, cell in cells do
+			if flatDistance(cell, position) > reach + cellSize then
+				continue
+			end
+			for _, plant in cell.plants do
+				if #picked >= most then
+					break
+				end
+				if
+					not plant.stiff
+					and not plant.hidden
+					and (plant.place.Position - position).Magnitude < reach
+				then
+					table.insert(picked, plant)
+				end
+			end
+		end
+	end
+	swaying = picked
+end
+
+local function sway(now: number)
+	local wind = Workspace.GlobalWind
+	local strength = wind.Magnitude
+	if #swaying == 0 or strength < 0.1 then
+		return
+	end
+	-- Leaning is a turn around the line across the wind.
+	local axis = Vector3.yAxis:Cross(wind / strength)
+	if axis.Magnitude < 0.1 then
+		return
+	end
+	axis = axis.Unit
+	local calm = Vector3.new(Config.wind.calm.x, 0, Config.wind.calm.z).Magnitude
+	local most = math.rad(Config.sway.angle) * math.min(strength / calm, 4)
+
+	local parts: { BasePart } = {}
+	local places: { CFrame } = {}
+	for index, plant in swaying do
+		local position = plant.place.Position
+		-- Each plant is a bit behind its neighbor, so the wind seems to roll over the grass.
+		local wave = math.sin(now * Config.sway.speed + (position.X + position.Z) * 0.12)
+		local lean = CFrame.fromAxisAngle(axis, most * (0.5 + 0.5 * wave))
+		local part = plant.model :: BasePart
+		parts[index] = part
+		places[index] = CFrame.new(position)
+			* lean
+			* plant.place.Rotation
+			* part.PivotOffset:Inverse()
+	end
+	Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+local sinceSway = 0
+RunService.Heartbeat:Connect(function(delta)
+	sinceSway += delta
+	if sinceSway >= Config.sway.updateSeconds then
+		sinceSway = 0
+		sway(os.clock())
+	end
+end)
+
+local checkedKey: string? = nil
+while true do
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local position = camera.CFrame.Position
+		removeFarCells(position)
+		while growNearest(Workspace.CurrentCamera.CFrame.Position) do
+			task.wait()
+		end
+		pickSwaying(position)
+
+		-- One square each time is enough, because houses don't appear in an instant.
+		local key, cell = next(cells, if checkedKey and cells[checkedKey] then checkedKey else nil)
+		checkedKey = key
+		if cell then
+			checkHouses(cell)
+		end
+	end
+	task.wait(Config.plants.updateSeconds)
+end

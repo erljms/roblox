@@ -1,6 +1,6 @@
 --!strict
 -- The waterfall at the start of the river. Terrain water can't fall, so moving strands of water arc from
--- the stream at the top of the cliff into the pool, with mist where they land.
+-- the stream at the top of the cliff into the pool, with foam where they land and tall rocks beside them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,9 +12,25 @@ local Waterfall = {}
 
 -- Comes with Roblox, so nothing has to be uploaded.
 local SOFT_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
-local WATER = Color3.fromRGB(140, 195, 215)
+local WATER = Color3.fromRGB(112, 200, 212)
 local FOAM = Color3.fromRGB(240, 250, 255)
-local STONE = Color3.fromRGB(105, 105, 108)
+local STONE = Color3.fromRGB(98, 76, 62)
+local DARK_STONE = Color3.fromRGB(78, 60, 50)
+-- The sunny tops of the tall rocks.
+local WARM_STONE = Color3.fromRGB(122, 97, 78)
+
+-- { degrees around the pool from the waterfall, width, height of the top }. Their sides are straight and
+-- smooth, and the shortest is far too tall to jump on, so nobody can climb them.
+local PILLARS = {
+	{ -30, 9, 60 },
+	{ 31, 10, 57 },
+	{ -48, 10, 48 },
+	{ 50, 9, 51 },
+	{ -67, 9, 38 },
+	{ 69, 10, 35 },
+}
+local PILLAR_DISTANCE = 30
+local CAP_HEIGHT = 5
 
 -- { distance from the pool toward the mountain, distance to the side, size }
 local CLIFF_BOULDERS = {
@@ -136,8 +152,36 @@ function Waterfall.build(parent: Instance)
 		foam.ZOffset = 0.5
 	end
 
-	addMist(bottom, 14, 7, 7)
+	-- Low, thick spray in front of high, thin mist.
+	addMist(bottom, 16, 4, 9)
+	addMist(bottom, 10, 8, 6)
 	addMist(top, 3, 3, 2)
+
+	for index, pillar in PILLARS do
+		local width, topOfPillar = pillar[2], pillar[3]
+		local direction = CFrame.Angles(0, math.rad(pillar[1]), 0) * uphill
+		local spot = poolCenter + direction * PILLAR_DISTANCE
+		local bottomY = Config.poolProfile[1][2] - 2
+		local turn = CFrame.lookAlong(Vector3.zero, direction) * CFrame.Angles(0, index * 0.35, 0)
+		local capBottom = topOfPillar - CAP_HEIGHT
+		PartMaker.make(
+			"Pillar",
+			Vector3.new(width, capBottom - bottomY, width),
+			CFrame.new(spot + Vector3.new(0, (capBottom + bottomY) / 2, 0)) * turn,
+			Enum.Material.Slate,
+			if index % 2 == 0 then STONE else DARK_STONE,
+			model
+		)
+		-- Same width, or its edge would be something to stand on.
+		PartMaker.make(
+			"PillarTop",
+			Vector3.new(width, CAP_HEIGHT, width),
+			CFrame.new(spot + Vector3.new(0, capBottom + CAP_HEIGHT / 2, 0)) * turn,
+			Enum.Material.Slate,
+			WARM_STONE,
+			model
+		)
+	end
 
 	local function addBoulder(boulder: { number }, bottomY: number, height: number, turn: CFrame)
 		local spot = poolCenter + uphill * boulder[1] + sideways * boulder[2]

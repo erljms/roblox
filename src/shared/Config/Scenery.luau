@@ -1,0 +1,104 @@
+--!strict
+-- Every number for the island's scenery: plants, animals, sky and wind. It is only for looks, so nothing
+-- here changes how the game plays. Lengths are in studs.
+
+local Scenery = {
+	plants = {
+		-- The island is split into squares of this size, and only squares near the camera get plants.
+		cellSize = 40,
+		-- Places tried along each side of a square.
+		triesPerSide = 5,
+		-- How far away plants are still shown.
+		distance = 220,
+		phoneDistance = 120,
+		-- Flowers grow in patches about this wide.
+		patchSize = 70,
+		-- Keeps plants out of the middle of the store.
+		clearOfShop = 14,
+		updateSeconds = 0.2,
+	},
+
+	river = {
+		-- Clear blue-green, for the river and the sea: { red, green, blue }
+		color = { 62, 168, 160 },
+		transparency = 0.55,
+		reflectance = 0.35,
+		-- Low waves, so the foam that floats on them doesn't sink.
+		waveSize = 0.06,
+		waveSpeed = 12,
+		-- Streaks of foam that float down the river near the camera.
+		streaks = 48,
+		phoneStreaks = 18,
+		speed = 7,
+		-- How far along the river they reach from the camera, both ways.
+		reach = 110,
+		-- They stay this close to the middle of the river.
+		halfWidth = 13,
+		-- No streaks when the river is further than this.
+		tooFar = 200,
+	},
+
+	-- Plants near the camera lean with the wind.
+	sway = {
+		distance = 55,
+		most = 150,
+		phoneMost = 50,
+		updateSeconds = 1 / 30,
+		-- In degrees, on a calm day.
+		angle = 5,
+		speed = 1.8,
+	},
+
+	butterflies = {
+		amount = 8,
+		phoneAmount = 4,
+		-- How far from the camera they start, and how far away they move somewhere new.
+		nearest = 12,
+		farthest = 45,
+		tooFar = 75,
+	},
+
+	birds = {
+		flocks = 3,
+		phoneFlocks = 1,
+		perFlock = 5,
+		circleRadius = 110,
+		-- Above the ground under the middle of the circle.
+		height = 70,
+		-- In studs per second.
+		speed = 22,
+		-- How far from the camera the middle of a flock's circle is.
+		distance = 90,
+	},
+
+	-- Leaves that fall around the camera in the pine forest.
+	leaves = {
+		amount = 16,
+		phoneAmount = 8,
+		distance = 40,
+		height = 26,
+		fallSpeed = 3,
+	},
+
+	wind = {
+		-- Studs per second. Phase 5 replaces this during typhoons.
+		calm = { x = 6, z = 2.5 },
+		-- A gust makes the wind this many times stronger.
+		gust = 2.2,
+		gustSeconds = 5,
+		secondsBetweenGusts = { 8, 20 },
+		updateSeconds = 0.25,
+	},
+
+	sky = {
+		cloudCover = 0.55,
+		cloudDensity = 0.35,
+		saturation = 0.12,
+		contrast = 0.06,
+		-- A slightly warm light: { red, green, blue }
+		tint = { 255, 250, 240 },
+		sunRays = 0.06,
+	},
+}
+
+return Scenery

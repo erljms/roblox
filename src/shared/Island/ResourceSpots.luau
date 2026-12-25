@@ -4,13 +4,14 @@
 
 local Config = require("../Config/Island")
 local Cave = require("./Cave")
+local NumberStream = require("./NumberStream")
 local Shape = require("./Shape")
 local Spawns = require("./Spawns")
 local Zones = require("./Zones")
 
 export type Kind = "Kahoy" | "Bato" | "Iron" | "Kogon" | "Strawberry" | "Kamote" | "Fish"
 export type Spot = { x: number, y: number, z: number, turn: number }
-type NextRandom = () -> number
+type NextRandom = NumberStream.NextRandom
 type HeightAt = (x: number, z: number) -> number?
 
 local ResourceSpots = {}
@@ -20,16 +21,6 @@ ResourceSpots.kinds =
 
 local TRIES_PER_SPOT = 400
 local CAVE_WALL_GAP = 3
-
--- Roblox's Random doesn't exist in the test runner, so this is a small one of our own. It returns
--- numbers from 0 up to 1.
-local function newRandom(seed: number): NextRandom
-	local state = seed % 2147483646 + 1
-	return function()
-		state = state * 48271 % 2147483647
-		return (state - 1) / 2147483646
-	end
-end
 
 local function isClear(x: number, z: number): boolean
 	local gap = Config.spots.clearOfLandmarks
@@ -171,7 +162,8 @@ end
 
 function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 	-- Each kind gets its own numbers, or trees and stones would land on the same places.
-	local random = newRandom(seed * 7 + (table.find(ResourceSpots.kinds, kind) or 0) * 1000003)
+	local random =
+		NumberStream.new(seed * 7 + (table.find(ResourceSpots.kinds, kind) or 0) * 1000003)
 	-- The first few numbers of nearby seeds look alike.
 	for _ = 1, 10 do
 		random()

@@ -1,26 +1,27 @@
 --!strict
--- Studio-only helpers for checking the island: a marker on every resource spot, and a sheet at the height
--- of the deepest flood. Turn them on or off in Config/Island.
+-- Studio-only helpers for checking the island: a stand-in tree, rock or plant on every resource spot, and a
+-- sheet at the height of the deepest flood. Turn them on or off in Config/Island.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Island)
 local Debug = require(ReplicatedStorage.Shared.Config.Debug)
+local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
+local Plants = require(ReplicatedStorage.Shared.Island.Plants)
 local ResourceSpots = require(ReplicatedStorage.Shared.Island.ResourceSpots)
 local PartMaker = require(script.Parent.Landmarks.PartMaker)
+local PlantModels = require(script.Parent.PlantModels)
 
 local DebugView = {}
 
-local COLORS: { [ResourceSpots.Kind]: Color3 } = {
-	Kahoy = Color3.fromRGB(40, 100, 50),
-	Bato = Color3.fromRGB(130, 130, 130),
-	Iron = Color3.fromRGB(190, 100, 60),
-	Kogon = Color3.fromRGB(215, 200, 100),
-	Strawberry = Color3.fromRGB(220, 40, 60),
-	Kamote = Color3.fromRGB(140, 70, 140),
-	Fish = Color3.fromRGB(60, 110, 220),
-}
+-- Trees in the hills are pines, and the rest are leafy.
+local function markerName(kind: ResourceSpots.Kind, place: CFrame): string
+	if kind == "Kahoy" then
+		return if place.Y > Config.lowMaxY then "Pine" else "LeafyTree"
+	end
+	return kind
+end
 
 function DebugView.build(spots: { [ResourceSpots.Kind]: { CFrame } }, parent: Instance)
 	if not (Debug.enabled and RunService:IsStudio()) then
@@ -29,19 +30,13 @@ function DebugView.build(spots: { [ResourceSpots.Kind]: { CFrame } }, parent: In
 
 	if Config.debug.showResourceSpots then
 		local model = PartMaker.model("SpotMarkers", parent)
+		-- They give a feel for the island before Phase 3 grows the real ones.
+		local markers = PlantModels.build(Plants.markers)
 		for kind, places in spots do
-			-- Tall markers for trees give a feel for the forest before Phase 3 grows it.
-			local height = if kind == "Kahoy" then 14 else 2
-			for _, place in places do
-				local marker = PartMaker.make(
-					kind,
-					Vector3.new(2, height, 2),
-					place + Vector3.new(0, height / 2, 0),
-					Enum.Material.SmoothPlastic,
-					COLORS[kind],
-					model
-				)
-				marker.CanCollide = false
+			for index, place in places do
+				local template = markers:FindFirstChild(markerName(kind, place)) :: PVInstance
+				local marker = PlantCopy.make(template, place, 0.85 + index % 7 * 0.05)
+				marker.Parent = model
 			end
 		end
 	end

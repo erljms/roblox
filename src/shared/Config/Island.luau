@@ -221,14 +221,15 @@ local Island = {
 		workSlice = 0.1,
 		-- Invisible walls that stop players from swimming off the edge.
 		wallDistance = 1380,
-		-- { red, green, blue } for each ground material. Roblox's own greens are very dark.
+		-- { red, green, blue } for each ground material. Slate is the dark brown rock of the cliffs. Roblox's own greens are very dark.
 		colors = {
-			Sand = { 222, 203, 150 },
-			Grass = { 112, 152, 72 },
-			LeafyGrass = { 78, 124, 66 },
-			Ground = { 128, 96, 66 },
+			Sand = { 226, 204, 156 },
+			Grass = { 122, 156, 62 },
+			LeafyGrass = { 88, 130, 58 },
+			Ground = { 164, 136, 98 },
 			Mud = { 150, 88, 56 },
-			Slate = { 108, 108, 112 },
+			Slate = { 98, 76, 62 },
+			Cobblestone = { 172, 152, 124 },
 			Basalt = { 74, 74, 80 },
 		} :: { [string]: { number } },
 	},
