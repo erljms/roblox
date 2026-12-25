@@ -1,6 +1,6 @@
 # Phase 2 build plan: Island
 
-Status: waiting for the brother's OK. Coding starts after that OK and after the foundation is merged.
+Status: approved by the brother and coded. It builds in Studio, and the rest of the checks are in "Studio check" below.
 
 Follows "Phase 2: Island" in [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md) and
 the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't settle are marked
@@ -8,9 +8,11 @@ the `Island` functions in [PHASES.md](../PHASES.md). Choices the design doesn't 
 
 ![Draft map of the island](phase-2-map.png)
 
-The map comes from a quick draft of the height rules below, not from Roblox. In that draft, land is 51% low
-ground, 38% hills and 11% bundok, and the island is 1,556 studs wide. The final coast and slopes will
-differ a little.
+The map is drawn from the game's own height code. Land is 51% low ground, 39% hills and 10% bundok. Real
+Roblox terrain is a little smoother.
+
+**Size:** about 2,340 studs across, 1.5 times the first design's 1,600, so walking across takes about 145
+seconds. The brother asked for it after seeing the island in Studio, and told us the owner agreed.
 
 ## What gets built
 
@@ -53,36 +55,42 @@ Centers in studs as X, Z. They can move a little while building.
 
 | Place | Center | Area | Notes |
 | --- | --- | --- | --- |
-| Waterfall | 250, 190 | Edge of hills | Falls about 45 studs into the river's pool |
-| River | Waterfall to 200, 790 | Low | About 25 studs wide, open to the sea |
-| Pine forest | -380, -100 | Hills | About 170 studs in radius |
-| Rice terraces | -230, 230 | Hills | 5-stud steps |
-| Strawberry field | -350, 480 | Low | About 70 studs in radius |
-| Shop spot | 0, 520 | Low | |
-| Iron cave | Entrance -215, -160 | Bundok | A tunnel and two rooms, one way in |
-| View deck | 200, -310 | Edge of bundok | No roof or walls |
-| Ruins | -560, 150 / 480, 380 / 150, -560 | Low, low, hills | Broken walls, no roof |
+| Waterfall | 375, 285 | Edge of hills | Falls about 68 studs from a stream on the hill into the river's pool |
+| River | Waterfall to 300, 1185 | Low | About 25 studs wide, open to the sea |
+| Pine forest | -570, -150 | Hills | About 250 studs in radius |
+| Rice terraces | -345, 345 | Hills | 8-stud steps |
+| Strawberry field | -525, 720 | Low | About 90 studs in radius |
+| Shop spot | 0, 780 | Low | |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign, lamps and dirt path show the entrance |
+| View deck | 288, -456 | Edge of bundok | No roof or walls |
+| Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
 | Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil and warning signs |
-| Spawns | 20 groups around the beach | Low | 5 places per group, groups over 200 studs apart |
+| Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
 
-The foundation step decides where tests go. Everything else is here.
-
 | File | Job |
 | --- | --- |
-| `src/shared/Config/Island.luau` | All numbers: heights, places, sizes, spot counts, fog |
+| `src/shared/Config/Island.luau` | All numbers: heights, places, sizes, spot counts, fog, Studio helpers |
+| `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
+| `src/shared/Island/Cave.luau` | The shape of the iron cave |
+| `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
+| `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
+| `src/shared/Island/Spawns.luau` | The 100 spawn places |
+| `src/shared/Island/ResourceSpots.luau` | Shuffled spots for each resource from a match seed |
+| `src/shared/Island/Voxels.luau` | Turns the shape into terrain blocks |
 | `src/island/server/Island/init.luau` | The seven public functions, and starting the build |
-| `.../Island/Shape.luau` * | `heightAt(x, z)`: ground height anywhere |
-| `.../Island/Zones.luau` * | `areaAt`, `isInCave`, `canBuildAt` |
-| `.../Island/Surface.luau` * | `materialAt(x, z)`: sand, grass, rock, mud |
-| `.../Island/Spawns.luau` * | The 100 spawn places |
-| `.../Island/ResourceSpots.luau` * | Shuffled spots for each resource from a match seed |
-| `.../Island/TerrainWriter.luau` | Writes the ground, water and cave into Terrain |
-| `.../Island/Landmarks/*.luau` | One file each: `ViewDeck`, `Ruins`, `Waterfall`, `LandslideAreas` |
-| `src/island/client/Island/Fog.luau` | Mountain fog by camera height |
+| `.../Island/TerrainWriter.luau` | Writes the blocks into Roblox |
+| `.../Island/Landmarks/*.luau` | `ViewDeck`, `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
+| `.../Island/DebugView.luau` | Studio only: resource markers and the flood test sheet |
+| `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
+| `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
+| `src/island/client/Island/AreaReadout.client.luau` | Studio only: shows area, cave and can-build where you stand |
+| `src/island/client/Island/PlaceButtons.client.luau` | Studio only: buttons that jump to each place |
+| `tests/Island.spec.luau` | Tests for everything in `src/shared/Island` |
 
-Files marked * are plain math on numbers and don't touch Roblox objects, so they get automated tests.
+The rules are in `src/shared/Island` because tests need relative paths to the config, and the Studio readout
+uses them too. They don't touch Roblox objects.
 
 ## How each function works
 
@@ -94,11 +102,12 @@ Files marked * are plain math on numbers and don't touch Roblox objects, so they
 | `getLandslideAreas()` | Six invisible boxes that nothing collides with, tall enough to cover a house |
 | `getShopSpot()` | Position on the ground, facing the river |
 | `isInCave(position)` | True inside the tunnel or a room |
-| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, and where the ground is under water on a calm day **(call: river and sea)** |
+| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, 60 of the waterfall's pool, and where the ground is under water on a calm day **(call: river, stream and sea)** |
 
-- **Waiting:** every function waits until the island is built. Whoever places players calls
-  `getSpawnPoints()` first, so nobody falls through missing ground. If building fails, the functions raise an
-  error instead of waiting forever.
+- **Waterfall can't be climbed (the brother's rule):** the rock walls beside it lean out over the river, so
+  players can't walk or jump up them, and nobody can build stairs next to it. The way up is over the hills.
+- **Waiting:** `Island.start()` returns only when the island is finished. `Main` starts the other systems
+  after it, so they never see a half-built island.
 - **Resource kinds:** `Kahoy`, `Bato`, `Iron`, `Kogon`, `Strawberry`, `Kamote`, `Fish`. An unknown kind raises
   an error, so a typo is noticed.
 - **More players, more resources:** the list always has enough for 40 players. Phase 3 uses the first part of
@@ -108,13 +117,13 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 
 | Kind | Spots | Where |
 | --- | --- | --- |
-| Kahoy | 600 | 65% pine forest, 35% low ground |
-| Bato | 240 | Hills |
+| Kahoy | 900 | 65% pine forest, 35% low ground |
+| Bato | 360 | Hills |
 | Iron | 40 | Iron cave |
-| Kogon | 300 | Low ground |
-| Strawberry | 60 | Strawberry field |
-| Kamote | 80 | Low ground |
-| Fish | 30 | River and shallow sea |
+| Kogon | 450 | Low ground |
+| Strawberry | 80 | Strawberry field |
+| Kamote | 120 | Low ground |
+| Fish | 40 | River and shallow sea |
 
 Spots keep a minimum distance from each other, and stay off spawns, the shop, landmarks and very steep
 ground.
@@ -142,12 +151,43 @@ Each step is one or more commits that work on their own.
 
 | Done when | How we check it |
 | --- | --- |
-| Walked in about 100 seconds | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
+| Walked across in about 145 seconds | Time a walk across at normal speed, beach to beach: along the flat, and over the hills |
 | Every area lookup is right | Automated tests, plus a Studio-only readout of area, height, cave and can-build while walking |
 | Hills stay above the deepest flood | Automated test on the height rules, then a test sheet of water at Y = 20 in Studio, because the real ground is slightly smoothed |
 | Runs smoothly on a phone | The Studio phone view first, then a real phone in a published test place. Goal is 30 frames per second or better **(call)** |
 
 Studio's phone view doesn't show real phone speed, so the last check needs an actual phone.
+
+## Studio check
+
+Run `rojo serve island.project.json`, connect in Studio, and press Play.
+
+- [x] Output shows `Island built in ... seconds`, under 15, and no errors. (7.2 seconds)
+- [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
+- [ ] Output's `Cliff check` says 0 spots could be climbed, and jumping at the rock beside the waterfall gets
+      you nowhere.
+- [ ] Output's `Water check` numbers match its planned numbers.
+- [ ] You land on the beach, not in the sky or under the ground.
+- [ ] The readout at the top is right in the low ground, hills, bundok and cave.
+- [x] Output says `Cave check: open`.
+- [ ] The cave can be walked into and through both rooms.
+- [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
+- [ ] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
+      ground and nothing else.
+- [ ] Two players: both land on the beach and see the same island.
+- [ ] A real phone, in a published test place: smooth all over the island.
+
+Beach to beach is 2,340 studs, which is 146 seconds at Roblox's normal 16 studs a second. That is worked out,
+not timed.
+
+## After the merge
+
+From the owner's review of this phase. Neither blocks the merge.
+
+- **The hills are mostly flat:** about 82% is under 10 degrees. Rougher ground would make building there harder.
+- **The slope below the hills** gets the weak wind of `Low` and sits just above the flood. The Phase 4 plan
+  answers this with a landslide risk there, through `Island.isLandslideRisk`. Phase 2 adds that function and
+  the warning signs once both agree on it.
 
 ## Keeping it light
 
@@ -158,11 +198,8 @@ Studio's phone view doesn't show real phone speed, so the last check needs an ac
 
 ## Needed from the owner
 
-1. **Foundation:** turn on `StreamingEnabled` for the island place in its Rojo project file, since scripts
-   can't change it. Also turn off automatic character spawning there, so players appear only after the island
-   is built.
-2. **Phases 1 and 6:** place players with `getSpawnPoints()`. Give each team one block of 5, then fill the
-   remaining places with solo players.
+1. **Island project file:** done in Phase 1. `StreamingEnabled` is on and `CharacterAutoLoads` is off.
+2. **Placing players:** done in Phase 1. `Match` puts players at `getSpawnPoints()`, one block of 5 per team.
 3. **Phase 4:** the tallest posts must lift a floor more than 14 studs above low ground, and a low house's
    roof should be about 14 studs high or less. If building needs another size, agree on it before step 1.
 
@@ -170,9 +207,10 @@ No agreed function changes its name or types.
 
 ## Risks
 
-- **Build time:** the 15-second goal is a guess until step 2 measures it. If it's slow, skip empty air and
-  shrink the sea around the island.
-- **Smoothing:** Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
-  says. Step 2 checks it early. The fix is a steeper bank.
+- **Build time:** working out the blocks takes about 2 seconds outside Roblox. Writing them into Roblox
+  hasn't been timed. If it's slow, shrink the sea around the island.
+- **Smoothing:** Roblox drew the ground 2 studs higher than written, which `Voxels.luau` now corrects.
+  Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
+  says. The Studio check covers it. The fix is a steeper bank.
 - **Hills are mostly gentle** in the draft (about three quarters is under 15 degrees). If building there feels
   too easy, add rougher ground.

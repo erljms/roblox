@@ -1,0 +1,213 @@
+--!strict
+-- Picks where resources grow in a match. The same seed always gives the same spots. Each list is
+-- already shuffled, so using only the first part of it still spreads them out.
+
+local Config = require("../Config/Island")
+local Cave = require("./Cave")
+local Shape = require("./Shape")
+local Spawns = require("./Spawns")
+local Zones = require("./Zones")
+
+export type Kind = "Kahoy" | "Bato" | "Iron" | "Kogon" | "Strawberry" | "Kamote" | "Fish"
+export type Spot = { x: number, y: number, z: number, turn: number }
+type NextRandom = () -> number
+type HeightAt = (x: number, z: number) -> number?
+
+local ResourceSpots = {}
+
+ResourceSpots.kinds =
+	{ "Kahoy", "Bato", "Iron", "Kogon", "Strawberry", "Kamote", "Fish" } :: { Kind }
+
+local TRIES_PER_SPOT = 400
+local CAVE_WALL_GAP = 3
+
+-- Roblox's Random doesn't exist in the test runner, so this is a small one of our own. It returns
+-- numbers from 0 up to 1.
+local function newRandom(seed: number): NextRandom
+	local state = seed % 2147483646 + 1
+	return function()
+		state = state * 48271 % 2147483647
+		return (state - 1) / 2147483646
+	end
+end
+
+local function isClear(x: number, z: number): boolean
+	local gap = Config.spots.clearOfLandmarks
+	for _, center in Spawns.groupCenters() do
+		if Shape.distance(x, z, center.x, center.z) < gap then
+			return false
+		end
+	end
+	for _, place in Config.ruins do
+		if Shape.distance(x, z, place.x, place.z) < gap then
+			return false
+		end
+	end
+	local cave = Config.cave
+	if
+		Shape.distanceToPath(cave.trail, x, z) < Config.spots.clearOfTrail
+		or Shape.distanceToPath(cave.yard.path, x, z) < gap
+		or Shape.distanceToStream(x, z) < 5
+	then
+		return false
+	end
+	local deck, shop, entrance = Config.viewDeck, Config.shop, cave.points[1]
+	return Shape.distance(x, z, deck.x, deck.z) >= gap
+		and Shape.distance(x, z, shop.x, shop.z) >= gap
+		and Shape.distance(x, z, entrance.x, entrance.z) >= gap
+		and Shape.distanceToRiver(x, z) >= Config.spots.clearOfRiver
+end
+
+local function onGround(x: number, z: number, area: string): number?
+	if Zones.areaAt(x, z) ~= area or not isClear(x, z) then
+		return nil
+	end
+	if Shape.slopeAt(x, z) > Config.spots.maxSlope then
+		return nil
+	end
+	return Shape.heightAt(x, z)
+end
+
+local function inField(x: number, z: number): boolean
+	local field = Config.strawberryField
+	return Shape.distance(x, z, field.x, field.z) < field.radius
+end
+
+local function onLowGround(x: number, z: number): number?
+	local height = onGround(x, z, "Low")
+	-- Beach sand is too bare for plants, and the field is only for strawberries.
+	if height == nil or height < 5 or inField(x, z) then
+		return nil
+	end
+	return height
+end
+
+local function inForest(x: number, z: number): number?
+	local forest = Config.pineForest
+	if Shape.distance(x, z, forest.x, forest.z) > forest.radius then
+		return nil
+	end
+	return onGround(x, z, "Hills")
+end
+
+local function inHills(x: number, z: number): number?
+	return onGround(x, z, "Hills")
+end
+
+local function inStrawberryField(x: number, z: number): number?
+	return if inField(x, z) then onGround(x, z, "Low") else nil
+end
+
+local function inRiver(x: number, z: number): number?
+	if Shape.distanceToRiver(x, z) > 10 or Shape.distanceInland(x, z) < 0 then
+		return nil
+	end
+	return -2
+end
+
+local function inShallowSea(x: number, z: number): number?
+	local inland = Shape.distanceInland(x, z)
+	return if inland < -15 and inland > -60 then -2 else nil
+end
+
+local function inCaveRooms(x: number, z: number): number?
+	for _, point in Config.cave.points do
+		local reach = point.radius - CAVE_WALL_GAP
+		-- The narrow tunnel stays clear so players can walk through.
+		if
+			point.radius >= Config.cave.roomRadius
+			and Shape.distance(x, z, point.x, point.z) < reach
+		then
+			-- The floor slopes a little between rooms, so look for its real height here.
+			for y = point.floor + 6, point.floor - 6, -0.5 do
+				if Cave.distanceTo(x, y, z) >= -0.25 then
+					return y
+				end
+			end
+		end
+	end
+	return nil
+end
+
+-- Adds up to `amount` spots inside a square, keeping only places where heightAt returns a height.
+local function scatter(
+	spots: { Spot },
+	random: NextRandom,
+	rule: Config.SpotRule,
+	amount: number,
+	center: Config.Place,
+	halfSize: number,
+	heightAt: HeightAt
+)
+	local goal = #spots + amount
+	for _ = 1, amount * TRIES_PER_SPOT do
+		if #spots >= goal then
+			return
+		end
+		local x = center.x + (random() * 2 - 1) * halfSize
+		local z = center.z + (random() * 2 - 1) * halfSize
+
+		local tooClose = false
+		for _, spot in spots do
+			if Shape.distance(x, z, spot.x, spot.z) < rule.spacing then
+				tooClose = true
+				break
+			end
+		end
+
+		local y = if tooClose then nil else heightAt(x, z)
+		if y then
+			table.insert(spots, { x = x, y = y, z = z, turn = random() * 2 * math.pi })
+		end
+	end
+end
+
+local function shuffle(spots: { Spot }, random: NextRandom)
+	for index = #spots, 2, -1 do
+		local other = math.floor(random() * index) + 1
+		spots[index], spots[other] = spots[other], spots[index]
+	end
+end
+
+function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
+	-- Each kind gets its own numbers, or trees and stones would land on the same places.
+	local random = newRandom(seed * 7 + (table.find(ResourceSpots.kinds, kind) or 0) * 1000003)
+	-- The first few numbers of nearby seeds look alike.
+	for _ = 1, 10 do
+		random()
+	end
+
+	local spots: { Spot } = {}
+	local whole: Config.Place = { x = 0, z = 0 }
+	local islandSize = Config.coast.radius + Config.coast.wobble
+	local rule: Config.SpotRule = Config.spots.rules[kind]
+
+	if kind == "Kahoy" then
+		local inForestAmount = math.round(rule.amount * Config.spots.forestShare)
+		local forest = Config.pineForest
+		scatter(spots, random, rule, inForestAmount, forest, forest.radius, inForest)
+		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize, onLowGround)
+	elseif kind == "Bato" then
+		scatter(spots, random, rule, rule.amount, whole, islandSize, inHills)
+	elseif kind == "Iron" then
+		local points = Config.cave.points
+		local first, last = points[1], points[#points]
+		local middle = { x = (first.x + last.x) / 2, z = (first.z + last.z) / 2 }
+		local halfLength = Shape.distance(first.x, first.z, last.x, last.z) / 2
+		scatter(spots, random, rule, rule.amount, middle, halfLength + last.radius, inCaveRooms)
+	elseif kind == "Strawberry" then
+		local field = Config.strawberryField
+		scatter(spots, random, rule, rule.amount, field, field.radius, inStrawberryField)
+	elseif kind == "Fish" then
+		local inRiverAmount = math.round(rule.amount * Config.spots.riverShare)
+		scatter(spots, random, rule, inRiverAmount, whole, islandSize, inRiver)
+		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize + 60, inShallowSea)
+	else
+		scatter(spots, random, rule, rule.amount, whole, islandSize, onLowGround)
+	end
+
+	shuffle(spots, random)
+	return spots
+end
+
+return ResourceSpots

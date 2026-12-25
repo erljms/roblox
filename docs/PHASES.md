@@ -28,7 +28,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | --- | --- | --- |
 | Foundation | Owner | Done |
 | Phase 1: Joining | Owner | Done |
-| Phase 2: Island | Brother | Planning |
+| Phase 2: Island | Brother | Testing |
 | Phase 3: Resources | Brother | Not started |
 | Phase 4: Building | Owner | Planning |
 | Phase 5: Typhoon | Brother | Not started |
@@ -63,7 +63,7 @@ island and return to the lobby, and a player can leave and rejoin while others a
   view deck and ruins.
 - Area lookup, beach spawn points, resource spots that change each match, marked landslide areas.
 
-**Done when:** the whole island can be walked in about 100 seconds, every area lookup is right, the hills
+**Done when:** the whole island can be walked across in about 145 seconds, every area lookup is right, the hills
 stay above the deepest flood, and it runs smoothly on a phone.
 
 ### Phase 3: Resources (Brother)

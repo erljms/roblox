@@ -1,43 +1,126 @@
 --!strict
 -- Generates the island and answers questions about places on it.
--- Stand-in: Phase 2 replaces the insides. The functions must keep matching Contracts.Island.
+--
+-- start() returns only when the island is finished, so systems that start later can use it right away.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config.Island)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local FlatGround = require(ReplicatedStorage.Shared.FlatGround)
+local Debug = require(ReplicatedStorage.Shared.Config.Debug)
+local Cave = require(ReplicatedStorage.Shared.Island.Cave)
+local ResourceSpots = require(ReplicatedStorage.Shared.Island.ResourceSpots)
+local Shape = require(ReplicatedStorage.Shared.Island.Shape)
+local Spawns = require(ReplicatedStorage.Shared.Island.Spawns)
+local Zones = require(ReplicatedStorage.Shared.Island.Zones)
+
+local CaveEntrance = require(script.Landmarks.CaveEntrance)
+local DebugView = require(script.DebugView)
+local GroundCheck = require(script.GroundCheck)
+local LandslideAreas = require(script.Landmarks.LandslideAreas)
+local Ruins = require(script.Landmarks.Ruins)
+local TerrainWriter = require(script.TerrainWriter)
+local ViewDeck = require(script.Landmarks.ViewDeck)
+local Waterfall = require(script.Landmarks.Waterfall)
+
+local landslideAreas: { BasePart } = {}
+local resourceSpots: { [string]: { CFrame } } = {}
+
+-- Studio's Baseplate template comes with its own floor and spawn, which would stick out of ours.
+local function clearTemplate()
+	for _, child in Workspace:GetChildren() do
+		if child.Name == "Baseplate" or child:IsA("SpawnLocation") then
+			child:Destroy()
+		end
+	end
+end
+
+local function pickResourceSpots()
+	local seed = Random.new():NextInteger(1, 1000000)
+	for _, kind in ResourceSpots.kinds do
+		local places: { CFrame } = {}
+		for _, spot in ResourceSpots.pick(kind, seed) do
+			table.insert(
+				places,
+				CFrame.new(spot.x, spot.y, spot.z) * CFrame.Angles(0, spot.turn, 0)
+			)
+		end
+		resourceSpots[kind] = places
+	end
+end
+
+local function getSpawnPoints(): { CFrame }
+	local points: { CFrame } = {}
+	for _, spawnPlace in Spawns.all() do
+		table.insert(
+			points,
+			CFrame.lookAlong(
+				Vector3.new(spawnPlace.x, spawnPlace.y, spawnPlace.z),
+				Vector3.new(spawnPlace.facingX, 0, spawnPlace.facingZ)
+			)
+		)
+	end
+	return points
+end
 
 local Island: Contracts.Island = {
 	start = function()
-		FlatGround.build(Color3.fromRGB(90, 140, 70))
+		local startedAt = os.clock()
+		clearTemplate()
+
+		local folder = Instance.new("Folder")
+		folder.Name = "Island"
+		folder.Parent = Workspace
+
+		TerrainWriter.build(folder)
+		ViewDeck.build(folder)
+		Ruins.build(folder)
+		Waterfall.build(folder)
+		CaveEntrance.build(folder)
+		landslideAreas = LandslideAreas.build(folder)
+		pickResourceSpots()
+		DebugView.build(resourceSpots :: any, folder)
+
+		if Debug.enabled then
+			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))
+			GroundCheck.run()
+		end
 	end,
 
-	getArea = function(_position)
-		return "Low"
+	getArea = function(position)
+		return Zones.areaAt(position.X, position.Z)
 	end,
 
-	getSpawnPoints = function()
-		return { CFrame.new(0, 5, 0) }
-	end,
+	-- Every 5 in a row are next to each other, so a team can take one block of 5.
+	getSpawnPoints = getSpawnPoints,
 
-	getResourceSpots = function(_kind)
-		return {}
+	-- Enough for a full match, already shuffled. Use only the first part when fewer people play.
+	getResourceSpots = function(kind)
+		local places = resourceSpots[kind]
+		if places == nil then
+			error(`There are no resource spots for "{kind}"`)
+		end
+		return table.clone(places)
 	end,
 
 	getLandslideAreas = function()
-		return {}
+		return table.clone(landslideAreas)
 	end,
 
 	getShopSpot = function()
-		return CFrame.new(60, 0, 0)
+		local shop = Config.shop
+		local ground = Vector3.new(shop.x, Shape.heightAt(shop.x, shop.z), shop.z)
+		-- Faces the river, which is east of it.
+		return CFrame.lookAlong(ground, Vector3.xAxis)
 	end,
 
-	isInCave = function(_position)
-		return false
+	isInCave = function(position)
+		return Cave.contains(position.X, position.Y, position.Z)
 	end,
 
-	canBuildAt = function(_position)
-		return true
+	canBuildAt = function(position)
+		return Zones.canBuildAt(position.X, position.Y, position.Z)
 	end,
 
 	isLandslideRisk = function(_position)

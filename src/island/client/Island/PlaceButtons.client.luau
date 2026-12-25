@@ -1,0 +1,106 @@
+--!strict
+-- Studio-only: buttons that move you to each place on the island, to check them without the long walk.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
+local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
+
+local HEIGHT_ABOVE_GROUND = 6
+
+if not (Debug.enabled and RunService:IsStudio() and Config.debug.showPlaceButtons) then
+	return
+end
+
+type Stop = { name: string, x: number, z: number, lookX: number, lookZ: number }
+
+local pool, door = Config.river.path[1], Config.cave.yard.path[1]
+local room = Config.cave.points[4]
+
+-- Each stop stands a little away from the place and looks at it.
+local STOPS: { Stop } = {
+	{ name = "Iron cave", x = door.x - 25, z = door.z, lookX = room.x, lookZ = room.z },
+	{ name = "Waterfall", x = pool.x + 26, z = pool.z + 80, lookX = pool.x, lookZ = pool.z },
+	{
+		name = "Waterfall top",
+		x = Config.stream.path[2].x + 25,
+		z = Config.stream.path[2].z,
+		lookX = pool.x,
+		lookZ = pool.z,
+	},
+	{
+		name = "Peak",
+		x = Config.mountain.x,
+		z = Config.mountain.z + 60,
+		lookX = Config.mountain.x,
+		lookZ = Config.mountain.z,
+	},
+	{
+		name = "View deck",
+		x = Config.viewDeck.x,
+		z = Config.viewDeck.z + 40,
+		lookX = Config.viewDeck.x,
+		lookZ = Config.viewDeck.z,
+	},
+	{
+		name = "Terraces",
+		x = Config.terraces.x,
+		z = Config.terraces.z + 150,
+		lookX = Config.terraces.x,
+		lookZ = Config.terraces.z,
+	},
+	{
+		name = "Shop spot",
+		x = Config.shop.x - 40,
+		z = Config.shop.z,
+		lookX = Config.shop.x,
+		lookZ = Config.shop.z,
+	},
+}
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PlaceButtons"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local list = Instance.new("Frame")
+list.AnchorPoint = Vector2.new(0, 0.5)
+list.Position = UDim2.new(0, 8, 0.5, 0)
+list.Size = UDim2.fromOffset(130, #STOPS * 34)
+list.BackgroundTransparency = 1
+list.Parent = gui
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 4)
+layout.Parent = list
+
+for _, stop in STOPS do
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1, 0, 0, 30)
+	button.BackgroundColor3 = Color3.new(0, 0, 0)
+	button.BackgroundTransparency = 0.4
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.TextSize = 16
+	button.Font = Enum.Font.GothamMedium
+	button.Text = stop.name
+	button.Parent = list
+
+	button.Activated:Connect(function()
+		local character = player.Character
+		if character then
+			local y = Shape.heightAt(stop.x, stop.z) + HEIGHT_ABOVE_GROUND
+			local target = Vector3.new(stop.x, y, stop.z)
+			-- Load the far side first, or the player falls through ground that isn't there yet.
+			pcall(function()
+				player:RequestStreamAroundAsync(target, 5)
+			end)
+			character:PivotTo(CFrame.lookAt(target, Vector3.new(stop.lookX, y, stop.lookZ)))
+		end
+	end)
+end
