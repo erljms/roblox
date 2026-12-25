@@ -3,8 +3,10 @@
 
 export type ToolKind = "Axe" | "Pickaxe"
 export type SpotRule = {
-	-- How many pieces one spot holds.
+	-- How many pieces a spot of average size holds. Bigger ones hold more.
 	amount: number,
+	-- Smallest and largest, compared to the model.
+	sizes: { number },
 	growSeconds: number,
 	-- The share of the island's spots that even the smallest match gets.
 	minimumShare: number,
@@ -49,6 +51,7 @@ local Resources = {
 	spots = {
 		Kahoy = {
 			amount = 10,
+			sizes = { 0.7, 1.5 },
 			growSeconds = 180,
 			-- High, so the forest looks full in a small match too.
 			minimumShare = 0.6,
@@ -62,6 +65,7 @@ local Resources = {
 		},
 		Bato = {
 			amount = 8,
+			sizes = { 0.7, 1.3 },
 			growSeconds = 240,
 			minimumShare = 0.25,
 			reach = 9,
@@ -78,6 +82,7 @@ local Resources = {
 		},
 		Iron = {
 			amount = 10,
+			sizes = { 0.7, 1.3 },
 			growSeconds = 360,
 			minimumShare = 0.1,
 			reach = 9,
@@ -90,6 +95,7 @@ local Resources = {
 		},
 		Kogon = {
 			amount = 5,
+			sizes = { 0.6, 1.4 },
 			growSeconds = 120,
 			minimumShare = 0.25,
 			reach = 8,
@@ -97,6 +103,7 @@ local Resources = {
 		},
 		Strawberry = {
 			amount = 3,
+			sizes = { 0.6, 1.4 },
 			growSeconds = 180,
 			minimumShare = 0.25,
 			reach = 8,
@@ -104,6 +111,7 @@ local Resources = {
 		},
 		Kamote = {
 			amount = 2,
+			sizes = { 0.6, 1.4 },
 			growSeconds = 180,
 			minimumShare = 0.25,
 			reach = 8,
@@ -111,16 +119,13 @@ local Resources = {
 		},
 		Fish = {
 			amount = 2,
+			sizes = { 0.6, 1.4 },
 			growSeconds = 180,
 			minimumShare = 0.25,
 			reach = 12,
 			handSeconds = 3,
 		},
 	} :: { [string]: SpotRule },
-
-	-- Smallest and largest, compared to the model. A big tree gives as much kahoy as a small one.
-	treeSizes = { 0.7, 1.5 },
-	otherSizes = { 0.85, 1.15 },
 
 	-- How the server puts spots in the world: a little work, many times a second.
 	growing = {

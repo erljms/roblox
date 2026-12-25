@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Resources"))
 local Gathering = require(Shared:WaitForChild("Resources"):WaitForChild("Gathering"))
 local Messages = require(Shared:WaitForChild("Resources"):WaitForChild("Messages"))
+local SpotShare = require(Shared:WaitForChild("Resources"):WaitForChild("SpotShare"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
@@ -78,7 +79,8 @@ local function findTarget(): Target?
 	end
 
 	local kind = root:GetAttribute(Messages.spotKind) :: string
-	local label = Config.items[kind].label
+	local id = root:GetAttribute(Messages.spotId) :: number
+	local label = `{Config.items[kind].label}, {string.lower(SpotShare.sizeName(kind, id))}`
 	local swing = Gathering.swingFor(kind, BagData.count)
 	if swing == nil then
 		return { root = root, label = label, problem = Config.spots[kind].needs }

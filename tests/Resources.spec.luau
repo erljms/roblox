@@ -221,8 +221,31 @@ return {
 			local size = SpotShare.size("Kahoy", id)
 			smallest, largest = math.min(smallest, size), math.max(largest, size)
 		end
-		assert(smallest >= Config.treeSizes[1] and largest <= Config.treeSizes[2])
+		local sizes = Config.spots.Kahoy.sizes
+		assert(smallest >= sizes[1] and largest <= sizes[2])
 		assert(largest > smallest * 1.8, `{smallest} to {largest}`)
+	end,
+
+	["bigger trees and rocks give more, and the island gives the same in total"] = function()
+		for kind, rule in Config.spots do
+			local total = 0
+			for id = 1, 1000 do
+				total += SpotShare.pieces(kind, id)
+			end
+			local average = total / 1000
+			assert(math.abs(average - rule.amount) < rule.amount * 0.05, `{kind}: {average}`)
+		end
+		for kind in Config.spots do
+			local small, big = 1, 1
+			for id = 1, 200 do
+				small = if SpotShare.size(kind, id) < SpotShare.size(kind, small) then id else small
+				big = if SpotShare.size(kind, id) > SpotShare.size(kind, big) then id else big
+			end
+			local least, most = SpotShare.pieces(kind, small), SpotShare.pieces(kind, big)
+			assert(most >= least * 1.6, `{kind}: {least} to {most}`)
+			assert(SpotShare.sizeName(kind, small) == "Small")
+			assert(SpotShare.sizeName(kind, big) == "Large")
+		end
 	end,
 
 	["spots grow back in order, and only when due"] = function()

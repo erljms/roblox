@@ -45,7 +45,7 @@ break **(call)**.
 
 ## Resources
 
-| Resource | Needs | In one spot | Grows back after |
+| Resource | Needs | In an average spot | Grows back after |
 | --- | --- | --- | --- |
 | Kahoy | Any axe | 10 | 3 minutes |
 | Bato | Pickaxe, or an axe slowly | 8 | 4 minutes |
@@ -71,7 +71,11 @@ adds extra bato and iron on top, and leftover fractions are saved until they mak
 
 ### How many spots are used
 
-Trees are 0.7 to 1.5 times the size of their model, and all give the same amount.
+Trees are 0.7 to 1.5 times the size of their model, bato and iron 0.7 to 1.3 times, and the rest 0.6
+to 1.4 times. Bigger ones give more, which the brother asked for: 6 to 14 kahoy, 6 to 10 bato, 7 to 13 iron,
+3 to 7 kogon, 2 to 4 strawberries, 1 to 3 kamote and 1 to 3 fish. The Kunin button says if a spot is small,
+medium or large. The average stays the number in the
+table, so the island gives as much in total as before.
 
 The island has 2,490 spots, enough for 40 players. We use only part of each list:
 

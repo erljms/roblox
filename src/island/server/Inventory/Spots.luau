@@ -111,7 +111,7 @@ local function grow(spot: Spot)
 		spot.root:Destroy()
 	end
 	spot.place = place
-	spot.left = Config.spots[spot.kind].amount
+	spot.left = SpotShare.pieces(spot.kind, spot.id)
 	local root = SpotModels.make(spot.kind, place, scaleOf(spot))
 	root:SetAttribute(Messages.spotId, spot.id)
 	root:SetAttribute(Messages.spotKind, spot.kind)
