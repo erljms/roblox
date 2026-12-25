@@ -97,15 +97,28 @@ local Island = {
 		strands = 7,
 	},
 
+	-- One set of steps that curves along the hillside.
 	terraces = {
-		x = -345,
-		z = 345,
-		radius = 110,
+		-- The middle.
+		x = -271,
+		z = 383,
+		-- From end to end, in degrees around the peak. 0 is south and negative is west.
+		fromAngle = -50,
+		toAngle = 3,
+		-- Distances from the peak.
+		top = 575,
+		bottom = 785,
 		fade = 15,
+		-- Longer at both ends, because the steps are up to 20 studs above the hill there.
+		endFade = 60,
 		-- Two terrain blocks, so the steps come out crisp.
 		step = 8,
 		-- The slope that gets cut into steps: { distance from the peak, ground height }
 		profile = { { 565, 76 }, { 800, 28 } },
+		-- Dirt paths that go straight up through the steps, so the walls don't cut the hill in two.
+		pathAngles = { -41, -24, -7 },
+		pathWidth = 7,
+		pathFade = 5,
 	},
 	strawberryField = { x = -525, z = 720, radius = 90, rowWidth = 8 },
 	pineForest = { x = -570, z = -150, radius = 250 },

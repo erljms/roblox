@@ -22,6 +22,9 @@ Surface.materials = {
 
 local CLIFF_SLOPE = 45
 local BUNDOK_GRASS_SLOPE = 26
+-- Width of the patches of grass on the steep sides, and how many degrees steeper they can grow.
+local BUNDOK_PATCH = 45
+local BUNDOK_PATCH_SLOPE = 30
 local BEACH_TOP = 4.5
 local WATERFALL_ROCK = 60
 -- River banks higher than this, and this far from the shore, have grass instead of sand.
@@ -59,7 +62,8 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 	end
 
 	if Shape.terraceShare(x, z) > 0.5 then
-		return if slope > TERRACE_WALL_SLOPE then "Ground" else "Grass"
+		local isBare = slope > TERRACE_WALL_SLOPE or Shape.terracePathShare(x, z) > 0.5
+		return if isBare then "Ground" else "Grass"
 	end
 
 	local cave = Config.cave
@@ -72,7 +76,10 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 	if slope > CLIFF_SLOPE then
 		return "Slate"
 	elseif height >= Config.bundokMinY then
-		return if slope < BUNDOK_GRASS_SLOPE then "LeafyGrass" else "Slate"
+		-- The peak is covered in moving grass, and uneven patches of it reach down the steep sides.
+		local patch = math.noise(x / BUNDOK_PATCH + 0.4, z / BUNDOK_PATCH + 0.4, 8.6)
+		local steepest = BUNDOK_GRASS_SLOPE + BUNDOK_PATCH_SLOPE * math.max(patch, 0)
+		return if slope < steepest then "Grass" else "Slate"
 	end
 
 	-- Only Grass has blades that move in the wind, so most of the island is Grass. Darker patches keep it

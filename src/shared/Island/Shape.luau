@@ -80,21 +80,57 @@ function Shape.distanceToStream(x: number, z: number): number
 	)
 end
 
+-- Distance from the peak. The wobble makes everything that goes around the mountain curve in and out.
+local function mountainDistance(x: number, z: number): number
+	local mountain = Config.mountain
+	return Shape.distance(x, z, mountain.x, mountain.z)
+		+ mountain.wobble * noise(x, z, mountain.wobbleSize, 0.5)
+end
+
 local function mountainHeight(x: number, z: number): number
 	local mountain = Config.mountain
-	local distance = Shape.distance(x, z, mountain.x, mountain.z)
-		+ mountain.wobble * noise(x, z, mountain.wobbleSize, 0.5)
+	local distance = mountainDistance(x, z)
 	local bumpShare = math.clamp((mountain.bumpsEnd - distance) / mountain.bumpsFade, 0, 1)
 	return readProfile(mountain.profile, distance)
 		+ mountain.bumps * bumpShare * noise(x, z, mountain.bumpSize, 0.3)
 		+ Config.lowGroundBumps * noise(x, z, Config.lowGroundBumpSize, 0.1)
 end
 
+-- Direction from the peak in degrees. 0 is south and negative is west.
+local function angleAt(x: number, z: number): number
+	return math.deg(math.atan2(x - Config.mountain.x, z - Config.mountain.z))
+end
+
 -- How much of the terraces shows at a point: 1 inside, fading to 0 at the edges.
 function Shape.terraceShare(x: number, z: number): number
 	local terraces = Config.terraces
-	local distance = Shape.distance(x, z, terraces.x, terraces.z)
-	return 1 - smoothStep((distance - terraces.radius) / terraces.fade)
+	-- How far outside the terraces the point is, up or down the hill and past the ends.
+	local distance = mountainDistance(x, z)
+	local outside = math.max(terraces.top - distance, distance - terraces.bottom)
+	if outside >= terraces.fade then
+		return 0
+	end
+	local angle = angleAt(x, z)
+	local pastEnd = math.max(terraces.fromAngle - angle, angle - terraces.toAngle)
+	return 1
+		- smoothStep(
+			math.max(outside / terraces.fade, math.rad(pastEnd) * distance / terraces.endFade)
+		)
+end
+
+-- How much of a path through the terraces shows at a point: 1 on it, fading to 0 beside it.
+function Shape.terracePathShare(x: number, z: number): number
+	if Shape.terraceShare(x, z) <= 0 then
+		return 0
+	end
+	local terraces = Config.terraces
+	local angle = angleAt(x, z)
+	local fromPeak = Shape.distance(x, z, Config.mountain.x, Config.mountain.z)
+	local nearest = math.huge
+	for _, pathAngle in terraces.pathAngles do
+		nearest = math.min(nearest, math.rad(math.abs(angle - pathAngle)) * fromPeak)
+	end
+	return 1 - smoothStep((nearest - terraces.pathWidth / 2) / terraces.pathFade)
 end
 
 -- Replaces the hillside with flat steps that curve around the mountain.
@@ -104,9 +140,9 @@ local function withTerraces(x: number, z: number, height: number): number
 		return height
 	end
 	local terraces = Config.terraces
-	local distance = Shape.distance(x, z, Config.mountain.x, Config.mountain.z)
-	local slopeHeight = readProfile(terraces.profile, distance)
+	local slopeHeight = readProfile(terraces.profile, mountainDistance(x, z))
 	local stepHeight = (math.floor(slopeHeight / terraces.step) + 0.5) * terraces.step
+	stepHeight += (slopeHeight - stepHeight) * Shape.terracePathShare(x, z)
 	return height + (stepHeight - height) * share
 end
 

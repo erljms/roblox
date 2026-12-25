@@ -10,15 +10,15 @@ local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
 local ResourceSpots = require(ReplicatedStorage.Shared.Island.ResourceSpots)
+local TreePlants = require(ReplicatedStorage.Shared.Island.TreePlants)
 local PartMaker = require(script.Parent.Landmarks.PartMaker)
 local PlantModels = require(script.Parent.PlantModels)
 
 local DebugView = {}
 
--- Trees in the hills are pines, and the rest are leafy.
-local function markerName(kind: ResourceSpots.Kind, place: CFrame): string
+local function markerName(kind: ResourceSpots.Kind, place: CFrame, scale: number): string
 	if kind == "Kahoy" then
-		return if place.Y > Config.lowMaxY then "Pine" else "LeafyTree"
+		return TreePlants.kindFor(place.Y, scale)
 	end
 	return kind
 end
@@ -34,10 +34,14 @@ function DebugView.build(spots: { [ResourceSpots.Kind]: { CFrame } }, parent: In
 		local markers = PlantModels.build(Plants.markers)
 		for kind, places in spots do
 			for index, place in places do
-				local template = markers:FindFirstChild(markerName(kind, place)) :: PVInstance
 				local scale = if kind == "Kahoy" then 0.7 + index % 9 * 0.1 else 1
-				local marker = PlantCopy.make(template, place, scale)
-				marker.Parent = model
+				local name = markerName(kind, place, scale)
+				for _, part in { name, `{name}Roots` } do
+					local template = markers:FindFirstChild(part)
+					if template then
+						PlantCopy.make(template :: PVInstance, place, scale).Parent = model
+					end
+				end
 			end
 		end
 	end

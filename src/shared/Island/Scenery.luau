@@ -58,6 +58,17 @@ local RIVER_BANK: Mix = {
 	{ kind = "LeafClump", share = 0.1 },
 	{ kind = "MossSlab", share = 0.02 },
 }
+-- The mountain top is thick with grass. It gets the second list on top of the first.
+local PEAK: Mix = {
+	{ kind = "Tuft", share = 0.5 },
+	{ kind = "BroadLeaf", share = 0.12 },
+	{ kind = "LeafClump", share = 0.12 },
+	{ kind = "RoundLeaf", share = 0.05 },
+	{ kind = "Fern", share = 0.05 },
+	{ kind = "Bush", share = 0.02 },
+	{ kind = "MossRock", share = 0.01 },
+}
+local PEAK_EXTRA: Mix = { { kind = "Tuft", share = 0.7 }, { kind = "LeafClump", share = 0.15 } }
 -- Old places: around the ruins and the store, and along the edges of the path to the cave.
 local ROCKY: Mix = {
 	{ kind = "GrassRock", share = 0.07 },
@@ -154,6 +165,10 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 		return pickFrom(RIVER_BANK, roll)
 	end
 
+	if height >= Look.plants.peakY then
+		return pickFrom(PEAK, roll)
+	end
+
 	local flower = flowerAt(x, z)
 	if flower and roll < FLOWER_SHARE then
 		return flower
@@ -173,6 +188,38 @@ end
 function Scenery.cellAt(x: number, z: number): (number, number)
 	local size = Look.plants.cellSize
 	return math.floor(x / size), math.floor(z / size)
+end
+
+-- Grass between the other plants on the mountain top.
+local function addPeakGrass(
+	plants: { Plant },
+	random: NumberStream.NextRandom,
+	cellX: number,
+	cellZ: number
+)
+	local size, tries = Look.plants.cellSize, Look.plants.triesPerSide
+	if Shape.heightAt((cellX + 0.5) * size, (cellZ + 0.5) * size) < Look.plants.peakY then
+		return
+	end
+	for i = 0, tries - 1 do
+		for k = 0, tries - 1 do
+			local x = cellX * size + (i + random()) * size / tries
+			local z = cellZ * size + (k + random()) * size / tries
+			local kind = pickFrom(PEAK_EXTRA, random())
+			local turn, scale = random() * 2 * math.pi, 0.7 + random() * 0.5
+			local height = Shape.heightAt(x, z)
+			if
+				kind
+				and height >= Look.plants.peakY
+				and Surface.materialAt(x, z, height, Shape.slopeAt(x, z)) == "Grass"
+			then
+				table.insert(
+					plants,
+					{ kind = kind, x = x, y = height, z = z, turn = turn, scale = scale }
+				)
+			end
+		end
+	end
 end
 
 -- Every plant in one square.
@@ -229,6 +276,7 @@ function Scenery.plantsIn(cellX: number, cellZ: number): { Plant }
 			end
 		end
 	end
+	addPeakGrass(plants, random, cellX, cellZ)
 	return plants
 end
 
