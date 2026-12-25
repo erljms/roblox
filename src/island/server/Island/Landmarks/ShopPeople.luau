@@ -16,7 +16,8 @@ local PlantModels = require(script.Parent.Parent.PlantModels)
 local ShopPeople = {}
 
 -- Large enough for their shadow to matter.
-local SHADOWS = { Torso = true, Leg = true, Head = true, PigBody = true, PigStall = true }
+local SHADOWS =
+	{ Torso = true, Thigh = true, Shin = true, Head = true, PigBody = true, PigStall = true }
 -- So long ago that they are gone, whatever they were doing.
 local LONG_AGO = 1000
 

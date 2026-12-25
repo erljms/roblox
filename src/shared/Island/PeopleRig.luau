@@ -45,6 +45,8 @@ function PeopleRig.merchantPose(state: State): Pose
 		rightOut = 4,
 		leftLeg = 0,
 		rightLeg = 0,
+		-- How far the knees bend back.
+		knees = 0,
 		tool = 0,
 	}
 	local activity = state.activity
@@ -89,7 +91,9 @@ function PeopleRig.merchantPose(state: State): Pose
 		pose.leftArm, pose.leftOut = -12, 14
 		pose.tool = -52 + wave(seconds, 0.8) * 9
 	elseif activity == "Sit" then
-		pose.leftLeg, pose.rightLeg = 82, 82
+		-- Together these put the feet flat on the ground, with the hips on a log of SEAT_HEIGHT in CampShape.
+		pose.lift = -0.62
+		pose.leftLeg, pose.rightLeg, pose.knees = 68, 68, 68
 		pose.lean = 5
 		-- Warms the hands, then looks around.
 		local isWarming = seconds < 6
@@ -193,9 +197,18 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): ({ Placed 
 		{ model = face, place = neck, turn = head },
 		{ model = "Arm", place = leftShoulder, turn = leftArm },
 		{ model = "Arm", place = rightShoulder, turn = rightArm },
-		{ model = "Leg", place = { -0.5, hips[2], 0 }, turn = limb(NONE, pose.leftLeg, 0) },
-		{ model = "Leg", place = { 0.5, hips[2], 0 }, turn = limb(NONE, pose.rightLeg, 0) },
 	}
+	for _, side in { -1, 1 } do
+		local forward = if side < 0 then pose.leftLeg else pose.rightLeg
+		local thigh = limb(NONE, forward, 0)
+		local hip = { side * 0.5, hips[2], 0 }
+		table.insert(placed, { model = "Thigh", place = hip, turn = thigh })
+		table.insert(placed, {
+			model = "Shin",
+			place = add(hip, thigh, { 0, -1, 0 }),
+			turn = limb(NONE, forward - pose.knees, 0),
+		})
+	end
 	if tool then
 		-- Hangs straight down from the hand, whatever the arm does.
 		table.insert(

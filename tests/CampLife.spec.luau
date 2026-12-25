@@ -3,6 +3,7 @@
 local CampLife = require("../src/shared/Island/CampLife")
 local CampPaths = require("../src/shared/Island/CampPaths")
 local CampSpots = require("../src/shared/Island/CampSpots")
+local CampShape = require("../src/shared/Island/CampShape")
 local Config = require("../src/shared/Config/Island")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
@@ -142,7 +143,7 @@ return {
 				tool
 			)
 			local pig = PeopleRig.pig(PeopleRig.pigPose(now.pig))
-			assert(#person == if tool then 9 else 8)
+			assert(#person == if tool then 11 else 10)
 			assert(#pig == 8)
 			for _, list in { person, pig } do
 				for _, item in list do
@@ -150,6 +151,28 @@ return {
 				end
 			end
 		end
+	end,
+
+	["the merchant sits with both feet on the ground"] = function()
+		local state: any = { at = { 0, 0 }, yaw = 0, activity = "Sit", seconds = 3, walked = 0 }
+		local feet = 0
+		for _, item in PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy") do
+			if item.model == "Shin" then
+				feet += 1
+				-- The sole is 1 stud below the knee.
+				local sole = item.place[2] - item.turn[2][2]
+				assert(math.abs(sole) < 0.05, `the foot is {sole} above the ground`)
+				assert(item.turn[2][2] > 0.99, "the foot isn't flat")
+			end
+		end
+		assert(feet == 2)
+		local seat = 0
+		for _, piece in CampShape.models.Seats do
+			seat = math.max(seat, piece.y + piece.size[2] / 2)
+		end
+		local hips = 2 + PeopleRig.merchantPose(state).lift
+		-- Half a thigh is 0.46.
+		assert(math.abs(hips - 0.46 - seat) < 0.06, `the log is {seat} high, the hips {hips}`)
 	end,
 
 	["standing still, they have the size they were drawn with"] = function()

@@ -33,6 +33,8 @@ local CRATES = {
 -- { x, z, height }
 local BARRELS = { { 16.2, 12.4, 2.7 }, { 17.9, 14, 2.4 } }
 -- Logs to sit on: { x, z, yaw }
+-- Low enough for the merchant's feet to touch the ground: see "Sit" in PeopleRig.
+local SEAT_HEIGHT = 0.95
 local SEATS = { { -7.6, 11.8, 82 }, { -1.2, 18, 6 } }
 
 -- What players bump into, for each model.
@@ -100,9 +102,23 @@ local function seats(): Model
 	local model: Model = {}
 	for _, seat in SEATS do
 		local frame = CampParts.frame(seat[1], seat[2], seat[3])
-		pole(model, frame, { -2.7, 0.75, 0 }, { 2.7, 0.75, 0 }, 1.5, colors.OLD_WOOD)
-		pole(model, frame, { -2.75, 0.75, 0 }, { 2.75, 0.75, 0 }, 1.15, colors.LIGHT_POLE)
-		table.insert(solids.Seats, CampParts.solid(frame, { 5.4, 1.4, 1.3 }, 0, 0))
+		pole(
+			model,
+			frame,
+			{ -2.7, SEAT_HEIGHT / 2, 0 },
+			{ 2.7, SEAT_HEIGHT / 2, 0 },
+			SEAT_HEIGHT,
+			colors.OLD_WOOD
+		)
+		pole(
+			model,
+			frame,
+			{ -2.75, SEAT_HEIGHT / 2, 0 },
+			{ 2.75, SEAT_HEIGHT / 2, 0 },
+			SEAT_HEIGHT * 0.77,
+			colors.LIGHT_POLE
+		)
+		table.insert(solids.Seats, CampParts.solid(frame, { 5.4, 0.9, 0.85 }, 0, 0))
 	end
 	return model
 end
