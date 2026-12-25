@@ -4,6 +4,7 @@ local CampParts = require("../src/shared/Island/CampParts")
 local CampShape = require("../src/shared/Island/CampShape")
 local Config = require("../src/shared/Config/Island")
 local Look = require("../src/shared/Config/Scenery")
+local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local NightFire = require("../src/shared/Island/NightFire")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Shape = require("../src/shared/Island/Shape")
@@ -39,6 +40,9 @@ return {
 				used[name] = true
 			end
 		end
+		for name in MerchantFaces.models do
+			used[name] = true
+		end
 		for name in CampShape.models do
 			assert(used[name], `no look uses {name}`)
 		end
@@ -51,14 +55,27 @@ return {
 
 	["the weather picks the look of the shop"] = function()
 		local gone = Config.shop.goneAtDepth
-		local function next(current: any, isStorm: boolean, depth: number, dry: number): string
-			return ShopLook.next(
-				current,
-				{ isStorm = isStorm, waterDepth = depth, secondsDry = dry }
-			)
+		local function next(
+			current: any,
+			isStorm: boolean,
+			depth: number,
+			dry: number,
+			sinceSiren: number?
+		): string
+			return ShopLook.next(current, {
+				isStorm = isStorm,
+				secondsOfStorm = sinceSiren or 999,
+				waterDepth = depth,
+				secondsDry = dry,
+			})
 		end
 		assert(next("Open", false, 0, 999) == "Open")
-		assert(next("Open", true, 0, 999) == "Closed", "the siren")
+		local leave = Config.shop.leaveSeconds
+		assert(next("Open", true, 0, 999, 0) == "Leaving", "the siren")
+		assert(next("Leaving", true, 0, 999, leave - 1) == "Leaving")
+		assert(next("Leaving", true, 0, 999, leave) == "Closed", "the merchant stayed")
+		assert(next("Closed", true, 0, 999, 0) == "Closed", "the merchant came back in a storm")
+		assert(next("Open", true, 1, 0, 0) == "Closed", "the merchant stood in the water")
 		assert(next("Closed", true, gone - 0.1, 0) == "Closed", "low water")
 		assert(next("Closed", true, gone, 0) == "Flooded", "deep water")
 		assert(next("Flooded", false, 1, 0) == "Flooded", "the tents came back in the water")
@@ -68,6 +85,21 @@ return {
 		assert(next("AfterFlood", true, 0, 999) == "AfterFlood", "tents came back in a storm")
 		assert(next("Closed", false, 1, 0) == "Closed", "it opened in the water")
 		assert(next("Closed", false, 0, 0) == "Open", "low water doesn't keep it closed")
+	end,
+
+	["the merchant has another face every day"] = function()
+		local seen: { [string]: boolean } = {}
+		for day = 1, 300 do
+			local face = MerchantFaces.pick(day, false)
+			assert(MerchantFaces.models[face], `there is no {face}`)
+			assert(face ~= MerchantFaces.pick(day + 1, false), `day {day + 1} looks the same`)
+			assert(face ~= MerchantFaces.pick(day, true), `day {day} looks worried without a storm`)
+			seen[face] = true
+		end
+		seen[MerchantFaces.pick(1, true)] = true
+		for name in MerchantFaces.models do
+			assert(seen[name], `{name} never shows`)
+		end
 	end,
 
 	["the camp fits in the clear circle of the shop spot"] = function()

@@ -90,7 +90,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local list = Instance.new("Frame")
 list.AnchorPoint = Vector2.new(0, 0.5)
 list.Position = UDim2.new(0, 8, 0.5, 0)
-list.Size = UDim2.fromOffset(130, (#STOPS + 2) * 34)
+list.Size = UDim2.fromOffset(130, (#STOPS + 3) * 34)
 list.BackgroundTransparency = 1
 list.Parent = gui
 
@@ -141,8 +141,14 @@ addButton("Carnation", function()
 	carnation:FireServer()
 end)
 
--- Goes to the shop's next look: open, closed, flooded, after the flood.
+-- Goes to the shop's next look: open, merchant leaving, closed, flooded, after the flood.
 local shopLook = Remotes.get("ShopLookTest")
 addButton("Shop weather", function()
 	shopLook:FireServer()
+end)
+
+-- Gives the merchant the face of the next day.
+local shopDay = Remotes.get("ShopDayTest")
+addButton("Next day", function()
+	shopDay:FireServer()
 end)

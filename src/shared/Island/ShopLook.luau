@@ -10,6 +10,8 @@ type LookName = CampShape.LookName
 export type Weather = {
 	-- From the siren until the typhoon ends.
 	isStorm: boolean,
+	-- How long ago the siren sounded.
+	secondsOfStorm: number,
 	-- How deep the water is at the shop, in studs.
 	waterDepth: number,
 	-- How long ago the last water left the shop.
@@ -30,7 +32,13 @@ function ShopLook.next(current: LookName, weather: Weather): LookName
 	then
 		return "AfterFlood"
 	end
-	return if weather.isStorm then "Closed" else "Open"
+	if not weather.isStorm then
+		return "Open"
+	end
+	local isStillThere = current == "Open" or current == "Leaving"
+	return if isStillThere and weather.secondsOfStorm < Config.shop.leaveSeconds
+		then "Leaving"
+		else "Closed"
 end
 
 return ShopLook

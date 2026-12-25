@@ -1,5 +1,5 @@
 --!strict
--- How the shop camp looks: open, closed in a storm, washed away in a heavy flood, and after that flood. The
+-- How the shop camp looks: open, with the merchant about to leave, closed in a storm, washed away in a heavy flood, and after that flood. The
 -- middle is the shop spot, z goes to the front, toward the river, and y is the height above the ground.
 
 local CampClosed = require("./CampClosed")
@@ -7,11 +7,14 @@ local CampFlooded = require("./CampFlooded")
 local CampParts = require("./CampParts")
 local CampStall = require("./CampStall")
 local CampTents = require("./CampTents")
+local MerchantFaces = require("./MerchantFaces")
+local MerchantShape = require("./MerchantShape")
+local PigShape = require("./PigShape")
 local PlantShapes = require("./PlantShapes")
 
 type Model = PlantShapes.Model
 type Solid = CampParts.Solid
-export type LookName = "Open" | "Closed" | "Flooded" | "AfterFlood"
+export type LookName = "Open" | "Leaving" | "Closed" | "Flooded" | "AfterFlood"
 -- `models` are the names of what stands there.
 export type Look = { models: { string }, fireBurns: boolean }
 -- A board with words on its +z side.
@@ -41,6 +44,8 @@ local solids: { [string]: { Solid } } = {
 	SmallTent = CampTents.smallTentSolids,
 	Stall = CampStall.solids,
 	TiedCurtains = CampClosed.curtainSolids,
+	Merchant = MerchantShape.solids,
+	Pig = PigShape.solids,
 	Supplies = {},
 	Seats = {},
 	Campfire = {},
@@ -154,23 +159,32 @@ local signs: { [string]: Sign } = {
 	SignOnPost = { place = { 5.35, 7.6, -1.65 }, roll = -3 },
 }
 
-local looks: { [LookName]: Look } = {
-	Open = {
-		models = {
-			"BigTent",
-			"OpenCurtains",
-			"Counter",
-			"SmallTent",
-			"OpenCover",
-			"Stall",
-			"Goods",
-			"SmallThings",
-			"Supplies",
-			"Seats",
-			"Campfire",
-		},
-		fireBurns = true,
+-- The merchant's face is added to these, because it changes every day.
+local withMerchant: Look = {
+	models = {
+		"BigTent",
+		"OpenCurtains",
+		"Counter",
+		"SmallTent",
+		"OpenCover",
+		"Stall",
+		"Goods",
+		"SmallThings",
+		"Supplies",
+		"Seats",
+		"Campfire",
+		"Merchant",
+		"MerchantHat",
+		"Pig",
+		"PigStall",
 	},
+	fireBurns = true,
+}
+
+local looks: { [LookName]: Look } = {
+	Open = withMerchant,
+	-- The siren sounds: nothing is sold any more, but the merchant is still there for a moment.
+	Leaving = withMerchant,
 	Closed = {
 		models = {
 			"BigTent",
@@ -191,31 +205,40 @@ local looks: { [LookName]: Look } = {
 	AfterFlood = { models = { "BarePoles", "SignOnPost", "Driftwood", "Mud" }, fireBurns = false },
 }
 
-return {
+local models: { [string]: Model } = {
 	-- Each model is joined into one part, so none may have too many pieces.
-	models = {
-		BigTent = CampTents.bigTent(),
-		OpenCurtains = CampTents.openCurtains(),
-		Counter = CampTents.counter(),
-		SmallTent = CampTents.smallTent(),
-		OpenCover = CampTents.openCover(),
-		Stall = CampStall.stall(),
-		Goods = CampStall.goods(),
-		SmallThings = smallThings(),
-		Supplies = supplies(),
-		Seats = seats(),
-		Campfire = campfire(false),
-		TiedCurtains = CampClosed.curtains(),
-		TiedCover = CampClosed.cover(),
-		StallRopes = CampClosed.stallRopes(),
-		Tarps = CampClosed.tarps(),
-		DeadFire = campfire(true),
-		SignOnTent = signBoards(signs.SignOnTent),
-		SignOnPost = signBoards(signs.SignOnPost),
-		BarePoles = CampFlooded.barePoles(),
-		Driftwood = CampFlooded.driftwood(),
-		Mud = CampFlooded.mud(),
-	} :: { [string]: Model },
+	BigTent = CampTents.bigTent(),
+	OpenCurtains = CampTents.openCurtains(),
+	Counter = CampTents.counter(),
+	SmallTent = CampTents.smallTent(),
+	OpenCover = CampTents.openCover(),
+	Stall = CampStall.stall(),
+	Goods = CampStall.goods(),
+	SmallThings = smallThings(),
+	Supplies = supplies(),
+	Seats = seats(),
+	Campfire = campfire(false),
+	TiedCurtains = CampClosed.curtains(),
+	TiedCover = CampClosed.cover(),
+	StallRopes = CampClosed.stallRopes(),
+	Tarps = CampClosed.tarps(),
+	DeadFire = campfire(true),
+	SignOnTent = signBoards(signs.SignOnTent),
+	SignOnPost = signBoards(signs.SignOnPost),
+	BarePoles = CampFlooded.barePoles(),
+	Driftwood = CampFlooded.driftwood(),
+	Mud = CampFlooded.mud(),
+	Merchant = MerchantShape.body(),
+	MerchantHat = MerchantShape.hat(),
+	Pig = PigShape.pig(),
+	PigStall = PigShape.stall(),
+}
+for name, face in MerchantFaces.models do
+	models[name] = face
+end
+
+return {
+	models = models,
 	looks = looks,
 	signs = signs,
 	-- Models large enough for their shadow to matter.
@@ -227,6 +250,9 @@ return {
 		Stall = true,
 		Supplies = true,
 		BarePoles = true,
+		Merchant = true,
+		Pig = true,
+		PigStall = true,
 	} :: { [string]: boolean },
 	solids = solids,
 	-- The middle of the flames.
