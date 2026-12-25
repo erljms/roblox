@@ -5,13 +5,16 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local CutShapes = require(ReplicatedStorage.Shared.Island.CutShapes)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
 
 local PlantModels = {}
 
 local function makePiece(piece: Plants.Piece): Part
 	local part = Instance.new("Part")
-	part.Shape = (Enum.PartType :: any)[piece.shape]
+	if CutShapes.planes(piece.shape, 1, 1) == nil then
+		part.Shape = (Enum.PartType :: any)[piece.shape]
+	end
 	part.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3])
 	part.CFrame = CFrame.Angles(0, math.rad(piece.yaw), 0)
 		* CFrame.new(0, piece.y, -piece.out)
@@ -31,6 +34,52 @@ local function makeHarmless(part: BasePart)
 	part.CastShadow = false
 end
 
+-- Cuts the corners off a block, for shapes that Roblox has no part for.
+local function cut(part: Part, piece: Plants.Piece): BasePart
+	local width, height = piece.size[1], piece.size[2]
+	local planes = CutShapes.planes(piece.shape, width, height)
+	if planes == nil then
+		return part
+	end
+	-- Large enough to take away everything beyond its plane.
+	local length = 3 * math.max(width, height)
+	local cutters: { BasePart } = {}
+	for _, plane in planes do
+		local cutter = Instance.new("Part")
+		cutter.Size = Vector3.one * length
+		cutter.CFrame = part.CFrame
+			* CFrame.Angles(0, math.rad(plane.yaw), 0)
+			* CFrame.Angles(math.rad(plane.up), 0, 0)
+			* CFrame.new(0, 0, -plane.distance - length / 2)
+		-- The cut sides get the color and material of what cut them.
+		cutter.Color = part.Color
+		cutter.Material = part.Material
+		makeHarmless(cutter)
+		cutter.Parent = part.Parent
+		table.insert(cutters, cutter)
+	end
+	local ok, result = pcall(function()
+		return part:SubtractAsync(
+			cutters,
+			Enum.CollisionFidelity.Box,
+			Enum.RenderFidelity.Automatic
+		)
+	end)
+	for _, cutter in cutters do
+		cutter:Destroy()
+	end
+	if not ok then
+		warn(`Could not cut a {piece.shape}: {result}`)
+		return part
+	end
+	local shaped = result :: PartOperation
+	shaped.UsePartColor = false
+	makeHarmless(shaped)
+	shaped.Parent = part.Parent
+	part:Destroy()
+	return shaped
+end
+
 local function makeModel(name: string, plant: Plants.Model): PVInstance
 	-- Joining works on parts in the world. This is inside the mountain, where nobody sees them.
 	local workshop = Instance.new("Folder")
@@ -41,7 +90,7 @@ local function makeModel(name: string, plant: Plants.Model): PVInstance
 		local part = makePiece(piece)
 		makeHarmless(part)
 		part.Parent = workshop
-		table.insert(parts, part)
+		table.insert(parts, cut(part, piece))
 	end
 
 	local first = table.remove(parts, 1) :: BasePart

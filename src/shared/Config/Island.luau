@@ -184,11 +184,6 @@ local Island = {
 			minY = 6.5,
 			maxY = 26,
 			minSlope = 20,
-			-- Signs around it, about 130 studs apart. searchFrom and searchTo are distances from the peak
-			-- that the slope is always between.
-			signs = 40,
-			searchFrom = 920,
-			searchTo = 740,
 		},
 	},
 

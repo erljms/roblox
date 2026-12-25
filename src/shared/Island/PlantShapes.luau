@@ -3,10 +3,12 @@
 
 local NumberStream = require("./NumberStream")
 
+-- CutShapes says what a Cone and a Round are.
+export type Shape = "Block" | "Ball" | "Cylinder" | "Cone" | "Round"
 -- A piece is placed by turning by `yaw`, going `out` from the middle and `y` up, then leaning by `tilt` and
 -- `roll`. Angles are in degrees. The long side of a Cylinder is its x.
 export type Piece = {
-	shape: "Block" | "Ball" | "Cylinder",
+	shape: Shape,
 	size: { number },
 	yaw: number,
 	out: number,
@@ -49,7 +51,7 @@ PlantShapes.colors = {
 local colors = PlantShapes.colors
 
 function PlantShapes.piece(
-	shape: "Block" | "Ball" | "Cylinder",
+	shape: Shape,
 	size: { number },
 	color: { number },
 	y: number,
@@ -321,6 +323,22 @@ function PlantShapes.lump(
 		part.spin = turn * 45 + yaw
 		table.insert(model, part)
 	end
+end
+
+-- A smooth clump of leaves.
+function PlantShapes.round(
+	model: Model,
+	width: number,
+	flat: number,
+	color: { number },
+	y: number,
+	out: number,
+	yaw: number
+)
+	table.insert(
+		model,
+		PlantShapes.piece("Round", { width, width * flat, width }, color, y, out, yaw)
+	)
 end
 
 -- A stone with a warm, sunny top on a cool, dark bottom.

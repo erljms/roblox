@@ -2,6 +2,7 @@
 
 local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
+local CutShapes = require("../src/shared/Island/CutShapes")
 local Look = require("../src/shared/Config/Scenery")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Plants = require("../src/shared/Island/Plants")
@@ -164,6 +165,22 @@ return {
 		local phone = most(true, plants.phoneDistance) + most(false, plants.phoneSmallDistance)
 		assert(computer < 1100, `{computer} on a computer`)
 		assert(phone < 600, `{phone} on a phone`)
+	end,
+
+	["a cone keeps its point and its edge, and a round shape its size"] = function()
+		-- How far a point in the direction of a plane sticks out of it.
+		local function beyond(plane: CutShapes.Plane, out: number, y: number): number
+			local up = math.rad(plane.up)
+			return out * math.cos(up) + y * math.sin(up) - plane.distance
+		end
+		for _, plane in assert(CutShapes.planes("Cone", 8, 6)) do
+			assert(math.abs(beyond(plane, 0, 3)) < 0.001, "the point is cut off")
+			assert(math.abs(beyond(plane, 4, -3)) < 0.001, "the edge is in the wrong place")
+		end
+		for _, plane in assert(CutShapes.planes("Round", 8, 6)) do
+			assert(plane.distance >= 3 and plane.distance <= 4, `cut at {plane.distance}`)
+		end
+		assert(CutShapes.planes("Block", 8, 6) == nil)
 	end,
 
 	["models that stand everywhere are made of few, simple pieces"] = function()

@@ -12,14 +12,15 @@ local LIME = PlantShapes.colors.LIME
 local DARK_GREEN = PlantShapes.colors.DARK_GREEN
 local TEAL = PlantShapes.colors.TEAL
 local PINE_GREEN = PlantShapes.colors.PINE_GREEN
-local PINE_LIGHT = PlantShapes.colors.PINE_LIGHT
+-- Close to the other green, so the layers show without looking like stripes.
+local PINE_MIDDLE = { 62, 104, 58 }
 local BARK = PlantShapes.colors.BARK
 local DARK_BARK = PlantShapes.colors.DARK_BARK
 local STRAW = PlantShapes.colors.STRAW
 
 local piece = PlantShapes.piece
 local pole = PlantShapes.pole
-local lump = PlantShapes.lump
+local round = PlantShapes.round
 
 -- Leafy trees at least this large are the tall kind, with side branches.
 local TALL_SIZE = 1.1
@@ -94,59 +95,48 @@ local function branch(
 end
 
 local function pine(): Model
-	local model: Model = { pole(1.8, 12, BARK, -1.5), pole(1.2, 18, BARK, 10) }
-	local tiers = 10
+	local model: Model = { pole(1.8, 12, BARK, -1.5), pole(1.2, 12, BARK, 10) }
+	local tiers = 8
 	for tier = 1, tiers do
 		local share = (tier - 1) / (tiers - 1)
-		local reach = 5.8 - 4.5 * share
+		local reach = 5.9 - 4.3 * share
+		local height = 1.35 * reach + 1.6
 		-- The layers get closer together as they get smaller, so no gaps show between them.
-		local y = 6.5 + 21.5 * (1.4 - 0.4 * share) * share
-		for index = 1, 5 do
-			-- Turning each layer hides the gaps of the one below it. Uneven lengths make it jagged.
-			local yaw = index * 72 + tier * 27
-			local long = reach * (0.86 + (index * 5 + tier) % 4 * 0.07)
-			-- Only the outer part, because pieces that cross inside the tree need many more triangles.
-			table.insert(
-				model,
-				piece(
-					"Block",
-					{ reach * 0.9, 0.8, long * 0.7 },
-					if (index + tier) % 3 == 0 then PINE_LIGHT else PINE_GREEN,
-					y - long * 0.09,
-					long * 0.58,
-					yaw,
-					-36
-				)
+		local bottom = 4.4 + 21.5 * (1.3 - 0.3 * share) * share
+		table.insert(
+			model,
+			piece(
+				"Cone",
+				{ 2 * reach, height, 2 * reach },
+				if tier % 2 == 0 then PINE_MIDDLE else PINE_GREEN,
+				bottom + height / 2,
+				0,
+				tier * 25
 			)
-		end
+		)
 	end
-	table.insert(model, piece("Block", { 0.6, 3.2, 0.6 }, PINE_LIGHT, 28.8, 0, 20))
 	return model
 end
 
--- Leaves in three layers around the trunk: dark below, light on the sunny top.
+-- Smooth clumps of leaves in three layers around the trunk: dark below, light on the sunny top.
 local function crown(model: Model, bottom: number, size: number)
-	for index = 1, 6 do
-		local color = if index <= 3 then TEAL else DARK_GREEN
-		local y = bottom + index % 3 * 0.18 * size
-		lump(model, 1.35 * size, 0.8, color, y, 0.95 * size, index * 60)
+	for index = 1, 5 do
+		local color = if index % 2 == 0 then TEAL else DARK_GREEN
+		local y = bottom + index % 3 * 0.1 * size
+		round(model, 1.75 * size, 0.72, color, y, 0.72 * size, index * 72)
 	end
-	for index = 1, 4 do
-		local color = if index == 1 then DARK_GREEN elseif index % 2 == 0 then GREEN else LIME
-		local y = bottom + (0.62 + index % 2 * 0.16) * size
-		lump(model, 1.2 * size, 0.8, color, y, 0.6 * size, index * 90 + 20)
+	for index = 1, 3 do
+		local color = if index == 1 then DARK_GREEN else GREEN
+		local y = bottom + (0.55 + index % 2 * 0.1) * size
+		round(model, 1.6 * size, 0.72, color, y, 0.42 * size, index * 120 + 20)
 	end
-	for index = 1, 2 do
-		local color = if index == 1 then GREEN else LIME
-		lump(model, size, 0.8, color, bottom + 1.14 * size, 0.25 * size, index * 180 + 40)
-	end
+	round(model, 1.35 * size, 0.7, LIME, bottom + 1.05 * size, 0.15 * size, 40)
 end
 
 -- A small ball of leaves at the end of a side branch.
 local function sideLeaves(model: Model, yaw: number, out: number, y: number, size: number)
-	lump(model, size, 0.8, TEAL, y - 0.1 * size, out + 0.2 * size, yaw)
-	lump(model, 1.1 * size, 0.8, DARK_GREEN, y + 0.05 * size, out, yaw + 6)
-	lump(model, 0.85 * size, 0.8, LIME, y + 0.45 * size, out, yaw - 4)
+	round(model, 1.6 * size, 0.75, DARK_GREEN, y, out, yaw)
+	round(model, 1.1 * size, 0.75, LIME, y + 0.42 * size, out - 0.1 * size, yaw)
 end
 
 -- A wide old tree with a thick trunk and big branches.
