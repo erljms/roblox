@@ -53,7 +53,7 @@ while true do
 		local hit = Workspace:Raycast(position, Vector3.new(0, -100, 0), onlyTerrain)
 		label.Text = string.format(
 			"%s   cave: %s   can build: %s\nx %.0f  y %.0f  z %.0f   planned ground %.1f  real %s",
-			Zones.areaAt(x, z),
+			Zones.areaAt(x, z, y),
 			if Cave.contains(x, y, z) then "yes" else "no",
 			if Zones.canBuildAt(x, y, z) then "yes" else "no",
 			x,

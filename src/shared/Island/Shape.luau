@@ -1,4 +1,5 @@
 --!strict
+--!native
 -- The shape of the island: how high the ground is anywhere, before caves. Plain math, so the server,
 -- the client and the tests all get the same answer.
 
@@ -7,6 +8,9 @@ local Config = require("../Config/Island")
 type Profile = { { number } }
 
 local Shape = {}
+
+-- Hills lower than this beside the river are a bank, not a rock wall.
+local LOWEST_WALL = 12
 
 -- Reads a height between the listed points of a profile. Past either end it stays flat.
 local function readProfile(profile: Profile, distance: number): number
@@ -120,13 +124,18 @@ end
 
 -- Ground height as if the river wasn't there.
 function Shape.hillHeightAt(x: number, z: number): number
+	local inland = Shape.distanceInland(x, z)
+	local coastProfile = Config.coast.profile
+	-- Only a shortcut: almost half of the map is open sea, and its bed is flat.
+	if inland <= coastProfile[1][1] then
+		return coastProfile[1][2]
+	end
+
 	local height = withTerraces(x, z, mountainHeight(x, z))
 	local pool = Config.river.path[1]
 	local fromPool = Shape.distance(x, z, pool.x, pool.z)
 	height = math.max(height, readProfile(Config.waterfall.outcrop, fromPool))
 
-	local inland = Shape.distanceInland(x, z)
-	local coastProfile = Config.coast.profile
 	if inland < coastProfile[#coastProfile][1] then
 		height = math.min(height, readProfile(coastProfile, inland))
 	end
@@ -147,6 +156,17 @@ end
 function Shape.riverWallDistance(y: number): number
 	local river = Config.river
 	return river.wallDistance - math.max(y - river.wallBaseY, 0) * river.wallLean
+end
+
+-- True between the river's rock walls, also under the parts that stick out.
+function Shape.isInGorge(x: number, y: number, z: number): boolean
+	local distance = Shape.distanceToRiver(x, z)
+	if distance >= Shape.riverWallDistance(y) then
+		return false
+	end
+	-- The margin is for players on the edge above, where the ground is a bit rounded off.
+	local wallTop = Shape.hillHeightAt(x, z) - 4
+	return y < wallTop and wallTop > LOWEST_WALL
 end
 
 -- Height of the highest ground at a point. Below 0 is under the sea or river.

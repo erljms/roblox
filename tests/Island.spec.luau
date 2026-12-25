@@ -200,6 +200,21 @@ return {
 		end
 	end,
 
+	["the river bank under the rock is low ground without building"] = function()
+		-- Beside the river, further from the falls than their own building limit.
+		local x, z = 426, 336
+		local top = Shape.heightAt(x, z)
+		assert(top > 40, "the rock should stick out here")
+		assert(Zones.areaAt(x, z, 8) == "Low", "the bank under the rock floods")
+		assert(not Zones.canBuildAt(x, 8, z), "building under the rock")
+		assert(Zones.areaAt(x, z, top + 3) == "Hills", "the top of the rock is in the hills")
+		assert(Zones.canBuildAt(x, top, z), "building on top of the rock")
+
+		-- Further down there are no walls, only a low bank.
+		local bend = Config.river.path[3]
+		assert(not Shape.isInGorge(bend.x + 25, 6, bend.z), "the low river has no walls")
+	end,
+
 	["the stream runs to the edge of the waterfall and stays in its bed"] = function()
 		local stream = Config.stream
 		for index = 1, #stream.path - 1 do
@@ -370,7 +385,7 @@ return {
 		end
 
 		local solid, liquid = readBlock(FAR_SEA, -2, 0)
-		assert(solid == 0 and liquid == 0.5, "the top of the sea should be half full")
+		assert(solid == 0 and liquid == 1, "the sea should be full up to height 0")
 		solid, liquid = readBlock(FAR_SEA, -6, 0)
 		assert(solid == 0 and liquid == 1, "the sea should be water")
 		solid, liquid = readBlock(Config.shop.x, 2, Config.shop.z)

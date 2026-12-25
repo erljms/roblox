@@ -75,7 +75,7 @@ local Island = {
 			{ x = 335, z = 209 },
 			{ x = 302, z = 183 },
 		} :: { Place },
-		-- Height of the water. Must be a multiple of 4, because terrain water comes in whole blocks.
+		-- Height of the water.
 		waterY = 68,
 		-- { distance from the middle, highest ground allowed there }
 		profile = { { 0, 64 }, { 7, 64 }, { 24, 84 }, { 40, 400 } },
@@ -206,7 +206,7 @@ local Island = {
 		-- Blocks per side of one written chunk. Each block is 4 studs.
 		chunkBlocks = 32,
 		-- Seconds of work before letting the server breathe.
-		workSlice = 0.05,
+		workSlice = 0.1,
 		-- Invisible walls that stop players from swimming off the edge.
 		wallDistance = 1380,
 		-- { red, green, blue } for each ground material. Roblox's own greens are very dark.

@@ -15,6 +15,8 @@ local GroundCheck = {}
 local STEP = 16
 local FROM_Y = 400
 local GENTLE_SLOPE = 15
+-- Rock steeper than this is a wall. In degrees, and 90 is straight up.
+local FOOTHOLD_SLOPE = 70
 
 -- Looks through the cave from the yard to the last room, at the height of a player's chest.
 local function checkCave(params: RaycastParams)
@@ -36,12 +38,14 @@ local function checkCave(params: RaycastParams)
 	)
 end
 
--- Looks at the rock walls around the waterfall from the middle of the pool. A wall that leans out has a
--- surface that points down, and nobody can walk or jump up that.
+-- Looks at the rock walls around the waterfall from the middle of the pool. The walls lean out, but Roblox
+-- makes rock a bit rough, so parts of them point slightly up. That is still upright rock that nobody could
+-- climb in the Studio test, so this counts only the spots that tip back enough to hold a player.
 local function checkCliff(params: RaycastParams)
 	local pool, bend = Config.river.path[1], Config.river.path[2]
 	local downstream = math.atan2(bend.z - pool.z, bend.x - pool.x)
-	local climbable, total = 0, 0
+	local footholds, missing, total = 0, 0, 0
+	local gentlest = 90
 	-- Everything except the side where the river leaves.
 	for angle = 45, 315, 5 do
 		local radians = downstream + math.rad(angle)
@@ -49,12 +53,26 @@ local function checkCliff(params: RaycastParams)
 		for y = 10, 56, 2 do
 			local hit = Workspace:Raycast(Vector3.new(pool.x, y, pool.z), direction, params)
 			total += 1
-			if hit == nil or hit.Normal.Y > 0 then
-				climbable += 1
+			if hit == nil then
+				missing += 1
+				continue
+			end
+			local steepness = math.deg(math.acos(math.clamp(hit.Normal.Y, -1, 1)))
+			gentlest = math.min(gentlest, steepness)
+			if steepness < FOOTHOLD_SLOPE then
+				footholds += 1
 			end
 		end
 	end
-	print(`Cliff check: {climbable} of {total} spots beside the waterfall could be climbed`)
+	print(
+		string.format(
+			"Cliff check: %d footholds in %d spots beside the waterfall, no rock at %d, gentlest %.0f degrees",
+			footholds,
+			total,
+			missing,
+			gentlest
+		)
+	)
 end
 
 -- The water should be exactly as high as the rules say, or floods would start at the wrong height.

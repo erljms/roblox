@@ -162,18 +162,19 @@ Studio's phone view doesn't show real phone speed, so the last check needs an ac
 
 Run `rojo serve island.project.json`, connect in Studio, and press Play.
 
-- [x] Output shows `Island built in ... seconds`, under 15, and no errors. (7.2 seconds)
-- [ ] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0.
-- [ ] Output's `Cliff check` says 0 spots could be climbed, and jumping at the rock beside the waterfall gets
-      you nowhere.
-- [ ] Output's `Water check` numbers match its planned numbers.
+- [x] Output shows `Island built in ... seconds`, under 15, and no errors. (13.2 seconds in
+      version 7. Version 8 does the block math in about half the time.)
+- [x] Output's `Ground check` line says 0 missing and 0 wet Hills, and an average close to 0. (-0.03)
+- [x] Jumping at the rock beside the waterfall gets you nowhere. (tian, version 7)
+- [ ] Output's `Cliff check` says 0 footholds and no rock at 0.
+- [ ] Output's `Water check` numbers match its planned numbers. (Version 7 was 2 studs too low, now fixed.)
 - [ ] You land on the beach, not in the sky or under the ground.
 - [ ] The readout at the top is right in the low ground, hills, bundok and cave.
 - [x] Output says `Cave check: open`.
 - [ ] The cave can be walked into and through both rooms.
 - [ ] The waterfall, deck, ruins, terraces, field and warning signs look right.
-- [ ] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
-      ground and nothing else.
+- [x] Output's `Ground check` line also says almost no dry `Low` ground, so the highest flood covers the low
+      ground and nothing else. (9 spots of thousands)
 - [ ] Two players: both land on the beach and see the same island.
 - [ ] A real phone, in a published test place: smooth all over the island.
 

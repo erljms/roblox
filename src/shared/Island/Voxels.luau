@@ -1,4 +1,5 @@
 --!strict
+--!native
 -- Turns the island's shape into terrain blocks, one square chunk at a time. Kept apart from the code
 -- that writes them into Roblox so tests can check the blocks.
 
@@ -131,7 +132,8 @@ function Voxels.chunk(
 				-- Under the edge of the waterfall there is air below the stream, and then the pool.
 				local surfaceY = if blockY < height - UNDER_STREAM then Config.seaLevel else waterY
 				if blockY < surfaceY and filled < 1 then
-					liquid[i][j][k] = fillAt(surfaceY - (blockY + BLOCK / 2))
+					-- Unlike ground, Roblox draws water exactly as high as its block is filled.
+					liquid[i][j][k] = math.min((surfaceY - blockY) / BLOCK, 1)
 				end
 			end
 		end

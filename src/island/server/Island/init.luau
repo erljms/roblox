@@ -89,7 +89,7 @@ local Island: Contracts.Island = {
 	end,
 
 	getArea = function(position)
-		return Zones.areaAt(position.X, position.Z)
+		return Zones.areaAt(position.X, position.Z, position.Y)
 	end,
 
 	-- Every 5 in a row are next to each other, so a team can take one block of 5.
