@@ -121,7 +121,8 @@ local Resources = {
 			amount = 2,
 			sizes = { 0.6, 1.4 },
 			growSeconds = 180,
-			minimumShare = 0.25,
+			-- High, because the coast is long, and one player has to find some too.
+			minimumShare = 0.6,
 			reach = 12,
 			handSeconds = 3,
 		},

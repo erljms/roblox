@@ -77,8 +77,9 @@ They live where they do in real life, and in one place only:
 | River | Tilapia, dalag, hito, ayungin, biya, martiniko, igat | Ulang |
 | Sea | Lapu-lapu, maya-maya, loro, tuna, clownfish, bangus | Alimasag, banagan, halaan, tahong |
 
-There are 110 spots instead of 40 **(call)**, because 16 around the whole coast were too few to ever find one.
-The river has about as many as before.
+There are 200 spots instead of 40 **(call)**, and one player gets 60% of them, because the brother found nothing
+to catch in test 10. At least 6 are always at the reef near the shipwreck. A name floats above each one,
+because schools, rays and seahorses are only for looks.
 
 ### How many spots are used
 
@@ -88,9 +89,9 @@ to 1.4 times. Bigger ones give more, which the brother asked for: 6 to 14 kahoy,
 medium or large. The average stays the number in the
 table, so the island gives as much in total as before.
 
-The island has 2,560 spots, enough for 40 players. We use only part of each list:
+The island has 2,650 spots, enough for 40 players. We use only part of each list:
 
-`share = minimum + (1 - minimum) x players / 40`, with a minimum of 60% for trees, 10% for iron and
+`share = minimum + (1 - minimum) x players / 40`, with a minimum of 60% for trees, 60% for fish, 10% for iron and
 25% for the rest. The brother asked for more trees after his first test.
 
 | Players | Trees | Bato | Iron | Kogon |

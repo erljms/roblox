@@ -103,6 +103,8 @@ local Scenery = {
 		circle = 1.8,
 		circleSpeed = 0.7,
 		circleDistance = 110,
+		-- The names above everything that can be caught show from this close.
+		nameDistance = 45,
 	},
 
 	-- One carnation on the whole island, in very few matches.

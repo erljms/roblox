@@ -5,6 +5,7 @@
 local Config = require("../Config/Island")
 local Cave = require("./Cave")
 local NumberStream = require("./NumberStream")
+local SeaFloor = require("./SeaFloor")
 local Shape = require("./Shape")
 local Shipwreck = require("./Shipwreck")
 local Spawns = require("./Spawns")
@@ -116,10 +117,11 @@ end
 
 local function inShallowSea(x: number, z: number): number?
 	local inland = Shape.distanceInland(x, z)
-	if inland > -15 or inland < -60 or Shipwreck.isNear(x, z) then
+	if inland > -15 or inland < -75 or Shipwreck.isNear(x, z) then
 		return nil
 	end
-	return -2
+	-- Deeper over the reefs, where players look for them, but still within reach from the surface.
+	return math.clamp(Shape.heightAt(x, z) / 3, -7, -2)
 end
 
 local function inCaveRooms(x: number, z: number): number?
@@ -194,6 +196,7 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 	local whole: Config.Place = { x = 0, z = 0 }
 	local islandSize = Config.coast.radius + Config.coast.wobble
 	local rule: Config.SpotRule = Config.spots.rules[kind]
+	local alwaysUsed: { Spot } = {}
 
 	if kind == "Kahoy" then
 		local inForestAmount = math.round(rule.amount * Config.spots.forestShare)
@@ -217,16 +220,28 @@ function ResourceSpots.pick(kind: Kind, seed: number): { Spot }
 		local onFloorShare = Config.spots.onFloorShare
 		local inRiverAmount = math.round(rule.amount * Config.spots.riverShare)
 		local onRiverFloorAmount = math.round(inRiverAmount * onFloorShare)
+		local wreck = Shipwreck.place()
+		local reefX, reefZ = SeaFloor.findReef(wreck.x, wreck.z)
+		local reef = Config.spots.reefFish
 		scatter(spots, random, rule, onRiverFloorAmount, whole, islandSize, onRiverFloor)
 		scatter(spots, random, rule, inRiverAmount - #spots, whole, islandSize, inRiver)
+		local beforeReef = #spots
+		local reefMiddle = { x = reefX, z = reefZ }
+		scatter(spots, random, rule, reef.amount, reefMiddle, reef.radius, inShallowSea)
+		table.move(spots, beforeReef + 1, #spots, 1, alwaysUsed)
 		local onSeaFloorAmount = math.round((rule.amount - #spots) * onFloorShare)
-		scatter(spots, random, rule, onSeaFloorAmount, whole, islandSize + 60, onSeaFloor)
-		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize + 60, inShallowSea)
+		scatter(spots, random, rule, onSeaFloorAmount, whole, islandSize + 75, onSeaFloor)
+		scatter(spots, random, rule, rule.amount - #spots, whole, islandSize + 75, inShallowSea)
 	else
 		scatter(spots, random, rule, rule.amount, whole, islandSize, onLowGround)
 	end
 
 	shuffle(spots, random)
+	-- A match uses the first spots of the list, so these go to the front.
+	for place, spot in alwaysUsed do
+		local index = table.find(spots, spot) :: number
+		spots[place], spots[index] = spots[index], spots[place]
+	end
 	return spots
 end
 

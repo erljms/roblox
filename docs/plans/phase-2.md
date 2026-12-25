@@ -125,7 +125,7 @@ Starting spot counts for 40 players **(call)**, to tune in Phase 3:
 | Kogon | 450 | Low ground |
 | Strawberry | 80 | Strawberry field |
 | Kamote | 120 | Low ground |
-| Fish | 110 | 30 in the river and 80 in the shallow sea. 3 in 10 lie on the bottom, for shellfish |
+| Fish | 200 | 50 in the river and 150 in the shallow sea. 3 in 10 lie on the bottom, for shellfish |
 
 Spots keep a minimum distance from each other, and stay off spawns, the shop, landmarks and very steep
 ground.
@@ -272,7 +272,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   means Bato. Two kinds of rock are solid, and none comes near the surface.
 - **Sea animals:** schools of galunggong and dalagang bukid that flee from players, rays, a manta ray and
   seahorses. They are only for looks. Fish that can be caught are bigger, swim alone in small circles, and are
-  the only ones with an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
+  the only ones with a name above them, an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
 - **Steam:** a white cloud rises where the waterfall lands.

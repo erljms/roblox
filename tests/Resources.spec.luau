@@ -11,6 +11,9 @@ local PropShapes = require("../src/shared/Resources/PropShapes")
 local RegrowQueue = require("../src/shared/Resources/RegrowQueue")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local SeaCreatures = require("../src/shared/Island/SeaCreatures")
+local SeaFloor = require("../src/shared/Island/SeaFloor")
+local Shape = require("../src/shared/Island/Shape")
+local Shipwreck = require("../src/shared/Island/Shipwreck")
 local SpotShare = require("../src/shared/Resources/SpotShare")
 local TreePlants = require("../src/shared/Island/TreePlants")
 
@@ -263,12 +266,38 @@ return {
 		assert(first and second and first + second == 5 and queue:size() == 0)
 	end,
 
+	["even one player finds fish near the coral reef button and all along the coast"] = function()
+		local wreck = Shipwreck.place()
+		local reefX, reefZ = SeaFloor.findReef(wreck.x, wreck.z)
+		for seed = 1, 12 do
+			local spots = ResourceSpots.pick("Fish", seed * 777)
+			local nearReef = 0
+			local slices: { [number]: boolean } = {}
+			for index = 1, SpotShare.amount("Fish", 1, #spots) do
+				local spot = spots[index]
+				local gap = Shape.distance(spot.x, spot.z, reefX, reefZ)
+				if gap < 65 and spot.y >= -7 then
+					nearReef += 1
+				end
+				if Shape.distanceInland(spot.x, spot.z) < 0 then
+					slices[math.floor(math.atan2(spot.z, spot.x) / (2 * math.pi) * 16)] = true
+				end
+			end
+			assert(nearReef >= 6, `seed {seed}: only {nearReef} fish at the reef`)
+			local found = 0
+			for _ in slices do
+				found += 1
+			end
+			assert(found == 16, `seed {seed}: fish on {found} of 16 parts of the coast`)
+		end
+	end,
+
 	["every river and sea creature is there to catch, in all three sizes"] = function()
 		local sizes: { [string]: { [string]: boolean } } = {}
 		for index, spot in ResourceSpots.pick("Fish", 5) do
 			local home = SeaCreatures.homeAt(spot.x, spot.y, spot.z)
 			-- Many ids, because one match has only a few of each kind.
-			for id = index, 3000, 110 do
+			for id = index, 6000, 200 do
 				local look = SeaCreatures.pick(id, spot.x, spot.y, spot.z)
 				assert(table.find(SeaCreatures.homes[home], look), `{look} in {home}`)
 				sizes[look] = sizes[look] or {}

@@ -35,6 +35,7 @@ local LOOK_SECONDS = 1
 -- A long frame would make everything jump.
 local LONGEST_STEP = 0.1
 local SCARED_TURN = 4
+local NAME_SIGN = "Name sign"
 
 local models = ReplicatedStorage:WaitForChild("SeaAnimalModels", MODELS_WAIT)
 if models == nil then
@@ -213,6 +214,28 @@ local function placeAnimals(camera: Vector3)
 	end
 end
 
+-- Tells players which animals can be caught, because most fish in the sea are only for looks.
+local function addName(root: BasePart, text: string)
+	local sign = Instance.new("BillboardGui")
+	sign.Name = NAME_SIGN
+	sign.Size = UDim2.fromOffset(120, 22)
+	sign.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+	sign.MaxDistance = Config.swimming.nameDistance
+	-- The water would hide it otherwise.
+	sign.AlwaysOnTop = true
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 15
+	label.TextColor3 = Color3.fromRGB(255, 244, 200)
+	label.TextStrokeTransparency = 0.4
+	label.Text = text
+	label.Parent = sign
+	sign.Parent = root
+end
+
 local function findCaught(camera: Vector3)
 	local found: { Caught } = {}
 	for _, root in CollectionService:GetTagged(Messages.spotTag) do
@@ -222,12 +245,16 @@ local function findCaught(camera: Vector3)
 		local creature = SeaCreatures.kinds[root:GetAttribute(Messages.spotLook) :: string]
 		local part = root:FindFirstChild("Plant")
 		if
-			creature
-			and creature.swims
-			and part
-			and part:IsA("BasePart")
-			and (root.Position - camera).Magnitude < Config.swimming.circleDistance
+			creature == nil
+			or part == nil
+			or (root.Position - camera).Magnitude > Config.swimming.circleDistance
 		then
+			continue
+		end
+		if root:FindFirstChild(NAME_SIGN) == nil then
+			addName(root, creature.label)
+		end
+		if creature.swims and part:IsA("BasePart") then
 			table.insert(found, {
 				part = part,
 				middle = root.Position - Vector3.yAxis * root.Size.Y / 2,
