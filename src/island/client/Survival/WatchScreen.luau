@@ -77,7 +77,7 @@ local function whenBack(): string
 	end
 	local left = math.ceil(ends - Workspace:GetServerTimeNow())
 	return if left > 0
-		then `You come back in {left} seconds.`
+		then `You come back in {left} {if left == 1 then "second" else "seconds"}.`
 		else "You come back when the water is gone."
 end
 

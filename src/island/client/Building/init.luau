@@ -32,7 +32,9 @@ end
 local function toggle(screen: { isOpen: () -> boolean, open: () -> () })
 	local wasOpen = screen.isOpen()
 	closeAll()
-	if not wasOpen then
+	-- Survival sets this. The server refuses to build for anyone who is knocked down or dead.
+	local isAlive = Players.LocalPlayer:GetAttribute("LifeState") == "Alive"
+	if not wasOpen and isAlive then
 		screen.open()
 	end
 end

@@ -96,12 +96,12 @@ local Survival = {
 	light = {
 		updateSeconds = 0.25,
 		dayBrightness = 3,
-		nightBrightness = 0.4,
+		nightBrightness = 1,
 		-- { red, green, blue }. Nights are dark, but not black.
 		dayAmbient = { 70, 70, 70 },
-		nightAmbient = { 22, 26, 40 },
+		nightAmbient = { 50, 56, 78 },
 		dayOutdoor = { 128, 128, 128 },
-		nightOutdoor = { 38, 44, 66 },
+		nightOutdoor = { 84, 94, 128 },
 	},
 
 	-- How often the server looks at every player.

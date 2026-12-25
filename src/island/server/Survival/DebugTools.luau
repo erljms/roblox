@@ -78,7 +78,7 @@ function DebugTools.run(player: Player, person: People.Person, tool: any): strin
 		local test = Around.test
 		test.isTyphoon = not test.isTyphoon
 		if test.isTyphoon then
-			return "A typhoon has started, with rain"
+			return "Cold typhoon rain outside, which you can't see yet"
 		end
 		Ending.typhoonEnded(1)
 		return "The typhoon is over"

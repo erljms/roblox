@@ -36,7 +36,8 @@ function DownScreen.start(screen: ScreenGui)
 		while card.Visible and isDown do
 			local ends = (player:GetAttribute("StateEnds") or 0) :: number
 			local left = math.max(math.ceil(ends - Workspace:GetServerTimeNow()), 0)
-			countdown.Text = `Someone can hold Tulungan to help you up. {left} seconds left.`
+			local unit = if left == 1 then "second" else "seconds"
+			countdown.Text = `Someone can hold Tulungan to help you up. {left} {unit} left.`
 			task.wait(UPDATE_SECONDS)
 			isDown = player:GetAttribute("LifeState") == "Down"
 		end
