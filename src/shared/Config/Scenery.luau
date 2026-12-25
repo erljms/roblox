@@ -28,8 +28,8 @@ local Scenery = {
 		patchSize = 70,
 		-- The mountain top, which has more grass, starts at this height.
 		peakY = 200,
-		-- Keeps plants out of the middle of the store.
-		clearOfShop = 14,
+		-- Keeps plants out of the tents and the stall of the shop camp.
+		clearOfShop = 25,
 		updateSeconds = 0.2,
 	},
 

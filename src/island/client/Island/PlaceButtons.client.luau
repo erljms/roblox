@@ -67,8 +67,9 @@ local STOPS: { Stop } = {
 	},
 	{
 		name = "Shop spot",
-		x = Config.shop.x - 40,
-		z = Config.shop.z,
+		-- In front of the camp, on the side of the river.
+		x = Config.shop.x + 45,
+		z = Config.shop.z + 8,
 		lookX = Config.shop.x,
 		lookZ = Config.shop.z,
 	},

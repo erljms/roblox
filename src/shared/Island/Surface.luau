@@ -64,6 +64,13 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return if math.floor(x / field.rowWidth) % 2 == 0 then "Ground" else "Grass"
 	end
 
+	-- The edge is wavy, so it doesn't look drawn with a compass.
+	local shop = Config.shop
+	local wave = 2.5 * math.sin(5 * math.atan2(z - shop.z, x - shop.x))
+	if Shape.distance(x, z, shop.x, shop.z) < shop.soilRadius + wave then
+		return "Ground"
+	end
+
 	if Shape.terraceShare(x, z) > 0.5 then
 		local isBare = slope > TERRACE_WALL_SLOPE or Shape.terracePathShare(x, z) > 0.5
 		return if isBare then "Ground" else "Grass"

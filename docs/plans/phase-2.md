@@ -223,7 +223,7 @@ No agreed function changes its name or types.
 ## Scenery
 
 Added after the phase was merged, because the brother asked for a livelier island. It is only for looks: nothing
-here can be gathered, bumped into or stood on, and nothing changes the ground, areas or resource spots.
+here can be gathered, only stones can be bumped into, and nothing changes the ground, areas or resource spots.
 
 - **Grass that moves:** Roblox's own terrain grass, turned on in `island.project.json`. It only grows on the
   `Grass` material, so hills are now mostly `Grass`, with darker `LeafyGrass` patches and forest floor.
@@ -241,12 +241,22 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
   how players got stuck here. The hull is solid up to the deck, so nobody can get trapped or shelter in it, and
   the deck is under water in the deepest flood. Nobody can build within 55 studs, and nothing on it can be used.
   It is always loaded, so its mast shows from far down the beach.
+- **Shop camp:** at the shop spot, facing the river: a big red tent with a counter, a market stall, a small tent
+  with a raised cover, crates, log seats and a campfire. It is only for looks. The goods are what the store will
+  sell in Phase 7. The shop spot itself, right in front of the counter's tent, stays free. All of it is within
+  24 studs, and no plants or rocks grow inside. Low walls keep players out of the sides of the tents.
+- **Campfire:** always burns for now. When Phase 6 has added day and night, set `nightFire.onlyAtNight` to
+  true in `Config/Island.luau`, and it burns from 18:00 to 6:00 and goes out at sunrise, as the brother wants.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
   edges of the cave path. Rocks that are only for looks are green on top or in the river, so bare stone means
   Bato. They replaced the stone tiles, which the brother didn't want.
 - **Trees:** pines are about 30 studs tall at size 1. Leafy trees of size 1.1 and up are a taller kind, whose
   side branches carry their own leaves. Pine layers are cones and leaf clumps are round, with no corners that
-  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Roots are separate models, so an outline can leave them out.
+  poke through each other, because the brother asked for smooth trees. `CutShapes` cuts them out of blocks. Bark has
+  Roblox's `Wood` material and leaves have `Grass`, both chosen in `TreePlants.luau`. A joined part has one
+  material, so a tree is two parts, plus its roots.
+- **Solid stones:** players bump into every stone except pebbles, because the brother asked. They exist only on
+  each player's screen, so the server doesn't know about them. They also block building, like bato does. Roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
   it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
   grows it if needed and takes you there.
@@ -273,6 +283,9 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 | `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
+| `src/shared/Island/CampShape.luau`, `CampTents.luau`, `CampStall.luau`, `CampParts.luau` | How the shop camp looks |
+| `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
+| `src/shared/Island/NightFire.luau`, `src/island/client/Island/NightFire.client.luau` | Lights campfires and puts them out |
 | `src/shared/Island/PieceTurns.luau` | Puts a piece of a model at any place and turn |
 | `src/shared/Island/TreePlants.luau` | Trees, roots and stumps: how they look, which grows where, and how thick the trunks are |
 | `src/shared/Island/CutShapes.luau` | Where to cut a block to make a cone or a round clump |
@@ -294,7 +307,12 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - Phase 4: plants disappear under anything anchored that players can't walk through. Roblox's own grass
   can't be hidden that way, so floors close to the ground may show blades through them.
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
-- Phase 6: nothing here sets the time of day.
+- Phase 5: the shop camp's cloth is not solid and doesn't count for raycasts, so its tents give no shelter from wind or
+  rain. Its solid blocks end below 5 studs, so the flood covers them. Its campfire doesn't go out in rain or under
+  water yet.
+- Phase 6: nothing here sets the time of day. The shop's campfire is only for looks and warms nobody unless you
+  add it. It can follow `Lighting.ClockTime`; see **Campfire** above.
+- Phase 7: `getShopSpot()` is the free place in front of the counter's tent.
 - Phases 3 and 7, later: the brother wants players to harvest the carnation for an achievement, and to claim
   bonus money through it. Not built, and both brothers still have to agree on it, because money is Phase 7 and
   the design has no achievements yet.
@@ -307,11 +325,17 @@ here can be gathered, bumped into or stood on, and nothing changes the ground, a
 - [ ] The three paths through the terraces can be walked up, and the steps look like one set.
 - [ ] The peak has grass with a few flowers, and is still smooth.
 - [ ] The **Shipwreck** button takes you to one big wreck. You can walk around it and between its halves.
+- [ ] The **Shop spot** button takes you in front of the camp. The cloth has no holes or pieces sticking out (its
+      triangles are wedges, and only Studio shows if they face the right way), and the campfire burns.
+- [ ] You can walk between the tents and up to the counter and the stall without getting stuck.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
 - [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".
+- [ ] Players can't walk through any stone, in the river, the stream, the forest or at the camp, and never get stuck.
+- [ ] Standing on the stones doesn't help to climb the waterfall.
+- [ ] Trees have a soft texture on the bark and the leaves.
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

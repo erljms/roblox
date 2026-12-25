@@ -4,7 +4,8 @@
 local NumberStream = require("./NumberStream")
 
 -- CutShapes says what a Cone and a Round are.
-export type Shape = "Block" | "Ball" | "Cylinder" | "Cone" | "Round"
+-- A Wedge is highest at its +z side, like Roblox's own.
+export type Shape = "Block" | "Ball" | "Cylinder" | "Wedge" | "Cone" | "Round"
 -- A piece is placed by turning by `yaw`, going `out` from the middle and `y` up, then leaning by `tilt` and
 -- `roll`. Angles are in degrees. The long side of a Cylinder is its x.
 export type Piece = {
@@ -18,6 +19,8 @@ export type Piece = {
 	color: { number },
 	-- Turns the piece around its own middle first, for petals and other crossed pieces.
 	spin: number?,
+	-- The name of a Roblox material. Smooth plastic without it.
+	material: string?,
 }
 export type Model = { Piece }
 

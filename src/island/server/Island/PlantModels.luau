@@ -1,6 +1,6 @@
 --!strict
--- Turns the plants of shared/Island/Plants into models to copy. Each one is joined into a single part, so a
--- whole field of flowers stays light on phones.
+-- Turns the plants of shared/Island/Plants into models to copy. Each one is joined into a single part, or
+-- one for each material, so a whole field of flowers stays light on phones.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -21,11 +21,13 @@ local function makePiece(piece: Plants.Piece): Part
 		* CFrame.Angles(math.rad(piece.tilt), 0, math.rad(piece.roll))
 		* CFrame.Angles(0, math.rad(piece.spin or 0), 0)
 	part.Color = Color3.fromRGB(piece.color[1], piece.color[2], piece.color[3])
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = if piece.material
+		then (Enum.Material :: any)[piece.material]
+		else Enum.Material.SmoothPlastic
 	return part
 end
 
--- Scenery never gets in the way of players, building or anything that looks for parts.
+-- Only stones get in the way of players, and makeModel turns that on for them.
 local function makeHarmless(part: BasePart)
 	part.Anchored = true
 	part.CanCollide = false
@@ -80,44 +82,78 @@ local function cut(part: Part, piece: Plants.Piece): BasePart
 	return shaped
 end
 
+-- Joins pieces into one part, or returns nil if that fails. Its pivot is the bottom of the plant.
+local function join(
+	name: string,
+	material: Enum.Material,
+	parts: { BasePart },
+	isSolid: boolean
+): BasePart?
+	local first = parts[1]
+	local others = table.move(parts, 2, #parts, 1, {})
+	-- Players bump into the real shape of a stone. The rest needs no shape at all.
+	local fidelity = if isSolid then Enum.CollisionFidelity.Default else Enum.CollisionFidelity.Box
+	local ok, result = pcall(function()
+		return first:UnionAsync(others, fidelity, Enum.RenderFidelity.Automatic)
+	end)
+	if not ok then
+		warn(`Could not join the plant {name}: {result}`)
+		return nil
+	end
+	local joined = result :: PartOperation
+	joined.Name = name
+	-- Keeps the color of each piece.
+	joined.UsePartColor = false
+	joined.Material = material
+	makeHarmless(joined)
+	-- Placing the model puts the bottom of the plant there, not its middle.
+	joined.PivotOffset = joined.CFrame:Inverse()
+	return joined
+end
+
 local function makeModel(name: string, plant: Plants.Model): PVInstance
 	-- Joining works on parts in the world. This is inside the mountain, where nobody sees them.
 	local workshop = Instance.new("Folder")
 	workshop.Parent = Workspace
 
-	local parts: { BasePart } = {}
+	-- A joined part has only one material, so a tree becomes two parts: its wood and its leaves.
+	local groups: { [Enum.Material]: { BasePart } } = {}
 	for _, piece in plant do
 		local part = makePiece(piece)
+		local material = part.Material
 		makeHarmless(part)
 		part.Parent = workshop
-		table.insert(parts, cut(part, piece))
+		local group = groups[material] or {}
+		groups[material] = group
+		table.insert(group, cut(part, piece))
 	end
 
-	local first = table.remove(parts, 1) :: BasePart
-	local ok, result = pcall(function()
-		return first:UnionAsync(parts, Enum.CollisionFidelity.Box, Enum.RenderFidelity.Automatic)
-	end)
-	if ok then
-		local joined = result :: PartOperation
-		joined.Name = name
-		-- Keeps the color of each piece.
-		joined.UsePartColor = false
-		makeHarmless(joined)
-		-- Placing the model puts the bottom of the plant there, not its middle.
-		joined.PivotOffset = joined.CFrame:Inverse()
-		workshop:Destroy()
-		return joined
+	local isSolid = Plants.solid[name] == true
+	local finished: { BasePart } = {}
+	for material, parts in groups do
+		local joined = if #parts > 1 then join(name, material, parts, isSolid) else nil
+		if joined then
+			table.insert(finished, joined)
+		else
+			-- Loose parts look the same, but are slower to draw.
+			table.move(parts, 1, #parts, #finished + 1, finished)
+		end
 	end
-
-	-- Loose parts look the same, but are slower to draw.
-	warn(`Could not join the plant {name}: {result}`)
-	local model = Instance.new("Model")
-	model.Name = name
-	first.Parent = model
-	for _, part in parts do
-		part.Parent = model
+	for _, part in finished do
+		part.CanCollide = isSolid
+		-- Must be out of the workshop before it is destroyed.
+		part.Parent = nil
 	end
 	workshop:Destroy()
+
+	if #finished == 1 and finished[1]:IsA("PartOperation") then
+		return finished[1]
+	end
+	local model = Instance.new("Model")
+	model.Name = name
+	for _, part in finished do
+		part.Parent = model
+	end
 	model.WorldPivot = CFrame.identity
 	return model
 end
