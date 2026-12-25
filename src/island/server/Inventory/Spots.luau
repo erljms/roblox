@@ -15,6 +15,7 @@ local SpotShare = require(ReplicatedStorage.Shared.Resources.SpotShare)
 
 local Island = require(script.Parent.Parent.Island)
 local Match = require(script.Parent.Parent.Match)
+local Fires = require(script.Parent.Fires)
 local SpotModels = require(script.Parent.SpotModels)
 
 export type Spot = {
@@ -32,7 +33,9 @@ local Spots = {}
 local TREE_ROOM = Vector3.new(6, 16, 6)
 local PLANT_ROOM = Vector3.new(4, 4, 4)
 -- Folders that players fill. Nothing grows into these.
-local PLAYER_MADE = { "Houses", "LooseBauls", Messages.fires }
+local PLAYER_MADE = { "Houses", "LooseBauls" }
+-- Between a siga and anything that grows.
+local FIRE_GAP = 6
 
 local folder = Instance.new("Folder")
 folder.Name = "ResourceSpots"
@@ -56,6 +59,10 @@ local function scaleOf(spot: Spot): number
 end
 
 local function isFree(kind: string, place: CFrame): boolean
+	-- Searching for parts doesn't find a siga, because its parts are only there to look at.
+	if Fires.isWithin(place.Position, FIRE_GAP) then
+		return false
+	end
 	local inTheWay: { Instance } = {}
 	for _, name in PLAYER_MADE do
 		local made = Workspace:FindFirstChild(name)

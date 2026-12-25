@@ -46,13 +46,18 @@ function Fires.list(): { Model }
 	return models
 end
 
-function Fires.isNear(position: Vector3): boolean
+function Fires.isWithin(position: Vector3, distance: number): boolean
 	for _, fire in lit() do
-		if (fire.position - position).Magnitude <= Config.fire.reach + Config.reachSlack then
+		if (fire.position - position).Magnitude <= distance then
 			return true
 		end
 	end
 	return false
+end
+
+-- Close enough to melt and cook.
+function Fires.isNear(position: Vector3): boolean
+	return Fires.isWithin(position, Config.fire.reach + Config.reachSlack)
 end
 
 -- Puts a lit fire in front of the player. Returns what is wrong, or nil when it worked.
