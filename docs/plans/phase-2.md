@@ -275,6 +275,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   the only ones with a name above them, an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
+- **Darker sea:** under water, everything gets darker the deeper a player goes or looks. It hides at most half of
+  the view, so corals and fish stay visible. Above the water nothing changes.
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
@@ -293,6 +295,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/SeaPieces.luau` | Fish bodies and branches, which the files above are made of |
 | `src/shared/Island/SeaSwim.luau` | How schools, rays and seahorses find their way |
 | `src/island/client/Island/SeaLife.client.luau` | Moves everything that swims |
+| `src/shared/Island/SeaShade.luau`, `src/island/client/Island/SeaShade.client.luau` | Makes the water darker with depth |
 | `src/shared/Island/WreckShape.luau`, `WreckParts.luau` | How the shipwreck looks |
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
@@ -320,6 +323,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 4: plants disappear under anything anchored that players can't walk through. Roblox's own grass
   can't be hidden that way, so floors close to the ground may show blades through them.
 - Phase 5: `Sky.client.luau` sets `Workspace.GlobalWind`, which typhoons have to take over.
+- Phase 5: `SeaShade.client.luau` only knows the calm sea at height 0. A flood needs to tell it how high the water is,
+  and it sets `Terrain.WaterColor` while the camera is under water.
 - Phase 5: the shop camp's cloth is not solid and doesn't count for raycasts, so its tents give no shelter from wind or
   rain. Its solid blocks end below 5 studs, so the flood covers them. Its campfire doesn't go out in rain or under
   water yet.

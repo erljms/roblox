@@ -107,6 +107,21 @@ local Scenery = {
 		nameDistance = 45,
 	},
 
+	-- The sea gets darker the deeper players go or look.
+	seaShade = {
+		-- Far things fade to this color at the bottom, instead of the water's own: { red, green, blue }
+		deepColor = { 16, 62, 104 },
+		-- The shade over the screen, and how much of the view it may hide at most. More would hide corals and fish.
+		shadeColor = { 4, 22, 52 },
+		most = 0.5,
+		-- The depth where it is darkest: the floor of the open sea.
+		darkestDepth = 24,
+		-- How far down or up a player looks through the water.
+		lookLength = 22,
+		-- The shade starts softly over this depth, so it doesn't jump when the camera dips under.
+		fadeDepth = 2,
+	},
+
 	-- One carnation on the whole island, in very few matches.
 	carnation = {
 		-- Per match: 0.01%, or 1 in 10,000.
