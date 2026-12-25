@@ -30,7 +30,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Phase 1: Joining | Owner | Done |
 | Phase 2: Island | Brother | Done |
 | Phase 3: Resources | Brother | Not started |
-| Phase 4: Building | Owner | Planning |
+| Phase 4: Building | Owner | Building |
 | Phase 5: Typhoon | Brother | Not started |
 | Phase 6: Survival and match end | Owner | Not started |
 | Phase 7: Money, shop, classes | Owner | Not started |
