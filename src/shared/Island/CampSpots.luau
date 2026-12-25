@@ -4,7 +4,7 @@
 return {
 	-- The pig is tied to this.
 	post = { -10.4, 18.2 },
-	trough = { -11.7, 16.2 },
+	trough = { -12, 16.2 },
 	-- How long the leash is, up to the middle of the pig.
 	leash = 9.5,
 }

@@ -158,11 +158,11 @@ local function pigPost(): Model
 	can(model, GROUND, 0.5, 2.6, colors.POLE, { post[1], 0, post[2] })
 	can(model, GROUND, 0.62, 0.3, colors.ROPE, { post[1], 1.9, post[2] })
 	local x, z = trough[1], trough[2]
-	box(model, GROUND, { 1.1, 0.5, 2.2 }, colors.OLD_WOOD, { x, 0.3, z })
-	box(model, GROUND, { 0.8, 0.1, 1.9 }, colors.GREEN, { x, 0.55, z })
+	box(model, GROUND, { 2.4, 0.6, 1.2 }, colors.OLD_WOOD, { x, 0.35, z })
+	box(model, GROUND, { 2.1, 0.1, 0.9 }, colors.GREEN, { x, 0.67, z })
 	for _, side in { -1, 1 } do
-		box(model, GROUND, { 0.16, 0.7, 2.3 }, colors.PALE_WOOD, { x + side * 0.52, 0.35, z })
-		box(model, GROUND, { 1.1, 0.7, 0.16 }, colors.PALE_WOOD, { x, 0.35, z + side * 1.1 })
+		box(model, GROUND, { 0.16, 0.85, 1.2 }, colors.PALE_WOOD, { x + side * 1.2, 0.42, z })
+		box(model, GROUND, { 2.5, 0.85, 0.16 }, colors.PALE_WOOD, { x, 0.42, z + side * 0.6 })
 	end
 	return model
 end

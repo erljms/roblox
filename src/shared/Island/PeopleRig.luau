@@ -18,7 +18,7 @@ local PeopleRig = {}
 local NONE = PieceTurns.turnY(0)
 -- Studs for two steps.
 local MERCHANT_STRIDE = 4
-local PIG_STRIDE = 2.2
+local PIG_STRIDE = 2.6 * PigShape.scale
 
 -- What the merchant holds for each job.
 PeopleRig.tools = {
@@ -142,7 +142,7 @@ function PeopleRig.pigPose(state: State): Pose
 		pose.headSide = wave(seconds, 0.22) * 34
 	elseif activity == "Nap" then
 		-- Lies down with its legs out, and breathes slowly.
-		pose.lift = -0.72 + wave(seconds, 0.25) * 0.03
+		pose.lift = -0.85 * PigShape.scale + wave(seconds, 0.25) * 0.04
 		pose.frontLegs = 78
 		pose.headDown = 14 + wave(seconds, 0.25) * 2
 		pose.tail = 0

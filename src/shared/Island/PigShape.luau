@@ -1,5 +1,5 @@
 --!strict
--- The parts of the merchant's small pig, and the little stall it carries. Its back is as high as a player's hip.
+-- The parts of the merchant's big pig, and the stall it carries. Its back is as high as a player's chest.
 -- Each part has its joint in the middle, so PeopleRig can turn it there.
 
 local CampParts = require("./CampParts")
@@ -16,7 +16,7 @@ local SPOT = { 92, 70, 72 }
 local HOOF = { 70, 54, 50 }
 local SIDES = { -1, 1 }
 -- Makes the whole pig and its stall larger or smaller.
-local SCALE = 0.85
+local SCALE = 1.275
 -- The joints, before scaling. The leg is the same model four times.
 local BODY, NECK, TAIL, HIP = { 0, 0, 0 }, { 0, 1.95, 1.6 }, { 0, 2, -1.9 }, { 0, 1.2, 0 }
 -- Roblox parts can't be thinner than this.
@@ -222,6 +222,7 @@ local function stall(): Model
 end
 
 return {
+	scale = SCALE,
 	models = {
 		PigBody = body(),
 		PigStall = stall(),

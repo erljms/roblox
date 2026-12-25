@@ -16,6 +16,27 @@ local function fromMiddle(at: { number }): number
 	return math.sqrt(at[1] ^ 2 + at[2] ^ 2)
 end
 
+-- The outside of the pig: its nose, its tail and the boxes on its sides.
+local function pigEdges(pig: any): { { number } }
+	local x, z = math.sin(math.rad(pig.yaw)), math.cos(math.rad(pig.yaw))
+	local edges = {}
+	for _, edge in
+		{
+			{ 0, 3.2 },
+			{ 0, -2.5 },
+			{ -1.9, 1 },
+			{ 1.9, 1 },
+			{ -1.9, -1.2 },
+			{ 1.9, -1.2 },
+			{ 0, 0 },
+		}
+	do
+		local side, front = edge[1] * PigShape.scale, edge[2] * PigShape.scale
+		table.insert(edges, { pig.at[1] + z * side + x * front, pig.at[2] - x * side + z * front })
+	end
+	return edges
+end
+
 local function modelOf(name: string): any
 	return MerchantShape.models[name] or PigShape.models[name] or MerchantFaces.models[name]
 end
@@ -59,9 +80,12 @@ return {
 				local room = CampPaths.room(merchant.at)
 				assert(room > 0.9, `the merchant has {room} studs at {time}`)
 			end
-			assert(CampPaths.room(pig.at) > 1.2, `the pig walks into something at {time}`)
-			assert(fromMiddle(pig.at) < 25, `the pig leaves the camp at {time}`)
-			assert(CampPaths.distance(merchant.at, pig.at) > 2.5, `they touch at {time}`)
+			for _, spot in pigEdges(pig) do
+				assert(CampPaths.room(spot) > 0, `the pig walks into something at {time}`)
+				assert(fromMiddle(spot) < 25, `the pig leaves the camp at {time}`)
+				local gap = CampPaths.distance(merchant.at, spot)
+				assert(gap > 1.2, `they touch at {time}, {gap}`)
+			end
 		end
 	end,
 
@@ -180,6 +204,7 @@ return {
 		local head = PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy")[2]
 		assert(math.abs(head.place[2] - 4.1) < 0.01, `the neck is at {head.place[2]}`)
 		local _, collar = PeopleRig.pig(PeopleRig.pigPose(state))
-		assert(collar[2] < 2.5, "the pig is larger than a player's hip")
+		-- A player's chest is between 2 and 4 studs.
+		assert(collar[2] > 3 and collar[2] < 3.8, `the back of the pig is {collar[2]} high`)
 	end,
 }
