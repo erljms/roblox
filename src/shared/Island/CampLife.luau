@@ -57,7 +57,7 @@ local FIRE: Spot = { -1, 11 }
 
 local MERCHANT_STOPS: { Stop } = {
 	-- The first has to be beside the post: they come back there after a storm.
-	{ activity = "Feed", at = { -9.7, 16.2 }, look = CampSpots.trough, seconds = 7 },
+	{ activity = "Feed", at = { -9.2, 16.2 }, look = CampSpots.trough, seconds = 7 },
 	{ activity = "Sweep", at = { -4.6, 4.5 }, look = { 0, 7 }, seconds = 8 },
 	{ activity = "Greet", at = { 3.4, 2.9 }, look = { 6, 20 }, seconds = 6 },
 	{ activity = "Arrange", at = { 11.4, 2 }, look = { 14.1, -1.9 }, seconds = 7 },
@@ -69,16 +69,16 @@ local MERCHANT_STOPS: { Stop } = {
 
 -- Its seconds are only shares: the pig always gets back to its food when the merchant does.
 local PIG_STOPS: { Stop } = {
-	{ activity = "Eat", at = { -12, 11.7 }, look = CampSpots.trough, seconds = 11 },
+	{ activity = "Eat", at = { -11.6, 11.7 }, look = CampSpots.trough, seconds = 11 },
 	{ activity = "Sniff", at = { -14.5, 13.5 }, look = { -20, 13.5 }, seconds = 6 },
 	{ activity = "Look", at = { -16, 13 }, look = { -12, 30 }, seconds = 5 },
-	{ activity = "Nap", at = { -15, 15 }, look = { -9, 11 }, seconds = 17 },
+	{ activity = "Nap", at = { -15.2, 13.6 }, look = { -9, 9.5 }, seconds = 17 },
 	{ activity = "Sniff", at = { -13.2, 12.5 }, look = { -9, 10.5 }, seconds = 6 },
-	{ activity = "Look", at = { -14.5, 11 }, look = { -8, 2 }, seconds = 5 },
+	{ activity = "Look", at = { -13, 8.5 }, look = { -8, 2 }, seconds = 5 },
 }
 
 -- Out of the camp, away from the river. Both end at the same place.
-local MERCHANT_EXIT: Path = { MERCHANT_STOPS[1].at, { -9, 20 }, { -14, 21.4 }, { -44, 18 } }
+local MERCHANT_EXIT: Path = { MERCHANT_STOPS[1].at, { -9.4, 19 }, { -14, 20.6 }, { -44, 18 } }
 local PIG_EXIT: Path = { PIG_STOPS[1].at, { -20, 14 }, { -44, 18 } }
 local MERCHANT_OUT, PIG_OUT = CampPaths.length(MERCHANT_EXIT), CampPaths.length(PIG_EXIT)
 

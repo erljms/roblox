@@ -94,6 +94,20 @@ return {
 			local away = CampPaths.distance(CampLife.day(time).pig.at, CampSpots.post)
 			assert(away < CampSpots.leash, `it is {away} away at {time}`)
 			assert(away > 1.5, `it walks through its post at {time}`)
+			local pig = CampLife.day(time).pig
+			for _, spot in pigEdges(pig) do
+				local gap = CampPaths.distance(spot, CampSpots.post)
+				assert(gap > 0.6, `it bumps into its post at {time}`)
+			end
+			-- From the collar to the post, past the trough.
+			local front = 1.6 * PigShape.scale
+			local x = pig.at[1] + math.sin(math.rad(pig.yaw)) * front
+			local z = pig.at[2] + math.cos(math.rad(pig.yaw)) * front
+			for share = 0, 1, 0.05 do
+				local side = math.abs(x + (CampSpots.post[1] - x) * share - CampSpots.trough[1])
+				local ahead = math.abs(z + (CampSpots.post[2] - z) * share - CampSpots.trough[2])
+				assert(side > 1.2 or ahead > 0.6, `the leash goes through the trough at {time}`)
+			end
 		end
 	end,
 
