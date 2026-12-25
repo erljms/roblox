@@ -7,6 +7,7 @@ local Look = require("../src/shared/Config/Scenery")
 local NightFire = require("../src/shared/Island/NightFire")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Shape = require("../src/shared/Island/Shape")
+local ShopLook = require("../src/shared/Island/ShopLook")
 local Surface = require("../src/shared/Island/Surface")
 
 -- Where a corner of a solid is, from -0.5 to 0.5 on each side.
@@ -28,6 +29,45 @@ return {
 				end
 			end
 		end
+	end,
+
+	["every look and every part of it exists"] = function()
+		local used: { [string]: boolean } = {}
+		for lookName, look in CampShape.looks do
+			for _, name in look.models do
+				assert(CampShape.models[name], `{lookName} needs {name}`)
+				used[name] = true
+			end
+		end
+		for name in CampShape.models do
+			assert(used[name], `no look uses {name}`)
+		end
+		for _, list in { CampShape.solids, CampShape.shadows, CampShape.signs } :: { any } do
+			for name in list do
+				assert(CampShape.models[name], `there is no {name}`)
+			end
+		end
+	end,
+
+	["the weather picks the look of the shop"] = function()
+		local gone = Config.shop.goneAtDepth
+		local function next(current: any, isStorm: boolean, depth: number, dry: number): string
+			return ShopLook.next(
+				current,
+				{ isStorm = isStorm, waterDepth = depth, secondsDry = dry }
+			)
+		end
+		assert(next("Open", false, 0, 999) == "Open")
+		assert(next("Open", true, 0, 999) == "Closed", "the siren")
+		assert(next("Closed", true, gone - 0.1, 0) == "Closed", "low water")
+		assert(next("Closed", true, gone, 0) == "Flooded", "deep water")
+		assert(next("Flooded", false, 1, 0) == "Flooded", "the tents came back in the water")
+		assert(next("Flooded", false, 0, 0) == "AfterFlood")
+		assert(next("AfterFlood", false, 0, Config.shop.returnSeconds - 1) == "AfterFlood")
+		assert(next("AfterFlood", false, 0, Config.shop.returnSeconds) == "Open")
+		assert(next("AfterFlood", true, 0, 999) == "AfterFlood", "tents came back in a storm")
+		assert(next("Closed", false, 1, 0) == "Closed", "it opened in the water")
+		assert(next("Closed", false, 0, 0) == "Open", "low water doesn't keep it closed")
 	end,
 
 	["the camp fits in the clear circle of the shop spot"] = function()
@@ -56,16 +96,25 @@ return {
 
 	["the camp gives no dry place in the deepest flood"] = function()
 		local ground = Shape.heightAt(Config.shop.x, Config.shop.z)
-		for index, solid in CampShape.solids do
-			local top = ground + corner(solid, 0, 0.5, 0)[2]
-			assert(top < Config.maxFloodY - 4, `solid {index} is {top} high`)
-			-- Players jump about 7 studs, so they can always climb out from between solids.
-			assert(top - ground < 5, `solid {index} is too tall to jump over`)
+		for name, solids in CampShape.solids do
+			for index, solid in solids do
+				local top = ground + corner(solid, 0, 0.5, 0)[2]
+				assert(top < Config.maxFloodY - 4, `{name} {index} is {top} high`)
+				-- Players jump about 7 studs, so they can always climb out from between solids.
+				assert(top - ground < 5, `{name} {index} is too tall to jump over`)
+			end
 		end
 	end,
 
 	["the shop spot itself stays free for Phase 7"] = function()
-		for index, solid in CampShape.solids do
+		local solids = {}
+		for _, name in CampShape.looks.Open.models do
+			for _, solid in CampShape.solids[name] or {} do
+				table.insert(solids, solid)
+			end
+		end
+		assert(#solids > 5, "the open camp isn't solid")
+		for index, solid in solids do
 			for x = -0.5, 0.5, 0.125 do
 				for z = -0.5, 0.5, 0.125 do
 					local at = corner(solid, x, 0, z)

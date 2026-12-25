@@ -52,14 +52,31 @@ CampParts.colors = {
 	FISH = { 176, 150, 108 },
 	DARK_FISH = { 128, 104, 78 },
 	STONE = { 104, 96, 104 },
+	MUD = { 96, 74, 54 },
+	DARK_MUD = { 82, 62, 46 },
+	PUDDLE = { 147, 167, 174 },
+	DRIFT = { 142, 120, 94 },
+	DARK_DRIFT = { 116, 96, 74 },
+	LEAF = { 88, 112, 56 },
+	DARK_LEAF = { 70, 92, 50 },
 	MOSS = { 130, 156, 58 },
 	GLASS = { 240, 220, 150 },
 }
 local colors = CampParts.colors
 
+-- `yaw` is in degrees.
 function CampParts.frame(x: number, z: number, yaw: number): Frame
 	return { place = { x, 0, z }, turn = PieceTurns.turnY(yaw) }
 end
+
+CampParts.places = {
+	bigTent = CampParts.frame(0, -1, 0),
+	smallTent = CampParts.frame(-16, -1.5, 40),
+	stall = CampParts.frame(16, -0.5, -34),
+	fire = CampParts.frame(-1, 11, 0),
+	-- Things that stand by themselves.
+	ground = CampParts.frame(0, 0, 0),
+}
 
 local function minus(a: Point, b: Point): Point
 	return { a[1] - b[1], a[2] - b[2], a[3] - b[3] }

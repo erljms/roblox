@@ -11,13 +11,15 @@ local colors = CampParts.colors
 local box, can, cloth, pole = CampParts.box, CampParts.can, CampParts.cloth, CampParts.pole
 local lash, stake, triangle = CampParts.lash, CampParts.stake, CampParts.triangle
 
-local BIG = CampParts.frame(0, -1, 0)
-local SMALL = CampParts.frame(-16, -1.5, 40)
+local BIG, SMALL = CampParts.places.bigTent, CampParts.places.smallTent
+
+-- Half the width of the big tent, and its height. Its front is at 0.
+local WIDE, HIGH = 7.4, 11.6
 
 local function bigTent(): Model
 	local model: Model = {}
-	-- Half its width, its height, and its back. The front is at 0.
-	local wide, high, back = 7.4, 11.6, -14
+	local wide, high = WIDE, HIGH
+	local back = -14
 	local hem = { wide * 0.76, high * 0.24 }
 	for _, side in { -1, 1 } do
 		local rows = {}
@@ -45,14 +47,6 @@ local function bigTent(): Model
 			stake(model, BIG, { rail, hem[2], z }, side * (wide + 3.4), z)
 		end
 		lash(model, BIG, { side * wide * 0.77, hem[2], 0.3 }, 0.8)
-
-		-- The curtain on this side, tied back.
-		local edge = { side * wide * (1 - 4.3 / high), 4.3, -0.05 }
-		local tie, foot = { side * 3.75, 4.3, 0.4 }, { side * 3.5, 0.1, 0.05 }
-		triangle(model, BIG, { 0, high - 0.3, -0.05 }, edge, tie, colors.RED)
-		triangle(model, BIG, edge, tie, foot, colors.DARK_RED)
-		triangle(model, BIG, edge, foot, { side * wide * 0.99, 0.1, -0.05 }, colors.RED)
-		box(model, BIG, { 1.7, 0.32, 0.6 }, colors.ROPE, { side * 4.2, 4.3, 0.15 })
 	end
 	triangle(
 		model,
@@ -79,6 +73,20 @@ local function bigTent(): Model
 		colors.LIGHT_POLE
 	)
 	lash(model, BIG, { 0, high + 0.3, 0.25 }, 1)
+	return model
+end
+
+-- The curtains at the front, tied back.
+local function openCurtains(): Model
+	local model: Model = {}
+	for _, side in { -1, 1 } do
+		local edge = { side * WIDE * (1 - 4.3 / HIGH), 4.3, -0.05 }
+		local tie, foot = { side * 3.75, 4.3, 0.4 }, { side * 3.5, 0.1, 0.05 }
+		triangle(model, BIG, { 0, HIGH - 0.3, -0.05 }, edge, tie, colors.RED)
+		triangle(model, BIG, edge, tie, foot, colors.DARK_RED)
+		triangle(model, BIG, edge, foot, { side * WIDE * 0.99, 0.1, -0.05 }, colors.RED)
+		box(model, BIG, { 1.7, 0.32, 0.6 }, colors.ROPE, { side * 4.2, 4.3, 0.15 })
+	end
 	return model
 end
 
@@ -111,10 +119,12 @@ local function counter(): Model
 	return model
 end
 
+-- Half the length of the small tent along its top, its height, and half its depth.
+local LONG, TALL, DEEP = 4.4, 7.8, 4.2
+
 local function smallTent(): Model
 	local model: Model = {}
-	-- Half its length along the top, its height, and half its depth.
-	local wide, high, deep = 4.4, 7.8, 4.2
+	local wide, high, deep = LONG, TALL, DEEP
 	local rows = {}
 	for _, point in CampParts.hanging({ 0, high - 0.25 }, { deep, 0.1 }, 3, 0.25) do
 		table.insert(
@@ -144,7 +154,25 @@ local function smallTent(): Model
 		triangle(model, SMALL, gap, { side * 0.35, high - 0.3, 0 }, top, colors.LIGHT_TEAL)
 		lash(model, SMALL, { side * wide, high, 0 }, 0.95)
 		stake(model, SMALL, { side * wide, high, 0 }, side * (wide + 3.3), -1)
+		CampParts.mossyStone(model, SMALL, side * (wide + 0.9), deep + 0.4, 1.5, side * 30)
+	end
+	pole(
+		model,
+		SMALL,
+		{ -wide - 1, high + 0.1, 0 },
+		{ wide + 1, high + 0.1, 0 },
+		0.42,
+		colors.LIGHT_POLE
+	)
+	box(model, SMALL, { 3, 0.1, 6 }, colors.DARK_CREAM, { 0, 0.1, 1.6 })
+	return model
+end
 
+-- The cover of the small tent, held up over its front, and what lies under it.
+local function openCover(): Model
+	local model: Model = {}
+	local wide, high, deep = LONG, TALL, DEEP
+	for _, side in { -1, 1 } do
 		-- The poles that hold the cover up lean outward.
 		pole(
 			model,
@@ -156,17 +184,7 @@ local function smallTent(): Model
 		)
 		lash(model, SMALL, { side * (wide + 0.38), 6.5, deep + 4.25 }, 0.75)
 		stake(model, SMALL, { side * (wide + 0.5), 7, deep + 4.5 }, side * (wide + 2.8), deep + 5.5)
-		CampParts.mossyStone(model, SMALL, side * (wide + 0.9), deep + 0.4, 1.5, side * 30)
 	end
-	pole(
-		model,
-		SMALL,
-		{ -wide - 1, high + 0.1, 0 },
-		{ wide + 1, high + 0.1, 0 },
-		0.42,
-		colors.LIGHT_POLE
-	)
-
 	local cover = {}
 	for _, point in CampParts.hanging({ -0.6, high + 0.4 }, { deep + 4.4, 6.75 }, 4, 0.75) do
 		table.insert(
@@ -201,7 +219,6 @@ local function smallTent(): Model
 	for _, y in { 3.95, 4.85 } do
 		box(model, SMALL, { 0.75, 0.18, 0.75 }, colors.IRON, { 3.1, y, rolled })
 	end
-	box(model, SMALL, { 3, 0.1, 6 }, colors.DARK_CREAM, { 0, 0.1, 1.6 })
 	pole(model, SMALL, { -3.6, 0.6, deep + 1.6 }, { -1.2, 0.6, deep + 1.9 }, 1.05, colors.TEAL)
 	box(model, SMALL, { 0.2, 1.12, 1.12 }, colors.ROPE, { -2.4, 0.62, deep + 1.75 })
 	return model
@@ -209,15 +226,19 @@ end
 
 return {
 	bigTent = bigTent,
+	openCurtains = openCurtains,
 	counter = counter,
 	smallTent = smallTent,
+	openCover = openCover,
 	-- Low walls along the cloth, so players enter through the front. The cloth above them isn't solid, because
 	-- players could walk up it and stand above the flood. The small tent is too narrow to walk around in.
-	solids = {
+	bigTentSolids = {
 		CampParts.solid(BIG, { 1.6, 4.5, 14 }, -5.9, -7),
 		CampParts.solid(BIG, { 1.6, 4.5, 14 }, 5.9, -7),
 		CampParts.solid(BIG, { 10.4, 4.5, 3.7 }, 0, -12.2),
-		CampParts.solid(BIG, { 6.6, 3.3, 2.2 }, 0, -3.2),
+	} :: { CampParts.Solid },
+	counterSolids = { CampParts.solid(BIG, { 6.6, 3.3, 2.2 }, 0, -3.2) } :: { CampParts.Solid },
+	smallTentSolids = {
 		CampParts.solid(SMALL, { 8.4, 4.5, 8.4 }, 0, 0),
 		-- The mossy stones beside its front.
 		CampParts.solid(SMALL, { 1.4, 1.1, 1.4 }, -5.3, 4.6),
