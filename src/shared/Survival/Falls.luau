@@ -11,7 +11,7 @@ export type Fall = {
 	seconds: number,
 	isFalling: boolean,
 	-- How often in a row they seemed to stand still, and how low.
-	landedLooks: number,
+	slowLooks: number,
 	landedY: number,
 }
 
@@ -23,7 +23,7 @@ function Falls.new(y: number): Fall
 		topY = y,
 		seconds = 0,
 		isFalling = false,
-		landedLooks = 0,
+		slowLooks = 0,
 		landedY = y,
 	}
 end
@@ -34,7 +34,7 @@ function Falls.reset(fall: Fall, y: number)
 	fall.topY = y
 	fall.seconds = 0
 	fall.isFalling = false
-	fall.landedLooks = 0
+	fall.slowLooks = 0
 end
 
 -- `y` is the height now, `seconds` after the last step. Returns the health to take, which is mostly 0.
@@ -55,19 +55,18 @@ function Falls.step(fall: Fall, y: number, seconds: number, isInWater: boolean):
 		fall.isFalling = true
 	end
 
-	if not fall.isFalling then
-		if speed <= rule.walking then
-			fall.topY = y
-			fall.seconds = 0
-		end
-		return 0
-	elseif speed >= rule.landed then
-		fall.landedLooks = 0
+	local slow = if fall.isFalling then rule.landed else rule.walking
+	if speed > slow then
+		fall.slowLooks = 0
 		return 0
 	end
-	fall.landedY = if fall.landedLooks == 0 then y else math.min(fall.landedY, y)
-	fall.landedLooks += 1
-	if fall.landedLooks < rule.landedLooks then
+	fall.landedY = if fall.slowLooks == 0 then y else math.min(fall.landedY, y)
+	fall.slowLooks += 1
+	if fall.slowLooks < rule.slowLooks then
+		return 0
+	elseif not fall.isFalling then
+		fall.topY = y
+		fall.seconds = 0
 		return 0
 	end
 	local height = fall.topY - fall.landedY
