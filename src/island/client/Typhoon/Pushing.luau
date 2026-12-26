@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Beach = require(Shared:WaitForChild("Config"):WaitForChild("Beach"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
@@ -23,6 +24,7 @@ local Pushing = {}
 
 local player = Players.LocalPlayer
 local flood = Config.flood
+local sea = Beach.sea
 local FEET_BELOW_MIDDLE = 3
 -- Nothing pushes people closer to a wall than this.
 local WALL_GAP = 1.6
@@ -96,6 +98,17 @@ local function floodPush(position: Vector3): Vector3
 	return if fromPeak.Magnitude > 1 then fromPeak.Unit * speed else Vector3.zero
 end
 
+-- The sea that comes back before a typhoon carries away whoever it caught on the bare sand.
+local function seaPush(position: Vector3): Vector3
+	local at = player:GetAttribute(Messages.sweptAt)
+	local passed = if type(at) == "number" then Workspace:GetServerTimeNow() - at else math.huge
+	local out = Vector3.new(position.X, 0, position.Z)
+	if passed > sea.sweepSeconds or out.Magnitude < 1 then
+		return Vector3.zero
+	end
+	return out.Unit * sea.sweepSpeed * (1 - passed / sea.sweepSeconds)
+end
+
 function Pushing.start()
 	RunService.Heartbeat:Connect(function(delta)
 		local character = player.Character
@@ -113,7 +126,7 @@ function Pushing.start()
 		local position = root.Position
 		local push = if position.Y > LOWEST_CAVE_Y
 			then windChange(humanoid) + cavePush(position)
-			else windChange(humanoid) + floodPush(position)
+			else windChange(humanoid) + floodPush(position) + seaPush(position)
 		-- A slow frame must not throw anyone through a wall.
 		local step = push * math.min(delta, 0.1)
 		if step.Magnitude < 0.001 then

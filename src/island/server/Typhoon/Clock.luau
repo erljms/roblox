@@ -11,6 +11,7 @@ local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Flood = require(ReplicatedStorage.Shared.Typhoon.Flood)
 local Messages = require(ReplicatedStorage.Shared.Typhoon.Messages)
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local Tide = require(ReplicatedStorage.Shared.Typhoon.Tide)
 local Wind = require(ReplicatedStorage.Shared.Typhoon.Wind)
 
 local Match = require(script.Parent.Parent.Match)
@@ -21,6 +22,8 @@ local Clock = {
 
 -- Attributes that belong together, for showMoving.
 local FLOOD = { value = Messages.floodY, speed = Messages.floodSpeed, at = Messages.floodAt }
+local SEA_DROP =
+	{ value = Messages.seaDrop, speed = Messages.seaDropSpeed, at = Messages.seaDropAt }
 local DAY_SHARE =
 	{ value = Messages.dayShare, speed = Messages.dayShareSpeed, at = Messages.dayShareAt }
 
@@ -90,6 +93,12 @@ function Clock.flood(): Flood.Level?
 	return if typhoon then Flood.levelAt(typhoon, now) else nil
 end
 
+-- How far the sea has sunk before a typhoon.
+function Clock.seaDrop(): Flood.Level?
+	local _, seconds = Clock.nextTyphoon()
+	return Tide.dropAt(seconds)
+end
+
 function Clock.caveWater(): Flood.Level?
 	local now = Clock.now()
 	local typhoon = Calendar.floodAt(plan, now)
@@ -153,14 +162,13 @@ local function showMoving(
 	Workspace:SetAttribute(names.value, value)
 end
 
-local function showFlood()
-	local level = Clock.flood()
+local function showLevel(names: { value: string, speed: string, at: string }, level: Flood.Level?)
 	if level == nil then
-		shownSpeeds[Messages.floodY] = nil
-		Workspace:SetAttribute(Messages.floodY, nil)
+		shownSpeeds[names.value] = nil
+		Workspace:SetAttribute(names.value, nil)
 		return
 	end
-	showMoving(FLOOD, level.y, level.speed)
+	showMoving(names, level.y, level.speed)
 end
 
 local function showDayShare()
@@ -175,7 +183,8 @@ local function show()
 	Workspace:SetAttribute(Messages.signal, if typhoon then typhoon.signal else 0)
 	Workspace:SetAttribute(Messages.windX, direction.X)
 	Workspace:SetAttribute(Messages.windZ, direction.Z)
-	showFlood()
+	showLevel(FLOOD, Clock.flood())
+	showLevel(SEA_DROP, Clock.seaDrop())
 	showDayShare()
 	-- Last, because screens react to this one and then read the others.
 	Workspace:SetAttribute(Messages.state, Clock.state())
@@ -265,6 +274,16 @@ function Clock.testTyphoon(signal: number, rain: Config.RainLength): boolean
 	rains[number] = rain
 	plan = Calendar.plan(rains, signals)
 	setClock(plan.typhoons[number].startsAt - Config.signsBefore)
+	return true
+end
+
+-- Goes to the signs of the next typhoon, without changing which one it is.
+function Clock.testSea(): boolean
+	local coming = Clock.nextTyphoon()
+	if coming == nil or Clock.state() ~= "Calm" then
+		return false
+	end
+	setClock(coming.startsAt - Config.signsBefore)
 	return true
 end
 

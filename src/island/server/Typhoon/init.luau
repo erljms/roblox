@@ -10,11 +10,13 @@ local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local CaveWater = require(script.CaveWater)
 local Clock = require(script.Clock)
+local Crates = require(script.Crates)
 local DebugTools = require(script.DebugTools)
 local HouseFires = require(script.HouseFires)
 local HouseWeather = require(script.HouseWeather)
 local Notices = require(script.Notices)
 local Outdoors = require(script.Outdoors)
+local Sea = require(script.Sea)
 local Slides = require(script.Slides)
 
 local siren = Signal.new() :: Signal.Signal<Contracts.TyphoonInfo>
@@ -44,6 +46,8 @@ local Typhoon: Contracts.Typhoon = {
 		Slides.start()
 		CaveWater.start()
 		Outdoors.start()
+		Sea.start()
+		Crates.start()
 		if Debug.enabled then
 			DebugTools.start()
 		end

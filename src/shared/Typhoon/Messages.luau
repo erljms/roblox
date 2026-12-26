@@ -27,6 +27,10 @@ return {
 	floodY = "FloodY",
 	floodSpeed = "FloodSpeed",
 	floodAt = "FloodAt",
+	-- How far the sea has sunk before a typhoon, in the same way. Nothing means the normal sea.
+	seaDrop = "SeaDrop",
+	seaDropSpeed = "SeaDropSpeed",
+	seaDropAt = "SeaDropAt",
 	-- Where the wind blows to, as a direction.
 	windX = "WindX",
 	windZ = "WindZ",
@@ -35,6 +39,11 @@ return {
 	windFelt = "WindFelt",
 	-- An attribute on each player: the server time when the wind last made them stumble.
 	stumbledAt = "StumbledAt",
+	-- An attribute on each player: the server time when the sea that came back last caught them.
+	sweptAt = "SweptAt",
+
+	-- A tag on fish that lie on the bare sand.
+	strandedFish = "StrandedFish",
 
 	-- Remotes
 	notice = "WeatherNotice",
