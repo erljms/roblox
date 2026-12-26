@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Building"))
 local Messages = require(Shared:WaitForChild("Building"):WaitForChild("Messages"))
+local Resources = require(Shared:WaitForChild("Config"):WaitForChild("Resources"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
@@ -34,7 +35,8 @@ end
 
 local function addRow(open: Messages.BaulState, item: string, order: number)
 	local inside, carried = open.contents[item] or 0, open.bag[item] or 0
-	local row = Ui.row(`{item}: {inside} inside, {carried} on you`, order, list)
+	local row =
+		Ui.row(`{Resources.items[item].label}: {inside} inside, {carried} on you`, order, list)
 	local label = row:FindFirstChildOfClass("TextLabel")
 	if label then
 		label.Size = UDim2.new(1, -2 * BUTTON_WIDTH - 32, 1, 0)

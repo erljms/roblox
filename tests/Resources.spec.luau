@@ -116,6 +116,9 @@ return {
 				assert(Config.items[item], `{kind} needs {item}`)
 			end
 		end
+		for item in Building.brace.cost do
+			assert(Config.items[item], `a brace needs {item}`)
+		end
 	end,
 
 	["every tool can be made from the basic axe on"] = function()
@@ -162,6 +165,22 @@ return {
 		assert(Crafting.make(bag, recipe("Yero"), 10, true) == nil and bag:count("Yero") == 10)
 		assert(Crafting.make(bag, recipe("Martilyo"), 1, false) == nil)
 		assert(Crafting.make(bag, recipe("Martilyo"), 1, false) == "You already have this")
+	end,
+
+	["two iron make a brace, at a fire"] = function()
+		local bag = bagWith({ Iron = 5 })
+		assert(Crafting.make(bag, recipe("Brace"), 1, false) == "Stand next to a lit siga")
+		assert(Crafting.make(bag, recipe("Brace"), 2, true) == nil)
+		assert(bag:count("Brace") == 2 and bag:count("Iron") == 1)
+		assert(Bag.takesRoom("Brace"), "braces weigh nothing")
+	end,
+
+	["the radyo is gear that stays, and there is only one"] = function()
+		local bag = bagWith({ Radyo = 1, Brace = 3 })
+		assert(bag:put("Radyo", 1) == 0, "two of them")
+		bag:clearCarried()
+		assert(bag:count("Radyo") == 1 and bag:count("Brace") == 0)
+		assert(Config.items.Phone == nil and Config.items.Radyo.use == "Signal")
 	end,
 
 	["the best tool is used"] = function()

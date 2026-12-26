@@ -168,6 +168,7 @@ local Resources = {
 		Kogon = { label = "Kogon", group = "Carried" },
 		Pako = { label = "Pako", group = "Carried" },
 		Yero = { label = "Yero", group = "Carried" },
+		Brace = { label = "Bakal na brace", group = "Carried" },
 		Strawberry = { label = "Strawberry", group = "Carried", use = "Eat" },
 		Kamote = { label = "Kamote", group = "Carried", use = "Eat" },
 		Fish = { label = "Isda", group = "Carried", use = "Eat" },
@@ -189,7 +190,7 @@ local Resources = {
 			use = "Splash",
 		},
 		-- Sold by Phase 7.
-		Phone = { label = "Phone", group = "Gear", onlyOne = "Phone", use = "Signal" },
+		Radyo = { label = "Radyo", group = "Gear", onlyOne = "Radyo", use = "Signal" },
 		Flashlight = {
 			label = "Flashlight",
 			group = "Gear",
@@ -208,6 +209,7 @@ local Resources = {
 		"Kogon",
 		"Pako",
 		"Yero",
+		"Brace",
 		"Strawberry",
 		"Kamote",
 		"Fish",
@@ -217,7 +219,7 @@ local Resources = {
 		"Siga",
 		"BaldeTubig",
 		"Medkit",
-		"Phone",
+		"Radyo",
 		"Flashlight",
 		"Kapote",
 		"Salbabida",
@@ -252,6 +254,7 @@ local Resources = {
 			cost = { Iron = 2, Kahoy = 1 },
 			needsFire = true,
 		},
+		{ id = "Brace", item = "Brace", amount = 1, cost = { Iron = 2 }, needsFire = true },
 		{
 			id = "PikoIron",
 			item = "PikoIron",
