@@ -53,7 +53,7 @@ local function describe(id: number): string
 		then "an image"
 		else `NOT an image but type {info.AssetTypeId}`
 	local creator = if info.Creator then info.Creator.Name else "?"
-	return `"{info.Name}" by {creator}, {kind}, free for everyone: {info.IsPublicDomain}, `
+	return `"{info.Name}" by {creator}, {kind}, marked as free: {info.IsPublicDomain}, `
 		.. `text: {string.sub(info.Description or "", 1, 150)}`
 end
 

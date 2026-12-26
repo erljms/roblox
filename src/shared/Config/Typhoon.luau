@@ -261,12 +261,17 @@ local Typhoon = {
 
 		-- Pictures to compare with our own shapes. Only test builds load them, until we know that we may use them.
 		-- Not made by us. A tutorial showed them: youtube.com/watch?v=vqhhMHFm-go
+		-- Each has its name on Roblox and who uploaded it. None is marked as free to use.
 		pictures = {
+			-- "Texture" by BIack_Iced
 			glass = 132461981078574,
+			-- "rain drop" by xzvxzvxzvxzx
 			lightRain = 3806148993,
+			-- "Rain effect" by mrbananana_bro
 			heavyRain = 17628471654,
+			-- "rippleeffect" by kyfriez
 			splash = 16587390596,
-			-- 8 by 8 small pictures that make an animation.
+			-- "Images/SmokeFlipbook" by PrimeVoxel. 8 by 8 small pictures that make an animation.
 			mist = 13712000835,
 		} :: { [string]: number },
 

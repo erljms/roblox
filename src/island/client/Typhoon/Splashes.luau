@@ -24,6 +24,7 @@ local WAVE_SHARE = 0.4
 
 local BITS_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
 local BITS_SIZE = NumberSequence.new(0.22, 0.1)
+local SPREAD = Vector2.new(50, 50)
 local PICTURE_SIZE = NumberSequence.new(0.6, 1.3)
 
 local rings: { Ring } = {}
@@ -49,7 +50,7 @@ local function makeBits(folder: Folder)
 	bits.Lifetime = NumberRange.new(0.15, 0.3)
 	bits.Speed = NumberRange.new(4, 7)
 	bits.Acceleration = Vector3.new(0, -45, 0)
-	bits.SpreadAngle = Vector2.new(50, 50)
+	bits.SpreadAngle = SPREAD
 	bits.EmissionDirection = Enum.NormalId.Top
 	bits.LightInfluence = 1
 	bits.Rate = 0
@@ -57,13 +58,18 @@ local function makeBits(folder: Folder)
 	bitsPlace.Parent = folder
 end
 
--- A picture stands still where the drop landed. Our own bits jump up.
+-- The picture is a ripple that lies flat where the drop landed. Our own bits jump up.
 local function useTexture(picture: string?)
 	local texture = picture or BITS_TEXTURE
 	if bits.Texture ~= texture then
 		bits.Texture = texture
 		bits.Size = if picture then PICTURE_SIZE else BITS_SIZE
-		bits.Speed = if picture then NumberRange.new(0) else NumberRange.new(4, 7)
+		-- Flat means across the way it moves, so it needs a little speed upward.
+		bits.Orientation = if picture
+			then Enum.ParticleOrientation.VelocityPerpendicular
+			else Enum.ParticleOrientation.FacingCamera
+		bits.SpreadAngle = if picture then Vector2.zero else SPREAD
+		bits.Speed = if picture then NumberRange.new(0.05) else NumberRange.new(4, 7)
 		bits.Acceleration = Vector3.new(0, if picture then 0 else -45, 0)
 	end
 end
@@ -78,7 +84,7 @@ function Splashes.land(hit: RaycastResult)
 	if picture then
 		if now ~= lastBits then
 			lastBits = now
-			bitsPlace.CFrame = CFrame.new(hit.Position + hit.Normal * 0.4)
+			bitsPlace.CFrame = CFrame.new(hit.Position + hit.Normal * 0.15)
 			bits:Emit(1)
 		end
 		return

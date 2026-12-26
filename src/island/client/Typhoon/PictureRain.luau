@@ -19,7 +19,8 @@ type Look = { name: string, size: number, rate: number, transparency: number }
 local PictureRain = {}
 
 local look = Config.look
-local LIGHT: Look = { name = "lightRain", size = 9, rate = 70, transparency = 0.45 }
+-- One picture of light rain is a single drop, and one of heavy rain has many.
+local LIGHT: Look = { name = "lightRain", size = 2.5, rate = 160, transparency = 0.35 }
 local HEAVY: Look = { name = "heavyRain", size = 13, rate = 110, transparency = 0.35 }
 local PHONE_SHARE = 0.35
 local AREA = Vector3.new(80, 1, 80)
