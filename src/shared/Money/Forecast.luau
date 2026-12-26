@@ -105,11 +105,10 @@ function Forecast.describe(news: News?, now: number): string
 	end
 	local signal = news.signal or 1
 	local slowest, fastest = Wind.kph(signal)
-	local rain = Typhoon.rainSeconds[news.rain or "Normal"] / 60
-	return `RADYO: Signal No. {signal}. Wind {slowest}-{fastest} kph. Rain for {rain} minutes. {untilStart(
-		news,
-		now
-	)}`
+	local rain: Contracts.RainLength = news.rain or "Normal"
+	local rainMinutes = Typhoon.rainSeconds[rain] / 60
+	return `RADYO: Signal No. {signal}. Wind {slowest}-{fastest} kph. Rain for {rainMinutes} minutes. `
+		.. untilStart(news, now)
 end
 
 return Forecast

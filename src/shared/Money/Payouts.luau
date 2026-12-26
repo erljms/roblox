@@ -13,9 +13,10 @@ end
 
 -- Like ₱1,500.
 function Payouts.peso(amount: number): string
-	local digits = string.format("%d", amount)
-	local grouped = string.reverse(string.gsub(string.reverse(digits), "(%d%d%d)", "%1,"))
-	return `₱{string.gsub(grouped, "^,", "")}`
+	local backwards = string.reverse(string.format("%d", amount))
+	local grouped = string.gsub(backwards, "(%d%d%d)", "%1,")
+	local text = string.gsub(string.reverse(grouped), "^,", "")
+	return `₱{text}`
 end
 
 function Payouts.message(amount: number, signal: number, rain: Contracts.RainLength): string
