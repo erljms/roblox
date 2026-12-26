@@ -9,6 +9,7 @@ local CampLife = require(ReplicatedStorage.Shared.Island.CampLife)
 local CampShape = require(ReplicatedStorage.Shared.Island.CampShape)
 local MerchantFaces = require(ReplicatedStorage.Shared.Island.MerchantFaces)
 local MerchantShape = require(ReplicatedStorage.Shared.Island.MerchantShape)
+local PigFaces = require(ReplicatedStorage.Shared.Island.PigFaces)
 local PigShape = require(ReplicatedStorage.Shared.Island.PigShape)
 
 local PlantModels = require(script.Parent.Parent.PlantModels)
@@ -16,7 +17,8 @@ local PlantModels = require(script.Parent.Parent.PlantModels)
 local ShopPeople = {}
 
 -- Large enough for their shadow to matter.
-local SHADOWS = { Torso = true, Leg = true, Head = true, PigBody = true, PigStall = true }
+local SHADOWS =
+	{ Torso = true, Thigh = true, Shin = true, Head = true, PigBody = true, PigStall = true }
 -- So long ago that they are gone, whatever they were doing.
 local LONG_AGO = 1000
 
@@ -32,7 +34,7 @@ end
 
 function ShopPeople.build(day: number)
 	local models = table.clone(MerchantShape.models)
-	for _, more in { PigShape.models, MerchantFaces.models } do
+	for _, more in { PigShape.models, PigFaces.models, MerchantFaces.models } do
 		for name, model in more do
 			models[name] = model
 		end

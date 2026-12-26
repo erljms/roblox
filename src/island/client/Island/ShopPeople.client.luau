@@ -14,6 +14,7 @@ local CampLife = require(Rules:WaitForChild("CampLife"))
 local CampSpots = require(Rules:WaitForChild("CampSpots"))
 local MerchantFaces = require(Rules:WaitForChild("MerchantFaces"))
 local PeopleRig = require(Rules:WaitForChild("PeopleRig"))
+local PigFaces = require(Rules:WaitForChild("PigFaces"))
 local Shape = require(Rules:WaitForChild("Shape"))
 
 -- The server shares the models when the island is finished, which takes a while.
@@ -297,7 +298,10 @@ local function update(seconds: number)
 	setFade(merchant, both.merchant.at)
 
 	local pigRoot = rootOf(pig, both.pig, seconds)
-	local pigParts, collar = PeopleRig.pig(fadePose(pig, PeopleRig.pigPose(both.pig), seconds))
+	local pigParts, collar = PeopleRig.pig(
+		fadePose(pig, PeopleRig.pigPose(both.pig), seconds),
+		PigFaces.pick(both.pig.activity)
+	)
 	place(pig, pigRoot, pigParts)
 	setFade(pig, both.pig.at)
 

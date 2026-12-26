@@ -41,23 +41,23 @@ local CampLife = {}
 
 local MERCHANT_SPEED = 6
 local MERCHANT_HURRY = 11
-local PIG_SPEED = 2.6
+local PIG_SPEED = 3.2
 local PIG_HURRY = 7
 -- Studs per second when they walk away together.
-local LEAD_SPEED = 8
+local LEAD_SPEED = 8.5
 -- How far the pig walks behind the merchant.
-local LEAD_GAP = 4.5
+local LEAD_GAP = 7
 local TIE_SECONDS = 1.3
 local SIT_SECONDS = 0.7
 -- They need this much room beside them.
 CampLife.MERCHANT_ROOM = 1.1
-CampLife.PIG_ROOM = 1.4
+CampLife.PIG_ROOM = 2.4
 
 local FIRE: Spot = { -1, 11 }
 
 local MERCHANT_STOPS: { Stop } = {
 	-- The first has to be beside the post: they come back there after a storm.
-	{ activity = "Feed", at = { -9.7, 16.2 }, look = CampSpots.trough, seconds = 7 },
+	{ activity = "Feed", at = { -9.2, 16.2 }, look = CampSpots.trough, seconds = 7 },
 	{ activity = "Sweep", at = { -4.6, 4.5 }, look = { 0, 7 }, seconds = 8 },
 	{ activity = "Greet", at = { 3.4, 2.9 }, look = { 6, 20 }, seconds = 6 },
 	{ activity = "Arrange", at = { 11.4, 2 }, look = { 14.1, -1.9 }, seconds = 7 },
@@ -69,20 +69,17 @@ local MERCHANT_STOPS: { Stop } = {
 
 -- Its seconds are only shares: the pig always gets back to its food when the merchant does.
 local PIG_STOPS: { Stop } = {
-	{ activity = "Eat", at = { -14.7, 16.2 }, look = CampSpots.trough, seconds = 11 },
-	{ activity = "Sniff", at = { -12.6, 12.2 }, look = { -10, 9 }, seconds = 6 },
-	{ activity = "Look", at = { -15.6, 10.8 }, look = { -8, 4 }, seconds = 5 },
-	{ activity = "Sniff", at = { -17.4, 12.6 }, look = { -20, 15 }, seconds = 6 },
-	{ activity = "Nap", at = { -16, 14.2 }, look = { -10, 11 }, seconds = 17 },
-	{ activity = "Look", at = { -15.4, 19 }, look = { -12, 26 }, seconds = 5 },
-	{ activity = "Sniff", at = { -13, 13.4 }, look = { -9, 14 }, seconds = 5 },
+	{ activity = "Eat", at = { -11.6, 11.7 }, look = CampSpots.trough, seconds = 11 },
+	{ activity = "Sniff", at = { -14.5, 13.5 }, look = { -20, 13.5 }, seconds = 6 },
+	{ activity = "Look", at = { -16, 13 }, look = { -12, 30 }, seconds = 5 },
+	{ activity = "Nap", at = { -15.2, 13.6 }, look = { -9, 9.5 }, seconds = 17 },
+	{ activity = "Sniff", at = { -13.2, 12.5 }, look = { -9, 10.5 }, seconds = 6 },
+	{ activity = "Look", at = { -13, 8.5 }, look = { -8, 2 }, seconds = 5 },
 }
--- The first one is fixed, because the merchant brings the food.
-local EAT_SECONDS = PIG_STOPS[1].seconds
 
 -- Out of the camp, away from the river. Both end at the same place.
-local MERCHANT_EXIT: Path = { MERCHANT_STOPS[1].at, { -9, 20 }, { -14, 21.4 }, { -44, 18 } }
-local PIG_EXIT: Path = { PIG_STOPS[1].at, { -17.6, 19 }, { -44, 18 } }
+local MERCHANT_EXIT: Path = { MERCHANT_STOPS[1].at, { -9.4, 19 }, { -14, 20.6 }, { -44, 18 } }
+local PIG_EXIT: Path = { PIG_STOPS[1].at, { -20, 14 }, { -44, 18 } }
 local MERCHANT_OUT, PIG_OUT = CampPaths.length(MERCHANT_EXIT), CampPaths.length(PIG_EXIT)
 
 CampLife.ARRIVE_SECONDS = (MERCHANT_OUT + LEAD_GAP) / LEAD_SPEED + TIE_SECONDS

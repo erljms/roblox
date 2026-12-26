@@ -17,7 +17,6 @@ local CORNERS: { Spot } = {
 	{ 5, 14.5 },
 	{ -4.8, 15.6 },
 	{ -9, 16.4 },
-	{ -9.4, 8 },
 }
 -- How far apart the places on a line are that get checked.
 local STEP = 0.25
