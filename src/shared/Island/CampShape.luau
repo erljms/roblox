@@ -1,6 +1,6 @@
 --!strict
--- How the shop camp looks: open, with the merchant about to leave, closed in a storm, washed away in a heavy flood, and after that flood. The
--- middle is the shop spot, z goes to the front, toward the river, and y is the height above the ground.
+-- How the shop camp looks: open, with the merchant packing up, closed in a storm, washed away in a heavy
+-- flood, and after that flood. The middle is the shop spot, z goes to the front, toward the river, and y is the height above the ground.
 
 local CampClosed = require("./CampClosed")
 local CampFlooded = require("./CampFlooded")
@@ -208,7 +208,7 @@ local withMerchant: Look = {
 
 local looks: { [LookName]: Look } = {
 	Open = withMerchant,
-	-- The siren sounds: nothing is sold any more, but the merchant is still there for a moment.
+	-- The siren sounds: nothing is sold any more, and the merchant packs up. See `packing`.
 	Leaving = withMerchant,
 	Closed = {
 		models = {
@@ -229,6 +229,48 @@ local looks: { [LookName]: Look } = {
 	},
 	Flooded = { models = { "BarePoles", "SignOnPost", "Driftwood" }, fireBurns = false },
 	AfterFlood = { models = { "BarePoles", "SignOnPost", "Driftwood", "Mud" }, fireBurns = false },
+}
+
+-- What stands there while the merchant packs up, step by step. CampTrips says when.
+local packing: { Look } = {
+	-- The fire is out.
+	{
+		models = {
+			"BigTent",
+			"OpenCurtains",
+			"Counter",
+			"SmallTent",
+			"OpenCover",
+			"Stall",
+			"Goods",
+			"SmallThings",
+			"Supplies",
+			"Seats",
+			"DeadFire",
+			"PigPost",
+		},
+		fireBurns = false,
+	},
+	-- The goods are packed, and the crates covered.
+	{
+		models = {
+			"BigTent",
+			"OpenCurtains",
+			"Counter",
+			"SmallTent",
+			"OpenCover",
+			"Stall",
+			"StallRopes",
+			"Supplies",
+			"Tarps",
+			"Seats",
+			"DeadFire",
+			"PigPost",
+		},
+		fireBurns = false,
+	},
+	-- The tents are shut.
+	looks.Closed,
 }
 
 local models: { [string]: Model } = {
@@ -260,6 +302,7 @@ local models: { [string]: Model } = {
 return {
 	models = models,
 	looks = looks,
+	packing = packing,
 	signs = signs,
 	-- Models large enough for their shadow to matter.
 	shadows = {

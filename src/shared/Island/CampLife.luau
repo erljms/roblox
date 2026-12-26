@@ -1,6 +1,7 @@
 --!strict
 -- What the merchant and the pig do in the shop camp, and where. It only depends on the time, so every player
 -- sees the same thing without the server sending anything. Places are { x, z } in the camp: see CampParts.
+-- How they leave and come back is in CampTrips.
 
 local CampPaths = require("./CampPaths")
 local CampSpots = require("./CampSpots")
@@ -18,6 +19,10 @@ export type Activity =
 	| "Tend"
 	| "Sit"
 	| "Tie"
+	-- Before a storm: pours water on the fire, covers the stall and shuts the tent.
+	| "Douse"
+	| "Pack"
+	| "Close"
 	| "Eat"
 	| "Sniff"
 	| "Look"
@@ -33,27 +38,21 @@ export type State = {
 export type Both = { merchant: State, pig: State, isTied: boolean, isGone: boolean }
 
 -- `sit` is the place on the log, a step away from where the path ends.
-type Stop = { activity: Activity, at: Spot, look: Spot, seconds: number, sit: Spot? }
+export type Stop = { activity: Activity, at: Spot, look: Spot, seconds: number, sit: Spot? }
 type Part = { start: number, finish: number, path: Path?, stop: Stop, walked: number }
 type Plan = { parts: { Part }, seconds: number }
 
 local CampLife = {}
 
 local MERCHANT_SPEED = 6
-local MERCHANT_HURRY = 11
 local PIG_SPEED = 3.2
-local PIG_HURRY = 7
--- Studs per second when they walk away together.
-local LEAD_SPEED = 8.5
--- How far the pig walks behind the merchant.
-local LEAD_GAP = 7
-local TIE_SECONDS = 1.3
 local SIT_SECONDS = 0.7
 -- They need this much room beside them.
 CampLife.MERCHANT_ROOM = 1.1
 CampLife.PIG_ROOM = 2.4
 
-local FIRE: Spot = { -1, 11 }
+CampLife.FIRE = { -1, 11 } :: Spot
+local FIRE = CampLife.FIRE
 
 local MERCHANT_STOPS: { Stop } = {
 	-- The first has to be beside the post: they come back there after a storm.
@@ -77,12 +76,8 @@ local PIG_STOPS: { Stop } = {
 	{ activity = "Look", at = { -13, 8.5 }, look = { -8, 2 }, seconds = 5 },
 }
 
--- Out of the camp, away from the river. Both end at the same place.
-local MERCHANT_EXIT: Path = { MERCHANT_STOPS[1].at, { -9.4, 19 }, { -14, 20.6 }, { -44, 18 } }
-local PIG_EXIT: Path = { PIG_STOPS[1].at, { -20, 14 }, { -44, 18 } }
-local MERCHANT_OUT, PIG_OUT = CampPaths.length(MERCHANT_EXIT), CampPaths.length(PIG_EXIT)
-
-CampLife.ARRIVE_SECONDS = (MERCHANT_OUT + LEAD_GAP) / LEAD_SPEED + TIE_SECONDS
+-- Where their day starts, and where they leave from.
+CampLife.first = { merchant = MERCHANT_STOPS[1], pig = PIG_STOPS[1] }
 
 local function makePlan(stops: { Stop }, speed: number, room: number, total: number?): Plan
 	local paths, walking = {}, 0
@@ -162,109 +157,6 @@ function CampLife.day(time: number): Both
 	return {
 		merchant = stateIn(merchantPlan, time, MERCHANT_SPEED),
 		pig = stateIn(pigPlan, time, PIG_SPEED),
-		isTied = true,
-		isGone = false,
-	}
-end
-
--- On the way out or in, with this many studs left to the end of their path outside.
-local function onExit(path: Path, long: number, left: number, isLeaving: boolean): State
-	local walked = math.clamp(long - left, 0, long)
-	local at, yaw = CampPaths.along(path, walked)
-	return {
-		at = at,
-		yaw = if isLeaving then yaw else yaw + 180,
-		activity = "Walk",
-		seconds = 0,
-		walked = walked,
-	}
-end
-
-local function standing(stop: Stop, activity: Activity, seconds: number): State
-	return {
-		at = stop.at,
-		yaw = CampPaths.yaw(stop.at, stop.look),
-		activity = activity,
-		seconds = seconds,
-		walked = 0,
-	}
-end
-
--- They come back with the pig on its leash, and the merchant ties it to the post. After ARRIVE_SECONDS the
--- normal day starts.
-function CampLife.arriving(seconds: number): Both
-	local walked = seconds * LEAD_SPEED
-	local merchantLeft = walked
-	local pigLeft = walked - LEAD_GAP
-	return {
-		merchant = if merchantLeft < MERCHANT_OUT
-			then onExit(MERCHANT_EXIT, MERCHANT_OUT, merchantLeft, false)
-			else standing(MERCHANT_STOPS[1], "Tie", seconds - MERCHANT_OUT / LEAD_SPEED),
-		pig = if pigLeft < PIG_OUT
-			then onExit(PIG_EXIT, PIG_OUT, pigLeft, false)
-			else standing(PIG_STOPS[1], "Look", seconds - (PIG_OUT + LEAD_GAP) / LEAD_SPEED),
-		isTied = merchantLeft >= MERCHANT_OUT,
-		isGone = false,
-	}
-end
-
-export type Departure = {
-	merchantPath: Path,
-	merchantWay: number,
-	pigPath: Path,
-	pigWay: number,
-	-- When the leash is off the post, and when both are out of sight.
-	freeAt: number,
-	goneAt: number,
-}
-
--- The siren sounds `time` seconds into their day: the merchant hurries to the post and leads the pig away.
-function CampLife.plan(time: number): Departure
-	local now = CampLife.day(time)
-	local merchantPath =
-		CampPaths.find(now.merchant.at, MERCHANT_STOPS[1].at, CampLife.MERCHANT_ROOM - 0.1)
-	local pigPath: Path = { now.pig.at, PIG_STOPS[1].at }
-	local merchantWay, pigWay = CampPaths.length(merchantPath), CampPaths.length(pigPath)
-	local freeAt = math.max(merchantWay / MERCHANT_HURRY + TIE_SECONDS, pigWay / PIG_HURRY)
-	return {
-		merchantPath = merchantPath,
-		merchantWay = merchantWay,
-		pigPath = pigPath,
-		pigWay = pigWay,
-		freeAt = freeAt,
-		goneAt = freeAt + (MERCHANT_OUT + LEAD_GAP) / LEAD_SPEED,
-	}
-end
-
-function CampLife.leaving(plan: Departure, seconds: number): Both
-	local led = (seconds - plan.freeAt) * LEAD_SPEED
-	if led >= 0 then
-		local merchantLeft = MERCHANT_OUT - led
-		return {
-			merchant = onExit(MERCHANT_EXIT, MERCHANT_OUT, merchantLeft, true),
-			-- The pig waits until the merchant is far enough ahead.
-			pig = onExit(PIG_EXIT, PIG_OUT, math.min(PIG_OUT, merchantLeft + LEAD_GAP), true),
-			isTied = false,
-			isGone = seconds >= plan.goneAt,
-		}
-	end
-
-	local function hurry(path: Path, way: number, speed: number): State
-		local walked = seconds * speed
-		local at, yaw = CampPaths.along(path, walked)
-		return { at = at, yaw = yaw, activity = "Walk", seconds = seconds, walked = walked }
-	end
-	return {
-		merchant = if seconds * MERCHANT_HURRY < plan.merchantWay
-			then hurry(plan.merchantPath, plan.merchantWay, MERCHANT_HURRY)
-			else standing(
-				MERCHANT_STOPS[1],
-				"Tie",
-				seconds - plan.merchantWay / MERCHANT_HURRY
-			),
-		pig = if seconds * PIG_HURRY < plan.pigWay
-			then hurry(plan.pigPath, plan.pigWay, PIG_HURRY)
-			else standing(PIG_STOPS[1], "Look", seconds - plan.pigWay / PIG_HURRY),
 		isTied = true,
 		isGone = false,
 	}

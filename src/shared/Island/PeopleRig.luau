@@ -25,6 +25,7 @@ PeopleRig.tools = {
 	Feed = "Bucket",
 	Sweep = "Broom",
 	Tend = "Stick",
+	Douse = "WaterBucket",
 } :: { [string]: string }
 
 -- Goes up and down between -1 and 1, this many times per second.
@@ -100,6 +101,25 @@ function PeopleRig.merchantPose(state: State): Pose
 		pose.leftArm = if isWarming then 68 + wave(seconds, 0.5) * 5 else 30
 		pose.rightArm = if isWarming then 68 - wave(seconds, 0.5) * 5 else 30
 		pose.headSide = if isWarming then 0 else wave(seconds, 0.25) * 32
+	elseif activity == "Douse" then
+		-- Swings the bucket back, and then empties it over the fire.
+		local pour = math.clamp((seconds - 0.7) / 0.5, 0, 1)
+		pose.lean, pose.headDown = 4 + pour * 18, 14
+		pose.rightArm, pose.leftArm = -20 + pour * 100, -10 + pour * 80
+		pose.tool = -15 + pour * 125
+	elseif activity == "Pack" then
+		-- Pulls things down from the stall, quicker than on a normal day.
+		local reach = wave(seconds, 1.1)
+		pose.lean = 12
+		pose.rightArm, pose.leftArm = 80 + reach * 45, 80 - reach * 45
+		pose.headSide, pose.headDown = reach * -14, 4
+	elseif activity == "Close" then
+		-- Draws both curtains together, and then ties them.
+		local pull = math.clamp(seconds / 1.6, 0, 1)
+		pose.lean = 8
+		pose.rightArm = 105 - pull * 30 + wave(seconds, 1.6) * 8
+		pose.leftArm = 105 - pull * 30 - wave(seconds, 1.6) * 8
+		pose.rightOut, pose.leftOut = 45 - pull * 57, 45 - pull * 57
 	elseif activity == "Tie" then
 		pose.lean, pose.headDown = 30, 12
 		pose.rightArm, pose.leftArm = 60 + wave(seconds, 2) * 10, 60 - wave(seconds, 2) * 10

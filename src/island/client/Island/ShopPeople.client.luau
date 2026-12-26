@@ -12,6 +12,7 @@ local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Rules = Shared:WaitForChild("Island")
 local CampLife = require(Rules:WaitForChild("CampLife"))
 local CampSpots = require(Rules:WaitForChild("CampSpots"))
+local CampTrips = require(Rules:WaitForChild("CampTrips"))
 local MerchantFaces = require(Rules:WaitForChild("MerchantFaces"))
 local PeopleRig = require(Rules:WaitForChild("PeopleRig"))
 local PigFaces = require(Rules:WaitForChild("PigFaces"))
@@ -226,16 +227,16 @@ local function waveYaw(state: CampLife.State, now: number): number?
 	return (math.deg(math.atan2(x, z)) - merchant.yaw + 180) % 360 - 180
 end
 
-local departure: CampLife.Departure? = nil
+local departure: CampTrips.Departure? = nil
 local departureLeftAt = 0
 
 -- Finding the way out takes a moment, so it happens once for every siren.
-local function planFor(leftAt: number, dayTime: number): CampLife.Departure
+local function planFor(leftAt: number, dayTime: number): CampTrips.Departure
 	local known = departure
 	if known and departureLeftAt == leftAt then
 		return known
 	end
-	local plan = CampLife.plan(math.max(dayTime, 0))
+	local plan = CampTrips.plan(math.max(dayTime, 0))
 	departure, departureLeftAt = plan, leftAt
 	return plan
 end
@@ -262,15 +263,15 @@ local function update(seconds: number)
 
 	local now = Workspace:GetServerTimeNow()
 	local leftAt = shared:GetAttribute("LeftAt")
-	local dayTime = now - cameAt - CampLife.ARRIVE_SECONDS
+	local dayTime = now - cameAt - CampTrips.ARRIVE_SECONDS
 	local both: CampLife.Both
 	if type(leftAt) == "number" then
-		both = CampLife.leaving(
-			planFor(leftAt, leftAt - cameAt - CampLife.ARRIVE_SECONDS),
+		both = CampTrips.leaving(
+			planFor(leftAt, leftAt - cameAt - CampTrips.ARRIVE_SECONDS),
 			math.max(now - leftAt, 0)
 		)
 	elseif dayTime < 0 then
-		both = CampLife.arriving(math.max(now - cameAt, 0))
+		both = CampTrips.arriving(math.max(now - cameAt, 0))
 	else
 		both = CampLife.day(dayTime)
 	end

@@ -130,11 +130,11 @@ local function stick(): Model
 	return model
 end
 
-local function bucket(): Model
+local function bucket(filling: { number }): Model
 	local model: Model = {}
 	can(model, HAND, 0.85, 0.75, colors.IRON, { 0, -1, 0 })
 	can(model, HAND, 0.95, 0.12, colors.OLD_IRON, { 0, -0.32, 0 })
-	can(model, HAND, 0.7, 0.1, colors.GREEN, { 0, -0.28, 0 })
+	can(model, HAND, 0.7, 0.1, filling, { 0, -0.28, 0 })
 	for _, side in SIDES do
 		pole(model, HAND, { side * 0.42, -0.3, 0 }, { 0, 0.05, 0 }, 0.07, colors.OLD_WOOD)
 	end
@@ -153,6 +153,7 @@ return {
 		Shin = shin(),
 		Broom = broom(),
 		Stick = stick(),
-		Bucket = bucket(),
+		Bucket = bucket(colors.GREEN),
+		WaterBucket = bucket(colors.TEAL),
 	} :: { [string]: Model },
 }

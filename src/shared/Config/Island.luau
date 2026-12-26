@@ -132,8 +132,9 @@ local Island = {
 		goneAtDepth = 3.5,
 		-- The shopkeeper comes back this many seconds after the water of such a flood is gone.
 		returnSeconds = 60,
-		-- How long the merchant stays after the siren, worried and no longer selling.
-		leaveSeconds = 10,
+		-- After the siren the merchant no longer sells, puts out the fire, closes the shop and leaves. This is
+		-- enough time for all of it, wherever the merchant was.
+		leaveSeconds = 25,
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {

@@ -4,6 +4,7 @@ local CampLife = require("../src/shared/Island/CampLife")
 local CampPaths = require("../src/shared/Island/CampPaths")
 local CampSpots = require("../src/shared/Island/CampSpots")
 local CampShape = require("../src/shared/Island/CampShape")
+local CampTrips = require("../src/shared/Island/CampTrips")
 local Config = require("../src/shared/Config/Island")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
@@ -154,31 +155,89 @@ return {
 
 	["they are gone before the shop closes, whenever the siren sounds"] = function()
 		for time = 0, CampLife.LOOP_SECONDS, 0.5 do
-			local plan = CampLife.plan(time)
+			local plan = CampTrips.plan(time)
 			assert(plan.goneAt <= Config.shop.leaveSeconds, `it takes {plan.goneAt} at {time}`)
-			local start, day = CampLife.leaving(plan, 0), CampLife.day(time)
+			local start, day = CampTrips.leaving(plan, 0), CampLife.day(time)
 			assert(CampPaths.distance(start.merchant.at, day.merchant.at) < 0.01, `at {time}`)
 			assert(CampPaths.distance(start.pig.at, day.pig.at) < 0.01, `at {time}`)
 			local before = start
 			for seconds = STEP, plan.goneAt, STEP do
-				local now = CampLife.leaving(plan, seconds)
+				local now = CampTrips.leaving(plan, seconds)
 				for _, who in { "merchant", "pig" } do
 					local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
 					assert(moved < 1.3, `the {who} jumps {moved}, {seconds} after {time}`)
 				end
 				before = now
 			end
-			local gone = CampLife.leaving(plan, plan.goneAt)
+			local gone = CampTrips.leaving(plan, plan.goneAt)
 			assert(gone.isGone)
 			-- Players see them until 41 studs away.
 			assert(fromMiddle(gone.merchant.at) > 41 and fromMiddle(gone.pig.at) > 41)
-			assert(CampLife.leaving(plan, 1000).isGone)
+			assert(CampTrips.leaving(plan, 1000).isGone)
+		end
+	end,
+
+	["the merchant puts out the fire, packs the stall, shuts the tent and then leaves"] = function()
+		local jobs = { "Douse", "Pack", "Close", "Tie" }
+		for time = 0, CampLife.LOOP_SECONDS, 1 do
+			local plan = CampTrips.plan(time)
+			local done = 0
+			for seconds = 0, plan.goneAt, STEP do
+				local merchant = CampTrips.leaving(plan, seconds).merchant
+				if merchant.activity == "Walk" then
+					continue
+				end
+				if merchant.activity ~= jobs[done] then
+					done += 1
+				end
+				assert(merchant.activity == jobs[done], `{merchant.activity} is job {done}`)
+				local tool = PeopleRig.tools[merchant.activity]
+				assert(tool == nil or MerchantShape.models[tool], `there is no {tool}`)
+				PeopleRig.merchant(PeopleRig.merchantPose(merchant), "FaceShy", tool)
+			end
+			assert(done == #jobs, `only {done} jobs at {time}`)
+
+			assert(#plan.stages == #CampShape.packing)
+			for index, at in plan.stages do
+				-- The camp changes while the merchant is busy with it, not before.
+				local merchant = CampTrips.leaving(plan, at).merchant
+				assert(merchant.activity == jobs[index], `stage {index} during {merchant.activity}`)
+			end
+		end
+	end,
+
+	["the merchant has room on the way out, also when the tent is shut"] = function()
+		for time = 0, CampLife.LOOP_SECONDS, 1 do
+			local plan = CampTrips.plan(time)
+			for seconds = 0, plan.goneAt, STEP do
+				local at = CampTrips.leaving(plan, seconds).merchant.at
+				-- Getting up from the log is the only exception.
+				if seconds > 1.5 then
+					assert(CampPaths.room(at) > 0.9, `too close, {seconds} after {time}`)
+				end
+				for _, solid in CampShape.solids.TiedCurtains do
+					local x, z = at[1] - solid.place[1], at[2] - solid.place[3]
+					local isInside = math.abs(x) < solid.size[1] / 2
+						and math.abs(z) < solid.size[3] / 2
+					assert(not isInside, `in the curtains, {seconds} after {time}`)
+				end
+			end
+		end
+	end,
+
+	["the camp ends closed when it is packed"] = function()
+		assert(CampShape.packing[#CampShape.packing] == CampShape.looks.Closed)
+		for index, look in CampShape.packing do
+			assert(not look.fireBurns, `the fire burns in stage {index}`)
+			for _, name in look.models do
+				assert(CampShape.models[name], `stage {index} needs {name}`)
+			end
 		end
 	end,
 
 	["they walk back to where their day starts"] = function()
-		assert(fromMiddle(CampLife.arriving(0).merchant.at) > 41, "they appear out of nothing")
-		local last, first = CampLife.arriving(CampLife.ARRIVE_SECONDS), CampLife.day(0)
+		assert(fromMiddle(CampTrips.arriving(0).merchant.at) > 41, "they appear out of nothing")
+		local last, first = CampTrips.arriving(CampTrips.ARRIVE_SECONDS), CampLife.day(0)
 		assert(CampPaths.distance(last.merchant.at, first.merchant.at) < 0.01)
 		assert(CampPaths.distance(last.pig.at, first.pig.at) < 0.01)
 		assert(last.isTied)
