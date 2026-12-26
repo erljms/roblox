@@ -42,7 +42,7 @@ SirenTowerShape.PLATFORM = 7.4
 -- From the middle to the walls of the cabin. Its door is in the front.
 SirenTowerShape.CABIN = 3.4
 -- The middle of the hand siren's axle, which points to +x, and where the handle is attached to it.
-SirenTowerShape.CRANK = { x = 0.75, y = SirenTowerShape.FLOOR_Y + 3.1, z = 6.55 }
+SirenTowerShape.CRANK = { x = 0.75, y = SirenTowerShape.FLOOR_Y + 3.1, z = 6.7 }
 
 local FLOOR_Y, PLATFORM, CABIN =
 	SirenTowerShape.FLOOR_Y, SirenTowerShape.PLATFORM, SirenTowerShape.CABIN
