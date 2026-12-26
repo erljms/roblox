@@ -3,6 +3,7 @@
 local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
 local CutShapes = require("../src/shared/Island/CutShapes")
+local Landslides = require("../src/shared/Island/Landslides")
 local Look = require("../src/shared/Config/Scenery")
 local NumberStream = require("../src/shared/Island/NumberStream")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
@@ -69,7 +70,7 @@ return {
 		end
 	end,
 
-	["plants stay off water, landslide soil, the store and the strawberry field"] = function()
+	["plants stay off water, bare soil, the store and the strawberry field"] = function()
 		local field, shop = Config.strawberryField, Config.shop
 		forEachPlant(function(plant)
 			local x, z = plant.x, plant.z
@@ -81,10 +82,7 @@ return {
 			local where = `{plant.kind} at {x}, {z}`
 			assert(plant.y > Shape.waterLevelAt(x, z, plant.y), `{where} is under water`)
 			local soil = Surface.materialAt(x, z, plant.y, Shape.slopeAt(x, z))
-			assert(
-				soil ~= "Mud" and (soil ~= "Ground" or plant.kind == "Pebbles"),
-				`{where} is on {soil}`
-			)
+			assert(soil ~= "Ground" or plant.kind == "Pebbles", `{where} is on {soil}`)
 			assert(
 				Shape.distance(x, z, field.x, field.z) >= field.radius,
 				`{where} is in the field`
@@ -385,6 +383,29 @@ return {
 		local pool = Config.river.path[1]
 		local x, z = RiverFlow.pointAt(path, last, 0)
 		assert(Shape.distance(x, z, pool.x, pool.z) < 40, "it flows the wrong way")
+	end,
+
+	["the slopes where a landslide can come have plants like the ground around them"] = function()
+		local count = 0
+		forEachPlant(function(plant)
+			if plant.y > 7 and Landslides.isRiskAt(plant.x, plant.z) then
+				count += 1
+			end
+		end)
+		assert(count > 300, `only {count} plants, so the slopes look different`)
+	end,
+
+	["the water is fastest where it falls, and calm further away"] = function()
+		local river, stream = RiverFlow.river, RiverFlow.stream
+		local fastest = Look.river.fallSpeed
+		assert(RiverFlow.speedAt(river, 0) == fastest, "slow where it lands")
+		assert(RiverFlow.speedAt(river, RiverFlow.length(river)) < 1.1, "too fast at the sea")
+		assert(RiverFlow.speedAt(stream, RiverFlow.length(stream)) == fastest, "slow at the cliff")
+		assert(RiverFlow.speedAt(stream, 0) < 1.5, "too fast in the pond")
+		for along = 10, RiverFlow.length(river), 10 do
+			local before = RiverFlow.speedAt(river, along - 10)
+			assert(RiverFlow.speedAt(river, along) < before, `not slower at {along}`)
+		end
 	end,
 
 	["the pine forest has no flowers in it"] = function()

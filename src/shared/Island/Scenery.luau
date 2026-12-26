@@ -148,7 +148,6 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 		local onTrail = Shape.distanceToPath(Config.cave.trail, x, z) < Config.cave.trailWidth
 		return if onTrail and roll < 0.25 then "Pebbles" else nil
 	elseif material ~= "Grass" and material ~= "LeafyGrass" then
-		-- Bare soil has to stay bare, because it warns players about landslides.
 		return nil
 	end
 

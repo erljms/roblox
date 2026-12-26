@@ -104,7 +104,7 @@ local Scenery = {
 		circleSpeed = 0.7,
 		circleDistance = 110,
 		-- The names above everything that can be caught show from this close.
-		nameDistance = 45,
+		hintDistance = 45,
 	},
 
 	-- The sea gets darker the deeper players go or look.
@@ -153,6 +153,11 @@ local Scenery = {
 		streaks = 48,
 		phoneStreaks = 18,
 		speed = 7,
+		-- They go this many times as fast where the water falls, both at the edge of the cliff and where it lands.
+		-- Further away the speed is normal again. `fade` is how far that reaches down the river, and up the stream.
+		fallSpeed = 4,
+		fallFade = 150,
+		streamFallFade = 30,
 		-- How far along the river they reach from the camera, both ways.
 		reach = 110,
 		-- They stay this close to the middle of the river.

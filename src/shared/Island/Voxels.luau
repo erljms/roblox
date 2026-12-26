@@ -43,16 +43,18 @@ end
 -- The lowest floor of the cave if any of it is near this square, or nil.
 local function caveFloorNear(x: number, z: number, size: number): number?
 	local lowest: number? = nil
-	for _, point in Config.cave.points do
-		-- Points are up to 90 studs apart, so half of that covers the tunnel between them.
-		local reach = point.radius + CAVE_MARGIN + 45
-		if
-			point.x + reach > x
-			and point.x - reach < x + size
-			and point.z + reach > z
-			and point.z - reach < z + size
-		then
-			lowest = math.min(lowest or point.floor, point.floor)
+	for _, points in Cave.paths do
+		for _, point in points do
+			-- Points are up to 90 studs apart, so half of that covers the tunnel between them.
+			local reach = point.radius + CAVE_MARGIN + 45
+			if
+				point.x + reach > x
+				and point.x - reach < x + size
+				and point.z + reach > z
+				and point.z - reach < z + size
+			then
+				lowest = math.min(lowest or point.floor, point.floor)
+			end
 		end
 	end
 	return lowest

@@ -3,6 +3,7 @@
 -- foam can float down it.
 
 local Config = require("../Config/Island")
+local Look = require("../Config/Scenery")
 local Shape = require("./Shape")
 
 local RiverFlow = {}
@@ -70,6 +71,16 @@ function RiverFlow.nearest(path: Path, x: number, z: number): number
 		before += length
 	end
 	return best
+end
+
+-- How many times as fast as normal the water is, `along` studs from the start. It rushes toward the edge of the
+-- cliff and away from where it lands.
+function RiverFlow.speedAt(path: Path, along: number): number
+	local rule = Look.river
+	local isStream = path == stream
+	local fromFall = if isStream then RiverFlow.length(path) - along else along
+	local fade = if isStream then rule.streamFallFade else rule.fallFade
+	return 1 + (rule.fallSpeed - 1) * math.exp(-math.max(fromFall, 0) / fade)
 end
 
 return RiverFlow
