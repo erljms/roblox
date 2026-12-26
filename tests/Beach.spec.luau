@@ -3,6 +3,7 @@
 
 local BeachSpots = require("../src/shared/Typhoon/BeachSpots")
 local Config = require("../src/shared/Config/Beach")
+local Falls = require("../src/shared/Survival/Falls")
 local Loot = require("../src/shared/Typhoon/Loot")
 local NumberStream = require("../src/shared/Island/NumberStream")
 local Resources = require("../src/shared/Config/Resources")
@@ -31,6 +32,26 @@ return {
 
 	["people on the bare sand don't drown"] = function()
 		assert(Config.sea.drop <= Survival.headHeight)
+	end,
+
+	["being swept away or stumbling is no fall"] = function()
+		-- Down the bare sand at the full speed of the wave plus running, as if there was no water at all.
+		local speed, seconds = Config.sea.sweepSpeed + 16, 0.1
+		for angle = 0, 6.2, 0.2 do
+			local inland = 10
+			local x, z = BeachSpots.at(angle, inland)
+			local fall = Falls.new(Shape.heightAt(x, z))
+			for _ = 1, (Config.sea.sweepSeconds + 1) / seconds do
+				inland = math.max(inland - speed * seconds, -60)
+				x, z = BeachSpots.at(angle, inland)
+				local taken = Falls.step(fall, Shape.heightAt(x, z), seconds, false)
+				assert(taken == 0, `{taken} health at {angle}`)
+			end
+			-- A stumble leaves the character's middle where it is.
+			for _ = 1, Typhoon.wind.stumble.seconds / seconds do
+				assert(Falls.step(fall, fall.lastY, seconds, false) == 0)
+			end
+		end
 	end,
 
 	["it sinks along the whole beach, but not up the river or far out"] = function()
