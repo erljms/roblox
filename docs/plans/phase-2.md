@@ -275,8 +275,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   and comes to the merchant's side when it is called. The small one runs around, sniffs, barks and plays. All three
   are only for looks, and players can walk through them. What they do depends only on the time, so all players see
   the same and the server sends nothing for it.
-- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
-  day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
+- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, curious, and then again from the start.
+  There is no angry face (the brother, 2026-12-26). In Studio, the **Next day** button changes it.
+- **Faces that move:** the merchant and both dogs blink softly and slowly move their mouth and brows, and the dogs also
+  their ears and tongue. A face is a list of numbers, so one face slowly fades into the next. The merchant's face and
+  the small dog's eyelids are plain blocks that change their size.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
   on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
   on the big dog, and the two walk up a trail to the hills side by side (the brother, 2026-12-26). The small dog runs
@@ -346,7 +349,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau` | The parts of the merchant, and the face of each day |
+| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau`, `DogFace.luau`, `FaceParts.luau` | The parts of the merchant, the face of each day, and how the faces of the merchant and the dogs move |
 | `src/shared/Island/BigDogShape.luau`, `SmallDogShape.luau`, `DogParts.luau` | The parts and faces of the two dogs |
 | `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `SmallDogTrip.luau`, `CampRoom.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
 | `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |

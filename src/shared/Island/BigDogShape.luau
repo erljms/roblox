@@ -33,6 +33,15 @@ local joints: DogParts.Joints = {
 	paw = 0.3,
 }
 
+local moving: DogParts.Face = {
+	jaw = { 0, 3.22, 2.86 },
+	ear = { 0.84, 4.6, 2.1 },
+	tongueSlide = 0.62,
+	browLift = 1.4,
+	blinkEvery = 5.7,
+	cheeks = { smile = -0.12, blink = -0.045, asleep = 0.06 },
+}
+
 local function body(): Model
 	local model: Model = {}
 	local draw = pen(model, joints.hips)
@@ -58,31 +67,12 @@ local function neck(): Model
 	return model
 end
 
-local function head(): Model
-	local model: Model = {}
+-- The eyes, and the inside of its smiling mouth under the snout. The rest of its face moves.
+local function face(model: Model)
 	local draw = pen(model, joints.head)
-	draw.pole({ 0, 4.02, 1.4 }, { 0, 4.02, 1.65 }, 1.45, DARK)
-	draw.pole({ 0, 4.02, 1.6 }, { 0, 4.02, 2.75 }, 1.76, DARK)
-	draw.pole({ 0, 4.02, 2.7 }, { 0, 4.02, FRONT }, 1.62, WHITE)
-	-- The white stripe over its head.
-	draw.box({ 0.38, 0.08, 1.05 }, WHITE, { 0, 4.88, 2.2 })
+	draw.box({ 0.66, 0.2, 0.5 }, DogParts.MOUTH, { 0, 3.24, 3.09 })
 	for _, side in SIDES do
-		draw.disc(0.64, PATCH, side * 0.43, 4.27, FRONT, 0.06)
-		-- Soft ears that hang down.
-		draw.box({ 0.24, 1.15, 0.78 }, EAR, { side * 0.98, 4.05, 2.1 }, 0, 0, side * 14)
-	end
-	-- A broad, short snout.
-	draw.pole({ 0, 3.68, 2.9 }, { 0, 3.68, 3.55 }, 0.96, WHITE)
-	draw.box({ 0.42, 0.28, 0.2 }, DogParts.NOSE, { 0, 3.94, 3.53 })
-	return model
-end
-
--- An open, smiling mouth under the snout.
-local function mouth(model: Model, isPanting: boolean)
-	local draw = pen(model, joints.head)
-	draw.box({ 0.66, 0.18, 0.56 }, DogParts.MOUTH, { 0, 3.24, 3.12 })
-	draw.box({ 0.6, 0.14, 0.54 }, SHADE, { 0, 3.1, 3.1 })
-	for _, side in SIDES do
+		draw.disc(0.4, DogParts.EYE, side * 0.42, 4.22, FRONT + 0.03, 0.1)
 		-- The corners of its mouth go up.
 		draw.box(
 			{ 0.1, 0.5, 0.12 },
@@ -93,40 +83,70 @@ local function mouth(model: Model, isPanting: boolean)
 			side * -38
 		)
 	end
-	if isPanting then
-		draw.box({ 0.36, 0.08, 0.4 }, DogParts.TONGUE, { 0, 3.26, 3.36 })
-		draw.box({ 0.36, 0.38, 0.08 }, DogParts.TONGUE, { 0, 3.11, 3.56 })
-	end
 end
 
--- Smiling eyes: its cheeks are pushed up, so only the round top of each eye shows.
-local function face(): Model
+local function head(): Model
 	local model: Model = {}
 	local draw = pen(model, joints.head)
+	draw.pole({ 0, 4.02, 1.4 }, { 0, 4.02, 1.65 }, 1.45, DARK)
+	draw.pole({ 0, 4.02, 1.6 }, { 0, 4.02, 2.75 }, 1.76, DARK)
+	draw.pole({ 0, 4.02, 2.7 }, { 0, 4.02, FRONT }, 1.62, WHITE)
+	-- The white stripe over its head.
+	draw.box({ 0.38, 0.08, 1.05 }, WHITE, { 0, 4.88, 2.2 })
 	for _, side in SIDES do
-		local x = side * 0.42
-		draw.disc(0.4, DogParts.EYE, x, 4.22, FRONT + 0.03, 0.1)
-		draw.disc(0.4, PATCH, x, 4.1, FRONT + 0.05, 0.1)
-		-- Raised brows.
-		for _, half in SIDES do
-			local at = { x + half * 0.075, 4.53, FRONT + 0.01 }
-			draw.box({ 0.17, 0.07, 0.1 }, BROW, at, 0, 0, half * -20)
-		end
+		draw.disc(0.64, PATCH, side * 0.43, 4.27, FRONT, 0.06)
 	end
-	mouth(model, true)
+	-- A broad, short snout.
+	draw.pole({ 0, 3.68, 2.9 }, { 0, 3.68, 3.55 }, 0.96, WHITE)
+	draw.box({ 0.42, 0.28, 0.2 }, DogParts.NOSE, { 0, 3.94, 3.53 })
+	face(model)
 	return model
 end
 
-local function asleep(): Model
+-- Drawn at the height of the eyes, which they cover: see DogFace.
+local function cheeks(): Model
+	local model: Model = {}
+	local draw = pen(model, joints.head)
+	for _, side in SIDES do
+		draw.disc(0.4, PATCH, side * 0.42, 4.22, FRONT + 0.05, 0.1)
+	end
+	return model
+end
+
+-- Raised brows.
+local function brows(): Model
 	local model: Model = {}
 	local draw = pen(model, joints.head)
 	for _, side in SIDES do
 		for _, half in SIDES do
-			local at = { side * 0.42 + half * 0.08, 4.23, FRONT + 0.02 }
-			draw.box({ 0.18, 0.07, 0.1 }, DogParts.EYE, at, 0, 0, half * 24)
+			local at = { side * 0.42 + half * 0.075, 4.53, FRONT + 0.06 }
+			draw.box({ 0.17, 0.07, 0.1 }, BROW, at, 0, 0, half * -20)
 		end
 	end
-	mouth(model, false)
+	return model
+end
+
+local function jaw(): Model
+	local model: Model = {}
+	local draw = pen(model, moving.jaw)
+	draw.box({ 0.62, 0.1, 0.52 }, DogParts.MOUTH, { 0, 3.19, 3.1 })
+	draw.box({ 0.6, 0.14, 0.54 }, SHADE, { 0, 3.1, 3.1 })
+	return model
+end
+
+local function tongue(): Model
+	local model: Model = {}
+	local draw = pen(model, moving.jaw)
+	draw.box({ 0.36, 0.08, 0.44 }, DogParts.TONGUE, { 0, 3.24, 3.34 })
+	draw.box({ 0.36, 0.38, 0.08 }, DogParts.TONGUE, { 0, 3.09, 3.56 })
+	return model
+end
+
+-- Soft, and hanging down.
+local function ear(side: number): Model
+	local model: Model = {}
+	local draw = pen(model, { side * moving.ear[1], moving.ear[2], moving.ear[3] })
+	draw.box({ 0.24, 1.15, 0.78 }, EAR, { side * 0.98, 4.05, 2.1 }, 0, 0, side * 14)
 	return model
 end
 
@@ -227,8 +247,12 @@ local BigDogShape: DogParts.Dog = {
 		BigDogBody = body(),
 		BigDogNeck = neck(),
 		BigDogHead = head(),
-		BigDogFace = face(),
-		BigDogFaceAsleep = asleep(),
+		BigDogBrows = brows(),
+		BigDogCheeks = cheeks(),
+		BigDogJaw = jaw(),
+		BigDogTongue = tongue(),
+		BigDogEarLeft = ear(-1),
+		BigDogEarRight = ear(1),
 		BigDogFrontLeg = frontLeg(),
 		BigDogBackLeg = backLeg(),
 		BigDogTail = tail(),
@@ -236,6 +260,7 @@ local BigDogShape: DogParts.Dog = {
 		BigDogPacks = packs(),
 	},
 	joints = joints,
+	face = moving,
 	stride = 3.4,
 	lieDrop = 1.42,
 	sitDrop = 1.3,

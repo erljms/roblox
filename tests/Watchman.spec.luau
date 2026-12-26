@@ -154,7 +154,7 @@ return {
 			for since = 0, 80, 0.5 do
 				for _, item in placedOf(Watchman.at(mode, since, since)) do
 					assert(
-						WatchmanShape.models[item.model] or MerchantFaces.models[item.model],
+						WatchmanShape.models[item.model] or MerchantFaces.stills[item.model],
 						`there is no {item.model}`
 					)
 				end

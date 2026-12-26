@@ -13,6 +13,7 @@ local Rules = Shared:WaitForChild("Island")
 local BigDogShape = require(Rules:WaitForChild("BigDogShape"))
 local CampLife = require(Rules:WaitForChild("CampLife"))
 local CampTrips = require(Rules:WaitForChild("CampTrips"))
+local DogFace = require(Rules:WaitForChild("DogFace"))
 local DogParts = require(Rules:WaitForChild("DogParts"))
 local DogRig = require(Rules:WaitForChild("DogRig"))
 local MerchantFaces = require(Rules:WaitForChild("MerchantFaces"))
@@ -20,12 +21,13 @@ local PeopleRig = require(Rules:WaitForChild("PeopleRig"))
 local Shape = require(Rules:WaitForChild("Shape"))
 local SmallDogShape = require(Rules:WaitForChild("SmallDogShape"))
 
+local Walkers = require(script.Parent:WaitForChild("Walkers"))
+
 -- The server shares the models when the island is finished, which takes a while.
 local MODELS_WAIT = 180
 -- Further away than this, they don't exist.
 local VIEW_DISTANCE = 220
--- How quickly they change pose and turn around. Higher is quicker.
-local POSE_SPEED = 9
+-- How quickly they turn around. Higher is quicker.
 local TURN_SPEED = 7
 local WAVE_DISTANCE = 13
 local WAVE_SECONDS = 2.6
@@ -34,21 +36,11 @@ local WAVE_PAUSE = 25
 
 local SADDLE, PACKS = "BigDogSaddle", "BigDogPacks"
 
--- A copy of one model, with the parts to make see-through.
-type Copy = { model: PVInstance, parts: { BasePart } }
-type Walker = {
-	folder: Folder,
-	-- By model name. Arms and legs need more than one copy.
-	copies: { [string]: { Copy } },
-	pose: PeopleRig.Pose?,
-	yaw: number,
-	fade: number,
-}
-
 local shared = ReplicatedStorage:WaitForChild("ShopPeople", MODELS_WAIT)
 if shared == nil then
 	return
 end
+Walkers.models = shared
 
 local shop = Config.shop
 -- The same place as in ShopCamp on the server.
@@ -58,86 +50,8 @@ local campPlace =
 local world = Instance.new("Folder")
 world.Name = "ShopPeople"
 
-local function newWalker(name: string): Walker
-	local folder = Instance.new("Folder")
-	folder.Name = name
-	folder.Parent = world
-	return { folder = folder, copies = {}, pose = nil, yaw = 0, fade = 0 }
-end
-
-local merchant = newWalker("Merchant")
-local bigDog, smallDog = newWalker("BigDog"), newWalker("SmallDog")
-
-local function newCopy(walker: Walker, name: string): Copy?
-	local template = shared:FindFirstChild(name)
-	if template == nil then
-		return nil
-	end
-	local model = template:Clone() :: PVInstance
-	local parts: { BasePart } = {}
-	if model:IsA("BasePart") then
-		table.insert(parts, model)
-	end
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") then
-			table.insert(parts, part)
-		end
-	end
-	for _, part in parts do
-		part.Transparency = walker.fade
-	end
-	return { model = model, parts = parts }
-end
-
--- Puts every part in its place. Copies that aren't used now, like another face, leave the world.
-local function place(walker: Walker, root: CFrame, placed: { PeopleRig.Placed })
-	local used: { [string]: number } = {}
-	for _, item in placed do
-		local copies = walker.copies[item.model] or {}
-		walker.copies[item.model] = copies
-		local index = (used[item.model] or 0) + 1
-		used[item.model] = index
-		local copy = copies[index] or newCopy(walker, item.model)
-		if copy then
-			copies[index] = copy
-			local at, turn = item.place, item.turn
-			copy.model:PivotTo(
-				root
-					* CFrame.fromMatrix(
-						Vector3.new(at[1], at[2], at[3]),
-						Vector3.new(turn[1][1], turn[2][1], turn[3][1]),
-						Vector3.new(turn[1][2], turn[2][2], turn[3][2]),
-						Vector3.new(turn[1][3], turn[2][3], turn[3][3])
-					)
-			)
-			if copy.model.Parent == nil then
-				copy.model.Parent = walker.folder
-			end
-		end
-	end
-	for name, copies in walker.copies do
-		if used[name] == nil then
-			for _, copy in copies do
-				copy.model.Parent = nil
-			end
-		end
-	end
-end
-
-local function setFade(walker: Walker, at: { number })
-	local fade = CampTrips.fadeAt(at)
-	if fade == walker.fade then
-		return
-	end
-	walker.fade = fade
-	for _, copies in walker.copies do
-		for _, copy in copies do
-			for _, part in copy.parts do
-				part.Transparency = fade
-			end
-		end
-	end
-end
+local merchant = Walkers.new(world, "Merchant")
+local bigDog, smallDog = Walkers.new(world, "BigDog"), Walkers.new(world, "SmallDog")
 
 local function onGround(x: number, z: number): Vector3
 	local at = campPlace * Vector3.new(x, 0, z)
@@ -145,7 +59,7 @@ local function onGround(x: number, z: number): Vector3
 end
 
 -- Where someone stands, turning smoothly to where they should face.
-local function rootOf(walker: Walker, state: CampLife.State, seconds: number): CFrame
+local function rootOf(walker: Walkers.Walker, state: CampLife.State, seconds: number): CFrame
 	if walker.pose == nil then
 		walker.yaw = state.yaw
 	end
@@ -164,14 +78,6 @@ local function onSlope(root: CFrame, half: number): CFrame
 	local y = math.max((front + back) / 2, root.Position.Y)
 	return (root + Vector3.yAxis * (y - root.Position.Y))
 		* CFrame.Angles(-math.atan2(front - back, 2 * half), 0, 0)
-end
-
-local function fadePose(walker: Walker, target: PeopleRig.Pose, seconds: number): PeopleRig.Pose
-	local pose = if walker.pose
-		then PeopleRig.fade(walker.pose, target, 1 - math.exp(-seconds * POSE_SPEED))
-		else target
-	walker.pose = pose
-	return pose
 end
 
 local waveStart = -math.huge
@@ -209,16 +115,22 @@ local function planFor(leftAt: number, dayTime: number): CampTrips.Departure
 end
 
 local function placeDog(
-	walker: Walker,
+	walker: Walkers.Walker,
 	dog: DogParts.Dog,
 	state: CampLife.State,
 	worn: { string },
-	seconds: number
+	seconds: number,
+	now: number
 )
 	local root = onSlope(rootOf(walker, state, seconds), dog.joints.shoulders[3])
-	local pose = fadePose(walker, DogRig.pose(dog, state), seconds)
-	place(walker, root, DogRig.place(dog, pose, DogRig.face(dog, state), worn))
-	setFade(walker, state.at)
+	local pose = Walkers.fadePose(walker, DogRig.pose(dog, state), seconds)
+	local face = Walkers.fadeFace(walker, DogFace.look(dog, state, now), seconds)
+	local parts, head = DogRig.place(dog, pose, worn)
+	for _, item in DogFace.place(dog, face, head, state, now) do
+		table.insert(parts, item)
+	end
+	Walkers.place(walker, root, parts)
+	Walkers.setFade(walker, state.at)
 end
 
 local function hide()
@@ -226,6 +138,7 @@ local function hide()
 		world.Parent = nil
 		-- So they don't slide from here when they come back.
 		merchant.pose, bigDog.pose, smallDog.pose = nil, nil, nil
+		merchant.face, bigDog.face, smallDog.face = nil, nil, nil
 	end
 end
 
@@ -268,24 +181,29 @@ local function update(seconds: number)
 			PeopleRig.waveAt(target, yaw, now - waveStart)
 		end
 	end
-	local face =
+	local name =
 		MerchantFaces.pick((shared:GetAttribute("Day") :: number?) or 1, type(leftAt) == "number")
 	local parts = PeopleRig.merchant(
-		fadePose(merchant, target, seconds),
-		face,
+		Walkers.fadePose(merchant, target, seconds),
+		nil,
 		PeopleRig.tools[both.merchant.activity]
 	)
-	place(merchant, merchantRoot, parts)
-	setFade(merchant, both.merchant.at)
+	local face = Walkers.fadeFace(merchant, MerchantFaces.look(name, now), seconds)
+	for _, item in MerchantFaces.place(face, parts[2], now) do
+		table.insert(parts, item)
+	end
+	Walkers.place(merchant, merchantRoot, parts)
+	Walkers.setFade(merchant, both.merchant.at)
 
 	placeDog(
 		bigDog,
 		BigDogShape,
 		both.bigDog,
 		if both.hasPacks then { SADDLE, PACKS } else { SADDLE },
-		seconds
+		seconds,
+		now
 	)
-	placeDog(smallDog, SmallDogShape, both.smallDog, {}, seconds)
+	placeDog(smallDog, SmallDogShape, both.smallDog, {}, seconds, now)
 	if world.Parent == nil then
 		world.Parent = Workspace
 	end
