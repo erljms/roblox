@@ -25,12 +25,13 @@ local VIEW_DISTANCE = 220
 -- How quickly they change pose and turn around. Higher is quicker.
 local POSE_SPEED = 9
 local TURN_SPEED = 7
--- They fade away between these distances from the middle of the camp.
-local FADE_START, FADE_END = 30, 41
 local WAVE_DISTANCE = 13
 local WAVE_SECONDS = 2.6
 -- Before the same player gets another wave.
 local WAVE_PAUSE = 25
+
+-- From the pig's middle to its front and back legs.
+local PIG_HALF = 1.6
 
 local ROPE_PIECES = 7
 local ROPE_WIDTH = 0.12
@@ -147,8 +148,7 @@ local function place(walker: Walker, root: CFrame, placed: { PeopleRig.Placed })
 end
 
 local function setFade(walker: Walker, at: { number })
-	local distance = math.sqrt(at[1] ^ 2 + at[2] ^ 2)
-	local fade = math.clamp((distance - FADE_START) / (FADE_END - FADE_START), 0, 1)
+	local fade = CampTrips.fadeAt(at)
 	if fade == walker.fade then
 		return
 	end
@@ -176,6 +176,17 @@ local function rootOf(walker: Walker, state: CampLife.State, seconds: number): C
 	walker.yaw += turn * (1 - math.exp(-seconds * TURN_SPEED))
 	return campPlace.Rotation * CFrame.Angles(0, math.rad(walker.yaw), 0)
 		+ onGround(state.at[1], state.at[2])
+end
+
+-- Tips the pig up or down with the ground, because it is long.
+local function onSlope(root: CFrame): CFrame
+	local ahead = root * Vector3.new(0, 0, PIG_HALF)
+	local behind = root * Vector3.new(0, 0, -PIG_HALF)
+	local front, back = Shape.heightAt(ahead.X, ahead.Z), Shape.heightAt(behind.X, behind.Z)
+	-- Halfway between its ends, so it doesn't dip into the edge of the hill.
+	local y = math.max((front + back) / 2, root.Position.Y)
+	return (root + Vector3.yAxis * (y - root.Position.Y))
+		* CFrame.Angles(-math.atan2(front - back, 2 * PIG_HALF), 0, 0)
 end
 
 local function fadePose(walker: Walker, target: PeopleRig.Pose, seconds: number): PeopleRig.Pose
@@ -252,11 +263,7 @@ end
 local function update(seconds: number)
 	local camera = Workspace.CurrentCamera
 	local cameAt = shared:GetAttribute("CameAt")
-	if
-		camera == nil
-		or type(cameAt) ~= "number"
-		or (camera.CFrame.Position - campPlace.Position).Magnitude > VIEW_DISTANCE
-	then
+	if camera == nil or type(cameAt) ~= "number" then
 		hide()
 		return
 	end
@@ -275,7 +282,11 @@ local function update(seconds: number)
 	else
 		both = CampLife.day(dayTime)
 	end
-	if both.isGone then
+	local at = both.merchant.at
+	if
+		both.isGone
+		or (camera.CFrame.Position - onGround(at[1], at[2])).Magnitude > VIEW_DISTANCE
+	then
 		hide()
 		return
 	end
@@ -298,10 +309,11 @@ local function update(seconds: number)
 	place(merchant, merchantRoot, parts)
 	setFade(merchant, both.merchant.at)
 
-	local pigRoot = rootOf(pig, both.pig, seconds)
+	local pigRoot = onSlope(rootOf(pig, both.pig, seconds))
 	local pigParts, collar = PeopleRig.pig(
 		fadePose(pig, PeopleRig.pigPose(both.pig), seconds),
-		PigFaces.pick(both.pig.activity)
+		PigFaces.pick(both.pig.activity),
+		both.hasPacks
 	)
 	place(pig, pigRoot, pigParts)
 	setFade(pig, both.pig.at)

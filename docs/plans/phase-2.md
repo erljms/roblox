@@ -246,10 +246,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   sell in Phase 7. The shop spot itself, right in front of the counter's tent, stays free. All of it is within
   24 studs, and no plants or rocks grow inside. Low walls keep players out of the sides of the tents.
 - **Shop in bad weather:** the camp has five looks. "Open" is the normal one. "Leaving" is the first
-  25 seconds after the siren: nothing is sold any more, and the merchant packs up. "Closed" is for a storm: goods packed
+  56 seconds after the siren: nothing is sold any more, and the merchant packs up. "Closed" is for a storm: goods packed
   away, tents tied shut, crates covered, fire out, and a CLOSED sign. "Flooded" is for water of chest depth or more:
   only bare poles, the sign on a post and floating driftwood. "AfterFlood" adds mud and puddles, until the
-  shopkeeper comes back 60 seconds after the water is gone. The numbers are in `Config.shop`. In Studio, the **Shop
+  merchant is back and has put up the tents. The merchant sets off 25 seconds after the water of a heavy flood is gone. The numbers are in `Config.shop`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
 - **Merchant and pig:** the merchant walks around the camp and feeds the pig, sweeps, waves toward the river, arranges
   the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The
@@ -259,9 +259,14 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
   day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
-  on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant leads the pig
-  out of the camp. It takes about 20 seconds, and the storm comes a minute after the siren. If the water comes first, they disappear at
-  once. When the camp opens again they walk back, and the shop sells again once they are there.
+  on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
+  on the pig and leads it up a trail to the hills, where they fade away behind big rocks. All of it takes about 50 seconds,
+  and the storm comes a minute after the siren. If the shop opens again, a bell rings for everybody, they walk down, and the
+  merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 55
+  seconds after the bell. The times are in `CampTrips.luau`.
+- **Merchant's trail:** `Config.shop.trail`, straight north to the first hills, with the rocks at its end in
+  `hideRocks`. They can't walk around anything, so nothing grows on it and nobody can build within 6 studs, or 18 around its
+  end. The rocks are open above and behind, so they are no shelter.
 - **Campfire:** always burns for now, except when the shop is closed or gone. When Phase 6 has added day and night, set `nightFire.onlyAtNight` to
   true in `Config/Island.luau`, and it burns from 18:00 to 6:00 and goes out at sunrise, as the brother wants.
 - **Rocks:** dark, flat-topped rocks with grass or moss on top, mostly around the ruins, the shop spot and the
@@ -383,7 +388,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] The merchant and the pig walk on the ground, not above or in it, and no arm, leg or head comes loose.
 - [ ] The leash hangs between the post and the pig's collar.
 - [ ] The merchant turns and waves when you come close.
-- [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, and they walk away, and at "Open" they walk back.
+- [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, the pig gets its packs, and they walk up to the hills. At
+      "Open" the bell rings, they walk back and unpack.
+- [ ] The pig doesn't sink into the slope on its trail, and nobody sees the two disappear from the camp.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.

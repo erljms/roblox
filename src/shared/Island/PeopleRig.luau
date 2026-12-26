@@ -26,6 +26,7 @@ PeopleRig.tools = {
 	Sweep = "Broom",
 	Tend = "Stick",
 	Douse = "WaterBucket",
+	Load = "Sack",
 } :: { [string]: string }
 
 -- Goes up and down between -1 and 1, this many times per second.
@@ -113,6 +114,12 @@ function PeopleRig.merchantPose(state: State): Pose
 		pose.lean = 12
 		pose.rightArm, pose.leftArm = 80 + reach * 45, 80 - reach * 45
 		pose.headSide, pose.headDown = reach * -14, 4
+	elseif activity == "Load" then
+		-- Lifts something up to the pig's back, or takes it down.
+		local lift = 0.5 - 0.5 * math.cos(seconds * 0.7 * 2 * math.pi)
+		pose.lean, pose.headDown = 12 - lift * 8, 10 - lift * 22
+		pose.rightArm, pose.leftArm = 45 + lift * 75, 45 + lift * 75
+		pose.rightOut, pose.leftOut = -8, -8
 	elseif activity == "Close" then
 		-- Draws both curtains together, and then ties them.
 		local pull = math.clamp(seconds / 1.6, 0, 1)
@@ -240,7 +247,7 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): ({ Placed 
 end
 
 -- `face` is the name of a face. The last answer is where the leash is tied to its collar.
-function PeopleRig.pig(pose: Pose, face: string): ({ Placed }, { number })
+function PeopleRig.pig(pose: Pose, face: string, hasPacks: boolean?): ({ Placed }, { number })
 	local joints = PigShape.joints
 	local body = { 0, pose.lift, 0 }
 	local head = PieceTurns.times(PieceTurns.turnY(pose.headSide), PieceTurns.turnX(pose.headDown))
@@ -262,6 +269,9 @@ function PeopleRig.pig(pose: Pose, face: string): ({ Placed }, { number })
 			local forward = side * front * pose.step + front * pose.frontLegs
 			table.insert(placed, { model = "PigLeg", place = at, turn = limb(NONE, forward, 0) })
 		end
+	end
+	if hasPacks then
+		table.insert(placed, { model = "PigPacks", place = body, turn = NONE })
 	end
 	return placed, add(body, NONE, joints.collar)
 end

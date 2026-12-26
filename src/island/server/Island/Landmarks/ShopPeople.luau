@@ -62,7 +62,8 @@ function ShopPeople.setDay(day: number)
 	share("Day", day)
 end
 
--- When they start to leave, returns after how many seconds each stage of CampShape.packing begins.
+-- Returns after how many seconds each stage begins: of CampShape.packing when they start to leave, and of
+-- CampShape.unpacking when they set off from the hills.
 function ShopPeople.setLook(before: CampShape.LookName, look: CampShape.LookName): { number }?
 	if look == before then
 		return nil
@@ -71,8 +72,10 @@ function ShopPeople.setLook(before: CampShape.LookName, look: CampShape.LookName
 	isOpen = look == "Open"
 	if isOpen then
 		cameAt = now
+		-- In this order, so they are never back at the shop for a moment before they set off.
 		share("CameAt", now)
 		share("LeftAt", nil)
+		return CampTrips.unpackStages
 	elseif look == "Leaving" then
 		share("LeftAt", now)
 		-- The same plan as on the screens.

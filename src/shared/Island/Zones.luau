@@ -47,6 +47,14 @@ function Zones.canBuildAt(x: number, y: number, z: number): boolean
 	if Shape.distance(x, z, Config.shop.x, Config.shop.z) < Config.shop.noBuildRadius then
 		return false
 	end
+	local trail = Config.shop.trail
+	local hiding = trail[#trail]
+	if
+		Shape.distanceToPath(trail, x, z) < Config.shop.trailNoBuild
+		or Shape.distance(x, z, hiding.x, hiding.z) < Config.shop.hideNoBuild
+	then
+		return false
+	end
 	if Shipwreck.isNear(x, z) then
 		return false
 	end

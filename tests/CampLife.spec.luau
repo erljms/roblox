@@ -6,6 +6,13 @@ local CampSpots = require("../src/shared/Island/CampSpots")
 local CampShape = require("../src/shared/Island/CampShape")
 local CampTrips = require("../src/shared/Island/CampTrips")
 local Config = require("../src/shared/Config/Island")
+local ResourceSpots = require("../src/shared/Island/ResourceSpots")
+local RockPlants = require("../src/shared/Island/RockPlants")
+local Scenery = require("../src/shared/Island/Scenery")
+local Shape = require("../src/shared/Island/Shape")
+local Surface = require("../src/shared/Island/Surface")
+local Typhoon = require("../src/shared/Config/Typhoon")
+local Zones = require("../src/shared/Island/Zones")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
 local PeopleRig = require("../src/shared/Island/PeopleRig")
@@ -171,20 +178,22 @@ return {
 			end
 			local gone = CampTrips.leaving(plan, plan.goneAt)
 			assert(gone.isGone)
-			-- Players see them until 41 studs away.
-			assert(fromMiddle(gone.merchant.at) > 41 and fromMiddle(gone.pig.at) > 41)
+			assert(
+				CampTrips.fadeAt(gone.merchant.at) > 0.99 and CampTrips.fadeAt(gone.pig.at) > 0.99
+			)
 			assert(CampTrips.leaving(plan, 1000).isGone)
 		end
 	end,
 
 	["the merchant puts out the fire, packs the stall, shuts the tent and then leaves"] = function()
-		local jobs = { "Douse", "Pack", "Close", "Tie" }
+		local jobs = { "Douse", "Pack", "Close", "Load", "Tie" }
 		for time = 0, CampLife.LOOP_SECONDS, 1 do
 			local plan = CampTrips.plan(time)
 			local done = 0
 			for seconds = 0, plan.goneAt, STEP do
 				local merchant = CampTrips.leaving(plan, seconds).merchant
-				if merchant.activity == "Walk" then
+				-- Looks up while the pig comes around the camp.
+				if merchant.activity == "Walk" or merchant.activity == "Look" then
 					continue
 				end
 				if merchant.activity ~= jobs[done] then
@@ -233,6 +242,100 @@ return {
 				assert(CampShape.models[name], `stage {index} needs {name}`)
 			end
 		end
+	end,
+
+	["they are in the hills before the typhoon starts"] = function()
+		assert(Config.shop.leaveSeconds < Typhoon.sirenBefore)
+	end,
+
+	["they come down from the hills, tie the pig, and unpack before the day starts"] = function()
+		local jobs = { "Tie", "Load", "Close", "Pack", "Tend" }
+		local done = 0
+		local before = CampTrips.arriving(0)
+		assert(before.hasPacks and not before.isTied)
+		for seconds = 0, CampTrips.ARRIVE_SECONDS, STEP do
+			local now = CampTrips.arriving(seconds)
+			for _, who in { "merchant", "pig" } do
+				local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
+				assert(moved < 1.3, `the {who} jumps {moved} at {seconds}`)
+			end
+			before = now
+			local activity = now.merchant.activity
+			if activity ~= "Walk" and activity ~= jobs[done] then
+				done += 1
+				assert(activity == jobs[done], `{activity} is job {done}`)
+			end
+		end
+		assert(done == #jobs, `only {done} jobs`)
+		assert(not before.hasPacks and before.isTied)
+		assert(#CampTrips.unpackStages == #CampShape.unpacking)
+		assert(CampShape.unpacking[#CampShape.unpacking] == CampShape.looks.Open)
+	end,
+
+	["they don't walk into the camp or each other on their trips"] = function()
+		local function check(now: any, words: string)
+			if CampTrips.fadeAt(now.merchant.at) == 1 or CampTrips.fadeAt(now.pig.at) == 1 then
+				return
+			end
+			assert(CampPaths.room(now.merchant.at) > 0.8, `the merchant, {words}`)
+			for _, spot in pigEdges(now.pig) do
+				assert(CampPaths.room(spot) > 0, `the pig walks into something, {words}`)
+				assert(CampPaths.distance(spot, now.merchant.at) > 0.9, `they touch, {words}`)
+				assert(CampPaths.distance(spot, CampSpots.post) > 0.4, `its post, {words}`)
+			end
+			assert(CampPaths.distance(now.merchant.at, CampSpots.post) > 0.9, `post, {words}`)
+		end
+		for seconds = 0, CampTrips.ARRIVE_SECONDS, STEP do
+			check(CampTrips.arriving(seconds), `{seconds} after they set off`)
+		end
+		local plan = CampTrips.plan(0)
+		for seconds = plan.jobs[4].arrive, plan.goneAt, STEP do
+			check(CampTrips.leaving(plan, seconds), `{seconds} after the siren`)
+		end
+	end,
+
+	["they don't walk through the rocks around the camp"] = function()
+		for seconds = 0, CampTrips.ARRIVE_SECONDS, 0.5 do
+			local at = CampTrips.arriving(seconds).pig.at
+			local x, z = Config.shop.x + at[2], Config.shop.z - at[1]
+			local cellX, cellZ = Scenery.cellAt(x, z)
+			for nearX = cellX - 1, cellX + 1 do
+				for nearZ = cellZ - 1, cellZ + 1 do
+					for _, plant in Scenery.plantsIn(nearX, nearZ) do
+						if RockPlants[plant.kind] and plant.kind ~= "Pebbles" then
+							local gap = Shape.distance(x, z, plant.x, plant.z)
+							assert(gap > 3.5, `{plant.kind} at {plant.x}, {plant.z}, {gap}`)
+						end
+					end
+				end
+			end
+		end
+	end,
+
+	["the trail goes from the camp to dry hills, and stays free"] = function()
+		local trail = Config.shop.trail
+		local ends = trail[#trail]
+		assert(Zones.areaAt(ends.x, ends.z) == "Hills")
+		for index = 2, #trail do
+			local a, b = trail[index - 1], trail[index]
+			for share = 0, 1, 0.05 do
+				local x, z = a.x + (b.x - a.x) * share, a.z + (b.z - a.z) * share
+				local y, slope = Shape.heightAt(x, z), Shape.slopeAt(x, z)
+				assert(slope < 45, `it is {slope} steep at {x}, {z}`)
+				assert(Shape.distanceToRiver(x, z) > 45, "it gets wet feet")
+				assert(not Zones.canBuildAt(x, y + 1, z), `a house can stand at {x}, {z}`)
+				local soil = Surface.materialAt(x, z, y, slope)
+				assert(soil == "Ground" or soil == "Mud", `{soil} at {x}, {z}`)
+			end
+		end
+		for _, kind in { "Kahoy", "Bato", "Kogon", "Kamote" } do
+			for _, spot in ResourceSpots.pick(kind :: any, 5) do
+				local away = Shape.distanceToPath(trail, spot.x, spot.z)
+				assert(away >= Config.spots.clearOfTrail, `{kind} is {away} from the trail`)
+			end
+		end
+		assert(CampTrips.fadeAt(CampTrips.arriving(0).merchant.at) == 1, "they appear at once")
+		assert(CampTrips.fadeAt({ 0, 0 }) == 0)
 	end,
 
 	["they walk back to where their day starts"] = function()

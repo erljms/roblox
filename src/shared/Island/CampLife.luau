@@ -19,10 +19,12 @@ export type Activity =
 	| "Tend"
 	| "Sit"
 	| "Tie"
-	-- Before a storm: pours water on the fire, covers the stall and shuts the tent.
+	-- Around a storm: pours water on the fire, packs or unpacks the stall, shuts or opens the tent, and loads
+	-- or unloads the pig.
 	| "Douse"
 	| "Pack"
 	| "Close"
+	| "Load"
 	| "Eat"
 	| "Sniff"
 	| "Look"
@@ -35,7 +37,14 @@ export type State = {
 	seconds: number,
 	walked: number,
 }
-export type Both = { merchant: State, pig: State, isTied: boolean, isGone: boolean }
+export type Both = {
+	merchant: State,
+	pig: State,
+	isTied: boolean,
+	isGone: boolean,
+	-- The pig carries the packs with the tents.
+	hasPacks: boolean,
+}
 
 -- `sit` is the place on the log, a step away from where the path ends.
 export type Stop = { activity: Activity, at: Spot, look: Spot, seconds: number, sit: Spot? }
@@ -159,6 +168,7 @@ function CampLife.day(time: number): Both
 		pig = stateIn(pigPlan, time, PIG_SPEED),
 		isTied = true,
 		isGone = false,
+		hasPacks = false,
 	}
 end
 

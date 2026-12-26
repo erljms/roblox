@@ -141,6 +141,14 @@ local function bucket(filling: { number }): Model
 	return model
 end
 
+local function sack(): Model
+	local model: Model = {}
+	box(model, HAND, { 1, 1.1, 0.8 }, colors.DARK_CREAM, { 0, -0.75, 0 })
+	box(model, HAND, { 0.35, 0.3, 0.35 }, colors.CREAM, { 0, -0.1, 0 })
+	box(model, HAND, { 1.06, 0.12, 0.86 }, colors.ROPE, { 0, -0.6, 0 })
+	return model
+end
+
 return {
 	models = {
 		Torso = torso(),
@@ -154,6 +162,7 @@ return {
 		Broom = broom(),
 		Stick = stick(),
 		Bucket = bucket(colors.GREEN),
+		Sack = sack(),
 		WaterBucket = bucket(colors.TEAL),
 	} :: { [string]: Model },
 }

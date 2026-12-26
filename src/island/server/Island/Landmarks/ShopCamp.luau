@@ -31,8 +31,8 @@ local camp: Model? = nil
 -- Every piece of every look. Only those of the current look are in the world.
 local pieces: { [string]: Model } = {}
 local currentLook: CampShape.LookName = "Open"
--- How far the merchant is with packing up: 0, or a place in CampShape.packing.
-local stage = 0
+-- What stands there while the merchant packs or unpacks, instead of the current look.
+local passing: CampShape.Look? = nil
 -- Goes up with every new look, so what was planned for an earlier one doesn't happen any more.
 local lookNumber = 0
 local steam: ParticleEmitter? = nil
@@ -167,7 +167,7 @@ local function show()
 	if parent == nil then
 		return
 	end
-	local look = CampShape.packing[stage] or CampShape.looks[currentLook]
+	local look = passing or CampShape.looks[currentLook]
 	local isShown: { [string]: boolean } = {}
 	for _, name in look.models do
 		isShown[name] = true
@@ -189,18 +189,18 @@ local function show()
 	end
 end
 
--- Changes the camp while the merchant packs up, after these seconds.
-local function packUp(stages: { number })
+-- Changes the camp step by step while the merchant works, after these seconds.
+local function follow(steps: { CampShape.Look }, stages: { number })
 	local number = lookNumber
 	for index, seconds in stages do
 		task.delay(seconds, function()
 			if lookNumber ~= number then
 				return
 			end
-			stage = index
+			passing = steps[index]
 			show()
 			local cloud = steam
-			if index == 1 and cloud then
+			if steps == CampShape.packing and index == 1 and cloud then
 				cloud.Enabled = true
 				task.wait(STEAM_SECONDS)
 				cloud.Enabled = false
@@ -210,17 +210,21 @@ local function packUp(stages: { number })
 end
 
 -- `waterDepth` is how deep the flood is at the shop, for the driftwood that floats on it.
-function ShopCamp.setLook(look: CampShape.LookName, waterDepth: number?)
+function ShopCamp.setLook(wanted: CampShape.LookName, waterDepth: number?)
+	-- A merchant who isn't back yet has nothing to pack, and turns around.
+	local isAway = wanted == "Leaving" and currentLook == "Open" and not ShopPeople.canSell()
+	local look: CampShape.LookName = if isAway then "Closed" else wanted
 	local stages = ShopPeople.setLook(currentLook, look)
 	if look ~= currentLook then
 		lookNumber += 1
-		stage = 0
+		-- Until the merchant is back from the hills, the camp stays as it was.
+		passing = if look == "Open" then passing or CampShape.looks[currentLook] else nil
 	end
 	currentLook = look
 	currentDepth = waterDepth or 0
 	show()
 	if stages then
-		packUp(stages)
+		follow(if look == "Open" then CampShape.unpacking else CampShape.packing, stages)
 	end
 end
 

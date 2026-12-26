@@ -4,6 +4,8 @@
 
 export type Place = { x: number, z: number }
 export type CavePoint = { x: number, z: number, floor: number, radius: number }
+-- `turn` is in degrees.
+export type Rock = { x: number, z: number, turn: number, scale: number }
 export type SpotRule = { amount: number, spacing: number }
 
 local Island = {
@@ -130,11 +132,32 @@ local Island = {
 		soilRadius = 18,
 		-- The tents and goods are gone when the flood is this deep, which is up to a player's chest.
 		goneAtDepth = 3.5,
-		-- The shopkeeper comes back this many seconds after the water of such a flood is gone.
-		returnSeconds = 60,
-		-- After the siren the merchant no longer sells, puts out the fire, closes the shop and leaves. This is
-		-- enough time for all of it, wherever the merchant was.
-		leaveSeconds = 25,
+		-- The merchant sets off from the hills this many seconds after the water of such a flood is gone.
+		returnSeconds = 25,
+		-- After the siren the merchant no longer sells, packs up and walks to the hills. This is enough time for
+		-- all of it, wherever the merchant was, and less than the minute until the typhoon.
+		leaveSeconds = 56,
+		-- The way of the merchant and the pig from the camp up to where they live in the hills. They can't
+		-- walk around anything, so nothing grows there and nobody can build there.
+		trail = {
+			{ x = 26, z = 752 },
+			{ x = 24, z = 690 },
+			{ x = 14, z = 630 },
+			{ x = 4, z = 604 },
+			{ x = -6, z = 578 },
+			{ x = -15, z = 566 },
+			{ x = -28, z = 560 },
+		} :: { Place },
+		-- From the middle to each side.
+		trailWidth = 4,
+		trailNoBuild = 6,
+		-- Around the end of the trail, where the rocks are that they disappear behind.
+		hideNoBuild = 18,
+		hideRocks = {
+			{ x = -23, z = 571, turn = 20, scale = 2.4 },
+			{ x = -32, z = 570, turn = 140, scale = 2.7 },
+			{ x = -40, z = 565, turn = 260, scale = 2.2 },
+		} :: { Rock },
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {

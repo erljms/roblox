@@ -273,6 +273,9 @@ local packing: { Look } = {
 	looks.Closed,
 }
 
+-- And the other way around, when the merchant is back.
+local unpacking: { Look } = { looks.Closed, packing[2], packing[1], looks.Open }
+
 local models: { [string]: Model } = {
 	-- Each model is joined into one part, so none may have too many pieces.
 	BigTent = CampTents.bigTent(),
@@ -303,6 +306,7 @@ return {
 	models = models,
 	looks = looks,
 	packing = packing,
+	unpacking = unpacking,
 	signs = signs,
 	-- Models large enough for their shadow to matter.
 	shadows = {

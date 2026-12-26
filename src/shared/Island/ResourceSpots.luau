@@ -39,12 +39,18 @@ local function isClear(x: number, z: number): boolean
 	local cave = Config.cave
 	if
 		Shape.distanceToPath(cave.trail, x, z) < Config.spots.clearOfTrail
+		or Shape.distanceToPath(Config.shop.trail, x, z) < Config.spots.clearOfTrail
 		or Shape.distanceToPath(cave.yard.path, x, z) < gap
 		or Shape.distanceToStream(x, z) < 5
 		or Shape.terracePathShare(x, z) > 0
 		or Shipwreck.isNear(x, z)
 	then
 		return false
+	end
+	for _, rock in Config.shop.hideRocks do
+		if Shape.distance(x, z, rock.x, rock.z) < Config.spots.clearOfTrail then
+			return false
+		end
 	end
 	local shop, entrance = Config.shop, cave.points[1]
 	return Shape.distance(x, z, shop.x, shop.z) >= gap

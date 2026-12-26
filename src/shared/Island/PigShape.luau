@@ -223,11 +223,44 @@ local function stall(): Model
 	return model
 end
 
+-- What the merchant loads on it before a storm: the cloth and poles of the tents, and sacks with goods.
+local function packs(): Model
+	local model: Model = {}
+	pole(model, BODY, { -1.5, 5.6, -0.2 }, { 1.5, 5.6, -0.2 }, 0.7, colors.RED)
+	pole(model, BODY, { -1.4, 5.45, 0.6 }, { 1.4, 5.45, 0.6 }, 0.6, colors.RUST)
+	for _, side in SIDES do
+		-- Ropes around the rolls.
+		box(model, BODY, { 0.14, 0.78, 1.7 }, colors.ROPE, { side * 0.8, 5.55, 0.15 })
+		pole(
+			model,
+			BODY,
+			{ side * 0.35, 6.02, -1.9 },
+			{ side * 0.35, 6.02, 1.7 },
+			0.18,
+			colors.POLE
+		)
+		pole(
+			model,
+			BODY,
+			{ side * 0.12, 6.04, -1.8 },
+			{ side * 0.12, 6.04, 1.8 },
+			0.18,
+			colors.LIGHT_POLE
+		)
+		box(model, BODY, { 0.7, 1.05, 1.1 }, colors.DARK_CREAM, { side * 2.1, 2.25, 0.4 })
+		box(model, BODY, { 0.6, 0.85, 0.9 }, colors.STRAW, { side * 2.05, 2.3, -0.75 })
+		box(model, BODY, { 0.76, 0.12, 1.16 }, colors.ROPE, { side * 2.1, 2.5, 0.4 })
+		box(model, BODY, { 0.3, 0.25, 0.4 }, colors.CREAM, { side * 2.1, 2.88, 0.4 })
+	end
+	return model
+end
+
 return {
 	scale = SCALE,
 	models = {
 		PigBody = body(),
 		PigStall = stall(),
+		PigPacks = packs(),
 		PigHead = head(),
 		PigLeg = leg(),
 		PigTail = tail(),
