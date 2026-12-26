@@ -17,6 +17,7 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local Aim = require(script.Parent.Parent:WaitForChild("Building"):WaitForChild("Aim"))
 local BagData = require(script.Parent:WaitForChild("BagData"))
+local CooldownRing = require(script.Parent:WaitForChild("CooldownRing"))
 
 type Target = {
 	-- Nil for the river.
@@ -167,6 +168,11 @@ local function swing()
 		else
 			remote:FireServer("Fill")
 		end
+		-- Above the player's own head when there is nothing to hit, like at the river.
+		local above = current.root or BagData.root()
+		if above then
+			CooldownRing.show(above, current.seconds)
+		end
 		task.wait(current.seconds)
 	end
 	isSwinging = false
@@ -213,6 +219,8 @@ end
 function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 	isBlocked = blocked
 	remote = Remotes.get("BagRequest")
+
+	CooldownRing.start()
 
 	button = Ui.button("", Ui.colors.main, 1, screen, function() end)
 	button.Name = "Kunin"

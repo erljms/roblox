@@ -13,8 +13,6 @@ local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 
 local ChipBits = {}
 
--- Trees are hit at most this high above the ground, where their notch is.
-local HIGHEST = 2.6
 -- Bits don't start inside of what is hit.
 local GAP = 0.3
 
@@ -33,7 +31,7 @@ function ChipBits.fly(target: BasePart, from: Vector3)
 	local ground = target.Position.Y - target.Size.Y / 2
 	local start = Vector3.new(
 		target.Position.X,
-		ground + math.min(target.Size.Y * 0.7, HIGHEST),
+		ground + math.min(target.Size.Y * 0.7, Config.swing.ring.highestHit),
 		target.Position.Z
 	) + out * (target.Size.X / 2 + GAP)
 

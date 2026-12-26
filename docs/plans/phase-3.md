@@ -93,6 +93,8 @@ The brother asked for sideways chopping, hits from many angles, and resources th
 - **Bato and iron** lose a corner with every hit and get lower, until the last piece takes the rest.
 - **Kogon, strawberries and kamote** lose some of their leaves or berries. Fish don't change, because players catch a
   whole one each time.
+- **Cooldown:** a ring of dots above what is being hit fills up until the next hit, and a yellow circle flashes when
+  it's ready. It shows for chopping, mining, picking, catching and filling the balde, only to the player who does it.
 - What a spot gives and how fast stay the same. The piece goes in the bag when the swing starts, and the chip
   comes off when the tool hits, a quarter of a second later.
 - The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
@@ -188,6 +190,7 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../client/Inventory/BagData.luau` | What this player carries |
 | `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
 | `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
+| `.../client/Inventory/CooldownRing.luau` | The ring that shows when the next hit is ready |
 | `.../client/Inventory/ChipBits.luau` | The little pieces that fly off |
 | `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |
 | `.../client/Inventory/SpeedTest.luau` | Testing only: measures how smoothly the game runs |

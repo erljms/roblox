@@ -49,4 +49,9 @@ function SwingPose.angle(style: Config.SwingStyle, number: number): number
 	return style.angles[(number - 1) % #style.angles + 1]
 end
 
+-- How full one dot of the cooldown ring is, from 0 to 1. `share` is how much of the wait is over.
+function SwingPose.dotFilled(share: number, dot: number, dots: number): number
+	return math.clamp(share * dots - (dot - 1), 0, 1)
+end
+
 return SwingPose

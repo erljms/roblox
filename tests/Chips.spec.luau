@@ -163,6 +163,17 @@ return {
 		end
 	end,
 
+	["the cooldown ring fills up dot by dot, and is full exactly when the wait is over"] = function()
+		local dots = Config.swing.ring.dots
+		for dot = 1, dots do
+			assert(
+				SwingPose.dotFilled(0, dot, dots) == 0 and SwingPose.dotFilled(1, dot, dots) == 1
+			)
+			assert(SwingPose.dotFilled((dot - 0.5) / dots, dot, dots) - 0.5 < 1e-6)
+			assert(dot == dots or SwingPose.dotFilled(dot / dots, dot + 1, dots) < 1e-6)
+		end
+	end,
+
 	["even the fastest tool hits before the next swing"] = function()
 		for kind, rule in Config.spots do
 			for _, tool in rule.tools or {} do

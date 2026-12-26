@@ -25,15 +25,20 @@ function BagData.count(item: string): number
 	return state.items[item] or 0
 end
 
--- Where the player's character is, or nil while it's dead.
-function BagData.position(): Vector3?
+-- The middle of the player's character, or nil while it's dead.
+function BagData.root(): BasePart?
 	local character = Players.LocalPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
-		return root.Position
+		return root
 	end
 	return nil
+end
+
+function BagData.position(): Vector3?
+	local root = BagData.root()
+	return if root then root.Position else nil
 end
 
 function BagData.isNearFire(): boolean

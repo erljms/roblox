@@ -167,6 +167,9 @@ local Resources = {
 				drop = 0,
 			},
 		} :: { [string]: SwingStyle },
+		-- The ring that shows when the next hit is ready. Its size is in pixels, and the heights are in studs.
+		-- Trees are hit at most `highestHit` above the ground, where their notch is.
+		ring = { size = 72, dots = 12, flashSeconds = 0.25, highestHit = 2.6, above = 2.4 },
 		-- The little pieces that fly off with each hit, only on the screens of players.
 		chips = { amount = 6, phoneAmount = 3, size = 0.35, speed = 13, seconds = 0.9 },
 	},
