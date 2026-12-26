@@ -1,7 +1,8 @@
 # Build plan: Phase 7, money, store and radio
 
-Status: the first part is in `main` and tested in Studio. The second part, below, waits for the owner's OK. The first was
-part 4 of [50 days](fifty-days.md). Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau`.
+Status: the first part is in `main` and tested in Studio. The second part, below, waits for the owner's OK. The first
+was part 4 of [50 days](fifty-days.md). Rules: [the
+design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau`.
 
 ## Built
 
@@ -38,7 +39,7 @@ Choices **(call)**:
 ## What players get
 
 - **Saved money:** what is left at the end of a run goes to the player's lobby money, plus 2,000 for a win. A whole match
-  won pays about 5,800 to 7,100 in total, before spending. Someone who dies halfway takes home much less.
+  won pays about 6,400 to 7,050 in total, before spending. Someone who dies halfway takes home much less.
 - **Classes:** a "Class" button in the lobby opens the 7 classes, with the saved money on top. Each has a price in money
   and a price in Robux, and a "Use" button once it is owned. The class is locked when the trip to the island starts.
 - **Gear:** four more goods at the merchant.
