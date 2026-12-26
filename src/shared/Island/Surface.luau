@@ -71,6 +71,11 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		return "Ground"
 	end
 
+	-- Its end is at the edge of the terraces, so it comes before them.
+	if Shape.distanceToPath(shop.trail, x, z) < shop.trailWidth then
+		return "Ground"
+	end
+
 	if Shape.terraceShare(x, z) > 0.5 then
 		local isBare = slope > TERRACE_WALL_SLOPE or Shape.terracePathShare(x, z) > 0.5
 		return if isBare then "Ground" else "Grass"

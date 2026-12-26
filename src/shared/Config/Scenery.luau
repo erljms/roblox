@@ -137,6 +137,13 @@ local Scenery = {
 		color = { 62, 168, 160 },
 		transparency = 0.55,
 		reflectance = 0.35,
+		-- Near the river the water is clearer and mirrors less of the sky, so players see the fish in it. All of
+		-- Roblox's water shares these two numbers, so they change as the camera goes from the river to the sea.
+		clearTransparency = 0.92,
+		clearReflectance = 0.08,
+		-- Clearest this close to the middle of the river, and like the sea this far from it.
+		clearNear = 60,
+		clearFar = 170,
 		-- Low waves, so the foam that floats on them doesn't sink.
 		waveSize = 0.06,
 		waveSpeed = 12,
@@ -154,6 +161,14 @@ local Scenery = {
 		streamReach = 60,
 		streamHalfWidth = 5.5,
 		streamEnd = 12,
+		-- In a flood the streaks float on top of the high water. They go this many times as fast and as far to the
+		-- sides, once the flood is `fullFlood` studs deep.
+		floodSpeed = 1.7,
+		floodWidth = 1.5,
+		fullFlood = 4,
+		floodColor = { 214, 200, 172 },
+		-- The rings of foam around stones are gone once the flood is this far above them.
+		ringUnder = 0.25,
 		-- No streaks when the river is further than this.
 		tooFar = 200,
 	},
@@ -167,6 +182,27 @@ local Scenery = {
 		-- In degrees, on a calm day.
 		angle = 5,
 		speed = 1.8,
+	},
+
+	-- Trees near the camera lean and swing in strong wind.
+	treeSway = {
+		distance = 170,
+		phoneDistance = 90,
+		most = 60,
+		phoneMost = 20,
+		-- They start to move at the first wind speed, in studs per second, and move the most at the second.
+		-- The strongest gust on a calm day is 14.3.
+		startWind = 16,
+		fullWind = 85,
+		-- In degrees: how far a whole tree leans at most, and how much further its leaves go.
+		angle = 7,
+		leafAngle = 1.2,
+		-- How fast they swing, and how much faster in the strongest wind.
+		speed = 1.6,
+		speedInStorm = 1.6,
+		-- How long a tree takes to start or stop, and how often the nearest trees are looked up.
+		easeSeconds = 1,
+		pickSeconds = 0.5,
 	},
 
 	butterflies = {

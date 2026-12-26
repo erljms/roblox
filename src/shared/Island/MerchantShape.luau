@@ -13,6 +13,7 @@ local box, can, pole = CampParts.box, CampParts.can, CampParts.pole
 -- Heights are measured from the ground, as if the merchant stands up straight.
 local HIPS, NECK = joint(0, 2, 0), joint(0, 4.1, 0)
 local SHOULDER, HIP = joint(0, 3.7, 0), joint(0, 2, 0)
+local KNEE = joint(0, 1, 0)
 local HAND = joint(0, 0, 0)
 
 local SKIN = { 214, 158, 116 }
@@ -39,12 +40,20 @@ local function arm(): Model
 	return model
 end
 
-local function leg(): Model
+local function thigh(): Model
 	local model: Model = {}
-	box(model, HIP, { 0.92, 1.2, 0.92 }, TROUSERS, { 0, 1.45, 0 })
-	box(model, HIP, { 0.96, 0.7, 0.98 }, BOOTS, { 0, 0.45, 0 })
-	box(model, HIP, { 0.98, 0.22, 1.35 }, DARK_BOOTS, { 0, 0.12, 0.18 })
-	box(model, HIP, { 1, 0.16, 1.06 }, DARK_BOOTS, { 0, 0.78, 0 })
+	box(model, HIP, { 0.92, 1.1, 0.92 }, TROUSERS, { 0, 1.5, 0 })
+	return model
+end
+
+-- From the knee down.
+local function shin(): Model
+	local model: Model = {}
+	-- Reaches into the thigh, so a bent knee has no gap.
+	box(model, KNEE, { 0.9, 0.6, 0.9 }, TROUSERS, { 0, 1.05, 0 })
+	box(model, KNEE, { 0.96, 0.7, 0.98 }, BOOTS, { 0, 0.45, 0 })
+	box(model, KNEE, { 0.98, 0.22, 1.35 }, DARK_BOOTS, { 0, 0.12, 0.18 })
+	box(model, KNEE, { 1, 0.16, 1.06 }, DARK_BOOTS, { 0, 0.78, 0 })
 	return model
 end
 
@@ -121,14 +130,22 @@ local function stick(): Model
 	return model
 end
 
-local function bucket(): Model
+local function bucket(filling: { number }): Model
 	local model: Model = {}
 	can(model, HAND, 0.85, 0.75, colors.IRON, { 0, -1, 0 })
 	can(model, HAND, 0.95, 0.12, colors.OLD_IRON, { 0, -0.32, 0 })
-	can(model, HAND, 0.7, 0.1, colors.GREEN, { 0, -0.28, 0 })
+	can(model, HAND, 0.7, 0.1, filling, { 0, -0.28, 0 })
 	for _, side in SIDES do
 		pole(model, HAND, { side * 0.42, -0.3, 0 }, { 0, 0.05, 0 }, 0.07, colors.OLD_WOOD)
 	end
+	return model
+end
+
+local function sack(): Model
+	local model: Model = {}
+	box(model, HAND, { 1, 1.1, 0.8 }, colors.DARK_CREAM, { 0, -0.75, 0 })
+	box(model, HAND, { 0.35, 0.3, 0.35 }, colors.CREAM, { 0, -0.1, 0 })
+	box(model, HAND, { 1.06, 0.12, 0.86 }, colors.ROPE, { 0, -0.6, 0 })
 	return model
 end
 
@@ -140,9 +157,12 @@ return {
 		Hat = hat(),
 		-- Used for both arms, and for both legs.
 		Arm = arm(),
-		Leg = leg(),
+		Thigh = thigh(),
+		Shin = shin(),
 		Broom = broom(),
 		Stick = stick(),
-		Bucket = bucket(),
+		Bucket = bucket(colors.GREEN),
+		Sack = sack(),
+		WaterBucket = bucket(colors.TEAL),
 	} :: { [string]: Model },
 }

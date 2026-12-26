@@ -1,6 +1,6 @@
 --!strict
--- How the shop camp looks: open, with the merchant about to leave, closed in a storm, washed away in a heavy flood, and after that flood. The
--- middle is the shop spot, z goes to the front, toward the river, and y is the height above the ground.
+-- How the shop camp looks: open, with the merchant packing up, closed in a storm, washed away in a heavy
+-- flood, and after that flood. The middle is the shop spot, z goes to the front, toward the river, and y is the height above the ground.
 
 local CampClosed = require("./CampClosed")
 local CampFlooded = require("./CampFlooded")
@@ -33,6 +33,8 @@ local CRATES = {
 -- { x, z, height }
 local BARRELS = { { 16.2, 12.4, 2.7 }, { 17.9, 14, 2.4 } }
 -- Logs to sit on: { x, z, yaw }
+-- Low enough for the merchant's feet to touch the ground: see "Sit" in PeopleRig.
+local SEAT_HEIGHT = 0.95
 local SEATS = { { -7.6, 11.8, 82 }, { -1.2, 18, 6 } }
 
 -- What players bump into, for each model.
@@ -100,9 +102,23 @@ local function seats(): Model
 	local model: Model = {}
 	for _, seat in SEATS do
 		local frame = CampParts.frame(seat[1], seat[2], seat[3])
-		pole(model, frame, { -2.7, 0.75, 0 }, { 2.7, 0.75, 0 }, 1.5, colors.OLD_WOOD)
-		pole(model, frame, { -2.75, 0.75, 0 }, { 2.75, 0.75, 0 }, 1.15, colors.LIGHT_POLE)
-		table.insert(solids.Seats, CampParts.solid(frame, { 5.4, 1.4, 1.3 }, 0, 0))
+		pole(
+			model,
+			frame,
+			{ -2.7, SEAT_HEIGHT / 2, 0 },
+			{ 2.7, SEAT_HEIGHT / 2, 0 },
+			SEAT_HEIGHT,
+			colors.OLD_WOOD
+		)
+		pole(
+			model,
+			frame,
+			{ -2.75, SEAT_HEIGHT / 2, 0 },
+			{ 2.75, SEAT_HEIGHT / 2, 0 },
+			SEAT_HEIGHT * 0.77,
+			colors.LIGHT_POLE
+		)
+		table.insert(solids.Seats, CampParts.solid(frame, { 5.4, 0.9, 0.85 }, 0, 0))
 	end
 	return model
 end
@@ -135,19 +151,17 @@ local function campfire(hasFallen: boolean): Model
 	return model
 end
 
--- Where the pig is tied up, and what it eats from.
-local function pigPost(): Model
+-- A big and a small one, with food for the dogs.
+local function dogBowls(): Model
 	local model: Model = {}
-	local post, trough = CampSpots.post, CampSpots.trough
-	can(model, GROUND, 0.5, 2.6, colors.POLE, { post[1], 0, post[2] })
-	can(model, GROUND, 0.62, 0.3, colors.ROPE, { post[1], 1.9, post[2] })
-	local x, z = trough[1], trough[2]
-	box(model, GROUND, { 1.1, 0.5, 2.2 }, colors.OLD_WOOD, { x, 0.3, z })
-	box(model, GROUND, { 0.8, 0.1, 1.9 }, colors.GREEN, { x, 0.55, z })
-	for _, side in { -1, 1 } do
-		box(model, GROUND, { 0.16, 0.7, 2.3 }, colors.PALE_WOOD, { x + side * 0.52, 0.35, z })
-		box(model, GROUND, { 1.1, 0.7, 0.16 }, colors.PALE_WOOD, { x, 0.35, z + side * 1.1 })
+	local function bowl(place: { number }, wide: number, color: { number })
+		local x, z = place[1], place[2]
+		can(model, GROUND, wide, wide * 0.24, color, { x, 0, z })
+		can(model, GROUND, wide * 1.12, 0.12, colors.CREAM, { x, wide * 0.24, z })
+		can(model, GROUND, wide * 0.86, 0.1, colors.DARK_POLE, { x, wide * 0.24 + 0.05, z })
 	end
+	bowl(CampSpots.bigBowl, 1.5, colors.RED)
+	bowl(CampSpots.smallBowl, 0.9, colors.BLUE)
 	return model
 end
 
@@ -171,7 +185,7 @@ local signs: { [string]: Sign } = {
 	SignOnPost = { place = { 5.35, 7.6, -1.65 }, roll = -3 },
 }
 
--- The merchant and the pig aren't in here, because they move: see CampLife.
+-- The merchant and the dogs aren't in here, because they move: see CampLife.
 local withMerchant: Look = {
 	models = {
 		"BigTent",
@@ -185,14 +199,14 @@ local withMerchant: Look = {
 		"Supplies",
 		"Seats",
 		"Campfire",
-		"PigPost",
+		"DogBowls",
 	},
 	fireBurns = true,
 }
 
 local looks: { [LookName]: Look } = {
 	Open = withMerchant,
-	-- The siren sounds: nothing is sold any more, but the merchant is still there for a moment.
+	-- The siren sounds: nothing is sold any more, and the merchant packs up. See `packing`.
 	Leaving = withMerchant,
 	Closed = {
 		models = {
@@ -207,13 +221,58 @@ local looks: { [LookName]: Look } = {
 			"Tarps",
 			"Seats",
 			"DeadFire",
-			"PigPost",
+			"DogBowls",
 		},
 		fireBurns = false,
 	},
 	Flooded = { models = { "BarePoles", "SignOnPost", "Driftwood" }, fireBurns = false },
 	AfterFlood = { models = { "BarePoles", "SignOnPost", "Driftwood", "Mud" }, fireBurns = false },
 }
+
+-- What stands there while the merchant packs up, step by step. CampTrips says when.
+local packing: { Look } = {
+	-- The fire is out.
+	{
+		models = {
+			"BigTent",
+			"OpenCurtains",
+			"Counter",
+			"SmallTent",
+			"OpenCover",
+			"Stall",
+			"Goods",
+			"SmallThings",
+			"Supplies",
+			"Seats",
+			"DeadFire",
+			"DogBowls",
+		},
+		fireBurns = false,
+	},
+	-- The goods are packed, and the crates covered.
+	{
+		models = {
+			"BigTent",
+			"OpenCurtains",
+			"Counter",
+			"SmallTent",
+			"OpenCover",
+			"Stall",
+			"StallRopes",
+			"Supplies",
+			"Tarps",
+			"Seats",
+			"DeadFire",
+			"DogBowls",
+		},
+		fireBurns = false,
+	},
+	-- The tents are shut.
+	looks.Closed,
+}
+
+-- And the other way around, when the merchant is back.
+local unpacking: { Look } = { looks.Closed, packing[2], packing[1], looks.Open }
 
 local models: { [string]: Model } = {
 	-- Each model is joined into one part, so none may have too many pieces.
@@ -238,12 +297,14 @@ local models: { [string]: Model } = {
 	BarePoles = CampFlooded.barePoles(),
 	Driftwood = CampFlooded.driftwood(),
 	Mud = CampFlooded.mud(),
-	PigPost = pigPost(),
+	DogBowls = dogBowls(),
 }
 
 return {
 	models = models,
 	looks = looks,
+	packing = packing,
+	unpacking = unpacking,
 	signs = signs,
 	-- Models large enough for their shadow to matter.
 	shadows = {

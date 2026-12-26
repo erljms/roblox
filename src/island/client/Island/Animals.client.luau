@@ -13,6 +13,7 @@ local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Rules = Shared:WaitForChild("Island")
 local Shape = require(Rules:WaitForChild("Shape"))
 local Surface = require(Rules:WaitForChild("Surface"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 type Butterfly = { left: BasePart, right: BasePart, home: Vector3?, offset: number }
 type Bird = { body: BasePart, left: BasePart, right: BasePart, offset: number, side: number }
@@ -33,6 +34,10 @@ local LEAF_COLORS = {
 -- Parts can't be hidden cheaply, so unused ones wait far below the island.
 local AWAY = CFrame.new(0, -400, 0)
 local HOME_TRIES = 6
+-- Before a storm the birds fly off to the horizon. That takes this long, both ways.
+local LEAVE_SECONDS = 20
+local LEAVE_DISTANCE = 900
+local LEAVE_HEIGHT = 120
 
 local random = Random.new()
 local isPhone = DeviceSpeed.isPhone()
@@ -161,6 +166,14 @@ local function moveButterfly(butterfly: Butterfly, now: number)
 	moveWings(butterfly.left, butterfly.right, body, 0.3 + 0.9 * math.abs(math.sin(time * 9)))
 end
 
+-- 0 while the birds are here, 1 when they are gone.
+local gone = 0
+
+local function isBadWeather(): boolean
+	local state = Weather.state()
+	return state ~= "Calm" and state ~= "Drought" and state ~= "DroughtWarning"
+end
+
 local function moveFlock(flock: Flock, now: number)
 	local middle = flock.middle
 	if middle == nil then
@@ -171,11 +184,18 @@ local function moveFlock(flock: Flock, now: number)
 		local angle = flock.turn * (now * Config.birds.speed - bird.offset) / radius
 		local reach = radius + bird.side
 		local position = middle
+			+ Vector3.new(LEAVE_DISTANCE, LEAVE_HEIGHT, LEAVE_DISTANCE * flock.turn) * gone * gone
 			+ Vector3.new(
 				math.cos(angle) * reach,
 				math.sin(now * 0.4 + index) * 1.5,
 				math.sin(angle) * reach
 			)
+		if gone >= 1 then
+			move(bird.body, AWAY)
+			move(bird.left, AWAY)
+			move(bird.right, AWAY)
+			continue
+		end
 		local forward = Vector3.new(-math.sin(angle), 0, math.cos(angle)) * flock.turn
 		-- Leans into the circle.
 		local body = CFrame.lookAlong(position, forward)
@@ -241,13 +261,17 @@ end
 local function moveHomes(camera: Vector3)
 	for _, butterfly in butterflies do
 		local home = butterfly.home
-		if home == nil or (home - camera).Magnitude > Config.butterflies.tooFar then
+		if gone > 0 then
+			butterfly.home = nil
+		elseif home == nil or (home - camera).Magnitude > Config.butterflies.tooFar then
 			butterfly.home = findMeadow(camera)
 		end
 	end
 end
 
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(delta)
+	local step = delta / LEAVE_SECONDS
+	gone = math.clamp(gone + (if isBadWeather() then step else -step), 0, 1)
 	local camera = Workspace.CurrentCamera
 	if camera == nil then
 		return

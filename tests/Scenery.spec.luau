@@ -9,6 +9,7 @@ local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Plants = require("../src/shared/Island/Plants")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
 local RiverFlow = require("../src/shared/Island/RiverFlow")
+local RiverView = require("../src/shared/Island/RiverView")
 local Scenery = require("../src/shared/Island/Scenery")
 local SeaCreatures = require("../src/shared/Island/SeaCreatures")
 local SeaFloor = require("../src/shared/Island/SeaFloor")
@@ -496,6 +497,20 @@ return {
 		for along = -35, 35, 5 do
 			local x, z = wreck.x + wreck.bowX * along, wreck.z + wreck.bowZ * along
 			assert(not Zones.canBuildAt(x, 12, z), `building at {along}`)
+		end
+	end,
+
+	["the river is clear, the open sea is not, and a flood hides what is under it"] = function()
+		for _, place in Config.river.path do
+			assert(RiverView.clearShare(place.x, place.z, 0) == 1, "the river isn't clear")
+			assert(RiverView.clearShare(place.x, place.z, 1) == 0, "clear in a flood")
+		end
+		assert(RiverView.clearShare(0, -1400, 0) == 0, "the sea changed")
+		local last = 1
+		for x = 345, 700, 5 do
+			local share = RiverView.clearShare(x, 930, 0)
+			assert(share <= last and last - share < 0.1, `jumps at {x}`)
+			last = share
 		end
 	end,
 

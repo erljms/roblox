@@ -1,6 +1,7 @@
 --!strict
 -- White streaks of foam that float down the river and the stream above the waterfall, near the camera, so the water looks
--- like it flows. They exist only on this player's screen.
+-- like it flows. In a flood they float on top of it, and the waterfall lands on it. This happens only on this
+-- player's screen.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,12 +14,18 @@ local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Rules = Shared:WaitForChild("Island")
 local RiverFlow = require(Rules:WaitForChild("RiverFlow"))
 local Shape = require(Rules:WaitForChild("Shape"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 type Streak = { part: BasePart, along: number, side: number, speed: number }
 
 local river = Config.river
 local FOAM = Color3.fromRGB(246, 252, 250)
+local FLOOD_FOAM = Color3.fromRGB(river.floodColor[1], river.floodColor[2], river.floodColor[3])
 local FLOAT_HEIGHT = 0.05
+-- Storms make high waves, which would cover streaks that lie flat on the water. Waves are at most about 1 stud.
+local WAVE_SHARE = 0.4
+-- How often the bottom of the waterfall follows the flood.
+local LIFT_SECONDS = 0.2
 -- Streaks rise and sink over this distance, so they don't pop in and out.
 local FADE = 12
 local SINK_DEPTH = 0.6
@@ -96,25 +103,34 @@ local waters: { Water } = {
 
 local wasNear: { [Water]: boolean } = {}
 
-local function float(water: Water, position: Vector3, delta: number)
+local function float(water: Water, position: Vector3, delta: number, floodY: number?)
 	local isNear = Shape.distanceToPath(water.path, position.X, position.Z) < river.tooFar
 	if not isNear and not wasNear[water] then
 		return
 	end
 	wasNear[water] = isNear
 
+	-- How deep the flood is over this water.
+	local extra = math.max((floodY or water.y) - water.y, 0)
+	local share = math.min(extra / river.fullFlood, 1)
+	local speed = 1 + (river.floodSpeed - 1) * share
+	local width = 1 + (river.floodWidth - 1) * share
+	local top = water.y + extra + FLOAT_HEIGHT + Workspace.Terrain.WaterWaveSize * WAVE_SHARE
+	local color = FOAM:Lerp(FLOOD_FOAM, share)
+
 	local start = RiverFlow.nearest(water.path, position.X, position.Z) - water.reach
 	local parts: { BasePart } = {}
 	local places: { CFrame } = {}
 	for index, streak in water.streaks do
-		streak.along += streak.speed * delta
+		streak.along += streak.speed * speed * delta
 		-- Keeps the streaks in the stretch of water around the camera.
 		local ahead = (streak.along - start) % (2 * water.reach)
 		streak.along = start + ahead
 
 		local place = HIDDEN
 		if isNear and streak.along > water.from and streak.along < water.to then
-			local x, z, flowX, flowZ = RiverFlow.pointAt(water.path, streak.along, streak.side)
+			local x, z, flowX, flowZ =
+				RiverFlow.pointAt(water.path, streak.along, streak.side * width)
 			local toEnd = math.min(
 				ahead,
 				2 * water.reach - ahead,
@@ -122,9 +138,12 @@ local function float(water: Water, position: Vector3, delta: number)
 				water.to - streak.along
 			)
 			local sink = SINK_DEPTH * (1 - math.clamp(toEnd / FADE, 0, 1))
-			local spot = Vector3.new(x, water.y + FLOAT_HEIGHT - sink, z)
+			local spot = Vector3.new(x, top - sink, z)
 			place = CFrame.lookAlong(spot, Vector3.new(flowX, 0, flowZ))
 				* CFrame.Angles(0, math.sin(streak.along * 0.08 + index) * 0.35, 0)
+		end
+		if streak.part.Color ~= color then
+			streak.part.Color = color
 		end
 		parts[index] = streak.part
 		places[index] = place
@@ -132,11 +151,43 @@ local function float(water: Water, position: Vector3, delta: number)
 	Workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+-- Remembers on each part where it is without a flood, because parts can stream out and come back as new ones.
+local LANDING = "Landing"
+local nextLiftAt = 0
+
+-- Lifts the bottom of the waterfall to the top of the flood. Otherwise it would fall on through the water.
+local function liftWaterfall(floodY: number?)
+	if os.clock() < nextLiftAt then
+		return
+	end
+	nextLiftAt = os.clock() + LIFT_SECONDS
+	local island = Workspace:FindFirstChild("Island")
+	local waterfall = island and island:FindFirstChild("Waterfall")
+	if waterfall == nil then
+		return
+	end
+	local up = math.max((floodY or IslandConfig.seaLevel) - IslandConfig.seaLevel, 0)
+	for _, name in { "Bottom", "Steam" } do
+		local part = waterfall:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			if part:GetAttribute(LANDING) == nil then
+				part:SetAttribute(LANDING, part.CFrame)
+			end
+			local place = (part:GetAttribute(LANDING) :: CFrame) + Vector3.yAxis * up
+			if part.CFrame ~= place then
+				part.CFrame = place
+			end
+		end
+	end
+end
+
 RunService.Heartbeat:Connect(function(delta)
+	local floodY = Weather.floodY()
 	local camera = Workspace.CurrentCamera
 	if camera then
 		for _, water in waters do
-			float(water, camera.CFrame.Position, delta)
+			float(water, camera.CFrame.Position, delta, floodY)
 		end
 	end
+	liftWaterfall(floodY)
 end)

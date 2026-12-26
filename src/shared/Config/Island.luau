@@ -4,6 +4,8 @@
 
 export type Place = { x: number, z: number }
 export type CavePoint = { x: number, z: number, floor: number, radius: number }
+-- `turn` is in degrees.
+export type Rock = { x: number, z: number, turn: number, scale: number }
 export type SpotRule = { amount: number, spacing: number }
 
 local Island = {
@@ -130,10 +132,37 @@ local Island = {
 		soilRadius = 18,
 		-- The tents and goods are gone when the flood is this deep, which is up to a player's chest.
 		goneAtDepth = 3.5,
-		-- The shopkeeper comes back this many seconds after the water of such a flood is gone.
-		returnSeconds = 60,
-		-- How long the merchant stays after the siren, worried and no longer selling.
-		leaveSeconds = 10,
+		-- After the siren the merchant no longer sells, packs up and walks to the hills. This is enough time for
+		-- all of it, wherever the merchant was, and less than the minute until the typhoon.
+		leaveSeconds = 56,
+		-- The way of the merchant and the dogs from the camp up to where they live in the hills. They can't
+		-- walk around anything, so nothing grows there and nobody can build there.
+		trail = {
+			{ x = 26, z = 752 },
+			{ x = 24, z = 690 },
+			{ x = 14, z = 630 },
+			{ x = 4, z = 604 },
+			{ x = -6, z = 578 },
+			{ x = -15, z = 566 },
+			{ x = -28, z = 560 },
+		} :: { Place },
+		-- From the middle to each side.
+		trailWidth = 4,
+		trailNoBuild = 6,
+		-- Around the end of the trail, where the rocks are that they disappear behind.
+		hideNoBuild = 18,
+		hideRocks = {
+			{ x = -24, z = 573, turn = 20, scale = 2.4 },
+			{ x = -32, z = 570, turn = 140, scale = 2.7 },
+			{ x = -40, z = 565, turn = 260, scale = 2.2 },
+		} :: { Rock },
+	},
+	soil = {
+		-- After the rain and the flood, the soil dries for this long. Then the merchant sets off from the hills.
+		drySeconds = 20,
+		-- How fast it gets wet, and how much of its brightness is left then.
+		wetSeconds = 12,
+		wetBrightness = 0.5,
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {
