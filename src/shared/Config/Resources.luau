@@ -31,6 +31,17 @@ export type SwingStyle = {
 	-- How far the arm hangs down in a sideways swing.
 	drop: number,
 }
+-- How a small part falls after it was shaken off.
+export type Fall = {
+	size: { number },
+	-- Studs per second at the start, and how much faster it gets every second.
+	speed: number,
+	gravity: number,
+	-- How far it swings to the sides on its way.
+	flutter: number,
+	-- When it goes away, counted from when it comes off.
+	seconds: number,
+}
 export type ItemRule = {
 	label: string,
 	-- "Carried" things take room, and are lost on death. Tools and gear do neither.
@@ -172,7 +183,54 @@ local Resources = {
 		ring = { size = 72, dots = 12, flashSeconds = 0.25, highestHit = 2.6, above = 2.4 },
 		-- The little pieces that fly off with each hit, only on the screens of players.
 		chips = { amount = 6, phoneAmount = 3, size = 0.35, speed = 13, seconds = 0.9 },
+		-- What is hit shakes, and small parts of it fall off. Fish are missing, because they swim.
+		shake = {
+			seconds = 0.45,
+			swings = 2.5,
+			-- How far each kind leans at the most. Low plants need more to show it.
+			degrees = {
+				Kahoy = 2.5,
+				Bato = 5,
+				Iron = 5,
+				Kogon = 14,
+				Strawberry = 14,
+				Kamote = 14,
+				Carnation = 12,
+			} :: { [string]: number },
+			-- Per hit, and all together. Low graphics shows fewer.
+			amount = 6,
+			phoneAmount = 3,
+			most = 60,
+			sheds = {
+				Kahoy = "Leaf",
+				Bato = "Stone",
+				Iron = "Stone",
+				Kogon = "Leaf",
+				Strawberry = "Leaf",
+				Kamote = "Leaf",
+				Carnation = "Leaf",
+			} :: { [string]: string },
+			falls = {
+				Leaf = {
+					size = { 0.5, 0.06, 0.32 },
+					speed = 4,
+					gravity = 5,
+					flutter = 0.8,
+					seconds = 2.4,
+				},
+				Stone = {
+					size = { 0.32, 0.26, 0.3 },
+					speed = 1,
+					gravity = 70,
+					flutter = 0,
+					seconds = 1.2,
+				},
+			} :: { [string]: Fall },
+		},
 	},
+
+	-- Picking the carnation. Where it grows, and how rarely, is in Scenery.luau.
+	carnation = { item = "Carnation", reach = 9, holdSeconds = 1 },
 
 	-- How the server puts spots in the world: a little work, many times a second.
 	growing = {
@@ -246,6 +304,8 @@ local Resources = {
 		Medkit = { label = "Medkit", group = "Gear", use = "Heal" },
 		Kapote = { label = "Kapote", group = "Gear", onlyOne = "Kapote" },
 		Salbabida = { label = "Salbabida", group = "Gear", onlyOne = "Salbabida" },
+		-- Only to keep. Gear, so nobody can throw the rarest thing on the island away by mistake.
+		Carnation = { label = "Rare carnation", group = "Gear", onlyOne = "Carnation" },
 	} :: { [string]: ItemRule },
 	-- The order in the bag.
 	itemOrder = {
@@ -269,6 +329,7 @@ local Resources = {
 		"Flashlight",
 		"Kapote",
 		"Salbabida",
+		"Carnation",
 		"PalakolBasic",
 		"PalakolBato",
 		"PalakolIron",

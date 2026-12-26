@@ -9,6 +9,10 @@ return {
 		-- Share of the foam on windy water, and of the trees and plants that sway.
 		foam = 0.15,
 		sway = 0.4,
+		-- Share of the chips, leaves and bits that fly and fall while gathering.
+		bits = 0.34,
+		-- Share of the sparkles above the carnation. Never none, because they show where it is.
+		sparkles = 0.5,
 	},
 	-- A slow device starts in the low mode by itself, until its player presses the button.
 	check = {

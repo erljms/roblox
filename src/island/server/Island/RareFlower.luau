@@ -2,6 +2,7 @@
 -- Puts the carnation on the island in very few matches. The server picks, so everyone finds it in the same
 -- place.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -16,7 +17,7 @@ local RareFlower = {}
 
 local GROUND_SEARCH = 8
 
-local function place(taken: { Carnation.Spot }, parent: Instance): Vector3?
+local function place(taken: { Carnation.Spot }, parent: Instance): PVInstance?
 	local spot = Carnation.pickSpot(Random.new():NextInteger(1, 1000000), taken)
 	if spot == nil then
 		return nil
@@ -34,16 +35,17 @@ local function place(taken: { Carnation.Spot }, parent: Instance): Vector3?
 	local folder = PlantModels.build({ Carnation = Carnation.model })
 	local flower = folder:FindFirstChild("Carnation") :: PVInstance
 	flower:PivotTo(CFrame.new(position))
+	CollectionService:AddTag(flower, Carnation.tag)
 	flower.Parent = parent
 	folder:Destroy()
-	return position
+	return flower
 end
 
 -- `taken` holds the places of trees, rocks and other things players gather.
 function RareFlower.start(taken: { Carnation.Spot }, parent: Instance)
-	local position: Vector3? = nil
+	local flower: PVInstance? = nil
 	if Carnation.appears(Random.new():NextNumber()) then
-		position = place(taken, parent)
+		flower = place(taken, parent)
 	end
 
 	-- A chance of 1 in 10,000 can't be tested by waiting, so a button in Studio asks for the flower.
@@ -56,10 +58,13 @@ function RareFlower.start(taken: { Carnation.Spot }, parent: Instance)
 				return
 			end
 			isPlacing = true
-			position = position or place(taken, parent)
+			-- Another one grows after someone picked it, to test that again.
+			if flower == nil or flower.Parent == nil then
+				flower = place(taken, parent)
+			end
 			isPlacing = false
-			if position then
-				remote:FireClient(player, position)
+			if flower then
+				remote:FireClient(player, flower:GetPivot().Position)
 			end
 		end)
 	end

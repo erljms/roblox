@@ -130,6 +130,12 @@ local Scenery = {
 		clearance = 4,
 		-- In degrees.
 		steepest = 20,
+		-- The sparkles that show it's rare: how many per second, how high they start and how far they rise.
+		sparkles = 14,
+		sparkleHeight = 2.5,
+		sparkleRise = 5,
+		-- How close the camera has to be to see them.
+		sparkleDistance = 170,
 	},
 
 	river = {

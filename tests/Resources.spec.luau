@@ -144,6 +144,17 @@ return {
 		end
 	end,
 
+	["the carnation is something to keep, and there is only one"] = function()
+		local item = Config.carnation.item
+		local bag = bagWith({ Kahoy = Config.bagLimit })
+		assert(bag:put(item, 1) == 1, "a full bag refuses the rarest find")
+		assert(bag:put(item, 1) == 0, "two of them")
+		assert(not Bag.takesRoom(item), "it can be thrown away")
+		for _, made in Config.recipes do
+			assert(made.item ~= item and made.cost[item] == nil, made.id)
+		end
+	end,
+
 	["crafting takes the cost and gives the item"] = function()
 		local bag = bagWith({ Iron = 3, Kahoy = 5 })
 		assert(Crafting.make(bag, recipe("Pako"), 3, true) == nil)

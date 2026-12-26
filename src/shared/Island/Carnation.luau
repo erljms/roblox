@@ -1,5 +1,6 @@
 --!strict
--- The island's rarest flower: how it looks, and where it can stand. It is only for looks.
+-- The island's rarest flower: how it looks, and where it can stand. Phase 3 lets players pick
+-- it, in RareFind.
 
 local Config = require("../Config/Island")
 local Look = require("../Config/Scenery")
@@ -17,6 +18,8 @@ local Carnation = {}
 local TRIES = 2000
 
 Carnation.model = CarnationShape
+-- The tag of the flower in the world. Picking and the sparkles find it by this.
+Carnation.tag = "RareFlower"
 
 -- `roll` is a random number from 0 to 1, drawn once per match.
 function Carnation.appears(roll: number): boolean

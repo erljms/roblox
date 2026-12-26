@@ -11,6 +11,8 @@ local Config = require(Shared:WaitForChild("Config"):WaitForChild("Resources"))
 local SwingPose = require(Shared:WaitForChild("Resources"):WaitForChild("SwingPose"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ChipBits = require(script.Parent:WaitForChild("ChipBits"))
+local FallingBits = require(script.Parent:WaitForChild("FallingBits"))
+local ShakeView = require(script.Parent:WaitForChild("ShakeView"))
 
 -- What connects two parts of a character. New characters have AnimationConstraints and old ones Motor6Ds,
 -- and both have the same properties.
@@ -128,12 +130,16 @@ local function update(character: Model, swing: Swing, now: number)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			if root and root:IsA("BasePart") then
 				ChipBits.fly(target, root.Position)
+				FallingBits.shed(target)
+				ShakeView.hit(target, root.Position)
 			end
 		end
 	end
 end
 
 function SwingView.start()
+	FallingBits.start()
+	ShakeView.start()
 	-- The server sends things that may not have loaded here yet, so all of them can be nil.
 	Remotes.get("Swing").OnClientEvent
 		:Connect(function(character: Model?, name: string, number: number, target: BasePart?)
