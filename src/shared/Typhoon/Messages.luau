@@ -26,8 +26,10 @@ return {
 	windX = "WindX",
 	windZ = "WindZ",
 
-	-- An attribute on each player: the strength of the wind that pushes them. 0 indoors.
+	-- An attribute on each player: the strength of the wind they walk in. 0 indoors.
 	windFelt = "WindFelt",
+	-- An attribute on each player: the server time when the wind last made them stumble.
+	stumbledAt = "StumbledAt",
 
 	-- Remotes
 	notice = "WeatherNotice",

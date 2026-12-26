@@ -91,11 +91,27 @@ return {
 		assert(not Wind.isTurned(storm, 100) and Wind.isTurned(storm, 140), "it doesn't turn")
 	end,
 
-	["wind in between is in between, and pushes harder when stronger"] = function()
-		local half = Wind.push(3.5)
-		assert(half > Wind.push(3) and half < Wind.push(4), "not in between")
-		assert(Wind.push(1) == 0 and Wind.push(0) == 0, "weak wind pushes")
-		assert(Wind.push(5) < 16, "nobody can walk against it")
+	["walking into the wind is slower, away from it faster, and more so in stronger wind"] = function()
+		for strength = 2, 5 do
+			local into, away = Wind.speedChange(strength, -1), Wind.speedChange(strength, 1)
+			assert(into < 0 and away > 0, `the wrong way at {strength}`)
+			assert(into < Wind.speedChange(strength - 0.5, -1), `not slower at {strength}`)
+			assert(away > Wind.speedChange(strength - 0.5, 1), `not faster at {strength}`)
+			assert(Wind.speedChange(strength, 0) == 0, "wind from the side changes the speed")
+		end
+		assert(Wind.speedChange(1, -1) == 0 and Wind.speedChange(0, 1) == 0, "weak wind counts")
+		-- Gusts are at most 1.3 times as strong.
+		assert(Wind.speedChange(5, -1) * 1.3 > -0.7, "nobody can walk against it")
+	end,
+
+	["people stumble most with the wind behind them"] = function()
+		for strength = 2, 5 do
+			local away, into = Wind.stumbleChance(strength, 1), Wind.stumbleChance(strength, -1)
+			assert(away > into and into > 0, `the wrong way at {strength}`)
+			assert(away > Wind.stumbleChance(strength - 1, 1), `not more often at {strength}`)
+			assert(away < 0.25, "people only stumble")
+		end
+		assert(Wind.stumbleChance(1, 1) == 0, "weak wind trips people")
 	end,
 
 	["every material and kind of piece has numbers"] = function()

@@ -14,6 +14,7 @@ local HouseFires = require(script.Parent.HouseFires)
 local Match = require(script.Parent.Parent.Match)
 local Notices = require(script.Parent.Notices)
 local Slides = require(script.Parent.Slides)
+local Stumbles = require(script.Parent.Stumbles)
 
 local DebugTools = {}
 
@@ -55,6 +56,9 @@ local function run(player: Player, tool: unknown, first: unknown, second: unknow
 			end
 		end
 		return "Only in a drought, with a dry kogon or kahoy house"
+	elseif tool == "Stumble" then
+		Stumbles.stumble(player)
+		return "You stumbled"
 	elseif tool == "Landslide" then
 		Slides.test()
 		return "All landslides at once"

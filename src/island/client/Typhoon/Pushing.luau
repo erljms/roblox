@@ -1,6 +1,7 @@
 --!strict
--- Wind and water that push this player. It has to happen here, because each player's device moves its own
--- character. The server decides how strong the wind is and how much the weather hurts.
+-- Wind that slows or helps this player, and water that carries them. It has to happen here, because each player's
+-- device moves its own character. The server decides how strong the wind is, when someone stumbles, and how
+-- much the weather hurts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 local Rules = Shared:WaitForChild("Typhoon")
 local Messages = require(Rules:WaitForChild("Messages"))
 local Wind = require(Rules:WaitForChild("Wind"))
+local Stumbling = require(script.Parent:WaitForChild("Stumbling"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 local Pushing = {}
@@ -27,6 +29,13 @@ local WALL_GAP = 1.6
 -- The flood doesn't carry anyone further out than this far from the shore.
 local BEACH = 30
 local LOWEST_CAVE_Y = 80
+-- The wind does nothing to people who swim, climb or sit.
+local NO_WIND: { [Enum.HumanoidStateType]: boolean } = {
+	[Enum.HumanoidStateType.Swimming] = true,
+	[Enum.HumanoidStateType.Climbing] = true,
+	[Enum.HumanoidStateType.Seated] = true,
+	[Enum.HumanoidStateType.Dead] = true,
+}
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
@@ -39,12 +48,21 @@ local function gust(): number
 	return 0.8 + 0.35 * math.sin(now * 0.9) + 0.15 * math.sin(now * 2.3)
 end
 
-local function windPush(): Vector3
+-- Only ever along the way they walk, so nobody who stands still moves.
+local function windChange(humanoid: Humanoid): Vector3
+	local walking = humanoid.MoveDirection
+	if walking.Magnitude < 0.1 or NO_WIND[humanoid:GetState()] then
+		return Vector3.zero
+	end
+	local speed = walking * humanoid.WalkSpeed
+	if Stumbling.isDown(player) then
+		return speed * -Config.wind.stumble.slow
+	end
 	local felt = player:GetAttribute(Messages.windFelt)
 	if type(felt) ~= "number" or felt <= 0 then
 		return Vector3.zero
 	end
-	return Weather.windTo() * Wind.push(felt) * gust()
+	return speed * Wind.speedChange(felt, walking.Unit:Dot(Weather.windTo())) * gust()
 end
 
 -- Out of the iron cave, toward its door.
@@ -82,13 +100,20 @@ function Pushing.start()
 	RunService.Heartbeat:Connect(function(delta)
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if character == nil or root == nil or not root:IsA("BasePart") or root.Anchored then
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if
+			character == nil
+			or humanoid == nil
+			or root == nil
+			or not root:IsA("BasePart")
+			or root.Anchored
+		then
 			return
 		end
 		local position = root.Position
 		local push = if position.Y > LOWEST_CAVE_Y
-			then windPush() + cavePush(position)
-			else windPush() + floodPush(position)
+			then windChange(humanoid) + cavePush(position)
+			else windChange(humanoid) + floodPush(position)
 		-- A slow frame must not throw anyone through a wall.
 		local step = push * math.min(delta, 0.1)
 		if step.Magnitude < 0.001 then

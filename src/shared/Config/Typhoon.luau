@@ -77,8 +77,26 @@ local Typhoon = {
 		-- Added to the signal in each area. Never above 5 or below 0.
 		areas = { Low = -2, Hills = 0, Bundok = 0.5 } :: { [string]: number },
 		strongest = 5,
-		-- Studs per second that wind of strength 1 to 5 pushes people outside. They walk 16.
-		push = { 0, 1.5, 3.5, 6, 9 },
+		-- What wind of strength 1 to 5 does to people who walk or run outside. It never moves anyone who stands
+		-- still. These are shares of their speed: walking into the wind is slower, and away from it faster.
+		slow = { 0, 0.12, 0.25, 0.38, 0.5 },
+		boost = { 0, 0.1, 0.2, 0.3, 0.4 },
+		-- 1 makes people faster with the wind behind them. -1 turns that around.
+		boostSide = 1,
+		stumble = {
+			-- The chance each second on the faster side, for strength 1 to 5.
+			perSecond = { 0, 0.03, 0.07, 0.12, 0.18 },
+			-- In every other direction it is this share of that.
+			otherSides = 0.2,
+			-- How long people lie and get up, and how long after that they can't stumble again.
+			seconds = 1.5,
+			pauseSeconds = 5,
+			-- Share of their speed that is gone while they stumble.
+			slow = 0.85,
+			-- Slower than this isn't walking, and in deeper water people swim. Studs per second, and studs.
+			minSpeed = 6,
+			maxWater = 2,
+		},
 		-- Sides that don't face the wind take this share of the damage.
 		otherSides = 0.6,
 		-- Each storey above the first adds this share.

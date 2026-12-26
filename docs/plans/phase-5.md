@@ -27,7 +27,7 @@ Choices the design doesn't settle are marked **(call)**. All numbers are startin
 1. The day is shown at the top. The first typhoon comes on Day 30, about 8 minutes into the match.
 2. About 40 seconds before the siren, nature warns: birds leave and the wind gets louder.
 3. The siren sounds 1 minute before the typhoon. It doesn't say how strong it will be.
-4. The sky gets dark, it rains, the wind pushes people up high, and brown water rises over the low ground.
+4. The sky gets dark, it rains, the wind slows people up high, and brown water rises over the low ground.
 5. When the rain stops, the water goes down in about 2 minutes and houses dry.
 6. Twice per match a drought dries kogon and kahoy. They can catch fire, and a balde of water puts it out.
 
@@ -85,8 +85,14 @@ Damage per second to a wall that faces the wind **(call)**. Wet health is in bra
 
 Pieces under water lose 0.1 a second, yero 0.05 and bato 0.03 **(call)**.
 
-**Pushing:** outside, wind from 2 up pushes people, harder at each step. Water from waist deep carries them, and they
-can swim in it. The player's own device does the pushing, because it moves the character. A cheater could turn that
+**Walking in the wind (the brother, 2026-12-26):** wind never moves someone who stands still. From 2 up, walking into
+it is slower and walking with it is faster, up to 50% slower and 40% faster at 5. Walkers can stumble: 3% to 18% each second
+with the wind behind them, and a fifth of that otherwise. They lie down and get up in 1.5 seconds and lose no health.
+The server decides who stumbles. This replaces "pushed by the wind" in the design.
+`boostSide` in the config turns the directions around.
+
+**Water:** from waist deep it carries people, and they
+can swim in it. The player's own device does both, because it moves the character. A cheater could turn that
 off, but not the damage, which the server decides.
 
 ### Landslides
@@ -188,7 +194,7 @@ Files marked * don't touch Roblox objects and get automated tests.
 2. **Flood.** `Flood`, `getWaterDepth`, the water on screen, swimming, being carried, the cave, and sigas under water.
    Tests: all 15 depths of the design's table; never above 20; 0 on a raised floor above the water; a house without
    posts is covered at the deepest flood and the tallest posts are not; no dry spot in the cave.
-3. **Wind and wet houses.** `Wind`, `Wetness`, `HouseWeather`, `getWind`, being pushed.
+3. **Wind and wet houses.** `Wind`, `Wetness`, `HouseWeather`, `getWind`, walking in the wind.
    Tests: kogon falls at 1; the unluckiest kahoy wall on the third storey stands at 2 in long rain; kahoy falls at 3
    in normal rain; pako, yero and bato stand at 4 in long rain; bato falls at 5 in normal rain without repairs and
    stands with them; Signals 1 and 2 do nothing on low ground; no wind in the eye.

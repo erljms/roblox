@@ -19,6 +19,22 @@ local METER_SECONDS = 0.25
 local RAINS = { "Short", "Normal", "Long" }
 local SPEEDS = { 1, 10, 60 }
 
+-- The wind this player feels, and how fast they really move. For screenshots.
+local function windText(): string
+	local player = Players.LocalPlayer
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local felt = player:GetAttribute(Messages.windFelt)
+	if type(felt) ~= "number" or felt <= 0 or root == nil or not root:IsA("BasePart") then
+		return "No wind here"
+	end
+	local at = root.Position
+	task.wait(METER_SECONDS)
+	local moved = root.Position - at
+	local speed = Vector3.new(moved.X, 0, moved.Z).Magnitude / METER_SECONDS
+	return string.format("Wind: %.1f. You move %.0f", felt, speed)
+end
+
 -- How deep this player stands in the flood, and whether Roblox lets them swim. For screenshots.
 local function meterText(): string
 	local character = Players.LocalPlayer.Character
@@ -95,10 +111,13 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 		remote:FireServer("Landslide")
 	end)
 
+	add("Stumble", function()
+		remote:FireServer("Stumble")
+	end)
 	local meter = Ui.text("No flood", 16, count + 1, panel)
 	task.spawn(function()
 		while true do
-			meter.Text = meterText()
+			meter.Text = `{meterText()}\n{windText()}`
 			task.wait(METER_SECONDS)
 		end
 	end)

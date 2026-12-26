@@ -47,9 +47,18 @@ local function read(list: { number }, strength: number): number
 	return from + (to - from) * (clamped - below)
 end
 
--- Studs per second.
-function Wind.push(strength: number): number
-	return read(rule.push, strength)
+-- How much faster or slower someone walks, as a share of their speed. `along` is 1 when they walk where the wind
+-- blows to, -1 when they walk into it, and in between for other directions.
+function Wind.speedChange(strength: number, along: number): number
+	local side = along * rule.boostSide
+	return if side > 0 then read(rule.boost, strength) * side else read(rule.slow, strength) * side
+end
+
+-- The chance that someone who walks stumbles, each second.
+function Wind.stumbleChance(strength: number, along: number): number
+	local other = rule.stumble.otherSides
+	local side = math.max(along * rule.boostSide, 0)
+	return read(rule.stumble.perSecond, strength) * (other + (1 - other) * side)
 end
 
 -- `share` is a random number from 0 to 1.
