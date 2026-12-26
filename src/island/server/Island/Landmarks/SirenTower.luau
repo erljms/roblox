@@ -146,7 +146,7 @@ end
 
 local function shareWatchman()
 	local models = table.clone(WatchmanShape.models)
-	models.FaceWorried = MerchantFaces.models.FaceWorried
+	models.FaceWorried = MerchantFaces.stills.FaceWorried
 	local folder = PlantModels.build(models)
 	folder.Name = "Watchman"
 	-- Last, so a client that finds it finds everything in it.

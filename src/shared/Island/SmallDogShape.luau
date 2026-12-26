@@ -4,6 +4,7 @@
 
 local CampParts = require("./CampParts")
 local DogParts = require("./DogParts")
+local FaceParts = require("./FaceParts")
 local PlantShapes = require("./PlantShapes")
 
 type Model = PlantShapes.Model
@@ -29,6 +30,15 @@ local joints: DogParts.Joints = {
 	paw = 0.11,
 }
 
+local moving: DogParts.Face = {
+	jaw = { 0, 1.53, 1.27 },
+	ear = { 0.3, 2.15, 0.95 },
+	tongueSlide = 0.3,
+	browLift = 0.6,
+	blinkEvery = 3.1,
+	lids = { top = { 0.23, 2.05, FRONT + 0.05 }, wide = 0.19, tall = 0.135 },
+}
+
 local function body(): Model
 	local model: Model = {}
 	local draw = pen(model, joints.hips)
@@ -50,41 +60,12 @@ local function neck(): Model
 	return model
 end
 
-local function head(): Model
-	local model: Model = {}
+-- The eyes, and the inside of its smiling mouth. The rest of its face moves.
+local function face(model: Model)
 	local draw = pen(model, joints.head)
-	draw.pole({ 0, 1.88, 0.55 }, { 0, 1.88, 1.24 }, 0.98, TAN)
-	draw.pole({ 0, 1.87, 1.2 }, { 0, 1.87, FRONT }, 0.88, TAN)
-	draw.pole({ 0, 1.72, 1.2 }, { 0, 1.71, 1.6 }, 0.42, CREAM)
-	draw.box({ 0.17, 0.13, 0.12 }, DogParts.NOSE, { 0, 1.83, 1.59 })
+	draw.box({ 0.27, 0.1, 0.3 }, DogParts.MOUTH, { 0, 1.52, 1.4 })
 	for _, side in SIDES do
-		-- Cream cheeks, and a spot over each eye.
-		draw.disc(0.36, CREAM, side * 0.27, 1.69, FRONT, 0.06)
-		draw.disc(0.12, CREAM, side * 0.2, 2.14, FRONT, 0.06)
-		draw.triangle(
-			{ side * 0.14, 2.26, 0.98 },
-			{ side * 0.46, 2.08, 0.94 },
-			{ side * 0.41, 2.6, 0.9 },
-			TAN,
-			0.2
-		)
-		draw.triangle(
-			{ side * 0.22, 2.28, 1.09 },
-			{ side * 0.41, 2.18, 1.06 },
-			{ side * 0.39, 2.48, 1.02 },
-			EAR,
-			0.06
-		)
-	end
-	return model
-end
-
--- An open, smiling mouth. It opens more for a bark.
-local function mouth(model: Model, open: number, hasTongue: boolean)
-	local draw = pen(model, joints.head)
-	draw.box({ 0.27, 0.08 + open, 0.32 }, DogParts.MOUTH, { 0, 1.52 - open / 2, 1.42 })
-	draw.box({ 0.24, 0.07, 0.28 }, CREAM, { 0, 1.47 - open, 1.41 })
-	for _, side in SIDES do
+		draw.disc(0.16, DogParts.EYE, side * 0.23, 1.96, FRONT + 0.02, 0.1)
 		draw.box(
 			{ 0.05, 0.16, 0.06 },
 			DogParts.MOUTH,
@@ -94,30 +75,66 @@ local function mouth(model: Model, open: number, hasTongue: boolean)
 			side * -34
 		)
 	end
-	if hasTongue then
-		draw.box({ 0.16, 0.05, 0.22 }, DogParts.TONGUE, { 0, 1.52 - open, 1.53 })
-		draw.box({ 0.16, 0.18, 0.05 }, DogParts.TONGUE, { 0, 1.44 - open, 1.63 })
-	end
 end
 
-local function eyes(model: Model)
-	local draw = pen(model, joints.head)
-	for _, side in SIDES do
-		draw.disc(0.16, DogParts.EYE, side * 0.23, 1.96, FRONT + 0.02, 0.1)
-	end
-end
-
-local function face(): Model
+local function head(): Model
 	local model: Model = {}
-	eyes(model)
-	mouth(model, 0.03, true)
+	local draw = pen(model, joints.head)
+	draw.pole({ 0, 1.88, 0.55 }, { 0, 1.88, 1.24 }, 0.98, TAN)
+	draw.pole({ 0, 1.87, 1.2 }, { 0, 1.87, FRONT }, 0.88, TAN)
+	draw.pole({ 0, 1.72, 1.2 }, { 0, 1.71, 1.6 }, 0.42, CREAM)
+	draw.box({ 0.17, 0.13, 0.12 }, DogParts.NOSE, { 0, 1.83, 1.59 })
+	for _, side in SIDES do
+		-- Cream cheeks.
+		draw.disc(0.36, CREAM, side * 0.27, 1.69, FRONT, 0.06)
+	end
+	face(model)
 	return model
 end
 
-local function barking(): Model
+-- A spot over each eye.
+local function brows(): Model
 	local model: Model = {}
-	eyes(model)
-	mouth(model, 0.16, false)
+	local draw = pen(model, joints.head)
+	for _, side in SIDES do
+		draw.disc(0.12, CREAM, side * 0.2, 2.14, FRONT, 0.06)
+	end
+	return model
+end
+
+local function jaw(): Model
+	local model: Model = {}
+	local draw = pen(model, moving.jaw)
+	draw.box({ 0.25, 0.06, 0.29 }, DogParts.MOUTH, { 0, 1.49, 1.4 })
+	draw.box({ 0.24, 0.07, 0.28 }, CREAM, { 0, 1.44, 1.41 })
+	return model
+end
+
+local function tongue(): Model
+	local model: Model = {}
+	local draw = pen(model, moving.jaw)
+	draw.box({ 0.16, 0.05, 0.24 }, DogParts.TONGUE, { 0, 1.51, 1.52 })
+	draw.box({ 0.16, 0.18, 0.05 }, DogParts.TONGUE, { 0, 1.43, 1.63 })
+	return model
+end
+
+local function ear(side: number): Model
+	local model: Model = {}
+	local draw = pen(model, { side * moving.ear[1], moving.ear[2], moving.ear[3] })
+	draw.triangle(
+		{ side * 0.14, 2.26, 0.98 },
+		{ side * 0.46, 2.08, 0.94 },
+		{ side * 0.41, 2.6, 0.9 },
+		TAN,
+		0.2
+	)
+	draw.triangle(
+		{ side * 0.22, 2.28, 1.09 },
+		{ side * 0.41, 2.18, 1.06 },
+		{ side * 0.39, 2.48, 1.02 },
+		EAR,
+		0.06
+	)
 	return model
 end
 
@@ -148,13 +165,18 @@ local SmallDogShape: DogParts.Dog = {
 		SmallDogBody = body(),
 		SmallDogNeck = neck(),
 		SmallDogHead = head(),
-		SmallDogFace = face(),
-		SmallDogFaceBark = barking(),
+		SmallDogBrows = brows(),
+		SmallDogLid = FaceParts.cube(TAN),
+		SmallDogJaw = jaw(),
+		SmallDogTongue = tongue(),
+		SmallDogEarLeft = ear(-1),
+		SmallDogEarRight = ear(1),
 		SmallDogFrontLeg = leg(1.05, TAN, 0.27),
 		SmallDogBackLeg = leg(1.12, DARK_TAN, 0.36),
 		SmallDogTail = tail(),
 	},
 	joints = joints,
+	face = moving,
 	stride = 2.6,
 	lieDrop = 0.66,
 	sitDrop = 0.58,
