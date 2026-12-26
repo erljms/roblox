@@ -12,6 +12,7 @@ export type Piece = {
 	luck: number,
 	-- Whether the side that the wind reaches faces it.
 	facesWind: boolean,
+	isBraced: boolean,
 }
 
 local Wind = {}
@@ -78,6 +79,7 @@ function Wind.damage(piece: Piece, strength: number): number
 	return read(material.perSecond, strength)
 		* rule.kinds[piece.kind]
 		* (if piece.facesWind then 1 else rule.otherSides)
+		* (if piece.isBraced then rule.braced else 1)
 		* (1 + rule.perStorey * math.max(piece.storey - 1, 0))
 		* piece.luck
 end

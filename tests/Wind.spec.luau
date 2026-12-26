@@ -20,7 +20,8 @@ local function loss(
 	area: string,
 	storey: number,
 	luck: number,
-	kind: string?
+	kind: string?,
+	isBraced: boolean?
 ): number
 	local storm = typhoon(signal, rain)
 	local total = 0
@@ -31,6 +32,7 @@ local function loss(
 				material = material,
 				storey = storey,
 				luck = luck,
+				isBraced = isBraced == true,
 				-- One half before the eye, the other half after it.
 				facesWind = signal < 5 or not Wind.isTurned(storm, seconds),
 			}, Wind.strength(signal, area))
@@ -79,6 +81,55 @@ return {
 		local perHit = Building.repairShare
 		local taken = loss("Bato", 5, "Long", "Hills", 1, UNLUCKY)
 		assert(taken / perHit < 360 / 20, "nobody can keep it standing")
+	end,
+
+	["without braces everything breaks in Signal 5 with normal rain"] = function()
+		for material in Building.materials do
+			if material ~= "Baul" then
+				assert(loss(material, 5, "Normal", "Hills", 1, AVERAGE) > 1, `{material} stands`)
+			end
+		end
+	end,
+
+	["in Signal 5 a braced bato wall stands in short and normal rain"] = function()
+		for _, rain in { "Short", "Normal" } do
+			for storey = 1, 3 do
+				local lost = loss("Bato", 5, rain, "Hills", storey, AVERAGE, "Wall", true)
+				assert(lost < 1, `it falls in {rain} on storey {storey}`)
+				assert(lost > 0.15, `{rain} hardly hurts it`)
+			end
+		end
+	end,
+
+	["in Signal 5 braced kahoy with pako needs a few repairs in normal rain"] = function()
+		local lost = loss("KahoyPako", 5, "Normal", "Hills", 1, AVERAGE, "Wall", true)
+		assert(lost > 1, "it stands without repairs")
+		local hits = (lost - 1) / Building.repairShare
+		assert(hits < 5, `it needs {hits} hits`)
+	end,
+
+	["in Signal 5 with long rain even braced pieces upstairs can break"] = function()
+		for storey = 2, 3 do
+			for _, material in { "Bato", "KahoyPako" } do
+				local lost = loss(material, 5, "Long", "Hills", storey, UNLUCKY, "Wall", true)
+				assert(lost > 1, `{material} stands on storey {storey}`)
+			end
+		end
+	end,
+
+	["a braced yero roof lasts at least twice as long"] = function()
+		local without = loss("Yero", 5, "Normal", "Hills", 1, AVERAGE, "Roof")
+		local with = loss("Yero", 5, "Normal", "Hills", 1, AVERAGE, "Roof", true)
+		assert(with > 0 and with * 2 < without, `{with} next to {without}`)
+	end,
+
+	["a brace takes the same share off in every wind, and never everything"] = function()
+		assert(Config.wind.braced > 0 and Config.wind.braced < 1)
+		for signal = 1, 5 do
+			local without = loss("KahoyPako", signal, "Short", "Hills", 2, AVERAGE)
+			local with = loss("KahoyPako", signal, "Short", "Hills", 2, AVERAGE, "Wall", true)
+			assert(math.abs(with - without * Config.wind.braced) < 1e-9, `signal {signal}`)
+		end
 	end,
 
 	["low ground feels two signals less, and bundok the most"] = function()
