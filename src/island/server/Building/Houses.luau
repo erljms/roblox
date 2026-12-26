@@ -24,6 +24,7 @@ export type Piece = {
 	-- 0 to 1.
 	share: number,
 	isWet: boolean,
+	isBraced: boolean,
 	model: Model,
 	cframe: CFrame,
 	-- Doors
@@ -143,6 +144,7 @@ function Houses.add(house: House, slot: Grid.Slot, isOnGround: boolean, length: 
 		material = material,
 		share = 1,
 		isWet = false,
+		isBraced = false,
 		model = model,
 		cframe = PieceModels.cframe(house.place, slot, length),
 		isOpen = false,
@@ -305,6 +307,13 @@ function Houses.setMaterial(piece: Piece, material: string)
 	piece.model:SetAttribute("Material", material)
 	PieceModels.paint(piece.model, material)
 	showHealth(piece)
+end
+
+-- Stays on through repairs and upgrades.
+function Houses.brace(piece: Piece)
+	piece.isBraced = true
+	piece.model:SetAttribute("Braced", true)
+	PieceModels.addStraps(piece.model, piece.slot, piece.cframe)
 end
 
 -- The bauls of a team, in its house and on the ground.

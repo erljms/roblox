@@ -80,6 +80,7 @@ local function update(model: Model, now: number)
 				storey = model:GetAttribute("Storey") :: number,
 				luck = record.luck,
 				facesWind = reach.facesWind,
+				isBraced = model:GetAttribute("Braced") == true,
 			}, Wind.strength(Clock.windSignal(), record.area)) * seconds
 		end
 	end

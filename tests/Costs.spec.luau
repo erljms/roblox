@@ -1,5 +1,6 @@
 -- Tests for src/shared/Building/Costs.luau, and for the numbers in Config/Building.luau.
 
+local Brace = require("../src/shared/Building/Brace")
 local Config = require("../src/shared/Config/Building")
 local Costs = require("../src/shared/Building/Costs")
 
@@ -58,7 +59,44 @@ return {
 		end
 	end,
 
-	["costs read like a sentence"] = function()
+	["a brace costs one, whatever the bonus, and gives nothing back for half of one"] = function()
+		same(Costs.toBrace(), { Brace = 1 })
+		same(Costs.refund("Wall", "Bato", 1, true), { Kahoy = 4, Pako = 3, Bato = 6 })
+	end,
+
+	["taking down a braced piece never gives more than went in"] = function()
+		for kind in Config.pieces do
+			for material in Config.materials do
+				local plain = Costs.refund(kind, material, 1)
+				for item, amount in Costs.refund(kind, material, 1, true) do
+					local extra = amount - (plain[item] or 0)
+					local paid = Costs.toBrace()[item] or 0
+					assert(extra <= paid * Config.refundShare, `{kind} gives {extra} {item}`)
+				end
+			end
+		end
+	end,
+
+	["a brace needs strong material, and fits once"] = function()
+		for _, material in { "KahoyPako", "Bato", "Yero" } do
+			assert(Brace.problem(material, false) == nil, `{material} is refused`)
+			assert(Brace.problem(material, true) == "This already has a brace")
+		end
+		assert(Brace.problem("Kahoy", false) == "Needs Kahoy with pako first")
+		assert(Brace.problem("Kogon", false) == "Needs Yero first")
+		assert(Brace.problem("Baul", false) ~= nil, "a baul takes one")
+	end,
+
+	["whatever can be braced stays that way after an upgrade"] = function()
+		for material, rule in Config.materials do
+			if rule.canBrace and rule.upgrade then
+				assert(Config.materials[rule.upgrade.next].canBrace, `{material} loses it`)
+			end
+		end
+	end,
+
+	["costs read like a sentence, with the names that players see"] = function()
+		assert(Costs.describe({ Brace = 1 }) == "1 Bakal na brace")
 		assert(Costs.describe({ Kahoy = 2, Kogon = 10 }) == "2 Kahoy, 10 Kogon")
 	end,
 

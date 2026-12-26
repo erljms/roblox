@@ -8,6 +8,8 @@ export type MaterialRule = {
 	-- What it takes to turn a piece into `next`.
 	upgrade: { next: string, cost: { [string]: number } }?,
 	weakWhenWet: boolean,
+	-- Whether a steel brace fits on it.
+	canBrace: boolean?,
 	-- What players see.
 	label: string,
 }
@@ -70,8 +72,15 @@ local Building = {
 			repair = { Kahoy = 1 },
 			upgrade = { next = "Bato", cost = { Bato = 12, Pako = 2 } },
 			weakWhenWet = true,
+			canBrace = true,
 		},
-		Bato = { label = "Bato", health = 400, repair = { Bato = 2 }, weakWhenWet = false },
+		Bato = {
+			label = "Bato",
+			health = 400,
+			repair = { Bato = 2 },
+			weakWhenWet = false,
+			canBrace = true,
+		},
 		Kogon = {
 			label = "Kogon",
 			health = 40,
@@ -79,9 +88,18 @@ local Building = {
 			upgrade = { next = "Yero", cost = { Yero = 2, Pako = 2 } },
 			weakWhenWet = true,
 		},
-		Yero = { label = "Yero", health = 150, repair = { Pako = 1 }, weakWhenWet = false },
+		Yero = {
+			label = "Yero",
+			health = 150,
+			repair = { Pako = 1 },
+			weakWhenWet = false,
+			canBrace = true,
+		},
 		Baul = { label = "Baul", health = 300, repair = { Kahoy = 1 }, weakWhenWet = false },
 	} :: { [string]: MaterialRule },
+
+	-- Steel straps that make the wind hurt a piece less. How much less is in Config/Typhoon.
+	brace = { cost = { Brace = 1 } :: { [string]: number } },
 
 	-- How much of its health a wet piece still has.
 	wetHealth = 0.75,
@@ -103,6 +121,7 @@ local Building = {
 		"Kogon",
 		"Pako",
 		"Yero",
+		"Brace",
 		"Strawberry",
 		"Kamote",
 		"Fish",

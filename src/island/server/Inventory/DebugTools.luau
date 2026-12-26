@@ -10,8 +10,17 @@ local Spots = require(script.Parent.Spots)
 
 local DebugTools = {}
 
-local FREE: { [string]: number } =
-	{ Kahoy = 30, Bato = 15, Iron = 15, Kogon = 5, Kamote = 2, Fish = 2, Medkit = 1, Phone = 1 }
+local FREE: { [string]: number } = {
+	Kahoy = 30,
+	Bato = 15,
+	Iron = 15,
+	Kogon = 5,
+	Brace = 2,
+	Kamote = 2,
+	Fish = 2,
+	Medkit = 1,
+	Radyo = 1,
+}
 
 local isFast = false
 

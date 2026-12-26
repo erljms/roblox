@@ -2,6 +2,7 @@
 -- What building, upgrading and repairing cost, and what taking down gives back.
 
 local Config = require("../Config/Building")
+local Resources = require("../Config/Resources")
 
 -- Item id -> amount.
 export type Cost = { [string]: number }
@@ -26,12 +27,18 @@ function Costs.toUpgrade(material: string, bonus: number): Cost?
 	return if upgrade then withBonus(upgrade.cost, bonus) else nil
 end
 
+-- No bonus: it is one brace, and half a brace doesn't exist.
+function Costs.toBrace(): Cost
+	return table.clone(Config.brace.cost)
+end
+
 function Costs.toRepair(material: string): Cost
 	return table.clone(Config.materials[material].repair)
 end
 
--- Counts everything that went into the piece, also its upgrades. `share` is its health from 0 to 1.
-function Costs.refund(kind: string, material: string, share: number): Cost
+-- Counts everything that went into the piece, also its upgrades and brace. `share` is its health from 0 to 1.
+-- Each item is rounded down, so a single brace gives nothing back.
+function Costs.refund(kind: string, material: string, share: number, isBraced: boolean?): Cost
 	local piece = Config.pieces[kind]
 	local spent: Cost = table.clone(piece.cost)
 	local step = piece.material
@@ -44,6 +51,11 @@ function Costs.refund(kind: string, material: string, share: number): Cost
 			spent[item] = (spent[item] or 0) + amount
 		end
 		step = upgrade.next
+	end
+	if isBraced then
+		for item, amount in Config.brace.cost do
+			spent[item] = (spent[item] or 0) + amount
+		end
 	end
 
 	local refund: Cost = {}
@@ -65,7 +77,7 @@ function Costs.describe(cost: Cost): string
 	table.sort(names)
 	local parts: { string } = {}
 	for _, item in names do
-		table.insert(parts, `{cost[item]} {item}`)
+		table.insert(parts, `{cost[item]} {Resources.items[item].label}`)
 	end
 	return table.concat(parts, ", ")
 end

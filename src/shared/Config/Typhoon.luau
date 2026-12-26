@@ -110,6 +110,8 @@ local Typhoon = {
 		},
 		-- Sides that don't face the wind take this share of the damage.
 		otherSides = 0.6,
+		-- A piece with a steel brace takes this share. Never 0, because no piece is safe.
+		braced = 0.4,
 		-- Each storey above the first adds this share.
 		perStorey = 0.15,
 		-- Pieces are a little lucky or unlucky, so a house breaks bit by bit.

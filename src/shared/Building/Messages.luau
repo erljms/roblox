@@ -3,7 +3,7 @@
 --
 -- "BuildRequest", client to server: an action, then its values.
 --   Start: { kind, x, z, lift, turn }     Place: slot
---   Repair, Upgrade, TakeDown: model      Put, Take: model, item, amount
+--   Repair, Upgrade, Brace, TakeDown: model      Put, Take: model, item, amount
 -- "BuildNotice", server to client: a line of text for the player.
 -- "BaulState", server to client: BaulState.
 
