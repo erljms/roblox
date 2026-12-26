@@ -85,6 +85,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `.../Island/Landmarks/*.luau` | `Ruins`, `Waterfall`, `CaveEntrance`, `LandslideAreas` |
 | `.../Island/DebugView.luau` | Studio only: the flood test sheet |
 | `.../Island/GroundCheck.luau` | Studio only: measures the real ground against the plan |
+| `src/island/client/Island/LoadingScreen.client.luau` | Covers the screen until your character is there |
 | `src/island/client/Island/Fog.client.luau` | Mountain fog by camera height |
 | `src/island/client/Island/AreaReadout.client.luau` | Studio only: shows area, cave and can-build where you stand |
 | `src/island/client/Island/PlaceButtons.client.luau` | Studio only: buttons that jump to each place |
