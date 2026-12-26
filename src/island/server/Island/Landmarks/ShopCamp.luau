@@ -1,6 +1,6 @@
 --!strict
--- Puts the shop camp at the shop spot, and changes how it looks with the weather and the day. It is only for looks:
--- Phase 7 adds the buying and selling.
+-- Puts the shop camp at the shop spot, and changes how it looks. ShopWeather says when. It is only for looks: Money does
+-- the buying and selling.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -250,7 +250,7 @@ function ShopCamp.setDay(day: number)
 	ShopPeople.setDay(day)
 end
 
--- Phase 7 asks this before every purchase. The merchant must be there, not leaving, away or walking back.
+-- For Island.canShopSell, which Money asks before every purchase. The merchant must be there, not leaving, away or walking back.
 function ShopCamp.canSell(): boolean
 	return ShopPeople.canSell()
 end

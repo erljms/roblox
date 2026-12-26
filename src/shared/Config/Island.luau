@@ -246,6 +246,39 @@ local Island = {
 		noBuildRadius = 20,
 	},
 
+	-- The warning tower on the peak, at the middle of `mountain`. A watchman on top sounds the siren.
+	sirenTower = {
+		-- Nobody may build this close to its middle.
+		noBuildRadius = 50,
+		-- From the middle to the fence around it, which is square.
+		fenceDistance = 18,
+		-- No plants or rocks this close to the fence, on both sides.
+		clearOfFence = 2,
+		-- An invisible block fills everything inside the fence, up to this far above the ground. Players can't jump
+		-- in, stand on the tower or get stuck inside, whatever they build.
+		blockHeight = 400,
+		-- Further away than this, the watchman isn't shown.
+		viewDistance = 260,
+
+		-- The sound of the siren. This one comes with Roblox and is only a short ping, played over and over.
+		-- Pick a longer, steady tone in Studio and put its id here: the game makes it go up and down.
+		sirenSound = "rbxasset://sounds/electronicpingshort.wav",
+		-- Next to the tower. It gets quieter evenly from fullDistance on, and nobody hears it past
+		-- silentDistance. The furthest beach is about 1,450 studs away.
+		sirenVolume = 1.5,
+		fullDistance = 150,
+		silentDistance = 3600,
+		-- How fast the sound plays at its lowest and highest, and the seconds from low to high and back.
+		lowSpeed = 0.6,
+		highSpeed = 1.35,
+		waveSeconds = 7,
+		-- How long the siren takes to get going, and to run out.
+		windSeconds = 2.5,
+		-- Seconds that the red light is on, and then off, while the siren sounds and during the typhoon.
+		sirenBlink = 0.4,
+		stormBlink = 1.2,
+	},
+
 	-- One big wreck on the beach, because that is how players got stuck here.
 	shipwreck = {
 		-- It lies at the middle between two groups of spawns, on the side of this place. This is the shop's

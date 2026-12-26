@@ -104,7 +104,7 @@ uses them too. They don't touch Roblox objects.
 | `isLandslideRisk(position)` | True in the six areas, and on ground steeper than 20 degrees between 6.5 and 26 high |
 | `getShopSpot()` | Position on the ground, facing the river |
 | `isInCave(position)` | True inside the tunnel or a room |
-| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, 60 of the waterfall's pool, and where the ground is under water on a calm day **(call: river, stream and sea)** |
+| `canBuildAt(position)` | False within 20 studs of a spawn group's center, 30 of the shop, in or within 15 of the cave, 25 of its entrance, 60 of the waterfall's pool, 50 of the siren tower, and where the ground is under water on a calm day **(call: river, stream and sea)** |
 
 - **Waterfall can't be climbed (the brother's rule):** the rock walls beside it lean out over the river, so
   players can't walk or jump up them, and nobody can build stairs next to it. The way up is over the hills.
@@ -253,6 +253,20 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   the mud and puddles shrink as it dries. The merchant sets off as soon as it is dry (the brother, 2026-12-26), 20
   seconds after the last water. The numbers are in `Config.shop` and `Config.soil`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
+- **Shop hours** (both brothers, 2026-12-26): the camp follows the weather in every match, not only in Studio.
+  `ShopWeather` reads the weather that the screens also see. `Island.canShopSell()` is true only while the merchant is
+  at the open camp, so not from the siren until the merchant has walked back and unpacked. The Studio buttons stay in
+  `ShopCampTest`.
+- **Siren tower** (the owner, 2026-12-26): a red and white steel tower of about 80 studs on the peak, always loaded, with a
+  cabin, four horns and a red light. A watchman walks around the platform and looks out with binoculars. From the
+  siren until the typhoon he cranks a hand siren and the light blinks fast, and in the typhoon he crouches in the
+  cabin. What he does depends only on the weather and the time, so the server sends nothing for it.
+- **No way into the tower:** a fence with "BAWAL PUMASOK" signs, and an invisible solid block that fills everything inside
+  it up to 400 studs. So nobody can climb it, stand under it or get stuck in it. No building within 50 studs, and no
+  plants inside. Only house pieces count as indoors, so standing next to it gives no shelter.
+- **Siren sound:** heard on the whole island, about half as loud on the furthest beach. `sirenSound` in
+  `Config.sirenTower` is a short ping that comes with Roblox, played over and over. Pick a longer, steady tone in Studio;
+  the game makes it rise and fall. The siren's speed, loudness and blinking are there too.
 - **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, strolls along the front with the big
   dog, sweeps, waves, arranges the goods, checks a crate, tends the fire and sits on a log. It takes about 85 seconds
   and then starts again. The merchant also waves at a player who comes close. Two dogs live there without a leash (the
@@ -337,6 +351,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |
 | `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the dogs, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
+| `src/island/server/Island/Landmarks/ShopWeather.luau` | Lets the shop camp follow the weather |
+| `src/shared/Island/SirenTower.luau` | Where the siren tower stands, what it keeps away, its sound and its light |
+| `src/shared/Island/SirenTowerShape.luau`, `SirenFence.luau` | How the tower, the fence and the signs look |
+| `src/shared/Island/Watchman.luau`, `WatchmanShape.luau` | What the watchman does, and his parts |
+| `src/island/server/Island/Landmarks/SirenTower.luau`, `src/island/client/Island/SirenTower.client.luau` | Builds the tower, and brings it to life on each screen |
 | `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** and **Next day** buttons |
 | `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
 | `src/shared/Island/NightFire.luau`, `src/island/client/Island/NightFire.client.luau` | Lights campfires and puts them out |

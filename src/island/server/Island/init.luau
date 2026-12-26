@@ -26,6 +26,8 @@ local Ruins = require(script.Landmarks.Ruins)
 local HidingRocks = require(script.Landmarks.HidingRocks)
 local ShopCamp = require(script.Landmarks.ShopCamp)
 local ShopCampTest = require(script.Landmarks.ShopCampTest)
+local ShopWeather = require(script.Landmarks.ShopWeather)
+local SirenTower = require(script.Landmarks.SirenTower)
 local TerrainWriter = require(script.TerrainWriter)
 local Waterfall = require(script.Landmarks.Waterfall)
 local WreckedShip = require(script.Landmarks.WreckedShip)
@@ -96,7 +98,9 @@ local Island: Contracts.Island = {
 		WreckedShip.build(folder)
 		ShopCamp.build(folder)
 		HidingRocks.build(folder)
+		ShopWeather.start()
 		ShopCampTest.start(folder)
+		SirenTower.build(folder)
 		landslideAreas = LandslideAreas.build(folder)
 		PlantModels.share()
 		pickResourceSpots()
@@ -148,9 +152,8 @@ local Island: Contracts.Island = {
 		return Landslides.isRiskAt(position.X, position.Z)
 	end,
 
-	canShopSell = function()
-		return true
-	end,
+	-- The camp is open and the merchant stands in it, not packing, away or still walking back.
+	canShopSell = ShopCamp.canSell,
 }
 
 return Island

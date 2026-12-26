@@ -158,6 +158,14 @@ local function makeModel(name: string, plant: Plants.Model): PVInstance
 	return model
 end
 
+-- One plain part that isn't joined to anything, for outlines that must stay sharp from far away. It can't be a
+-- shape from CutShapes.
+function PlantModels.part(piece: Plants.Piece): Part
+	local part = makePiece(piece)
+	makeHarmless(part)
+	return part
+end
+
 function PlantModels.build(plants: { [string]: Plants.Model }): Folder
 	local folder = Instance.new("Folder")
 	for name, plant in plants do

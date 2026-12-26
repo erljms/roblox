@@ -41,8 +41,9 @@ local STOPS: { Stop } = {
 		lookZ = pool.z,
 	},
 	{
-		name = "Peak",
-		x = Config.mountain.x,
+		-- On the peak. Outside the fence, and far enough away to see the watchman.
+		name = "Siren tower",
+		x = Config.mountain.x + 25,
 		z = Config.mountain.z + 60,
 		lookX = Config.mountain.x,
 		lookZ = Config.mountain.z,

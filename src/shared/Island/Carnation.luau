@@ -7,6 +7,7 @@ local CarnationShape = require("./CarnationShape")
 local NumberStream = require("./NumberStream")
 local Scenery = require("./Scenery")
 local Shape = require("./Shape")
+local SirenTower = require("./SirenTower")
 local Surface = require("./Surface")
 
 export type Spot = { x: number, y: number, z: number }
@@ -42,25 +43,28 @@ local function isFree(x: number, z: number, taken: { Spot }): boolean
 	return true
 end
 
--- A place on gentle, dry grass. `taken` holds the trees and rocks it must not stand in.
+-- Gentle, dry grass, where players can get to it.
+function Carnation.canStandAt(x: number, z: number): boolean
+	local field, shop = Config.strawberryField, Config.shop
+	local y, slope = Shape.heightAt(x, z), Shape.slopeAt(x, z)
+	if slope > Look.carnation.steepest or y < Shape.waterLevelAt(x, z, y) + 1 then
+		return false
+	end
+	local soil = Surface.materialAt(x, z, y, slope)
+	return (soil == "Grass" or soil == "LeafyGrass")
+		and Shape.distance(x, z, field.x, field.z) > field.radius
+		and Shape.distance(x, z, shop.x, shop.z) > Look.plants.clearOfShop
+		and not SirenTower.isFenced(x, z)
+end
+
+-- A place where it can stand. `taken` holds the trees and rocks it must not stand in.
 function Carnation.pickSpot(seed: number, taken: { Spot }): Spot?
 	local random = NumberStream.new(seed)
-	local field, shop = Config.strawberryField, Config.shop
 	for _ = 1, TRIES do
 		local x = (random() * 2 - 1) * Config.coast.radius
 		local z = (random() * 2 - 1) * Config.coast.radius
-		local y, slope = Shape.heightAt(x, z), Shape.slopeAt(x, z)
-		if slope > Look.carnation.steepest or y < Shape.waterLevelAt(x, z, y) + 1 then
-			continue
-		end
-		local soil = Surface.materialAt(x, z, y, slope)
-		if
-			(soil == "Grass" or soil == "LeafyGrass")
-			and Shape.distance(x, z, field.x, field.z) > field.radius
-			and Shape.distance(x, z, shop.x, shop.z) > Look.plants.clearOfShop
-			and isFree(x, z, taken)
-		then
-			return { x = x, y = y, z = z }
+		if Carnation.canStandAt(x, z) and isFree(x, z, taken) then
+			return { x = x, y = Shape.heightAt(x, z), z = z }
 		end
 	end
 	return nil

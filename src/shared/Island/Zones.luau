@@ -5,6 +5,7 @@ local Config = require("../Config/Island")
 local Cave = require("./Cave")
 local Shape = require("./Shape")
 local Shipwreck = require("./Shipwreck")
+local SirenTower = require("./SirenTower")
 local Spawns = require("./Spawns")
 
 local Zones = {}
@@ -55,7 +56,7 @@ function Zones.canBuildAt(x: number, y: number, z: number): boolean
 	then
 		return false
 	end
-	if Shipwreck.isNear(x, z) then
+	if Shipwreck.isNear(x, z) or SirenTower.isNear(x, z) then
 		return false
 	end
 	for _, center in Spawns.groupCenters() do
