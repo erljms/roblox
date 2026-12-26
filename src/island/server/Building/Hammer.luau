@@ -1,10 +1,11 @@
 --!strict
--- What the martilyo does: repairing, upgrading and taking down. The caller has already checked that the piece
--- belongs to the player's team and is close enough.
+-- What the martilyo does: repairing, upgrading, bracing and taking down. The caller has already checked that the
+-- piece belongs to the player's team and is close enough.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Building)
+local Brace = require(ReplicatedStorage.Shared.Building.Brace)
 local Costs = require(ReplicatedStorage.Shared.Building.Costs)
 
 local Classes = require(script.Parent.Parent.Classes)
@@ -59,13 +60,23 @@ function Hammer.upgrade(player: Player, piece: Piece): string?
 	return nil
 end
 
+function Hammer.brace(player: Player, piece: Piece): string?
+	local problem = Brace.problem(piece.material, piece.isBraced)
+		or Payment.take(player.UserId, Costs.toBrace())
+	if problem then
+		return problem
+	end
+	Houses.brace(piece)
+	return nil
+end
+
 -- Gives back part of the cost. What doesn't fit in the bag goes into the team's bauls, and the rest is lost.
 function Hammer.takeDown(player: Player, piece: Piece): string?
 	local storage = piece.storage
 	if storage and storage:space() < Config.baulLimit then
 		return "Empty the baul first"
 	end
-	local refund = Costs.refund(piece.slot.kind, piece.material, piece.share)
+	local refund = Costs.refund(piece.slot.kind, piece.material, piece.share, piece.isBraced)
 	Houses.remove(piece)
 	for item, amount in refund do
 		local left = amount - Inventory.give(player.UserId, item, amount)

@@ -34,6 +34,11 @@ local LOOKS: { [string]: Look } = {
 	Yero = { material = Enum.Material.CorrodedMetal, color = Color3.fromRGB(168, 178, 186) },
 	Baul = { material = Enum.Material.Wood, color = Color3.fromRGB(96, 58, 34) },
 }
+local STEEL = { material = Enum.Material.Metal, color = Color3.fromRGB(62, 66, 74) }
+local STRAPS = "Brace"
+local STRAP_WIDTH = 0.35
+-- How far straps stick out on each side.
+local STRAP_OUT = 0.06
 local GLASS = { material = Enum.Material.Glass, color = Color3.fromRGB(190, 220, 230) }
 
 local function shapesOf(slot: Grid.Slot, length: number): { Shape }
@@ -75,6 +80,60 @@ local function shapesOf(slot: Grid.Slot, length: number): { Shape }
 	return {
 		{ size = Vector3.new(4, 2.2, 2.8), offset = CFrame.new(0, -0.4, 0) },
 		{ size = Vector3.new(4.2, 0.8, 3), offset = CFrame.new(0, 1.1, 0) },
+	}
+end
+
+-- The straps of a brace: two at most, because there can be thousands. `body` is the size of the first part.
+local function strapsOf(slot: Grid.Slot, body: Vector3): { Shape }
+	local kind = slot.kind
+	local thick = THICK + 2 * STRAP_OUT
+	if kind == "Wall" then
+		-- A cross. One strap is a bit thicker, so they don't flicker where they meet.
+		local angle = math.atan(WALL / SQUARE)
+		return {
+			{
+				size = Vector3.new(11, STRAP_WIDTH, thick),
+				offset = CFrame.Angles(0, 0, angle),
+			},
+			{
+				size = Vector3.new(11, STRAP_WIDTH, thick + 0.03),
+				offset = CFrame.Angles(0, 0, -angle),
+			},
+		}
+	elseif kind == "Window" then
+		-- Above and below the glass.
+		local size = Vector3.new(SQUARE - 0.2, STRAP_WIDTH, thick)
+		return {
+			{ size = size, offset = CFrame.new(0, -2, 0) },
+			{ size = size, offset = CFrame.new(0, 3.2, 0) },
+		}
+	elseif kind == "Door" then
+		-- On the frame, so the moving part stays free.
+		local size = Vector3.new(STRAP_WIDTH, WALL - 0.2, thick)
+		return {
+			{ size = size, offset = CFrame.new(-3, 0, 0) },
+			{ size = size, offset = CFrame.new(3, 0, 0) },
+		}
+	elseif kind == "Post" or Grid.isLadder(slot) then
+		local size = Vector3.new(body.X + 2 * STRAP_OUT, STRAP_WIDTH, body.Z + 2 * STRAP_OUT)
+		return {
+			{ size = size, offset = CFrame.new(0, body.Y / 4, 0) },
+			{ size = size, offset = CFrame.new(0, -body.Y / 4, 0) },
+		}
+	elseif kind == "Floor" or slot.turn == 4 then
+		local size = Vector3.new(STRAP_WIDTH, body.Y + 2 * STRAP_OUT, body.Z - 0.1)
+		return {
+			{ size = size, offset = CFrame.new(-2, 0, 0) },
+			{ size = size, offset = CFrame.new(2, 0, 0) },
+		}
+	end
+	-- Stairs and sloped roofs: along the slope, which goes through the middle and is highest at +z.
+	local along = math.sqrt(body.Y ^ 2 + body.Z ^ 2) - 0.2
+	local tilt = CFrame.Angles(-math.atan(body.Y / body.Z), 0, 0)
+	local size = Vector3.new(STRAP_WIDTH, 2 * STRAP_OUT, along)
+	return {
+		{ size = size, offset = CFrame.new(-2, 0, 0) * tilt },
+		{ size = size, offset = CFrame.new(2, 0, 0) * tilt },
 	}
 end
 
@@ -127,10 +186,33 @@ end
 function PieceModels.paint(model: Model, material: string)
 	local look = LOOKS[material]
 	for _, part in model:GetChildren() do
-		if part:IsA("BasePart") and part.Name ~= "Glass" then
+		if part:IsA("BasePart") and part.Name ~= "Glass" and part.Name ~= STRAPS then
 			part.Material = look.material
 			part.Color = look.color
 		end
+	end
+end
+
+-- Shows that a piece has a brace. `middle` is its PieceModels.cframe.
+function PieceModels.addStraps(model: Model, slot: Grid.Slot, middle: CFrame)
+	local body = model:FindFirstChildWhichIsA("BasePart")
+	if body == nil then
+		return
+	end
+	for _, shape in strapsOf(slot, body.Size) do
+		local strap = Instance.new("Part")
+		strap.Name = STRAPS
+		strap.Anchored = true
+		-- Only to look at: nothing touches it, and clicks reach the piece behind it.
+		strap.CanCollide = false
+		strap.CanQuery = false
+		strap.CanTouch = false
+		strap.CastShadow = false
+		strap.Material = STEEL.material
+		strap.Color = STEEL.color
+		strap.Size = shape.size
+		strap.CFrame = middle * (shape.offset or CFrame.identity)
+		strap.Parent = model
 	end
 end
 

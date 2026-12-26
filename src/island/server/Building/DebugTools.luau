@@ -15,8 +15,16 @@ local Team = require(script.Parent.Team)
 
 local DebugTools = {}
 
-local FREE_ITEMS: { [string]: number } =
-	{ Martilyo = 1, Kahoy = 300, Bato = 120, Kogon = 60, Pako = 60, Yero = 20, Kamote = 5 }
+local FREE_ITEMS: { [string]: number } = {
+	Martilyo = 1,
+	Kahoy = 300,
+	Bato = 120,
+	Kogon = 60,
+	Pako = 60,
+	Yero = 20,
+	Brace = 8,
+	Kamote = 5,
+}
 local DAMAGE = 30
 local BIG_HOUSES = 40
 local PIECES_EACH = 150

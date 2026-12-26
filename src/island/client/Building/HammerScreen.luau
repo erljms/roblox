@@ -1,5 +1,6 @@
 --!strict
--- The martilyo screen: pick a piece of your house to see its health, repair it, upgrade it or take it down.
+-- The martilyo screen: pick a piece of your house to see its health, repair it, upgrade it, put a brace on it or
+-- take it down.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -7,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Building"))
+local Brace = require(Shared:WaitForChild("Building"):WaitForChild("Brace"))
 local Costs = require(Shared:WaitForChild("Building"):WaitForChild("Costs"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
@@ -34,6 +36,7 @@ local title: TextLabel
 local health: TextLabel
 local repairButton: TextButton
 local upgradeButton: TextButton
+local braceButton: TextButton
 local takeDownButton: TextButton
 local highlight: Highlight
 local requestRemote: RemoteEvent
@@ -53,6 +56,7 @@ local function refresh()
 	local piece = target
 	repairButton.Visible = piece ~= nil
 	upgradeButton.Visible = piece ~= nil
+	braceButton.Visible = piece ~= nil
 	takeDownButton.Visible = piece ~= nil
 	if piece == nil then
 		isRepairing = false
@@ -67,9 +71,12 @@ local function refresh()
 	local material = piece:GetAttribute("Material") :: string
 	local now = piece:GetAttribute("Health") :: number
 	local max = piece:GetAttribute("MaxHealth") :: number
+	local isBraced = piece:GetAttribute("Braced") == true
 	local rule = Config.materials[material]
 	title.Text = if kind == "Baul" then rule.label else `{Config.pieces[kind].label}: {rule.label}`
-	health.Text = `Health {now} of {max}` .. (if piece:GetAttribute("Wet") then ", wet" else "")
+	health.Text = `Health {now} of {max}`
+		.. (if piece:GetAttribute("Wet") then ", wet" else "")
+		.. (if isBraced then ", with a brace" else "")
 
 	repairButton.Text = `Hold to repair\n{Costs.describe(rule.repair)} a hit`
 	repairButton.Visible = now < max
@@ -79,6 +86,13 @@ local function refresh()
 		local label = Config.materials[upgrade.next].label
 		upgradeButton.Text = `{label}\n{Costs.describe(upgrade.cost)}`
 	end
+
+	braceButton.Visible = kind ~= "Baul" and not isBraced
+	local problem = Brace.problem(material, isBraced)
+	braceButton.Text = if problem
+		then `Brace\n{problem}`
+		else `{Costs.describe(Config.brace.cost)}\nMakes the wind hurt this piece less`
+	braceButton.BackgroundTransparency = if problem then 0.5 else 0
 
 	local house = OwnHouse.get()
 	if countedTarget ~= piece or countedHouse ~= house then
@@ -171,13 +185,20 @@ function HammerScreen.start(screen: ScreenGui)
 	upgradeButton = Ui.button("", Ui.colors.quiet, 4, panel, function()
 		send("Upgrade")
 	end)
-	takeDownButton = Ui.button("", Ui.colors.warning, 5, panel, function()
+	braceButton = Ui.button("", Ui.colors.quiet, 5, panel, function()
+		send("Brace")
+	end)
+	takeDownButton = Ui.button("", Ui.colors.warning, 6, panel, function()
 		send("TakeDown")
 	end)
-	for _, button in { repairButton, upgradeButton, takeDownButton } do
+	for _, button in { repairButton, upgradeButton, braceButton, takeDownButton } do
 		button.TextSize = 16
 	end
-	Ui.button("Close", Ui.colors.quiet, 6, panel, HammerScreen.close)
+	-- Its second line is long.
+	braceButton.TextSize = 14
+	braceButton.TextWrapped = true
+	braceButton.Size = UDim2.new(1, 0, 0, 62)
+	Ui.button("Close", Ui.colors.quiet, 7, panel, HammerScreen.close)
 
 	highlight = Instance.new("Highlight")
 	highlight.FillTransparency = 0.7

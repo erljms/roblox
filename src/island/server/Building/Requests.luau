@@ -58,6 +58,8 @@ local function useHammer(player: Player, action: string, value: any): string?
 		return Hammer.repair(player, piece)
 	elseif action == "Upgrade" then
 		return Hammer.upgrade(player, piece)
+	elseif action == "Brace" then
+		return Hammer.brace(player, piece)
 	end
 	return Hammer.takeDown(player, piece)
 end
@@ -94,7 +96,12 @@ local function handle(player: Player, action: any, value: any, item: any, amount
 	elseif action == "Place" then
 		local slot = Grid.fromClient(value)
 		return if slot then Placement.add(player, slot) else nil
-	elseif action == "Repair" or action == "Upgrade" or action == "TakeDown" then
+	elseif
+		action == "Repair"
+		or action == "Upgrade"
+		or action == "Brace"
+		or action == "TakeDown"
+	then
 		return useHammer(player, action, value)
 	elseif action == "Put" or action == "Take" then
 		return moveItems(player, action, value, item, amount)
