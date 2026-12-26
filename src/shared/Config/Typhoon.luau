@@ -141,6 +141,8 @@ local Typhoon = {
 	drySeconds = 120,
 	-- Rain and wind reach a piece when nothing of a house is this close on that side.
 	coverDistance = 60,
+	-- Rain puts out a siga without a roof after this long.
+	sigaRainSeconds = 5,
 	-- How long one round over all pieces takes, and how often a part of them gets its turn. In real seconds.
 	roundSeconds = 5,
 	stepSeconds = 0.1,

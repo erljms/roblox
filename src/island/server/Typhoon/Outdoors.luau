@@ -1,5 +1,5 @@
 --!strict
--- The weather at each player, and at campfires.
+-- The weather at each player.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,9 +10,9 @@ local Wind = require(ReplicatedStorage.Shared.Typhoon.Wind)
 local Building = require(script.Parent.Parent.Building)
 local Classes = require(script.Parent.Parent.Classes)
 local Clock = require(script.Parent.Clock)
-local Inventory = require(script.Parent.Parent.Inventory)
 local Island = require(script.Parent.Parent.Island)
 local Match = require(script.Parent.Parent.Match)
+local Sigas = require(script.Parent.Sigas)
 local Stumbles = require(script.Parent.Stumbles)
 
 local Outdoors = {}
@@ -56,17 +56,6 @@ local function showWind(player: Player)
 	end
 end
 
-local function drownFires()
-	if Clock.flood() == nil then
-		return
-	end
-	for _, fire in Inventory.getFires() do
-		if Outdoors.waterDepth(fire:GetPivot().Position) > 0 then
-			fire:Destroy()
-		end
-	end
-end
-
 function Outdoors.start()
 	Stumbles.start()
 	task.spawn(function()
@@ -74,7 +63,7 @@ function Outdoors.start()
 			for _, player in Match.getPlayers() do
 				showWind(player)
 			end
-			drownFires()
+			Sigas.update(UPDATE_SECONDS, Outdoors.waterDepth)
 			task.wait(UPDATE_SECONDS)
 		end
 	end)

@@ -91,7 +91,7 @@ local function refresh()
 	local problem = Brace.problem(material, isBraced)
 	braceButton.Text = if problem
 		then `Brace\n{problem}`
-		else `{Costs.describe(Config.brace.cost)}\nMakes the wind hurt this piece less`
+		else `Stronger against wind\n{Costs.describe(Config.brace.cost)}`
 	braceButton.BackgroundTransparency = if problem then 0.5 else 0
 
 	local house = OwnHouse.get()
@@ -100,9 +100,7 @@ local function refresh()
 		countedHouse = house
 		falling = OwnHouse.countFalling(piece)
 	end
-	takeDownButton.Text = if falling > 0
-		then `Take down\n{falling} more will fall!`
-		else "Take down"
+	takeDownButton.Text = if falling > 0 then `Take down\n{falling} more fall!` else "Take down"
 end
 
 local function pick(at: Vector2)
@@ -188,17 +186,23 @@ function HammerScreen.start(screen: ScreenGui)
 	braceButton = Ui.button("", Ui.colors.quiet, 5, panel, function()
 		send("Brace")
 	end)
-	takeDownButton = Ui.button("", Ui.colors.warning, 6, panel, function()
+	-- These two share a line, or the panel wouldn't fit on a phone.
+	local lastLine = Instance.new("Frame")
+	lastLine.BackgroundTransparency = 1
+	lastLine.Size = UDim2.new(1, 0, 0, 52)
+	lastLine.LayoutOrder = 6
+	lastLine.Parent = panel
+	takeDownButton = Ui.button("", Ui.colors.warning, 1, lastLine, function()
 		send("TakeDown")
 	end)
+	takeDownButton.Size = UDim2.new(0.6, -4, 1, 0)
+	local closeButton = Ui.button("Close", Ui.colors.quiet, 2, lastLine, HammerScreen.close)
+	closeButton.Size = UDim2.new(0.4, -4, 1, 0)
+	closeButton.Position = UDim2.fromScale(0.6, 0) + UDim2.fromOffset(4, 0)
+	closeButton.TextSize = 16
 	for _, button in { repairButton, upgradeButton, braceButton, takeDownButton } do
 		button.TextSize = 16
 	end
-	-- Its second line is long.
-	braceButton.TextSize = 14
-	braceButton.TextWrapped = true
-	braceButton.Size = UDim2.new(1, 0, 0, 62)
-	Ui.button("Close", Ui.colors.quiet, 7, panel, HammerScreen.close)
 
 	highlight = Instance.new("Highlight")
 	highlight.FillTransparency = 0.7

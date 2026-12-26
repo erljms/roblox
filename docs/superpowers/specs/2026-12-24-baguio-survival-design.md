@@ -265,6 +265,7 @@ numbers and details below are **(call)**.
 - **Hypothermia:** in water knee deep or higher, warmth runs out in about 30 seconds, then health drops
   from full to empty in about 3 minutes. Leaving the water, going inside, a fire or hot food warms the
   player. Cold comes faster at night and on the mountain.
+- **Rain puts out a siga that has no roof,** so a fire outside can't replace a house **(call)**.
 - **Typhoon rain** also makes players cold when they stand outside, in about 3 minutes. Approved by the owner on
   2026-12-25, so that a weak typhoon outside isn't a safe place.
 - **Sky:** every calendar day has light for about 60% and then night. Nights are dark and need a torch, fire or flashlight.

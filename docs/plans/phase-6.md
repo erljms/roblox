@@ -73,8 +73,8 @@ Health, hunger, warmth and air go from 0 to 100. Losses add up.
 | Away during last-week typhoons | More than 60 seconds in total counts as dying |
 | Day and night | 6 and 4 minutes. A match starts in the morning |
 
-"Outside" for rain and wind means not indoors and not in the cave. A siga keeps you warm in the rain, but not in
-the water.
+"Outside" for rain and wind means not indoors and not in the cave. A siga keeps you warm, but not in the
+water, and since 2026-12-26 rain puts it out when it has no roof.
 
 | Used | Hunger | Also |
 | --- | --- | --- |

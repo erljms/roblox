@@ -24,6 +24,7 @@ local WIDTH = 270
 -- In Studio the buttons that jump to places are at the left.
 local LEFT = if Debug.enabled and RunService:IsStudio() then 150 else 12
 local POPUP_SECONDS = 12
+local POPUP_AFTER = 8
 local UPDATE_SECONDS = 1
 
 local player = Players.LocalPlayer
@@ -53,6 +54,13 @@ local function popUp()
 	if panel.Visible then
 		-- It stays as long as the player wants, because they opened it.
 		refresh()
+		return
+	end
+	-- Big messages about the weather go first, because they cover the same place on a phone.
+	latest += 1
+	local waiting = latest
+	task.wait(POPUP_AFTER)
+	if latest ~= waiting or news == nil then
 		return
 	end
 	open()

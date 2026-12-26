@@ -31,6 +31,12 @@ local function isOpen(from: Vector3, direction: Vector3): boolean
 	return hit == nil or houses == nil or not hit.Instance:IsDescendantOf(houses)
 end
 
+-- Whether a piece of a house is above this place.
+function Cover.hasRoof(at: Vector3): boolean
+	params.FilterDescendantsInstances = {}
+	return not isOpen(at + Vector3.yAxis, Vector3.yAxis)
+end
+
 function Cover.of(model: Model, kind: string, windTo: Vector3): Reach
 	local body = model:FindFirstChildWhichIsA("BasePart")
 	if body == nil then

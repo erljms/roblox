@@ -42,9 +42,9 @@ local platform = towerPlace * CFrame.new(0, SirenTowerShape.FLOOR_Y, 0)
 local function makeVoices(): { Sound }
 	local spot = Instance.new("Attachment")
 	spot.Name = "Siren"
-	spot.WorldPosition = platform.Position
 	-- The terrain is always there. Parts far away may not be.
 	spot.Parent = Workspace.Terrain
+	spot.WorldPosition = platform.Position
 	local voices: { Sound } = {}
 	for index = 1, VOICES do
 		local voice = Instance.new("Sound")

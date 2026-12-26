@@ -169,8 +169,8 @@ Typhoon.getNextDrought(): (number?, number)           -- its number and the seco
 Two things to talk about:
 
 1. **A siga in the rain.** Phase 6 lets a siga keep people warm in the rain. In Signals 1 and 2 nothing else hurts
-   someone on the hills, so a siga outside can replace a house. Suggested: rain puts out a siga that has no roof
-   after 30 seconds.
+   someone on the hills, so a siga outside can replace a house. Built on 2026-12-26: rain puts out a siga that has no
+   roof after 5 seconds. After 30 seconds it would already have warmed people for 3 more minutes.
 2. **The shop in the last week.** After the flood of typhoon 9 the merchant is back about 1 minute after the water is
    gone, and that is after the next siren. So the shop stays closed from Day 294. Phase 7 should tell players to buy
    before that.
