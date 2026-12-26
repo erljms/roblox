@@ -72,15 +72,23 @@ local function update()
 	gui.Enabled = startedAt ~= nil or readyAt ~= nil
 end
 
--- Starts filling up above `target`. It takes `length` seconds.
-function CooldownRing.show(target: BasePart, length: number)
+-- Fills up above `target`. The wait began at `from` and takes `length` seconds.
+function CooldownRing.show(target: BasePart, from: number, length: number)
 	-- Above the place that is hit, so the chips stay in view.
 	local bottom = -target.Size.Y / 2
 	local height = math.min(target.Size.Y, rule.highestHit) + rule.above
 	gui.Adornee = target
 	gui.StudsOffsetWorldSpace = Vector3.new(0, bottom + height, 0)
-	startedAt = os.clock()
+	startedAt = from
 	seconds = length
+end
+
+-- For when there is no next hit. A flash that has begun still ends normally.
+function CooldownRing.hide()
+	startedAt = nil
+	if readyAt == nil then
+		gui.Enabled = false
+	end
 end
 
 function CooldownRing.start()

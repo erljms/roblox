@@ -95,6 +95,8 @@ The brother asked for sideways chopping, hits from many angles, and resources th
   whole one each time.
 - **Cooldown:** a ring of dots above what is being hit fills up until the next hit, and a yellow circle flashes when
   it's ready. It shows for chopping, mining, picking, catching and filling the balde, only to the player who does it.
+  When the last hit uses something up the ring goes away at once, and it comes back above the next thing if there is
+  still a wait.
 - What a spot gives and how fast stay the same. The piece goes in the bag when the swing starts, and the chip
   comes off when the tool hits, a quarter of a second later.
 - The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
