@@ -249,7 +249,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   56 seconds after the siren: nothing is sold any more, and the merchant packs up. "Closed" is for a storm: goods packed
   away, tents tied shut, crates covered, fire out, and a CLOSED sign. "Flooded" is for water of chest depth or more:
   only bare poles, the sign on a post and floating driftwood. "AfterFlood" adds mud and puddles, until the
-  merchant is back and has put up the tents. The merchant sets off 25 seconds after the water of a heavy flood is gone. The numbers are in `Config.shop`. In Studio, the **Shop
+  merchant is back and has put up the tents. While the soil is wet it is dark, and
+  the mud and puddles shrink as it dries. The merchant sets off as soon as it is dry (the brother, 2026-12-26), 20
+  seconds after the last water. The numbers are in `Config.shop` and `Config.soil`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
 - **Merchant and pig:** the merchant walks around the camp and feeds the pig, sweeps, waves toward the river, arranges
   the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The

@@ -4,6 +4,7 @@
 
 local CampShape = require("./CampShape")
 local Config = require("../Config/Island")
+local Soil = require("./Soil")
 
 type LookName = CampShape.LookName
 
@@ -14,7 +15,7 @@ export type Weather = {
 	secondsOfStorm: number,
 	-- How deep the water is at the shop, in studs.
 	waterDepth: number,
-	-- How long ago the last water left the shop.
+	-- How long ago the last rain or water wet the soil at the shop.
 	secondsDry: number,
 }
 
@@ -27,15 +28,14 @@ function ShopLook.next(current: LookName, weather: Weather): LookName
 	elseif weather.waterDepth > 0 then
 		-- Tents don't come back while the water goes down.
 		return if wasWashedAway then "Flooded" else "Closed"
-	elseif
-		wasWashedAway and (weather.isStorm or weather.secondsDry < Config.shop.returnSeconds)
-	then
-		return "AfterFlood"
-	end
-	if not weather.isStorm then
-		return "Open"
 	end
 	local isStillThere = current == "Open" or current == "Leaving"
+	if not weather.isStorm and (isStillThere or Soil.wetness(weather.secondsDry) == 0) then
+		-- The merchant comes back as soon as the soil is dry.
+		return "Open"
+	elseif wasWashedAway then
+		return "AfterFlood"
+	end
 	return if isStillThere and weather.secondsOfStorm < Config.shop.leaveSeconds
 		then "Leaving"
 		else "Closed"

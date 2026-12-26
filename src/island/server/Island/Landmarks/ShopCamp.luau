@@ -24,6 +24,8 @@ local PAINT = Color3.fromRGB(58, 42, 32)
 local STEAM_SECONDS = 6
 -- Driftwood lies this far above the ground when the water is gone.
 local DRIFT_ON_GROUND = 0.6
+-- The mud after a flood is this high. It sinks into the ground while the soil dries.
+local MUD_HEIGHT = 0.8
 -- A player's middle is this far above their feet.
 local STANDING_HEIGHT = 3
 
@@ -37,6 +39,7 @@ local passing: CampShape.Look? = nil
 local lookNumber = 0
 local steam: ParticleEmitter? = nil
 local currentDepth = 0
+local wetness = 1
 local currentDay = 1
 
 -- The front of the camp is its +z side, and it has to point east, to the river.
@@ -189,6 +192,16 @@ local function show()
 	end
 end
 
+-- How wet the ground is, from 0 to 1.
+function ShopCamp.setWetness(share: number)
+	local mud = pieces.Mud
+	if share == wetness or mud == nil then
+		return
+	end
+	wetness = share
+	mud:PivotTo(campPlace() - Vector3.new(0, MUD_HEIGHT * (1 - share), 0))
+end
+
 -- Changes the camp step by step while the merchant works, after these seconds.
 local function follow(steps: { CampShape.Look }, stages: { number })
 	local number = lookNumber
@@ -212,8 +225,11 @@ end
 -- `waterDepth` is how deep the flood is at the shop, for the driftwood that floats on it.
 function ShopCamp.setLook(wanted: CampShape.LookName, waterDepth: number?)
 	-- A merchant who isn't back yet has nothing to pack, and turns around.
-	local isAway = wanted == "Leaving" and currentLook == "Open" and not ShopPeople.canSell()
-	local look: CampShape.LookName = if isAway then "Closed" else wanted
+	local look = wanted
+	if wanted == "Leaving" and currentLook == "Open" and not ShopPeople.canSell() then
+		-- After a heavy flood the tents aren't up yet.
+		look = if passing == CampShape.looks.AfterFlood then "AfterFlood" else "Closed"
+	end
 	local stages = ShopPeople.setLook(currentLook, look)
 	if look ~= currentLook then
 		lookNumber += 1

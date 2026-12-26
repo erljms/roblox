@@ -1,6 +1,6 @@
 --!strict
--- Puddles that form on flat ground near the camera during a thunderstorm, mirror a bit of the sky, and dry up
--- afterwards. They are only for looks.
+-- Puddles that form on flat ground near the camera during a thunderstorm and after a flood. They mirror a bit of the
+-- sky, and shrink while the soil dries. They are only for looks.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -143,14 +143,17 @@ function Puddles.start()
 	local most = if isPhone then rule.phoneMost else rule.most
 	local reach = if isPhone then rule.phoneReach else rule.reach
 	task.spawn(function()
-		local wet = 0
+		-- How far they are filled.
+		local full = 0
 		while true do
 			local passed = task.wait(rule.checkSeconds)
-			local isPouring = Weather.state() == "Typhoon" and Weather.thunder() > 0.5
-			local change = if isPouring
-				then passed / rule.fillSeconds
-				else -passed / rule.drySeconds
-			wet = math.clamp(wet + change, 0, 1)
+			local state = Weather.state()
+			if (state == "Typhoon" and Weather.thunder() > 0.5) or state == "Receding" then
+				full = math.min(full + passed / rule.fillSeconds, 1)
+			elseif Weather.wetness() == 0 then
+				full = 0
+			end
+			local wet = full * Weather.wetness()
 			local camera = Workspace.CurrentCamera
 			if camera and (wet > 0 or next(puddles) ~= nil) then
 				update(camera.CFrame.Position, wet, most, reach)

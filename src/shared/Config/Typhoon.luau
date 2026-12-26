@@ -251,7 +251,6 @@ local Typhoon = {
 			-- Ground that is less flat than this over the size of a puddle stays without one.
 			unevenness = 0.35,
 			fillSeconds = 30,
-			drySeconds = 70,
 			checkSeconds = 1,
 		},
 		-- Seconds between two flashes of lightning, how long a bolt takes to vanish, and how far away it is.

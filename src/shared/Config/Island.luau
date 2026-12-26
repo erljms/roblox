@@ -132,8 +132,6 @@ local Island = {
 		soilRadius = 18,
 		-- The tents and goods are gone when the flood is this deep, which is up to a player's chest.
 		goneAtDepth = 3.5,
-		-- The merchant sets off from the hills this many seconds after the water of such a flood is gone.
-		returnSeconds = 25,
 		-- After the siren the merchant no longer sells, packs up and walks to the hills. This is enough time for
 		-- all of it, wherever the merchant was, and less than the minute until the typhoon.
 		leaveSeconds = 56,
@@ -158,6 +156,13 @@ local Island = {
 			{ x = -32, z = 570, turn = 140, scale = 2.7 },
 			{ x = -40, z = 565, turn = 260, scale = 2.2 },
 		} :: { Rock },
+	},
+	soil = {
+		-- After the rain and the flood, the soil dries for this long. Then the merchant sets off from the hills.
+		drySeconds = 20,
+		-- How fast it gets wet, and how much of its brightness is left then.
+		wetSeconds = 12,
+		wetBrightness = 0.5,
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {

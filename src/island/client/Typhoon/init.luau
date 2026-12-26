@@ -18,6 +18,7 @@ local Rain = require(script:WaitForChild("Rain"))
 local Slides = require(script:WaitForChild("Slides"))
 local Stumbling = require(script:WaitForChild("Stumbling"))
 local TestButtons = require(script:WaitForChild("TestButtons"))
+local WetSoil = require(script:WaitForChild("WetSoil"))
 
 local WeatherScreens = {}
 
@@ -30,6 +31,7 @@ function WeatherScreens.start()
 	Rain.start()
 	Mist.start()
 	Puddles.start()
+	WetSoil.start()
 	Lightning.start()
 	Notices.start(screen)
 	Slides.start(screen)

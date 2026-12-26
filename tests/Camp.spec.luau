@@ -8,6 +8,7 @@ local NightFire = require("../src/shared/Island/NightFire")
 local PieceTurns = require("../src/shared/Island/PieceTurns")
 local Shape = require("../src/shared/Island/Shape")
 local ShopLook = require("../src/shared/Island/ShopLook")
+local Soil = require("../src/shared/Island/Soil")
 local Surface = require("../src/shared/Island/Surface")
 
 -- Where a corner of a solid is, from -0.5 to 0.5 on each side.
@@ -76,11 +77,22 @@ return {
 		assert(next("Closed", true, gone, 0) == "Flooded", "deep water")
 		assert(next("Flooded", false, 1, 0) == "Flooded", "the tents came back in the water")
 		assert(next("Flooded", false, 0, 0) == "AfterFlood")
-		assert(next("AfterFlood", false, 0, Config.shop.returnSeconds - 1) == "AfterFlood")
-		assert(next("AfterFlood", false, 0, Config.shop.returnSeconds) == "Open")
+		local dry = Config.soil.drySeconds
+		assert(next("AfterFlood", false, 0, dry - 1) == "AfterFlood", "back on wet soil")
+		assert(next("AfterFlood", false, 0, dry) == "Open", "not back on dry soil")
 		assert(next("AfterFlood", true, 0, 999) == "AfterFlood", "tents came back in a storm")
 		assert(next("Closed", false, 1, 0) == "Closed", "it opened in the water")
-		assert(next("Closed", false, 0, 0) == "Open", "low water doesn't keep it closed")
+		assert(next("Closed", false, 0, dry - 1) == "Closed", "back on wet soil after a low flood")
+		assert(next("Closed", false, 0, dry) == "Open", "low water keeps it closed")
+	end,
+
+	["the soil is wet in rain and under water, and then dries evenly"] = function()
+		assert(Soil.isSoaked("Typhoon", nil) and Soil.isSoaked("Eye", nil), "dry in the rain")
+		assert(Soil.isSoaked("Receding", Soil.GROUND_Y + 0.1), "dry under water")
+		assert(not Soil.isSoaked("Receding", Soil.GROUND_Y - 0.1), "wet from water below it")
+		assert(not Soil.isSoaked("Siren", nil) and not Soil.isSoaked("Calm", nil))
+		assert(Soil.wetness(0) == 1 and Soil.wetness(math.huge) == 0)
+		assert(Soil.wetness(Config.soil.drySeconds / 2) == 0.5)
 	end,
 
 	["the camp fits in the clear circle of the shop spot"] = function()

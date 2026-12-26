@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Messages = require(ReplicatedStorage.Shared.Typhoon.Messages)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local ShopLook = require(ReplicatedStorage.Shared.Island.ShopLook)
+local Soil = require(ReplicatedStorage.Shared.Island.Soil)
 
 local PartMaker = require(script.Parent.PartMaker)
 local ShopCamp = require(script.Parent.ShopCamp)
@@ -42,13 +43,12 @@ local function numberOf(name: string): number
 	return if type(value) == "number" then value else 0
 end
 
-local function depthAt(ground: number): number
+local function floodY(): number?
 	if Workspace:GetAttribute(Messages.floodY) == nil then
-		return 0
+		return nil
 	end
 	local seconds = Workspace:GetServerTimeNow() - numberOf(Messages.floodAt)
-	local y = numberOf(Messages.floodY) + numberOf(Messages.floodSpeed) * seconds
-	return math.max(y - ground, 0)
+	return numberOf(Messages.floodY) + numberOf(Messages.floodSpeed) * seconds
 end
 
 -- Never returns. Rests while the button shows another look than the first one.
@@ -59,10 +59,12 @@ local function followWeather(ground: number, isResting: () -> boolean)
 	while true do
 		task.wait(FOLLOW_SECONDS)
 		local now = os.clock()
-		local depth = depthAt(ground)
-		local isStorm = IS_STORM[tostring(Workspace:GetAttribute(Messages.state))] == true
+		local water = floodY()
+		local depth = if water then math.max(water - ground, 0) else 0
+		local state = tostring(Workspace:GetAttribute(Messages.state))
+		local isStorm = IS_STORM[state] == true
 		stormAt = if isStorm then stormAt or now else nil
-		if depth > 0 then
+		if Soil.isSoaked(state, water) then
 			wetAt = now
 		end
 		local day = numberOf(Messages.day)
@@ -73,6 +75,7 @@ local function followWeather(ground: number, isResting: () -> boolean)
 		if isResting() then
 			continue
 		end
+		ShopCamp.setWetness(Soil.wetness(now - wetAt))
 		local current = ShopCamp.getLook()
 		local look = ShopLook.next(current, {
 			isStorm = isStorm,
@@ -106,6 +109,7 @@ function ShopCampTest.start(parent: Instance)
 	Remotes.create("ShopLookTest").OnServerEvent:Connect(function()
 		step = step % #STEPS + 1
 		local look, depth = STEPS[step].look, STEPS[step].depth
+		ShopCamp.setWetness(1)
 		ShopCamp.setLook(look, depth)
 		if water then
 			water:Destroy()
