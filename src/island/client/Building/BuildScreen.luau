@@ -105,8 +105,6 @@ function BuildScreen.open()
 		return
 	end
 	isOpen = true
-	-- On a phone the pieces are at the top too.
-	TopLabels.setHidden(Aim.usesTouch())
 	panel.Visible = true
 	side.Visible = true
 	task.spawn(function()
@@ -119,7 +117,6 @@ end
 
 function BuildScreen.close()
 	isOpen = false
-	TopLabels.setHidden(false)
 	result = nil
 	panel.Visible = false
 	side.Visible = false
@@ -182,6 +179,7 @@ function BuildScreen.start(screen: ScreenGui)
 	panel.AnchorPoint = Vector2.new(0.5, if usesTouch then 0 else 1)
 	panel.Position = if usesTouch then UDim2.new(0.5, 0, 0, 4) else UDim2.new(0.5, 0, 1, -12)
 	Ui.scale(panel)
+	TopLabels.makeRoomFor(panel)
 	buildPieceRow(panel)
 	message = Ui.text("", 16, 2, panel)
 

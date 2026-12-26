@@ -15,8 +15,8 @@ local Notices = require(script.Parent.Notices)
 
 local Sigas = {}
 
--- People this close are told why it went out.
-local TELL_DISTANCE = 16
+-- People this close are told why it went out. Far enough for someone in the cave whom the water carries off first.
+local TELL_DISTANCE = 40
 
 -- How long the rain has been falling on each fire. Forgets fires that are gone.
 local rainedOn: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any

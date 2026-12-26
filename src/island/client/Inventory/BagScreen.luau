@@ -10,6 +10,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
 local BagData = require(script.Parent:WaitForChild("BagData"))
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local BagScreen = {}
 
@@ -182,6 +183,7 @@ function BagScreen.start(screen: ScreenGui, isOtherOpen: () -> boolean)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
 	addTabs()
+	TopLabels.makeRoomFor(panel)
 	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, LIST_HEIGHT)
 
 	-- Side by side, so the panel still fits on a small phone.

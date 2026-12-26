@@ -15,6 +15,7 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local BagData = require(script.Parent.Parent:WaitForChild("Inventory"):WaitForChild("BagData"))
 local Balance = require(script.Parent:WaitForChild("Balance"))
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local StoreScreen = {}
 
@@ -141,6 +142,7 @@ function StoreScreen.start(screen: ScreenGui, onOpen: () -> ())
 	list.ScrollBarThickness = 6
 	list.LayoutOrder = 3
 	list.Parent = panel
+	TopLabels.makeRoomFor(panel)
 	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, rows * (ROW_HEIGHT + ROW_GAP))
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, ROW_GAP)

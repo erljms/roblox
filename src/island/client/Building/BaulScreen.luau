@@ -11,6 +11,8 @@ local Resources = require(Shared:WaitForChild("Config"):WaitForChild("Resources"
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
+
 local BaulScreen = {}
 
 local WIDTH = 430
@@ -128,6 +130,7 @@ function BaulScreen.start(screen: ScreenGui, onOpen: () -> ())
 	list.ScrollBarThickness = 6
 	list.LayoutOrder = 2
 	list.Parent = panel
+	TopLabels.makeRoomFor(panel)
 	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, LIST_HEIGHT)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)
