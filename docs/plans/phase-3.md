@@ -41,7 +41,7 @@ box (Phase 4), what a splash of water does (Phase 5), the store and its prices (
 
 1. A player lands on the beach with the basic palakol (axe).
 2. Walking up to a tree shows one big **Kunin** button. Holding it, or holding F, swings until the tree is
-   used up or the bag is full.
+   used up or the bag is full. Every hit takes a visible piece off.
 3. A used-up tree becomes a stump and grows back later.
 4. The bag screen shows what they carry, what they can craft, and what is missing.
 5. For pako and yero they put down a siga (campfire), stand next to it and melt iron.
@@ -86,6 +86,27 @@ They live where they do in real life, and in one place only:
 There are 200 spots instead of 40 **(call)**, and one player gets 60% of them, because the brother found nothing
 to catch in test 10. At least 6 are always at the reef near the shipwreck. A name floats above each one,
 because schools, rays and seahorses are only for looks.
+
+### Swings and chips
+
+The brother asked for sideways chopping, hits from many angles, and resources that go down chip by chip.
+
+- **Swings:** trees are chopped sideways from the right. Bato and iron are hit from six angles in turn. Kogon,
+  strawberries, kamote, fish and the balde are picked with a reaching hand. A player who stands still turns to
+  what they hit. The angles are in the config, and `SwingView` moves the arm, so there is no animation to upload.
+- **Trees** get a notch on the side of whoever hit first. It goes around the trunk and gets deeper until the tree
+  becomes a stump.
+- **Bato and iron** lose a corner with every hit and get lower, until the last piece takes the rest.
+- **Kogon, strawberries and kamote** lose some of their leaves or berries. Fish don't change, because players catch a
+  whole one each time.
+- **Cooldown:** a ring of dots above what is being hit fills up until the next hit, and a yellow circle flashes when
+  it's ready. It shows for chopping, mining, picking, catching and filling the balde, only to the player who does it.
+  When the last hit uses something up the ring goes away at once, and it comes back above the next thing if there is
+  still a wait.
+- What a spot gives and how fast stay the same. The piece goes in the bag when the swing starts, and the chip
+  comes off when the tool hits, a quarter of a second later.
+- The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
+  and costs the same as before.
 
 ### How many spots are used
 
@@ -156,6 +177,8 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `src/shared/Resources/Bag.luau` * | Adding, taking, the limit, what is lost on death |
 | `src/shared/Resources/Crafting.luau` * | Whether a recipe can be made, and its result |
 | `src/shared/Resources/Gathering.luau` * | Best tool, seconds per piece, bonus fractions |
+| `src/shared/Resources/ChipShapes.luau` * | What trees, rocks and plants look like after each hit |
+| `src/shared/Resources/SwingPose.luau` * | How far the arm has turned at each moment of a swing |
 | `src/shared/Resources/SpotShare.luau` * | How many spots to use for a number of players |
 | `src/shared/Resources/RegrowQueue.luau` * | Which spots are due to grow back |
 | `src/shared/Resources/PropShapes.luau` * | What the tools, torch and campfire look like |
@@ -169,15 +192,19 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../Inventory/UseItem.luau` | What using an item does |
 | `.../Inventory/Fires.luau` | Placing, burning out and removing campfires |
 | `.../Inventory/HeldItem.luau` | The tool or torch in the player's hand |
+| `.../Inventory/Swings.luau` | Tells players nearby that someone swings |
 | `.../Inventory/Where.luau` | Where a living player is |
 | `.../Inventory/DebugTools.luau` | What the test buttons do |
 | `src/island/client/Inventory/init.luau` | Starts the screens below, and shows notices |
 | `.../client/Inventory/BagData.luau` | What this player carries |
-| `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button, the swing |
+| `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
+| `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
+| `.../client/Inventory/CooldownRing.luau` | The ring that shows when the next hit is ready |
+| `.../client/Inventory/ChipBits.luau` | The little pieces that fly off |
 | `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |
 | `.../client/Inventory/SpeedTest.luau` | Testing only: measures how smoothly the game runs |
 | `.../client/Inventory/TestButtons.luau` | Testing only: bigger bag, free items, fast growing, fake requests |
-| `tests/Resources.spec.luau` | Tests for the files marked * |
+| `tests/Resources.spec.luau`, `tests/Chips.spec.luau` | Tests for the files marked * |
 
 ## How the agreed functions work
 

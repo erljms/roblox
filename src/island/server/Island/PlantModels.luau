@@ -175,6 +175,61 @@ function PlantModels.build(plants: { [string]: Plants.Model }): Folder
 	return folder
 end
 
+-- One joined part for every bite that is taken out of a model. Each has all bites before it too. There are
+-- fewer when cutting fails. The model must be of one material.
+function PlantModels.carve(name: string, plant: Plants.Model, bites: { Plants.Piece }): { BasePart }
+	local workshop = Instance.new("Folder")
+	workshop.Parent = Workspace
+
+	local parts: { BasePart } = {}
+	for _, piece in plant do
+		local part = makePiece(piece)
+		makeHarmless(part)
+		part.Parent = workshop
+		table.insert(parts, cut(part, piece))
+	end
+	local material = parts[1].Material
+	local body = if #parts > 1 then join(name, material, parts, false) else parts[1]
+
+	local stages: { BasePart } = {}
+	for _, bite in bites do
+		if body == nil then
+			break
+		end
+		body.Parent = workshop
+		local cutter = makePiece(bite)
+		makeHarmless(cutter)
+		cutter.Parent = workshop
+		local whole = body
+		local ok, result = pcall(function()
+			return whole:SubtractAsync(
+				{ cutter },
+				Enum.CollisionFidelity.Box,
+				Enum.RenderFidelity.Automatic
+			)
+		end)
+		cutter:Destroy()
+		if not ok then
+			warn(`Could not carve {name}: {result}`)
+			break
+		end
+		local carved = result :: PartOperation
+		carved.Name = name
+		-- Fresh cuts keep the color of what cut them.
+		carved.UsePartColor = false
+		carved.Material = material
+		makeHarmless(carved)
+		carved.PivotOffset = carved.CFrame:Inverse()
+		table.insert(stages, carved)
+		body = carved
+	end
+	for _, stage in stages do
+		stage.Parent = nil
+	end
+	workshop:Destroy()
+	return stages
+end
+
 -- Puts the scenery where clients can copy it.
 function PlantModels.share()
 	local folder = PlantModels.build(Plants.scenery)

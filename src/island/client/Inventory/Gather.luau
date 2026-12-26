@@ -17,6 +17,7 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local Aim = require(script.Parent.Parent:WaitForChild("Building"):WaitForChild("Aim"))
 local BagData = require(script.Parent:WaitForChild("BagData"))
+local CooldownRing = require(script.Parent:WaitForChild("CooldownRing"))
 
 type Target = {
 	-- Nil for the river.
@@ -47,6 +48,14 @@ local isBlocked: () -> boolean
 
 local button: TextButton
 local highlight: Highlight
+-- What the outline is around, and what tells when its model changes.
+local outlined: BasePart?
+local changes: RBXScriptConnection?
+-- The wait until the next hit.
+local waitFrom = 0
+local waitSeconds = 0
+-- What the last hit used up. The server's answer that nothing is left takes a moment.
+local emptied: BasePart?
 local remote: RemoteEvent
 
 local function cellOf(position: Vector3): Vector3
@@ -106,14 +115,47 @@ local function findTarget(): Target?
 	return { root = root, label = label, seconds = swing.seconds }
 end
 
-local function refresh()
-	target = findTarget()
-	local current = target
-	button.Visible = current ~= nil
-	local root = current and current.root
+-- A hit puts another model in its place, and the outline has to follow it at once.
+local function outline(root: BasePart?)
 	local plant = root and root:FindFirstChild("Plant")
 	highlight.Adornee = plant
 	highlight.Enabled = plant ~= nil
+end
+
+-- Shows the wait only above something that can be hit next, so not above a tree that was just used up.
+local function updateRing()
+	if os.clock() >= waitFrom + waitSeconds then
+		return
+	end
+	local current = target
+	local above: BasePart?
+	if current and current.seconds and (current.root == nil or current.root ~= emptied) then
+		-- Above the player's own head when there is nothing to hit, like at the river.
+		above = current.root or BagData.root()
+	end
+	if above then
+		CooldownRing.show(above, waitFrom, waitSeconds)
+	else
+		CooldownRing.hide()
+	end
+end
+
+local function refresh()
+	target = findTarget()
+	updateRing()
+	local current = target
+	button.Visible = current ~= nil
+	local root = current and current.root
+	if root ~= outlined then
+		outlined = root
+		if changes then
+			changes:Disconnect()
+		end
+		changes = root and root.ChildAdded:Connect(function()
+			outline(root)
+		end)
+	end
+	outline(root)
 	if current == nil then
 		return
 	end
@@ -145,11 +187,18 @@ local function swing()
 			task.wait(LOOK_SECONDS)
 			continue
 		end
-		if current.root then
-			remote:FireServer("Gather", current.root:GetAttribute(Messages.spotId))
+		local root = current.root
+		emptied = nil
+		if root then
+			if root:GetAttribute(Messages.spotLeft) == 1 then
+				emptied = root
+			end
+			remote:FireServer("Gather", root:GetAttribute(Messages.spotId))
 		else
 			remote:FireServer("Fill")
 		end
+		waitFrom, waitSeconds = os.clock(), current.seconds
+		updateRing()
 		task.wait(current.seconds)
 	end
 	isSwinging = false
@@ -196,6 +245,8 @@ end
 function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 	isBlocked = blocked
 	remote = Remotes.get("BagRequest")
+
+	CooldownRing.start()
 
 	button = Ui.button("", Ui.colors.main, 1, screen, function() end)
 	button.Name = "Kunin"
