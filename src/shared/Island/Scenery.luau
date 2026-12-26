@@ -7,6 +7,7 @@ local Look = require("../Config/Scenery")
 local NumberStream = require("./NumberStream")
 local SeaFloor = require("./SeaFloor")
 local Shape = require("./Shape")
+local SirenTower = require("./SirenTower")
 local Surface = require("./Surface")
 local WaterScenery = require("./WaterScenery")
 
@@ -127,6 +128,7 @@ local function kindAt(x: number, z: number, height: number, slope: number, roll:
 	if
 		Shape.distance(x, z, field.x, field.z) < field.radius
 		or Shape.distance(x, z, shop.x, shop.z) < Look.plants.clearOfShop
+		or SirenTower.isFenced(x, z)
 	then
 		return nil
 	end
@@ -202,6 +204,7 @@ local function addPeakGrass(
 			if
 				kind
 				and height >= Look.plants.peakY
+				and not SirenTower.isFenced(x, z)
 				and Surface.materialAt(x, z, height, Shape.slopeAt(x, z)) == "Grass"
 			then
 				table.insert(
