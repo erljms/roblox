@@ -166,9 +166,9 @@ local Island = {
 	},
 	-- Every fire tagged NightFire follows this.
 	nightFire = {
-		-- Turn this on when Phase 6 has added day and night. Until then, fires always burn.
+		-- Off means that fires always burn.
 		onlyAtNight = true,
-		-- Hours of Lighting.ClockTime. The same as `Sky.isNight` in the Phase 6 plan.
+		-- Hours of Lighting.ClockTime. The same as in `Survival/Sky`.
 		lightsAt = 18,
 		goesOutAt = 6,
 	},
