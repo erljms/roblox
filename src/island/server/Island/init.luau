@@ -147,6 +147,10 @@ local Island: Contracts.Island = {
 	isLandslideRisk = function(position)
 		return Landslides.isRiskAt(position.X, position.Z)
 	end,
+
+	canShopSell = function()
+		return true
+	end,
 }
 
 return Island

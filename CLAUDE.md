@@ -25,7 +25,7 @@ together; don't change it yourself.
 ## The game in short
 
 Up to 40 players queue in a lobby and travel to a fresh island. They gather resources, build a house and
-try to survive 300 days, about 2 hours. High ground has strong wind and no flood. Low ground has weak
+try to survive 50 days, about 2 hours. High ground has strong wind and no flood. Low ground has weak
 wind and floods. Two Signal No. 5 typhoons come in the last week. Whoever is alive at the end wins.
 
 Never break these rules:

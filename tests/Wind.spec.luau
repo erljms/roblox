@@ -40,6 +40,16 @@ local function loss(
 end
 
 return {
+	["every signal has its own wind in kph"] = function()
+		local before = 40
+		for signal = 1, 5 do
+			local low, high = Wind.kph(signal)
+			assert(low == before and high > low, `signal {signal}: {low} to {high}`)
+			before = high
+		end
+		assert(before == 250, `the strongest is {before}`)
+	end,
+
 	["Signal 1 blows kogon roofs off, even in short rain"] = function()
 		assert(loss("Kogon", 1, "Short", "Hills", 1, LUCKY, "Roof") > 1, "kogon stays")
 		assert(loss("Kahoy", 1, "Long", "Hills", 3, UNLUCKY) == 0, "kahoy is damaged")

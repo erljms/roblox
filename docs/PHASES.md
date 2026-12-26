@@ -87,11 +87,11 @@ another player can't change or take anything.
 
 ### Phase 5: Typhoon (Brother)
 
-- The 300-day clock and typhoon schedule.
+- The 50-day clock and typhoon schedule.
 - Siren, wind, rain, rising and falling flood, eye, landslides, flooded caves, and damage to houses.
 - Rain and floods wetting houses, the two droughts and their warning, and fire.
 
-**Done when:** a sped-up match runs all 10 typhoons in the right order, and every signal and rain length
+**Done when:** a sped-up match runs all 9 typhoons in the right order, and every signal and rain length
 gives the flood depth and wind effect in the design. Both droughts come on their days, and a bucket can
 stop a fire.
 
@@ -106,7 +106,7 @@ sped-up match ends in a win and in a loss.
 
 ### Phase 7: Money, shop, classes (Owner)
 
-- Typhoon payouts, win bonus, sari-sari store, gear, phone forecast, saved money.
+- Typhoon payouts, win bonus, sari-sari store, gear, radio forecast, saved money.
 - All 7 classes, bought with saved money or Robux, and picked in the lobby.
 
 **Done when:** payouts match the design, leaving or disconnecting never loses or repeats money, and each
@@ -114,9 +114,9 @@ class bonus works in a match.
 
 ### Phase 8: Polish (Brother)
 
-- Sounds, first 30 days of tips, touch controls, lighter effects on weak phones.
+- Sounds, first 5 days of tips, touch controls, lighter effects on weak phones.
 
-**Done when:** a new player on a phone can finish the first 30 days without help from anyone.
+**Done when:** a new player on a phone can finish the first 5 days without help from anyone.
 
 ### Test and launch (Both)
 
@@ -147,7 +147,7 @@ Match.getPlayers(): { Player }                   -- players here now
 Match.getTeam(userId: number): { number }        -- teammates' user ids, including this one
 Match.getClassId(userId: number): string         -- "Survivor" until Phase 7
 Match.isAway(userId: number): boolean            -- left, but can still rejoin
-Match.setCanAct(userId: number, canAct: boolean) -- Survival turns it off while knocked down or dead
+Match.setCanAct(userId: number, canAct: boolean) -- Survival turns it off while knocked down or out
 Match.canAct(userId: number): boolean            -- ask before letting a player gather, craft or build
 Match.getBeach(userId: number): CFrame           -- this player's own place on the beach
 Match.spawn(userId: number, at: CFrame)          -- a new character there. Survival decides when
@@ -163,8 +163,9 @@ Island.getResourceSpots(kind: string): { CFrame }
 Island.getLandslideAreas(): { BasePart }
 Island.getShopSpot(): CFrame                     -- where Phase 7 puts the sari-sari store
 Island.isInCave(position: Vector3): boolean
-Island.canBuildAt(position: Vector3): boolean    -- false at spawns, the shop and the iron cave
+Island.canBuildAt(position: Vector3): boolean    -- false at spawns, the shop, the siren tower and the iron cave
 Island.isLandslideRisk(position: Vector3): boolean -- the marked areas, and the slope below the hills
+Island.canShopSell(): boolean                    -- false from the siren until the merchant is back
 
 -- Phase 3: Inventory (Brother)
 Inventory.give(userId: number, itemId: string, amount: number): number   -- how many fit
@@ -184,11 +185,13 @@ Building.getHome(userId: number): CFrame?        -- nil if no house stands
 Building.pieceFell: Signal<Model>                -- lost its support, about to fall
 
 -- Phase 5: Typhoon (Brother)
-Typhoon.getDay(): number                         -- 1 to 300
+Typhoon.getDay(): number                         -- 1 to 50
+Typhoon.getDayShare(): number                    -- how much of this day is over, 0 to 1
 Typhoon.isActive(): boolean
 Typhoon.getWaterDepth(position: Vector3): number -- how far this exact point is under the flood, 0 above it
 Typhoon.getWind(position: Vector3): number       -- signal strength felt here, 0 to 5
 Typhoon.getNext(): (TyphoonInfo?, number)        -- next typhoon and seconds until it starts
+Typhoon.getNextDrought(): (number?, number)      -- its number and the seconds until it starts
 Typhoon.siren: Signal<TyphoonInfo>
 Typhoon.started: Signal<TyphoonInfo>
 Typhoon.ended: Signal<TyphoonInfo>
@@ -200,8 +203,8 @@ Typhoon.landslideHit: Signal<number>             -- user id, once for each playe
 -- Phase 6: Survival (Owner)
 Survival.damage(userId: number, amount: number, cause: DamageCause)
 Survival.heal(userId: number, amount: number)
-Survival.isAlive(userId: number): boolean        -- false while dead or out
-Survival.isOut(userId: number): boolean          -- no lives left
+Survival.isAlive(userId: number): boolean        -- false once they are out
+Survival.isOut(userId: number): boolean          -- died or ended their run
 Survival.died: Signal<number>
 Survival.runOver: Signal<{ userId: number, won: boolean }>   -- once per player: out, ended their run, or match over
 
@@ -212,7 +215,7 @@ Classes.getBonus(userId: number, bonus: BonusId): number   -- multiplier, 1 when
 ```
 
 Every piece from `Building.getPieces` has these attributes to read, not write: `Kind`, `Material`,
-`HouseId`, `Storey`, `Health`, `MaxHealth` and `Wet`.
+`HouseId`, `Storey`, `Health`, `MaxHealth`, `Wet` and `Braced`.
 
 Who does what where two phases meet:
 
@@ -221,7 +224,7 @@ Who does what where two phases meet:
   pushes players with wind and water.
 - **Survival** owns match end. It calls `Match.finish` after the last `Typhoon.ended`, or when nobody is
   left. **Money** pays each typhoon to players who are alive and not away.
-- **Typhoon** fires `ended` with `number = 10` for the last typhoon, and **Survival** ends the match 3 seconds later.
+- **Typhoon** fires `ended` with `number = 9` for the last typhoon, and **Survival** ends the match 3 seconds later.
 - **`Typhoon.getWaterDepth`** covers only the flood. **Survival** asks at a player's knees and head, and looks for
   the river and sea itself.
 - **Typhoon** fires `landslideHit` when a landslide catches a player. **Survival** takes the health.

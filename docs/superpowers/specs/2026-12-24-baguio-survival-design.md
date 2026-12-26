@@ -10,10 +10,13 @@ Tian's weather notes were added after that approval, and both brothers agreed to
 rules are marked **(tian)**: wet materials, dry materials, droughts, unique houses, no claimed plots, and
 ending a run early.
 
+**Changed on 2026-12-26.** The owner asked for 50 days instead of 300, a siren tower, a radio instead of the phone,
+and a steel brace for houses. The owner says that the brother agreed to all of it.
+
 ## Intent
 
 A Roblox typhoon survival game on one island with a Baguio feel. Players gather resources, build a
-house, and try to live through 300 days of typhoons, solo or in a team.
+house, and try to live through 50 days of typhoons, solo or in a team.
 
 The hook is choosing where to live: **strong wind up high, or floods down low.** No place is safe from
 everything.
@@ -94,26 +97,31 @@ Until Phase 2, matches use a flat placeholder island.
 
 ## Match timeline
 
-Day numbers are a calendar. The sky has its own cycle (Phase 6).
+The sky follows the calendar: every day has a morning and a night. Days without a typhoon go by fast, but leave time
+to prepare. A day with a typhoon goes by slowly.
 
 | Part | Real time |
 | --- | --- |
-| Calm day | 17 seconds |
-| Typhoon | 2, 4 or 6 minutes, covering 2 calendar days |
-| Drought | About 3 minutes, covering 10 calm days |
-| Repair break, Days 296-298 | 3 minutes in total |
+| Day without a typhoon | 2 minutes |
+| Day with a typhoon | 2, 4 or 6 minutes: the whole typhoon |
 | Whole match | About 2 hours |
 
-- Days 1-29: no typhoon.
-- Typhoons 1-8 start on Days 30, 63, 96, 129, 162, 195, 228 and 261 **(call)**, about 8-9 minutes apart.
-  Signals go up in pairs: 1, 1, 2, 2, 3, 3, 4, 4.
-- Day 294: first Signal No. 5. Days 296-298: repair break. Day 299: second Signal No. 5.
-- Two droughts, on Days 113-122 and 212-221 **(call)**. They use calm days that are already in the
-  calendar, so the match doesn't get longer. Each starts after the last flood is gone and houses have
-  dried, and ends before the next siren.
-- Rain lengths are shuffled each match from a fixed set of 3 short, 4 normal and 3 long, so the total is
-  always 40 minutes. At least one Signal No. 5 has long rain **(call)**.
-- The match is won when the last typhoon ends on Day 300.
+| Week | Days | What comes |
+| --- | --- | --- |
+| 1 | 1-7 | Time to prepare, then Signal No. 1 on Day 6 |
+| 2 | 8-14 | Signal No. 1 on Day 10 and No. 2 on Day 14 |
+| 3 | 15-21 | Only a drought, on Days 18-19 |
+| 4 | 22-28 | Signal No. 2 on Day 23 and No. 3 on Day 27 |
+| 5 | 29-35 | Signal No. 3 on Day 31 and No. 4 on Day 35 |
+| 6 | 36-42 | Only a drought, on Days 39-40 |
+| 7 | 43-50 | Signal No. 5 on Day 45 and on Day 50 |
+
+- 9 typhoons. The exact days are **(call)**.
+- Rain lengths are shuffled each match from a fixed set of 3 short, 3 normal and 3 long, so the total is always 36
+  minutes. At least one Signal No. 5 has long rain **(call)**.
+- Each drought starts after the last flood is gone and houses have dried, and ends before the next siren.
+- Players don't get to see this schedule. The siren and the radio warn them.
+- The match is won when the last typhoon ends on Day 50.
 
 ## Phase 2: Island
 
@@ -167,18 +175,27 @@ seconds to walk straight across. (Was 1,600; made wider after the first Studio t
 
 Each typhoon has two separate parts: **signal** sets the wind, **rain length** sets the flood.
 
-Sequence: free siren for everyone 1 minute before, then the typhoon, then the flood goes down slowly
+Sequence: the siren tower warns everyone for free 1 minute before, then the typhoon, then the flood goes down slowly
 over about 2 minutes **(call)**. The siren only says that a typhoon is coming.
 
 **Wind on high ground**
 
-| Signal | Effect |
-| --- | --- |
-| 1 | Kogon roofs fly off |
-| 2 | Kahoy walls get damaged |
-| 3 | Kahoy walls fall |
-| 4 | Only kahoy with pako, or bato, holds |
-| 5 | Even bato breaks, so players repair during the storm |
+| Signal | Wind in kph | Effect |
+| --- | --- | --- |
+| 1 | 40-60 | Kogon roofs fly off |
+| 2 | 60-90 | Kahoy walls get damaged |
+| 3 | 90-120 | Kahoy walls fall |
+| 4 | 120-185 | Only kahoy with pako, or bato, holds |
+| 5 | 185-250 | Even bato breaks. Pieces with a steel brace last much longer, but still need repairs |
+
+- **Steel brace:** put on one piece of kahoy with pako, bato or yero with the martilyo. It makes the wind hurt that
+  piece much less, but never makes it safe. Players buy it at the store or make it from iron at a fire.
+- The game doesn't tell players which material holds in which wind. They find out by living through typhoons.
+- Weak roofs and walls come off one by one, with a bit of luck in which goes first.
+
+**Siren tower:** a high tower on top of the mountain, with a watchman who looks out for typhoons. When one is coming he
+sounds the siren. Everyone on the island hears it and sees a message. A fence with "Bawal Pumasok" signs keeps players
+out. Nobody can climb it, build next to it or use it as shelter.
 
 Low ground gets the wind effect of two signals lower, so none at Signals 1 and 2 **(call)**. People
 outside get pushed by the wind up high and carried by the flood down low.
@@ -227,11 +244,11 @@ numbers and details below are **(call)**.
 
 **Drought**
 
-- Everyone gets a free on-screen warning 1 minute before. The phone shows a drought about 3 minutes
+- Everyone gets a free on-screen warning 1 minute before. The radio shows a drought about 3 minutes
   before.
-- During a drought, kogon and kahoy become dry. They stop being dry when it ends.
-- Every 30 seconds, each house with dry pieces has a chance that one of them catches fire: 5% at first,
-  then 1% more each time. That is about a 30% chance per house in a whole drought. The roll is per
+- During a drought of 2 days, kogon and kahoy become dry. They stop being dry when it ends.
+- Every 30 seconds, each house with dry pieces has a chance that one of them catches fire: 3% at first,
+  then 0.5% more each time. That is about a 30% chance per house in a whole drought. The roll is per
   house, not per piece, so a big house isn't sure to burn.
 - A burning piece loses 3% of its maximum HP per second. Every 10 seconds it has a 25% chance to spread
   to each dry piece touching it.
@@ -250,8 +267,8 @@ numbers and details below are **(call)**.
   player. Cold comes faster at night and on the mountain.
 - **Typhoon rain** also makes players cold when they stand outside, in about 3 minutes. Approved by the owner on
   2026-12-25, so that a weak typhoon outside isn't a safe place.
-- **Sky:** about 6 minutes of day, 4 of night. Nights are dark and need a torch, fire or flashlight.
-  Typhoons can hit at night.
+- **Sky:** every calendar day has light for about 60% and then night. Nights are dark and need a torch, fire or flashlight.
+  A typhoon starts in the morning and goes on into the night.
 - **Knocked down:** at zero health a player is down for 30 seconds and anyone can help them up. Without
   help they die.
 - **One life.** A player who dies is out of the match for good. Changed from three lives by the owner on
@@ -273,10 +290,10 @@ numbers and details below are **(call)**.
 - Each player starts a match with zero money and spends only what that match pays. What is left at the
   end, or when they end their run, is added to their saved lobby money, once and only once, even if they left or got disconnected.
 - **Sari-sari store** on low ground, closed from the siren until the flood is gone **(call for
-  the exact times)**: phone 150, flashlight 50, medkit 100, kapote 150 (colder more slowly), salbabida 200
+  the exact times)**: radio 150, steel brace 100 for 4, flashlight 50, medkit 100, kapote 150 (colder more slowly), salbabida 200
   (flood carries you less). Gear lasts for that match only.
-- **Phone:** says "may namumuo" about 7 minutes before a typhoon. About 3 minutes before, it shows the
-  signal and expected rain length. For the second Signal No. 5 it shows everything at once.
+- **Radio:** says "may namumuo" about 5 minutes before a typhoon. About 3 minutes before, it tells the wind in kph,
+  the signal and how long it will rain. For the second Signal No. 5 it shows everything at once.
 - **Classes** are permanent, cost 3,000-6,000 saved money or Robux, and are used one at a time. Bonuses
   are about 15-20%.
 
@@ -288,13 +305,13 @@ numbers and details below are **(call)**.
 | Mangingisda | Swimming, breath, staying warm in water |
 | Mountaineer | Climbing, resisting wind |
 | Medic | Healing teammates |
-| Weather Watcher | Seeing the forecast earlier, once they have a phone **(call)** |
+| Weather Watcher | Seeing the forecast earlier, once they have a radio **(call)** |
 
 The owner sets Robux prices when this phase starts.
 
 ## Phase 8: Polish and launch
 
-- Short tips during Days 1-30, and one about buckets before the first drought. Game text is English with Filipino item names **(call)**.
+- Short tips during Days 1-5, and one about buckets before the first drought. Game text is English with Filipino item names **(call)**.
 - Large touch buttons; lighter rain and fog on weak phones.
 - Sounds for siren, rain, wind, thunder, fire and breaking houses.
 - Test with a few friends, then 10 players, then 40, then launch.

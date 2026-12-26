@@ -71,10 +71,12 @@ export type Island = {
 	-- Where Phase 7 puts the sari-sari store.
 	getShopSpot: () -> CFrame,
 	isInCave: (position: Vector3) -> boolean,
-	-- False at spawns, the shop and the iron cave.
+	-- False at spawns, the shop, the siren tower and the iron cave.
 	canBuildAt: (position: Vector3) -> boolean,
 	-- True in the marked landslide areas and on the slope between low ground and the hills.
 	isLandslideRisk: (position: Vector3) -> boolean,
+	-- False from the siren until the merchant is back. Money asks it before every purchase.
+	canShopSell: () -> boolean,
 }
 
 -- Phase 3 (Brother)
@@ -96,7 +98,7 @@ export type Inventory = {
 export type Building = {
 	start: () -> (),
 	-- Every standing piece. Each has these attributes to read, not write: Kind, Material, HouseId, Storey,
-	-- Health, MaxHealth and Wet.
+	-- Health, MaxHealth, Wet and Braced.
 	getPieces: () -> { Model },
 	damage: (piece: Model, amount: number, cause: DamageCause) -> (),
 	-- Bato, yero and the storage box ignore this.
@@ -113,8 +115,10 @@ export type Building = {
 -- Phase 5 (Brother)
 export type Typhoon = {
 	start: () -> (),
-	-- 1 to 300.
+	-- 1 to 50.
 	getDay: () -> number,
+	-- How much of this day is over, from 0 to 1.
+	getDayShare: () -> number,
 	isActive: () -> boolean,
 	-- How far this exact point is under the flood, in studs. 0 when it is above the water, so raised floors stay
 	-- dry. Only the flood counts, not the river or the sea.
@@ -123,9 +127,11 @@ export type Typhoon = {
 	getWind: (position: Vector3) -> number,
 	-- The next typhoon and the seconds until it starts. Nil and math.huge when none are left.
 	getNext: () -> (TyphoonInfo?, number),
+	-- The next drought's number and the seconds until it starts. Nil and math.huge when none are left.
+	getNextDrought: () -> (number?, number),
 	siren: Signal.Signal<TyphoonInfo>,
 	started: Signal.Signal<TyphoonInfo>,
-	-- With number 10, Survival ends the match.
+	-- With number 9, Survival ends the match.
 	ended: Signal.Signal<TyphoonInfo>,
 	floodGone: Signal.Signal<TyphoonInfo>,
 	-- Both fire with the drought's number in this match, 1 or 2.
@@ -140,9 +146,9 @@ export type Survival = {
 	start: () -> (),
 	damage: (userId: number, amount: number, cause: DamageCause) -> (),
 	heal: (userId: number, amount: number) -> (),
-	-- False while dead or out.
+	-- False once they are out.
 	isAlive: (userId: number) -> boolean,
-	-- True when no lives are left.
+	-- True when they died or ended their run.
 	isOut: (userId: number) -> boolean,
 	-- Fires with the user id.
 	died: Signal.Signal<number>,

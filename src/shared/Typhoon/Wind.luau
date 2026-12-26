@@ -33,6 +33,12 @@ function Wind.isTurned(typhoon: Calendar.Typhoon, seconds: number): boolean
 		and seconds >= (typhoon.startsAt + typhoon.endsAt) / 2
 end
 
+-- The slowest and fastest wind of a signal, for messages.
+function Wind.kph(signal: number): (number, number)
+	local range = rule.kph[signal]
+	return range[1], range[2]
+end
+
 -- 0 to 5.
 function Wind.strength(signal: number, area: string): number
 	return math.clamp(signal + rule.areas[area], 0, rule.strongest)

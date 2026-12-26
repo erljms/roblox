@@ -1,5 +1,5 @@
 --!strict
--- The 300-day clock, typhoons, wind, flood, landslides and droughts. This file has the functions other systems
+-- The 50-day clock, typhoons, wind, flood, landslides and droughts. This file has the functions other systems
 -- use; the work is in the modules inside.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -59,6 +59,12 @@ local Typhoon: Contracts.Typhoon = {
 	end,
 
 	getDay = Clock.day,
+	getDayShare = function()
+		return 0
+	end,
+	getNextDrought = function()
+		return nil, math.huge
+	end,
 
 	isActive = function()
 		return Clock.typhoon() ~= nil

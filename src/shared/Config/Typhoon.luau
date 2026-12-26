@@ -88,6 +88,8 @@ local Typhoon = {
 		-- Added to the signal in each area. Never above 5 or below 0.
 		areas = { Low = -2, Hills = 0, Bundok = 0.5 } :: { [string]: number },
 		strongest = 5,
+		-- What players read, for signals 1 to 5: { from, to }
+		kph = { { 40, 60 }, { 60, 90 }, { 90, 120 }, { 120, 185 }, { 185, 250 } },
 		-- What wind of strength 1 to 5 does to people who walk or run outside. It never moves anyone who stands
 		-- still. These are shares of their speed: walking into the wind is slower, and away from it faster.
 		slow = { 0, 0.12, 0.25, 0.38, 0.5 },
