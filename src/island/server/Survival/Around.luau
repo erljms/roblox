@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Survival)
+local Messages = require(ReplicatedStorage.Shared.Survival.Messages)
 local Run = require(ReplicatedStorage.Shared.Survival.Run)
 local Sky = require(ReplicatedStorage.Shared.Survival.Sky)
 local Vitals = require(ReplicatedStorage.Shared.Survival.Vitals)
@@ -18,29 +19,39 @@ local Typhoon = require(script.Parent.Parent.Typhoon)
 
 -- The same for everyone at one moment, so it is looked up once per round.
 export type Round = { fires: { Vector3 }, isNight: boolean, isTyphoon: boolean }
-type TestWeather = { isTyphoon: boolean, isLastWeek: boolean, wind: number?, floodY: number? }
+type TestWeather = {
+	isTyphoon: boolean,
+	isLastWeek: boolean,
+	-- As a share of a day.
+	skyAhead: number,
+	wind: number?,
+	floodY: number?,
+}
 
 local Around = {
 	-- Only the test buttons change this.
-	test = { isTyphoon = false, isLastWeek = false } :: TestWeather,
+	test = { isTyphoon = false, isLastWeek = false, skyAhead = 0 } :: TestWeather,
 }
 
-local STARTED_AT = "MatchStartedAt"
+local startedAt = 0
 
 function Around.start()
-	-- Clients work out the sky from this one number.
-	Workspace:SetAttribute(STARTED_AT, Workspace:GetServerTimeNow())
+	startedAt = os.clock()
 end
 
 function Around.secondsPlayed(): number
-	local startedAt = Workspace:GetAttribute(STARTED_AT) :: number
-	return Workspace:GetServerTimeNow() - startedAt
+	return os.clock() - startedAt
 end
 
--- For testing: makes it later.
-function Around.skip(seconds: number)
-	local startedAt = Workspace:GetAttribute(STARTED_AT) :: number
-	Workspace:SetAttribute(STARTED_AT, startedAt - seconds)
+-- How much of the sky's day is over. Above 1 after the test button.
+function Around.skyShare(): number
+	return Typhoon.getDayShare() + Around.test.skyAhead
+end
+
+-- For testing: only the sky goes on, not the calendar. Screens add the same share.
+function Around.skipSky(share: number)
+	Around.test.skyAhead = (Around.test.skyAhead + share) % 1
+	Workspace:SetAttribute(Messages.skyAhead, Around.test.skyAhead)
 end
 
 function Around.calendar(): Run.Calendar
@@ -57,7 +68,7 @@ function Around.round(): Round
 	end
 	return {
 		fires = fires,
-		isNight = Sky.isNight(Around.secondsPlayed()),
+		isNight = Sky.isNight(Around.skyShare()),
 		isTyphoon = Around.calendar().isTyphoon,
 	}
 end
