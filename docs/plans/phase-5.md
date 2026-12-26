@@ -138,10 +138,10 @@ As in the design. Also **(call)**:
 | Birds leave and wind gets louder before the siren | Task 6 |
 | The sea pulls back before a storm | Task 6, tried last. The sea is Roblox terrain, so only the part near the player's screen can move. If it looks bad or lags, we leave it out |
 | Floods wash treasure crates and wreck pieces onto the beach | Task 7. After each flood, 1 crate for every 4 players, at least 2 and at most 10 **(call)**. A crate has a few pako, yero, kahoy or food, and is gone when someone opens it or the next siren sounds |
-| Merchant and pig leave in storms | Task 7, once the brothers agree on the shop functions below |
+| Merchant and dogs leave in storms | Task 7, once the brothers agree on the shop functions below |
 | A different merchant face every day | Same |
 
-Prices, merchant requests, the lost pig and helper bonuses are about money, so they wait for Phase 7.
+Prices, merchant requests, the lost dog and helper bonuses are about money, so they wait for Phase 7.
 
 ## To agree with the owner first
 

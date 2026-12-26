@@ -1,5 +1,5 @@
 --!strict
--- Finds the way around the tents, crates and logs of the shop camp, for the merchant and the pig. Points are
+-- Finds the way around the tents, crates and logs of the shop camp, for the merchant and the dogs. Points are
 -- { x, z } in the camp: see CampParts.
 
 local CampShape = require("./CampShape")

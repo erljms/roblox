@@ -1,5 +1,5 @@
 --!strict
--- Rings the pig's bell when the merchant sets off from the hills after a storm, so everybody knows that the shop
+-- Rings the big dog's bell when the merchant sets off from the hills after a storm, so everybody knows that the shop
 -- comes back.
 
 local Players = game:GetService("Players")

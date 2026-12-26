@@ -135,7 +135,7 @@ local Island = {
 		-- After the siren the merchant no longer sells, packs up and walks to the hills. This is enough time for
 		-- all of it, wherever the merchant was, and less than the minute until the typhoon.
 		leaveSeconds = 56,
-		-- The way of the merchant and the pig from the camp up to where they live in the hills. They can't
+		-- The way of the merchant and the dogs from the camp up to where they live in the hills. They can't
 		-- walk around anything, so nothing grows there and nobody can build there.
 		trail = {
 			{ x = 26, z = 752 },

@@ -151,19 +151,17 @@ local function campfire(hasFallen: boolean): Model
 	return model
 end
 
--- Where the pig is tied up, and what it eats from.
-local function pigPost(): Model
+-- A big and a small one, with food for the dogs.
+local function dogBowls(): Model
 	local model: Model = {}
-	local post, trough = CampSpots.post, CampSpots.trough
-	can(model, GROUND, 0.5, 2.6, colors.POLE, { post[1], 0, post[2] })
-	can(model, GROUND, 0.62, 0.3, colors.ROPE, { post[1], 1.9, post[2] })
-	local x, z = trough[1], trough[2]
-	box(model, GROUND, { 2.4, 0.6, 1.2 }, colors.OLD_WOOD, { x, 0.35, z })
-	box(model, GROUND, { 2.1, 0.1, 0.9 }, colors.GREEN, { x, 0.67, z })
-	for _, side in { -1, 1 } do
-		box(model, GROUND, { 0.16, 0.85, 1.2 }, colors.PALE_WOOD, { x + side * 1.2, 0.42, z })
-		box(model, GROUND, { 2.5, 0.85, 0.16 }, colors.PALE_WOOD, { x, 0.42, z + side * 0.6 })
+	local function bowl(place: { number }, wide: number, color: { number })
+		local x, z = place[1], place[2]
+		can(model, GROUND, wide, wide * 0.24, color, { x, 0, z })
+		can(model, GROUND, wide * 1.12, 0.12, colors.CREAM, { x, wide * 0.24, z })
+		can(model, GROUND, wide * 0.86, 0.1, colors.DARK_POLE, { x, wide * 0.24 + 0.05, z })
 	end
+	bowl(CampSpots.bigBowl, 1.5, colors.RED)
+	bowl(CampSpots.smallBowl, 0.9, colors.BLUE)
 	return model
 end
 
@@ -187,7 +185,7 @@ local signs: { [string]: Sign } = {
 	SignOnPost = { place = { 5.35, 7.6, -1.65 }, roll = -3 },
 }
 
--- The merchant and the pig aren't in here, because they move: see CampLife.
+-- The merchant and the dogs aren't in here, because they move: see CampLife.
 local withMerchant: Look = {
 	models = {
 		"BigTent",
@@ -201,7 +199,7 @@ local withMerchant: Look = {
 		"Supplies",
 		"Seats",
 		"Campfire",
-		"PigPost",
+		"DogBowls",
 	},
 	fireBurns = true,
 }
@@ -223,7 +221,7 @@ local looks: { [LookName]: Look } = {
 			"Tarps",
 			"Seats",
 			"DeadFire",
-			"PigPost",
+			"DogBowls",
 		},
 		fireBurns = false,
 	},
@@ -247,7 +245,7 @@ local packing: { Look } = {
 			"Supplies",
 			"Seats",
 			"DeadFire",
-			"PigPost",
+			"DogBowls",
 		},
 		fireBurns = false,
 	},
@@ -265,7 +263,7 @@ local packing: { Look } = {
 			"Tarps",
 			"Seats",
 			"DeadFire",
-			"PigPost",
+			"DogBowls",
 		},
 		fireBurns = false,
 	},
@@ -299,7 +297,7 @@ local models: { [string]: Model } = {
 	BarePoles = CampFlooded.barePoles(),
 	Driftwood = CampFlooded.driftwood(),
 	Mud = CampFlooded.mud(),
-	PigPost = pigPost(),
+	DogBowls = dogBowls(),
 }
 
 return {

@@ -253,16 +253,17 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   the mud and puddles shrink as it dries. The merchant sets off as soon as it is dry (the brother, 2026-12-26), 20
   seconds after the last water. The numbers are in `Config.shop` and `Config.soil`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
-- **Merchant and pig:** the merchant walks around the camp and feeds the pig, sweeps, waves toward the river, arranges
+- **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, sweeps, waves toward the river, arranges
   the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The
-  merchant also waves at a player who comes close. The pig roams, sniffs and naps on a leash tied to a post. Its back is as high as a player's chest. Both are
+  merchant also waves at a player who comes close. Two dogs live there without a leash (the brother, 2026-12-26; they replaced a pig). The big one is calm: it sits, rests
+  and naps, and carries a saddle with bags. The small one runs around, sniffs, barks and plays. All three are
   only for looks, and players can walk through them. What they do depends only on the time, so all players see the
   same and the server sends nothing for it.
 - **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
   day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
   on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
-  on the pig and leads it up a trail to the hills, where they fade away behind big rocks. All of it takes about 50 seconds,
+  on the big dog, and they walk up a trail to the hills with the small dog running ahead, and fade away behind big rocks. All of it takes about 50 seconds,
   and the storm comes a minute after the siren. If the shop opens again, a bell rings for everybody, they walk down, and the
   merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 55
   seconds after the bell. The times are in `CampTrips.luau`.
@@ -328,10 +329,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `PigShape.luau`, `MerchantFaces.luau`, `PigFaces.luau` | The parts of the merchant and the pig, the merchant's face of each day, and the pig's awake and sleeping face |
-| `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampPaths.luau` | What the merchant and the pig do and where, how they pack up, leave and come back, and the way around the tents |
-| `src/shared/Island/PeopleRig.luau` | How their arms, legs and heads move |
-| `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the pig, and moves them on each screen |
+| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau` | The parts of the merchant, and the face of each day |
+| `src/shared/Island/BigDogShape.luau`, `SmallDogShape.luau`, `DogParts.luau` | The parts and faces of the two dogs |
+| `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
+| `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |
+| `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the dogs, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
 | `src/island/server/Island/Landmarks/ShopCampTest.luau` | The **Shop weather** and **Next day** buttons |
 | `src/island/server/Island/Landmarks/ShopCamp.luau` | Puts the shop camp at the shop spot |
@@ -390,12 +392,12 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] You can walk between the tents and up to the counter and the stall without getting stuck.
 - [ ] The **Shop weather** button goes through all five looks, and the CLOSED sign can be read. Standing where a tent
       comes back puts you on top of it, not inside.
-- [ ] The merchant and the pig walk on the ground, not above or in it, and no arm, leg or head comes loose.
-- [ ] The leash hangs between the post and the pig's collar.
+- [ ] The merchant and the dogs walk on the ground, not above or in it, and no arm, leg or head comes loose.
+- [ ] The big dog lies, sits and naps with its paws on the ground, and the small dog runs around the campfire.
 - [ ] The merchant turns and waves when you come close.
-- [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, the pig gets its packs, and they walk up to the hills. At
+- [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, the big dog gets its packs, and they walk up to the hills. At
       "Open" the bell rings, they walk back and unpack.
-- [ ] The pig doesn't sink into the slope on its trail, and nobody sees the two disappear from the camp.
+- [ ] The big dog doesn't sink into the slope on its trail, and nobody sees them disappear from the camp.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
 - [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.

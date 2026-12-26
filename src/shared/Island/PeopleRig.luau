@@ -1,11 +1,10 @@
 --!strict
--- Moves the arms, legs and heads of the merchant and the pig. First it picks a pose for what they are doing,
+-- Moves the arms, legs and heads of the merchant, and DogRig does the same for the dogs. First it picks a pose for what they are doing,
 -- as a list of plain numbers, so the game can fade from one pose to the next. Then it works out where every
 -- part goes. Places are measured from the ground under them, and z is where they face.
 
 local CampLife = require("./CampLife")
 local PieceTurns = require("./PieceTurns")
-local PigShape = require("./PigShape")
 
 type State = CampLife.State
 type Turn = PieceTurns.Turn
@@ -18,7 +17,6 @@ local PeopleRig = {}
 local NONE = PieceTurns.turnY(0)
 -- Studs for two steps.
 local MERCHANT_STRIDE = 4
-local PIG_STRIDE = 2.6 * PigShape.scale
 
 -- What the merchant holds for each job.
 PeopleRig.tools = {
@@ -115,7 +113,7 @@ function PeopleRig.merchantPose(state: State): Pose
 		pose.rightArm, pose.leftArm = 80 + reach * 45, 80 - reach * 45
 		pose.headSide, pose.headDown = reach * -14, 4
 	elseif activity == "Load" then
-		-- Lifts something up to the pig's back, or takes it down.
+		-- Lifts something up to the big dog's back, or takes it down.
 		local lift = 0.5 - 0.5 * math.cos(seconds * 0.7 * 2 * math.pi)
 		pose.lean, pose.headDown = 12 - lift * 8, 10 - lift * 22
 		pose.rightArm, pose.leftArm = 45 + lift * 75, 45 + lift * 75
@@ -127,9 +125,6 @@ function PeopleRig.merchantPose(state: State): Pose
 		pose.rightArm = 105 - pull * 30 + wave(seconds, 1.6) * 8
 		pose.leftArm = 105 - pull * 30 - wave(seconds, 1.6) * 8
 		pose.rightOut, pose.leftOut = 45 - pull * 57, 45 - pull * 57
-	elseif activity == "Tie" then
-		pose.lean, pose.headDown = 30, 12
-		pose.rightArm, pose.leftArm = 60 + wave(seconds, 2) * 10, 60 - wave(seconds, 2) * 10
 	end
 	-- Breathing, so nobody ever stands completely still.
 	pose.lean += wave(seconds, 0.3) * 1.2
@@ -141,40 +136,6 @@ function PeopleRig.waveAt(pose: Pose, yaw: number, seconds: number)
 	pose.headSide = math.clamp(yaw, -65, 65)
 	pose.headDown = 0
 	pose.leftArm, pose.leftOut = 8, 150 + wave(seconds, 1.7) * 18
-end
-
-function PeopleRig.pigPose(state: State): Pose
-	local seconds = state.seconds
-	local pose: Pose = {
-		lift = 0,
-		headDown = 0,
-		headSide = 0,
-		tail = wave(seconds, 0.6) * 12,
-		frontLegs = 0,
-		step = 0,
-	}
-	local activity = state.activity
-	if activity == "Walk" then
-		pose.step = math.sin(state.walked / PIG_STRIDE * 2 * math.pi) * 24
-		pose.headDown = math.sin(state.walked / PIG_STRIDE * 4 * math.pi) * 4
-		pose.tail = wave(seconds, 2) * 22
-	elseif activity == "Eat" then
-		pose.headDown = 34 + wave(seconds, 1.4) * 7
-		pose.tail = wave(seconds, 2.5) * 30
-	elseif activity == "Sniff" then
-		pose.headDown = 40 + wave(seconds, 2.2) * 4
-		pose.headSide = wave(seconds, 0.35) * 22
-	elseif activity == "Look" then
-		pose.headDown = -8
-		pose.headSide = wave(seconds, 0.22) * 34
-	elseif activity == "Nap" then
-		-- Lies down with its legs out, and breathes slowly.
-		pose.lift = -0.85 * PigShape.scale + wave(seconds, 0.25) * 0.04
-		pose.frontLegs = 78
-		pose.headDown = 14 + wave(seconds, 0.25) * 2
-		pose.tail = 0
-	end
-	return pose
 end
 
 -- Goes `share` of the way from one pose to the other.
@@ -202,9 +163,8 @@ local function limb(from: Turn, forward: number, out: number): Turn
 	)
 end
 
--- `face` is the name of a face, and `tool` of something from `tools`, or nil. The last answer is where the hand
--- is that holds the leash.
-function PeopleRig.merchant(pose: Pose, face: string, tool: string?): ({ Placed }, { number })
+-- `face` is the name of a face, and `tool` of something from `tools`, or nil.
+function PeopleRig.merchant(pose: Pose, face: string, tool: string?): { Placed }
 	local hips = { 0, 2 + pose.lift, 0 }
 	local body = PieceTurns.turnX(pose.lean)
 	local neck = add(hips, body, { 0, 2.1, 0 })
@@ -243,37 +203,7 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): ({ Placed 
 			{ model = tool, place = rightHand, turn = PieceTurns.turnX(pose.tool) }
 		)
 	end
-	return placed, rightHand
-end
-
--- `face` is the name of a face. The last answer is where the leash is tied to its collar.
-function PeopleRig.pig(pose: Pose, face: string, hasPacks: boolean?): ({ Placed }, { number })
-	local joints = PigShape.joints
-	local body = { 0, pose.lift, 0 }
-	local head = PieceTurns.times(PieceTurns.turnY(pose.headSide), PieceTurns.turnX(pose.headDown))
-	local neck = add(body, NONE, joints.head)
-	local placed: { Placed } = {
-		{ model = "PigBody", place = body, turn = NONE },
-		{ model = "PigStall", place = body, turn = NONE },
-		{ model = "PigHead", place = neck, turn = head },
-		{ model = face, place = neck, turn = head },
-		{
-			model = "PigTail",
-			place = add(body, NONE, joints.tail),
-			turn = PieceTurns.turnY(pose.tail),
-		},
-	}
-	for _, side in { -1, 1 } do
-		for _, front in { -1, 1 } do
-			local at = { side * joints.leg[1], joints.leg[2] + pose.lift, front * joints.leg[3] }
-			local forward = side * front * pose.step + front * pose.frontLegs
-			table.insert(placed, { model = "PigLeg", place = at, turn = limb(NONE, forward, 0) })
-		end
-	end
-	if hasPacks then
-		table.insert(placed, { model = "PigPacks", place = body, turn = NONE })
-	end
-	return placed, add(body, NONE, joints.collar)
+	return placed
 end
 
 return PeopleRig

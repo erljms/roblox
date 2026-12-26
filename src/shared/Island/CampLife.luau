@@ -1,5 +1,5 @@
 --!strict
--- What the merchant and the pig do in the shop camp, and where. It only depends on the time, so every player
+-- What the merchant and the two dogs do in the shop camp, and where. It only depends on the time, so every player
 -- sees the same thing without the server sending anything. Places are { x, z } in the camp: see CampParts.
 -- How they leave and come back is in CampTrips.
 
@@ -18,17 +18,21 @@ export type Activity =
 	| "Check"
 	| "Tend"
 	| "Sit"
-	| "Tie"
 	-- Around a storm: pours water on the fire, packs or unpacks the stall, shuts or opens the tent, and loads
-	-- or unloads the pig.
+	-- or unloads the big dog.
 	| "Douse"
 	| "Pack"
 	| "Close"
 	| "Load"
+	-- The dogs. They also sit.
+	| "Run"
 	| "Eat"
 	| "Sniff"
 	| "Look"
+	| "Rest"
 	| "Nap"
+	| "Bark"
+	| "Play"
 -- `seconds` is how long they have been doing it, and `walked` how far they have walked, for their steps.
 export type State = {
 	at: Spot,
@@ -39,33 +43,44 @@ export type State = {
 }
 export type Both = {
 	merchant: State,
-	pig: State,
-	isTied: boolean,
+	bigDog: State,
+	smallDog: State,
 	isGone: boolean,
-	-- The pig carries the packs with the tents.
+	-- The big dog carries the packs with the tents.
 	hasPacks: boolean,
 }
 
 -- `sit` is the place on the log, a step away from where the path ends.
-export type Stop = { activity: Activity, at: Spot, look: Spot, seconds: number, sit: Spot? }
+-- `via` are places to pass on the way to the next stop.
+export type Stop = {
+	activity: Activity,
+	at: Spot,
+	look: Spot,
+	seconds: number,
+	sit: Spot?,
+	via: Path?,
+}
 type Part = { start: number, finish: number, path: Path?, stop: Stop, walked: number }
-type Plan = { parts: { Part }, seconds: number }
+-- `moves` is how they go from stop to stop.
+type Plan = { parts: { Part }, seconds: number, speed: number, moves: Activity }
 
 local CampLife = {}
 
 local MERCHANT_SPEED = 6
-local PIG_SPEED = 3.2
+-- The big one is never in a hurry, and the small one always is.
+local BIG_DOG_SPEED, SMALL_DOG_SPEED = 2.8, 9
 local SIT_SECONDS = 0.7
 -- They need this much room beside them.
 CampLife.MERCHANT_ROOM = 1.1
-CampLife.PIG_ROOM = 2.4
+CampLife.BIG_DOG_ROOM = 1.7
+CampLife.SMALL_DOG_ROOM = 0.8
 
 CampLife.FIRE = { -1, 11 } :: Spot
 local FIRE = CampLife.FIRE
 
 local MERCHANT_STOPS: { Stop } = {
-	-- The first has to be beside the post: they come back there after a storm.
-	{ activity = "Feed", at = { -9.2, 16.2 }, look = CampSpots.trough, seconds = 7 },
+	-- The first has to be beside the bowls: they come back there after a storm.
+	{ activity = "Feed", at = { -9.2, 16.2 }, look = CampSpots.bigBowl, seconds = 7 },
 	{ activity = "Sweep", at = { -4.6, 4.5 }, look = { 0, 7 }, seconds = 8 },
 	{ activity = "Greet", at = { 3.4, 2.9 }, look = { 6, 20 }, seconds = 6 },
 	{ activity = "Arrange", at = { 11.4, 2 }, look = { 14.1, -1.9 }, seconds = 7 },
@@ -75,23 +90,66 @@ local MERCHANT_STOPS: { Stop } = {
 	{ activity = "Sit", at = { -1, 16.1 }, look = FIRE, seconds = 11, sit = { -1.2, 18 } },
 }
 
--- Its seconds are only shares: the pig always gets back to its food when the merchant does.
-local PIG_STOPS: { Stop } = {
-	{ activity = "Eat", at = { -11.6, 11.7 }, look = CampSpots.trough, seconds = 11 },
-	{ activity = "Sniff", at = { -14.5, 13.5 }, look = { -20, 13.5 }, seconds = 6 },
-	{ activity = "Look", at = { -16, 13 }, look = { -12, 30 }, seconds = 5 },
-	{ activity = "Nap", at = { -15.2, 13.6 }, look = { -9, 9.5 }, seconds = 17 },
-	{ activity = "Sniff", at = { -13.2, 12.5 }, look = { -9, 10.5 }, seconds = 6 },
-	{ activity = "Look", at = { -13, 8.5 }, look = { -8, 2 }, seconds = 5 },
+-- The seconds of the dogs are only shares: they always get back to their food when the merchant does.
+local BIG_DOG_STOPS: { Stop } = {
+	{ activity = "Eat", at = { -11.8, 12.7 }, look = CampSpots.bigBowl, seconds = 10 },
+	{ activity = "Sit", at = { -15, 13 }, look = { -6, 24 }, seconds = 8 },
+	{ activity = "Rest", at = { -15, 13 }, look = { -6, 17 }, seconds = 9 },
+	{ activity = "Nap", at = { -15, 13 }, look = { -6, 17 }, seconds = 24 },
+	{ activity = "Rest", at = { -15, 13 }, look = { -6, 17 }, seconds = 5 },
+	{ activity = "Look", at = { -14.5, 10.5 }, look = { -8, 6 }, seconds = 4 },
+}
+
+-- Twice around the campfire, inside the logs.
+local LAPS: Path = {}
+for index = 1, 16 do
+	local angle = math.rad(40 - index * 45)
+	LAPS[index] = { FIRE[1] + math.cos(angle) * 4.5, FIRE[2] + math.sin(angle) * 4.5 }
+end
+
+local SMALL_DOG_STOPS: { Stop } = {
+	{ activity = "Eat", at = { -14.8, 18.6 }, look = CampSpots.smallBowl, seconds = 6 },
+	{ activity = "Play", at = { -7.5, 20.5 }, look = { -14, 14 }, seconds = 2.5 },
+	{ activity = "Sniff", at = { 2, 22.5 }, look = { 6, 22 }, seconds = 2 },
+	{ activity = "Bark", at = { 7.5, 19.5 }, look = { 12, 26 }, seconds = 2.5 },
+	{ activity = "Play", at = { 3, 14.5 }, look = { 3.4, 3 }, seconds = 1.5, via = LAPS },
+	{ activity = "Sit", at = { 6.4, 16 }, look = { 9, 4 }, seconds = 4 },
+	{ activity = "Sniff", at = { -3, 22 }, look = { -8, 23 }, seconds = 2 },
+	{ activity = "Bark", at = { -9, 20.5 }, look = { -14.5, 14 }, seconds = 2.5 },
+	{ activity = "Sniff", at = { 8.5, 21 }, look = { 11, 21 }, seconds = 2 },
+	{ activity = "Play", at = { 1, 22.5 }, look = { 3, 10 }, seconds = 2 },
+	{ activity = "Sit", at = { -5.5, 20 }, look = { -1, 18 }, seconds = 4 },
 }
 
 -- Where their day starts, and where they leave from.
-CampLife.first = { merchant = MERCHANT_STOPS[1], pig = PIG_STOPS[1] }
+CampLife.first = {
+	merchant = MERCHANT_STOPS[1],
+	bigDog = BIG_DOG_STOPS[1],
+	smallDog = SMALL_DOG_STOPS[1],
+}
 
-local function makePlan(stops: { Stop }, speed: number, room: number, total: number?): Plan
+-- From one stop to the next, through the places of `via`.
+local function wayFrom(stop: Stop, to: Spot, room: number): Path
+	local path: Path = { stop.at }
+	local from = stop.at
+	for _, spot in stop.via or {} do
+		table.insert(path, spot)
+		from = spot
+	end
+	local rest = CampPaths.find(from, to, room)
+	return table.move(rest, 2, #rest, #path + 1, path)
+end
+
+local function makePlan(
+	stops: { Stop },
+	speed: number,
+	moves: Activity,
+	room: number,
+	total: number?
+): Plan
 	local paths, walking = {}, 0
 	for index, stop in stops do
-		local path = CampPaths.find(stop.at, stops[index % #stops + 1].at, room)
+		local path = wayFrom(stop, stops[index % #stops + 1].at, room)
 		paths[index] = path
 		walking += CampPaths.length(path) / speed
 	end
@@ -117,17 +175,20 @@ local function makePlan(stops: { Stop }, speed: number, room: number, total: num
 		)
 		walked += long
 	end
-	return { parts = parts, seconds = now }
+	return { parts = parts, seconds = now, speed = speed, moves = moves }
 end
 
-local merchantPlan = makePlan(MERCHANT_STOPS, MERCHANT_SPEED, CampLife.MERCHANT_ROOM)
-local pigPlan = makePlan(PIG_STOPS, PIG_SPEED, CampLife.PIG_ROOM, merchantPlan.seconds)
+local merchantPlan = makePlan(MERCHANT_STOPS, MERCHANT_SPEED, "Walk", CampLife.MERCHANT_ROOM)
+local total = merchantPlan.seconds
+local bigDogPlan = makePlan(BIG_DOG_STOPS, BIG_DOG_SPEED, "Walk", CampLife.BIG_DOG_ROOM, total)
+local smallDogPlan =
+	makePlan(SMALL_DOG_STOPS, SMALL_DOG_SPEED, "Run", CampLife.SMALL_DOG_ROOM, total)
 
 -- After this many seconds they start again.
 CampLife.LOOP_SECONDS = merchantPlan.seconds
 
-local function stateIn(plan: Plan, time: number, speed: number): State
-	local now = time % plan.seconds
+local function stateIn(plan: Plan, time: number): State
+	local now, speed = time % plan.seconds, plan.speed
 	for _, part in plan.parts do
 		if now < part.finish then
 			local seconds = now - part.start
@@ -137,7 +198,7 @@ local function stateIn(plan: Plan, time: number, speed: number): State
 				return {
 					at = at,
 					yaw = yaw,
-					activity = "Walk",
+					activity = plan.moves,
 					seconds = seconds,
 					walked = part.walked + seconds * speed,
 				}
@@ -158,15 +219,15 @@ local function stateIn(plan: Plan, time: number, speed: number): State
 		end
 	end
 	-- Only when rounding puts `now` right at the end.
-	return stateIn(plan, 0, speed)
+	return stateIn(plan, 0)
 end
 
 -- A normal day, `time` seconds after they arrived.
 function CampLife.day(time: number): Both
 	return {
-		merchant = stateIn(merchantPlan, time, MERCHANT_SPEED),
-		pig = stateIn(pigPlan, time, PIG_SPEED),
-		isTied = true,
+		merchant = stateIn(merchantPlan, time),
+		bigDog = stateIn(bigDogPlan, time),
+		smallDog = stateIn(smallDogPlan, time),
 		isGone = false,
 		hasPacks = false,
 	}

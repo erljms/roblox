@@ -1,5 +1,5 @@
 --!strict
--- Shows the merchant and the pig, and moves them. CampLife says what they do at every moment, so all players
+-- Shows the merchant and the two dogs, and moves them. CampLife says what they do at every moment, so all players
 -- see the same. Only the merchant's wave at a player who comes close is different for everybody.
 
 local Players = game:GetService("Players")
@@ -10,13 +10,15 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Rules = Shared:WaitForChild("Island")
+local BigDogShape = require(Rules:WaitForChild("BigDogShape"))
 local CampLife = require(Rules:WaitForChild("CampLife"))
-local CampSpots = require(Rules:WaitForChild("CampSpots"))
 local CampTrips = require(Rules:WaitForChild("CampTrips"))
+local DogParts = require(Rules:WaitForChild("DogParts"))
+local DogRig = require(Rules:WaitForChild("DogRig"))
 local MerchantFaces = require(Rules:WaitForChild("MerchantFaces"))
 local PeopleRig = require(Rules:WaitForChild("PeopleRig"))
-local PigFaces = require(Rules:WaitForChild("PigFaces"))
 local Shape = require(Rules:WaitForChild("Shape"))
+local SmallDogShape = require(Rules:WaitForChild("SmallDogShape"))
 
 -- The server shares the models when the island is finished, which takes a while.
 local MODELS_WAIT = 180
@@ -30,17 +32,7 @@ local WAVE_SECONDS = 2.6
 -- Before the same player gets another wave.
 local WAVE_PAUSE = 25
 
--- From the pig's middle to its front and back legs.
-local PIG_HALF = 1.6
-
-local ROPE_PIECES = 7
-local ROPE_WIDTH = 0.12
-local ROPE_COLOR = Color3.fromRGB(214, 190, 136)
--- Lies on the ground instead of under it.
-local ROPE_ON_GROUND = 0.1
-local POST_HEIGHT = 2
--- Between the merchant's hand and the pig.
-local LEAD_LENGTH = 5.5
+local SADDLE, PACKS = "BigDogSaddle", "BigDogPacks"
 
 -- A copy of one model, with the parts to make see-through.
 type Copy = { model: PVInstance, parts: { BasePart } }
@@ -73,23 +65,8 @@ local function newWalker(name: string): Walker
 	return { folder = folder, copies = {}, pose = nil, yaw = 0, fade = 0 }
 end
 
-local merchant, pig = newWalker("Merchant"), newWalker("Pig")
-
-local rope: { Part } = {}
-for index = 1, ROPE_PIECES do
-	local part = Instance.new("Part")
-	part.Name = "Leash"
-	part.Shape = Enum.PartType.Cylinder
-	part.Color = ROPE_COLOR
-	part.Material = Enum.Material.SmoothPlastic
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.CastShadow = false
-	part.Parent = world
-	rope[index] = part
-end
+local merchant = newWalker("Merchant")
+local bigDog, smallDog = newWalker("BigDog"), newWalker("SmallDog")
 
 local function newCopy(walker: Walker, name: string): Copy?
 	local template = shared:FindFirstChild(name)
@@ -178,15 +155,15 @@ local function rootOf(walker: Walker, state: CampLife.State, seconds: number): C
 		+ onGround(state.at[1], state.at[2])
 end
 
--- Tips the pig up or down with the ground, because it is long.
-local function onSlope(root: CFrame): CFrame
-	local ahead = root * Vector3.new(0, 0, PIG_HALF)
-	local behind = root * Vector3.new(0, 0, -PIG_HALF)
+-- Tips a dog up or down with the ground, because it is long. `half` is from its middle to its legs.
+local function onSlope(root: CFrame, half: number): CFrame
+	local ahead = root * Vector3.new(0, 0, half)
+	local behind = root * Vector3.new(0, 0, -half)
 	local front, back = Shape.heightAt(ahead.X, ahead.Z), Shape.heightAt(behind.X, behind.Z)
 	-- Halfway between its ends, so it doesn't dip into the edge of the hill.
 	local y = math.max((front + back) / 2, root.Position.Y)
 	return (root + Vector3.yAxis * (y - root.Position.Y))
-		* CFrame.Angles(-math.atan2(front - back, 2 * PIG_HALF), 0, 0)
+		* CFrame.Angles(-math.atan2(front - back, 2 * half), 0, 0)
 end
 
 local function fadePose(walker: Walker, target: PeopleRig.Pose, seconds: number): PeopleRig.Pose
@@ -197,33 +174,12 @@ local function fadePose(walker: Walker, target: PeopleRig.Pose, seconds: number)
 	return pose
 end
 
--- A leash that hangs down more when its ends are close together.
-local function placeRope(from: Vector3, to: Vector3, length: number, transparency: number)
-	local straight = (to - from).Magnitude
-	local drop = math.sqrt(math.max(length ^ 2 - straight ^ 2, 0)) * 0.45
-	local before = from
-	for index, part in rope do
-		local share = index / ROPE_PIECES
-		local at = from:Lerp(to, share)
-		local x, z = at.X, at.Z
-		local ground = Shape.heightAt(x, z) + ROPE_ON_GROUND
-		at = Vector3.new(x, math.max(at.Y - 4 * share * (1 - share) * drop, ground), z)
-		local long = (at - before).Magnitude
-		if long > 0.01 then
-			part.Size = Vector3.new(long + ROPE_WIDTH / 2, ROPE_WIDTH, ROPE_WIDTH)
-			part.CFrame = CFrame.lookAt((at + before) / 2, at) * CFrame.Angles(0, math.pi / 2, 0)
-		end
-		part.Transparency = transparency
-		before = at
-	end
-end
-
 local waveStart = -math.huge
 
 -- The yaw to the player on this screen, or nil if the merchant has no reason to wave.
 local function waveYaw(state: CampLife.State, now: number): number?
 	local character = Players.LocalPlayer.Character
-	if character == nil or state.activity == "Tie" then
+	if character == nil then
 		return nil
 	end
 	local place = campPlace:PointToObjectSpace(character:GetPivot().Position)
@@ -252,11 +208,24 @@ local function planFor(leftAt: number, dayTime: number): CampTrips.Departure
 	return plan
 end
 
+local function placeDog(
+	walker: Walker,
+	dog: DogParts.Dog,
+	state: CampLife.State,
+	worn: { string },
+	seconds: number
+)
+	local root = onSlope(rootOf(walker, state, seconds), dog.joints.shoulders[3])
+	local pose = fadePose(walker, DogRig.pose(dog, state), seconds)
+	place(walker, root, DogRig.place(dog, pose, DogRig.face(dog, state), worn))
+	setFade(walker, state.at)
+end
+
 local function hide()
 	if world.Parent then
 		world.Parent = nil
 		-- So they don't slide from here when they come back.
-		merchant.pose, pig.pose = nil, nil
+		merchant.pose, bigDog.pose, smallDog.pose = nil, nil, nil
 	end
 end
 
@@ -301,7 +270,7 @@ local function update(seconds: number)
 	end
 	local face =
 		MerchantFaces.pick((shared:GetAttribute("Day") :: number?) or 1, type(leftAt) == "number")
-	local parts, hand = PeopleRig.merchant(
+	local parts = PeopleRig.merchant(
 		fadePose(merchant, target, seconds),
 		face,
 		PeopleRig.tools[both.merchant.activity]
@@ -309,24 +278,14 @@ local function update(seconds: number)
 	place(merchant, merchantRoot, parts)
 	setFade(merchant, both.merchant.at)
 
-	local pigRoot = onSlope(rootOf(pig, both.pig, seconds))
-	local pigParts, collar = PeopleRig.pig(
-		fadePose(pig, PeopleRig.pigPose(both.pig), seconds),
-		PigFaces.pick(both.pig.activity),
-		both.hasPacks
+	placeDog(
+		bigDog,
+		BigDogShape,
+		both.bigDog,
+		if both.hasPacks then { SADDLE, PACKS } else { SADDLE },
+		seconds
 	)
-	place(pig, pigRoot, pigParts)
-	setFade(pig, both.pig.at)
-
-	local post = CampSpots.post
-	placeRope(
-		if both.isTied
-			then onGround(post[1], post[2]) + Vector3.yAxis * POST_HEIGHT
-			else merchantRoot * Vector3.new(hand[1], hand[2], hand[3]),
-		pigRoot * Vector3.new(collar[1], collar[2], collar[3]),
-		if both.isTied then CampSpots.leash else LEAD_LENGTH,
-		math.max(merchant.fade, pig.fade)
-	)
+	placeDog(smallDog, SmallDogShape, both.smallDog, {}, seconds)
 	if world.Parent == nil then
 		world.Parent = Workspace
 	end

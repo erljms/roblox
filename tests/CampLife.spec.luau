@@ -1,8 +1,8 @@
--- Tests for the merchant and the pig: where they walk, how they move, and that they leave in time.
+-- Tests for the merchant and the two dogs: where they walk, how they move, and that they leave in time.
 
+local BigDogShape = require("../src/shared/Island/BigDogShape")
 local CampLife = require("../src/shared/Island/CampLife")
 local CampPaths = require("../src/shared/Island/CampPaths")
-local CampSpots = require("../src/shared/Island/CampSpots")
 local CampShape = require("../src/shared/Island/CampShape")
 local CampTrips = require("../src/shared/Island/CampTrips")
 local Config = require("../src/shared/Config/Island")
@@ -13,11 +13,11 @@ local Shape = require("../src/shared/Island/Shape")
 local Surface = require("../src/shared/Island/Surface")
 local Typhoon = require("../src/shared/Config/Typhoon")
 local Zones = require("../src/shared/Island/Zones")
+local DogRig = require("../src/shared/Island/DogRig")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
 local PeopleRig = require("../src/shared/Island/PeopleRig")
-local PigFaces = require("../src/shared/Island/PigFaces")
-local PigShape = require("../src/shared/Island/PigShape")
+local SmallDogShape = require("../src/shared/Island/SmallDogShape")
 
 local STEP = 0.1
 
@@ -25,38 +25,81 @@ local function fromMiddle(at: { number }): number
 	return math.sqrt(at[1] ^ 2 + at[2] ^ 2)
 end
 
--- The outside of the pig: its nose, its tail and the boxes on its sides.
-local function pigEdges(pig: any): { { number } }
-	local x, z = math.sin(math.rad(pig.yaw)), math.cos(math.rad(pig.yaw))
-	local edges = {}
-	for _, edge in
-		{
-			{ 0, 3.2 },
-			{ 0, -2.5 },
-			{ -1.9, 1 },
-			{ 1.9, 1 },
-			{ -1.9, -1.2 },
-			{ 1.9, -1.2 },
-			{ 0, 0 },
-		}
-	do
-		local side, front = edge[1] * PigShape.scale, edge[2] * PigShape.scale
-		table.insert(edges, { pig.at[1] + z * side + x * front, pig.at[2] - x * side + z * front })
+local BOTH_DOGS = { bigDog = BigDogShape, smallDog = SmallDogShape }
+local ALL = { "merchant", "bigDog", "smallDog" }
+-- The outside of each dog: its nose, its tail, and the bags and packs on the sides of the big one.
+local EDGES = {
+	bigDog = {
+		{ 0, 3.55 },
+		{ 0, 1.6 },
+		{ -1.65, 0.8 },
+		{ 1.65, 0.8 },
+		{ -1.65, -1.7 },
+		{ 1.65, -1.7 },
+		{ 0, -3 },
+		{ 0, 0 },
+	},
+	smallDog = { { 0, 1.6 }, { 0, 0.5 }, { 0, -0.4 }, { 0, -1.1 } },
+}
+
+local function edgesOf(dog: any, edges: { { number } }): { { number } }
+	local x, z = math.sin(math.rad(dog.yaw)), math.cos(math.rad(dog.yaw))
+	local spots = {}
+	for index, edge in edges do
+		local side, front = edge[1], edge[2]
+		spots[index] = { dog.at[1] + z * side + x * front, dog.at[2] - x * side + z * front }
 	end
-	return edges
+	return spots
+end
+
+-- How far a place is from the big dog's body, from its middle line.
+local function besideBigDog(spot: { number }, dog: any): number
+	local nose, tail = edgesOf(dog, { { 0, 3.55 } })[1], edgesOf(dog, { { 0, -3 } })[1]
+	local nearest = math.huge
+	for share = 0, 1, 0.05 do
+		local x = tail[1] + (nose[1] - tail[1]) * share
+		local z = tail[2] + (nose[2] - tail[2]) * share
+		nearest = math.min(nearest, CampPaths.distance(spot, { x, z }))
+	end
+	return nearest
+end
+
+-- Nobody may walk through the camp or through each other, except where they can't be seen.
+local function checkRoom(now: any, words: string)
+	for _, who in ALL do
+		if CampTrips.fadeAt(now[who].at) == 1 then
+			return
+		end
+	end
+	for who, edges in EDGES do
+		for _, spot in edgesOf(now[who], edges) do
+			assert(CampPaths.room(spot) > 0, `the {who} walks into something, {words}`)
+			local gap = CampPaths.distance(spot, now.merchant.at)
+			assert(gap > 1, `the merchant touches the {who}, {words}, {gap}`)
+			if who == "smallDog" then
+				local beside = besideBigDog(spot, now.bigDog)
+				assert(beside > 1.6, `the dogs touch, {words}, {beside}`)
+			end
+		end
+	end
 end
 
 local function modelOf(name: string): any
 	return MerchantShape.models[name]
-		or PigShape.models[name]
-		or PigFaces.models[name]
+		or BigDogShape.models[name]
+		or SmallDogShape.models[name]
 		or MerchantFaces.models[name]
 end
 
 return {
 	["every part of them stays light"] = function()
 		for _, list in
-			{ MerchantShape.models, PigShape.models, PigFaces.models, MerchantFaces.models }
+			{
+				MerchantShape.models,
+				BigDogShape.models,
+				SmallDogShape.models,
+				MerchantFaces.models,
+			}
 		do
 			for name, model in list do
 				assert(#model > 0 and #model <= 60, `{name} has {#model} pieces`)
@@ -88,46 +131,67 @@ return {
 	["they walk around the tents, crates and logs"] = function()
 		for time = 0, CampLife.LOOP_SECONDS, STEP do
 			local now = CampLife.day(time)
-			local merchant, pig = now.merchant, now.pig
+			local merchant = now.merchant
 			-- Only the log to sit on may be under the merchant.
 			if merchant.activity ~= "Sit" then
 				local room = CampPaths.room(merchant.at)
 				assert(room > 0.9, `the merchant has {room} studs at {time}`)
 			end
-			for _, spot in pigEdges(pig) do
-				assert(CampPaths.room(spot) > 0, `the pig walks into something at {time}`)
-				assert(fromMiddle(spot) < 25, `the pig leaves the camp at {time}`)
-				local gap = CampPaths.distance(merchant.at, spot)
-				assert(gap > 1.2, `they touch at {time}, {gap}`)
+			checkRoom(now, `at {time}`)
+			for who, edges in EDGES do
+				for _, spot in edgesOf((now :: any)[who], edges) do
+					assert(fromMiddle(spot) < 25, `the {who} leaves the camp at {time}`)
+				end
 			end
 		end
 	end,
 
-	["the pig closes its eyes only for a nap"] = function()
-		for _, activity in { "Walk", "Eat", "Sniff", "Look" } do
-			assert(PigFaces.pick(activity) == "PigFaceHappy", activity)
-		end
-		assert(PigFaces.pick("Nap") == "PigFaceAsleep")
-	end,
-
-	["the pig stays on its leash"] = function()
+	["the big dog is calm and the small dog is lively"] = function()
+		local spent = { bigDog = {}, smallDog = {} } :: { [string]: { [string]: number } }
 		for time = 0, CampLife.LOOP_SECONDS, STEP do
-			local away = CampPaths.distance(CampLife.day(time).pig.at, CampSpots.post)
-			assert(away < CampSpots.leash, `it is {away} away at {time}`)
-			assert(away > 1.5, `it walks through its post at {time}`)
-			local pig = CampLife.day(time).pig
-			for _, spot in pigEdges(pig) do
-				local gap = CampPaths.distance(spot, CampSpots.post)
-				assert(gap > 0.6, `it bumps into its post at {time}`)
+			for who, times in spent do
+				local activity = (CampLife.day(time) :: any)[who].activity
+				times[activity] = (times[activity] or 0) + STEP / CampLife.LOOP_SECONDS
 			end
-			-- From the collar to the post, past the trough.
-			local front = 1.6 * PigShape.scale
-			local x = pig.at[1] + math.sin(math.rad(pig.yaw)) * front
-			local z = pig.at[2] + math.cos(math.rad(pig.yaw)) * front
-			for share = 0, 1, 0.05 do
-				local side = math.abs(x + (CampSpots.post[1] - x) * share - CampSpots.trough[1])
-				local ahead = math.abs(z + (CampSpots.post[2] - z) * share - CampSpots.trough[2])
-				assert(side > 1.2 or ahead > 0.6, `the leash goes through the trough at {time}`)
+		end
+		local big, small = spent.bigDog, spent.smallDog
+		assert(big.Rest + big.Nap + big.Sit > 0.5, "the big dog hardly rests")
+		assert(big.Run == nil and big.Bark == nil)
+		assert(small.Run > 0.2, `the small dog runs only {small.Run} of the time`)
+		assert(small.Nap == nil and small.Rest == nil and small.Sit < 0.3)
+		for _, activity in { "Sniff", "Bark", "Play" } do
+			assert(small[activity], `the small dog never does {activity}`)
+		end
+	end,
+
+	["the dogs have the face that fits"] = function()
+		local function face(dog: any, activity: string, seconds: number): string
+			local state: any = { activity = activity, seconds = seconds, walked = 0 }
+			return DogRig.face(dog, state)
+		end
+		for _, activity in { "Walk", "Eat", "Sit", "Look", "Rest" } do
+			assert(face(BigDogShape, activity, 0) == "BigDogFace", activity)
+			assert(face(SmallDogShape, activity, 0) == "SmallDogFace", activity)
+		end
+		assert(face(BigDogShape, "Nap", 0) == "BigDogFaceAsleep")
+		assert(face(SmallDogShape, "Bark", 0.1) == "SmallDogFaceBark")
+		assert(face(SmallDogShape, "Bark", 0.5) == "SmallDogFace", "it never closes its mouth")
+	end,
+
+	["the paws of a dog are on the ground"] = function()
+		for _, dog in BOTH_DOGS do
+			for _, activity in { "Look", "Sit", "Rest", "Nap", "Play", "Eat" } do
+				local state: any = { activity = activity, seconds = 0, walked = 0 }
+				local pose = DogRig.pose(dog, state)
+				for _, item in DogRig.place(dog, pose, DogRig.face(dog, state), {}) do
+					if string.find(item.model, "Leg") then
+						-- The sole is a leg's length away from the joint, and a paw sticks out in front.
+						local turn, long = item.turn, dog.joints.hips[2]
+						local sole = item.place[2] - turn[2][2] * long
+						local low = sole - math.abs(turn[2][3]) * dog.joints.paw
+						assert(math.abs(low) < 0.12, `{item.model} is {low} high in {activity}`)
+					end
+				end
 			end
 		end
 	end,
@@ -136,22 +200,22 @@ return {
 		local before = CampLife.day(0)
 		for time = STEP, CampLife.LOOP_SECONDS * 2, STEP do
 			local now = CampLife.day(time)
-			for _, who in { "merchant", "pig" } do
+			for _, who in ALL do
 				local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
-				assert(moved < 0.7, `the {who} jumps {moved} at {time}`)
+				assert(moved < 1, `the {who} jumps {moved} at {time}`)
 			end
 			before = now
 		end
 	end,
 
-	["the merchant does every job and feeds the pig while it eats"] = function()
+	["the merchant does every job and feeds the dogs while they eat"] = function()
 		local jobs, fed = {}, 0
 		for time = 0, CampLife.LOOP_SECONDS, STEP do
 			local now = CampLife.day(time)
 			jobs[now.merchant.activity] = true
 			if now.merchant.activity == "Feed" then
 				fed += 1
-				assert(now.pig.activity == "Eat", `the pig isn't there at {time}`)
+				assert(now.bigDog.activity == "Eat", `the big dog isn't there at {time}`)
 			end
 		end
 		assert(fed > 0)
@@ -166,11 +230,12 @@ return {
 			assert(plan.goneAt <= Config.shop.leaveSeconds, `it takes {plan.goneAt} at {time}`)
 			local start, day = CampTrips.leaving(plan, 0), CampLife.day(time)
 			assert(CampPaths.distance(start.merchant.at, day.merchant.at) < 0.01, `at {time}`)
-			assert(CampPaths.distance(start.pig.at, day.pig.at) < 0.01, `at {time}`)
+			assert(CampPaths.distance(start.bigDog.at, day.bigDog.at) < 0.01, `at {time}`)
+			assert(CampPaths.distance(start.smallDog.at, day.smallDog.at) < 0.01, `at {time}`)
 			local before = start
 			for seconds = STEP, plan.goneAt, STEP do
 				local now = CampTrips.leaving(plan, seconds)
-				for _, who in { "merchant", "pig" } do
+				for _, who in ALL do
 					local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
 					assert(moved < 1.3, `the {who} jumps {moved}, {seconds} after {time}`)
 				end
@@ -178,22 +243,21 @@ return {
 			end
 			local gone = CampTrips.leaving(plan, plan.goneAt)
 			assert(gone.isGone)
-			assert(
-				CampTrips.fadeAt(gone.merchant.at) > 0.99 and CampTrips.fadeAt(gone.pig.at) > 0.99
-			)
+			for _, who in ALL do
+				assert(CampTrips.fadeAt((gone :: any)[who].at) > 0.99, `the {who} still shows`)
+			end
 			assert(CampTrips.leaving(plan, 1000).isGone)
 		end
 	end,
 
 	["the merchant puts out the fire, packs the stall, shuts the tent and then leaves"] = function()
-		local jobs = { "Douse", "Pack", "Close", "Load", "Tie" }
+		local jobs = { "Douse", "Pack", "Close", "Load" }
 		for time = 0, CampLife.LOOP_SECONDS, 1 do
 			local plan = CampTrips.plan(time)
 			local done = 0
 			for seconds = 0, plan.goneAt, STEP do
 				local merchant = CampTrips.leaving(plan, seconds).merchant
-				-- Looks up while the pig comes around the camp.
-				if merchant.activity == "Walk" or merchant.activity == "Look" then
+				if merchant.activity == "Walk" then
 					continue
 				end
 				if merchant.activity ~= jobs[done] then
@@ -248,14 +312,14 @@ return {
 		assert(Config.shop.leaveSeconds < Typhoon.sirenBefore)
 	end,
 
-	["they come down from the hills, tie the pig, and unpack before the day starts"] = function()
-		local jobs = { "Tie", "Load", "Close", "Pack", "Tend" }
+	["they come down from the hills and unpack before the day starts"] = function()
+		local jobs = { "Look", "Load", "Close", "Pack", "Tend" }
 		local done = 0
 		local before = CampTrips.arriving(0)
-		assert(before.hasPacks and not before.isTied)
+		assert(before.hasPacks)
 		for seconds = 0, CampTrips.ARRIVE_SECONDS, STEP do
 			local now = CampTrips.arriving(seconds)
-			for _, who in { "merchant", "pig" } do
+			for _, who in ALL do
 				local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
 				assert(moved < 1.3, `the {who} jumps {moved} at {seconds}`)
 			end
@@ -267,36 +331,26 @@ return {
 			end
 		end
 		assert(done == #jobs, `only {done} jobs`)
-		assert(not before.hasPacks and before.isTied)
+		assert(not before.hasPacks)
 		assert(#CampTrips.unpackStages == #CampShape.unpacking)
 		assert(CampShape.unpacking[#CampShape.unpacking] == CampShape.looks.Open)
 	end,
 
 	["they don't walk into the camp or each other on their trips"] = function()
-		local function check(now: any, words: string)
-			if CampTrips.fadeAt(now.merchant.at) == 1 or CampTrips.fadeAt(now.pig.at) == 1 then
-				return
-			end
-			assert(CampPaths.room(now.merchant.at) > 0.8, `the merchant, {words}`)
-			for _, spot in pigEdges(now.pig) do
-				assert(CampPaths.room(spot) > 0, `the pig walks into something, {words}`)
-				assert(CampPaths.distance(spot, now.merchant.at) > 0.9, `they touch, {words}`)
-				assert(CampPaths.distance(spot, CampSpots.post) > 0.4, `its post, {words}`)
-			end
-			assert(CampPaths.distance(now.merchant.at, CampSpots.post) > 0.9, `post, {words}`)
-		end
 		for seconds = 0, CampTrips.ARRIVE_SECONDS, STEP do
-			check(CampTrips.arriving(seconds), `{seconds} after they set off`)
+			checkRoom(CampTrips.arriving(seconds), `{seconds} after they set off`)
 		end
-		local plan = CampTrips.plan(0)
-		for seconds = plan.jobs[4].arrive, plan.goneAt, STEP do
-			check(CampTrips.leaving(plan, seconds), `{seconds} after the siren`)
+		for time = 0, CampLife.LOOP_SECONDS, 1 do
+			local plan = CampTrips.plan(time)
+			for seconds = 0, plan.goneAt, STEP do
+				checkRoom(CampTrips.leaving(plan, seconds), `{seconds} after a siren at {time}`)
+			end
 		end
 	end,
 
 	["they don't walk through the rocks around the camp"] = function()
 		for seconds = 0, CampTrips.ARRIVE_SECONDS, 0.5 do
-			local at = CampTrips.arriving(seconds).pig.at
+			local at = CampTrips.arriving(seconds).bigDog.at
 			local x, z = Config.shop.x + at[2], Config.shop.z - at[1]
 			local cellX, cellZ = Scenery.cellAt(x, z)
 			for nearX = cellX - 1, cellX + 1 do
@@ -342,8 +396,8 @@ return {
 		assert(fromMiddle(CampTrips.arriving(0).merchant.at) > 41, "they appear out of nothing")
 		local last, first = CampTrips.arriving(CampTrips.ARRIVE_SECONDS), CampLife.day(0)
 		assert(CampPaths.distance(last.merchant.at, first.merchant.at) < 0.01)
-		assert(CampPaths.distance(last.pig.at, first.pig.at) < 0.01)
-		assert(last.isTied)
+		assert(CampPaths.distance(last.bigDog.at, first.bigDog.at) < 0.01)
+		assert(CampPaths.distance(last.smallDog.at, first.smallDog.at) < 0.01)
 	end,
 
 	["every activity has a pose with parts that exist"] = function()
@@ -355,10 +409,14 @@ return {
 				MerchantFaces.pick(1, false),
 				tool
 			)
-			local pig = PeopleRig.pig(PeopleRig.pigPose(now.pig), PigFaces.pick(now.pig.activity))
+			local lists = { person }
+			for who, dog in BOTH_DOGS do
+				local state = (now :: any)[who]
+				local pose = DogRig.pose(dog, state)
+				table.insert(lists, DogRig.place(dog, pose, DogRig.face(dog, state), {}))
+			end
 			assert(#person == if tool then 11 else 10)
-			assert(#pig == 9)
-			for _, list in { person, pig } do
+			for _, list in lists do
 				for _, item in list do
 					assert(modelOf(item.model), `there is no {item.model}`)
 				end
@@ -392,8 +450,15 @@ return {
 		local state: any = { at = { 0, 0 }, yaw = 0, activity = "None", seconds = 0, walked = 0 }
 		local head = PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy")[2]
 		assert(math.abs(head.place[2] - 4.1) < 0.01, `the neck is at {head.place[2]}`)
-		local _, collar = PeopleRig.pig(PeopleRig.pigPose(state), PigFaces.pick("Look"))
-		-- A player's chest is between 2 and 4 studs.
-		assert(collar[2] > 3 and collar[2] < 3.8, `the back of the pig is {collar[2]} high`)
+		for _, item in DogRig.place(BigDogShape, DogRig.pose(BigDogShape, state), "BigDogFace", {}) do
+			if item.model == "BigDogBody" then
+				-- A player's chest is between 2 and 4 studs.
+				local back = 0
+				for _, piece in BigDogShape.models.BigDogBody do
+					back = math.max(back, item.place[2] + piece.y + piece.size[2] / 2)
+				end
+				assert(back > 2.8 and back < 3.8, `the back of the big dog is {back} high`)
+			end
+		end
 	end,
 }

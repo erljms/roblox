@@ -1,5 +1,5 @@
 --!strict
--- The big rocks in the hills that the merchant and the pig disappear behind. They are open above and at the back, so
+-- The big rocks in the hills that the merchant and the dogs disappear behind. They are open above and at the back, so
 -- they are no shelter.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
