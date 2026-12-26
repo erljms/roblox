@@ -39,8 +39,8 @@ Files: `Config/Resources.luau`, item pictures and models, `Config/Building.luau`
 their tests.
 
 - New item `Brace`, "Bakal na brace", group `Carried`. Recipe: 2 iron for 1, at a fire. `Phone` becomes `Radyo`, "Radyo".
-- The martilyo puts one brace on a piece of `KahoyPako`, `Bato` or `Yero`. It stays through repairs and upgrades, and
-  half is given back as with other costs. The piece has the attribute `Braced`, and thin steel straps show it.
+- The martilyo puts one brace on a piece of `KahoyPako`, `Bato` or `Yero`. It stays through repairs and upgrades.
+  Taking the piece down gives no brace back, because half of one rounds down to none. The piece has the attribute `Braced`, and thin steel straps show it.
 - `Wind.kph(signal): (number, number)`: 40-60, 60-90, 90-120, 120-185, 185-250.
 - A brace takes away most of the wind damage. In a Signal No. 5 a braced bato wall stands without repairs in short and normal
   rain, and braced kahoy with pako needs a few repairs. In long rain some pieces of each still break without repairs.
