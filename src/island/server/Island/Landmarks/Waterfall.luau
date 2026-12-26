@@ -189,7 +189,7 @@ function Waterfall.build(parent: Instance)
 		foam.Texture = SOFT_TEXTURE
 		foam.TextureMode = Enum.TextureMode.Wrap
 		foam.TextureLength = 14 + strand % 3 * 5
-		foam.TextureSpeed = 1.6 + strand % 2 * 0.5
+		foam.TextureSpeed = 3.2 + strand % 2 * 0.8
 		foam.Color = ColorSequence.new(FOAM)
 		foam.Transparency = NumberSequence.new(0.3, 0)
 		foam.ZOffset = 0.5

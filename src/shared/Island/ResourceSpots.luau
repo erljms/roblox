@@ -4,6 +4,7 @@
 
 local Config = require("../Config/Island")
 local Cave = require("./Cave")
+local CaveStones = require("./CaveStones")
 local NumberStream = require("./NumberStream")
 local SeaFloor = require("./SeaFloor")
 local Shape = require("./Shape")
@@ -108,9 +109,16 @@ end
 -- Shellfish are never deeper than players at the surface can reach.
 local DEEPEST_CATCH = -7.5
 
+-- And never so close to the edge that they would stick out of the water.
+local SHALLOWEST_CATCH = -1.5
+
+-- Nearer to the banks than the fish, because the middle is too deep.
 local function onRiverFloor(x: number, z: number): number?
+	if Shape.distanceToRiver(x, z) > 20 or Shape.distanceInland(x, z) < 0 then
+		return nil
+	end
 	local bed = Shape.heightAt(x, z)
-	return if inRiver(x, z) and bed > DEEPEST_CATCH then bed else nil
+	return if bed > DEEPEST_CATCH and bed < SHALLOWEST_CATCH then bed else nil
 end
 
 local function onSeaFloor(x: number, z: number): number?
@@ -139,11 +147,7 @@ local function inCaveRooms(x: number, z: number): number?
 			and Shape.distance(x, z, point.x, point.z) < reach
 		then
 			-- The floor slopes a little between rooms, so look for its real height here.
-			for y = point.floor + 6, point.floor - 6, -0.5 do
-				if Cave.distanceTo(x, y, z) >= -0.25 then
-					return y
-				end
-			end
+			return if CaveStones.isNear(x, z) then nil else Cave.floorAt(x, z, point.floor)
 		end
 	end
 	return nil

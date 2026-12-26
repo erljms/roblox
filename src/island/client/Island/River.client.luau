@@ -122,7 +122,7 @@ local function float(water: Water, position: Vector3, delta: number, floodY: num
 	local parts: { BasePart } = {}
 	local places: { CFrame } = {}
 	for index, streak in water.streaks do
-		streak.along += streak.speed * speed * delta
+		streak.along += streak.speed * speed * RiverFlow.speedAt(water.path, streak.along) * delta
 		-- Keeps the streaks in the stretch of water around the camera.
 		local ahead = (streak.along - start) % (2 * water.reach)
 		streak.along = start + ahead

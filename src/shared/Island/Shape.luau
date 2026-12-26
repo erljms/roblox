@@ -182,10 +182,13 @@ end
 -- Height of the river's bed and banks. Only means something between the river's walls.
 function Shape.riverFloorAt(x: number, z: number): number
 	local pool = Config.river.path[1]
-	return math.min(
-		readProfile(Config.river.profile, Shape.distanceToRiver(x, z)),
-		readProfile(Config.poolProfile, Shape.distance(x, z, pool.x, pool.z))
-	)
+	local river = Config.river
+	local bed = readProfile(river.profile, Shape.distanceToRiver(x, z))
+	if bed < 0 then
+		local fromShore = math.clamp(Shape.distanceInland(x, z) / river.mouthLength, 0, 1)
+		bed *= river.mouthDepth + (1 - river.mouthDepth) * fromShore
+	end
+	return math.min(bed, readProfile(Config.poolProfile, Shape.distance(x, z, pool.x, pool.z)))
 end
 
 -- Distance from the middle of the river to its walls. They get closer higher up.

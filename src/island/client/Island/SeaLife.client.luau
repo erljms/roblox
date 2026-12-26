@@ -35,7 +35,7 @@ local LOOK_SECONDS = 1
 -- A long frame would make everything jump.
 local LONGEST_STEP = 0.1
 local SCARED_TURN = 4
-local NAME_SIGN = "Name sign"
+local CATCH_HINT = "Catch hint"
 
 local models = ReplicatedStorage:WaitForChild("SeaAnimalModels", MODELS_WAIT)
 if models == nil then
@@ -214,25 +214,30 @@ local function placeAnimals(camera: Vector3)
 	end
 end
 
--- Tells players which animals can be caught, because most fish in the sea are only for looks.
-local function addName(root: BasePart, text: string)
+-- Marks the animals that can be caught with a small ring, because most fish in the sea are only for looks.
+local function addHint(root: BasePart)
 	local sign = Instance.new("BillboardGui")
-	sign.Name = NAME_SIGN
-	sign.Size = UDim2.fromOffset(120, 22)
-	sign.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
-	sign.MaxDistance = Config.swimming.nameDistance
+	sign.Name = CATCH_HINT
+	sign.Size = UDim2.fromOffset(14, 14)
+	sign.StudsOffsetWorldSpace = Vector3.new(0, 1.8, 0)
+	sign.MaxDistance = Config.swimming.hintDistance
 	-- The water would hide it otherwise.
 	sign.AlwaysOnTop = true
 
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 15
-	label.TextColor3 = Color3.fromRGB(255, 244, 200)
-	label.TextStrokeTransparency = 0.4
-	label.Text = text
-	label.Parent = sign
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.one / 2
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(8, 8)
+	ring.BackgroundTransparency = 1
+	ring.Parent = sign
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = ring
+	local line = Instance.new("UIStroke")
+	line.Color = Color3.fromRGB(255, 244, 200)
+	line.Thickness = 2
+	line.Transparency = 0.2
+	line.Parent = ring
 	sign.Parent = root
 end
 
@@ -251,8 +256,8 @@ local function findCaught(camera: Vector3)
 		then
 			continue
 		end
-		if root:FindFirstChild(NAME_SIGN) == nil then
-			addName(root, creature.label)
+		if root:FindFirstChild(CATCH_HINT) == nil then
+			addHint(root)
 		end
 		if creature.swims and part:IsA("BasePart") then
 			table.insert(found, {
