@@ -20,6 +20,12 @@ be merged first.
 - A test button makes the bag bigger, because Phase 4's free items don't fit in 100.
 - Food can only be eaten when the `Hunger` attribute from Phase 6 is below 95, or not there yet.
 
+**Changed on 2026-12-26** ([50 days plan](fifty-days.md)):
+
+- New item `Brace`, shown as "Bakal na brace": 2 iron at a lit siga. It takes 1 space, fits in the baul and is lost on
+  death. Phase 4 puts it on pieces of a house.
+- The item `Phone` is now `Radyo`, shown as "Radyo". It is still gear from the store, and players can have one.
+
 ## What gets built
 
 - Trees, stone, iron, kogon, strawberry, kamote and fish that players gather and that grow back.
@@ -118,6 +124,7 @@ Teammates share through the storage box from Phase 4.
 | `Kahoy`, `Bato`, `Iron`, `Kogon` | Same | Gathered | | Yes |
 | `Pako` x5 | Pako | 1 iron, 1 kahoy | Yes | Yes |
 | `Yero` x1 | Yero | 2 iron, 1 kahoy | Yes | Yes |
+| `Brace` x1 | Bakal na brace | 2 iron | Yes | Yes |
 | `Strawberry`, `Kamote`, `Fish` | Same | Gathered | | Yes |
 | `CookedKamote`, `CookedFish` | Nilagang kamote, Inihaw na isda | 1 of the raw food | Yes | Yes |
 | `Sulo` | Sulo (torch) | 3 kahoy, 2 kogon | | Yes |
@@ -129,7 +136,7 @@ Teammates share through the storage box from Phase 4.
 | `PikoIron` | Iron piko | 10 kahoy, 10 iron | Yes | No |
 | `Martilyo` | Martilyo (hammer) | 10 kahoy | | No |
 | `Balde`, `BaldeTubig` | Balde, empty or full | 10 kahoy | | No |
-| `Phone`, `Flashlight`, `Medkit`, `Kapote`, `Salbabida` | Same | Bought in Phase 7 | | No |
+| `Radyo`, `Flashlight`, `Medkit`, `Kapote`, `Salbabida` | Same | Bought in Phase 7 | | No |
 
 - The hammer needs only kahoy, so someone living on low ground isn't forced into the hills first.
 - **Siga:** placed on the ground in front of the player. It burns for 4 minutes, about one night, and each

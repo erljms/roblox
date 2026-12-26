@@ -330,6 +330,22 @@ Wind, flood, rain and fire (Phase 5), being hurt by falling pieces (Phase 6), pa
 6. **The update loop** runs 10 times a second and stops after 4 milliseconds. The rest waits for the next round.
 7. `Grid.neighbors` became `Touching.touches(a, b)`.
 
+## Changed on 2026-12-26: the brace
+
+From the [50 days plan](fifty-days.md). Asked for by the owner.
+
+- The martilyo puts one `Brace` on a piece of kahoy with pako, bato or yero. Not on the baul. For weaker material the
+  button says what the piece needs first.
+- It makes the wind hurt the piece less: `wind.braced` in `Config/Typhoon`, now 0.4 of the damage. Flood, fire,
+  landslides and lost support ignore it. The screen never says which wind a piece can take.
+- The piece gets the attribute `Braced` and two thin steel straps. Both stay through repairs and upgrades, and are gone
+  with the piece.
+- It costs one brace, without a bonus. Taking down gives back half of everything, rounded down, so **one brace gives
+  nothing back**.
+- `Building/Brace.luau` has the rule, for the server and the screen. Costs now show the names of items, not their ids.
+- Checked with automated tests and the server code outside Studio. **Not yet in Studio:** the look of the straps, the
+  button on a phone, and braced houses in a real Signal No. 5.
+
 ## Tested so far
 
 - The automated tests: every rule in Tasks 1 to 3.
