@@ -9,6 +9,7 @@ local Messages = require(Shared:WaitForChild("Typhoon"):WaitForChild("Messages")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local Pictures = require(script.Parent:WaitForChild("Pictures"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 local TestButtons = {}
@@ -113,6 +114,11 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 
 	add("Stumble", function()
 		remote:FireServer("Stumble")
+	end)
+	addChoice(function()
+		return if Pictures.isOn() then `Pictures ({Pictures.countText()})` else "Our own shapes"
+	end, function()
+		Pictures.setOn(not Pictures.isOn())
 	end)
 	local meter = Ui.text("No flood", 16, count + 1, panel)
 	task.spawn(function()

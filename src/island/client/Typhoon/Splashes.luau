@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Pictures = require(script.Parent:WaitForChild("Pictures"))
 
 type Ring = { shape: CylinderHandleAdornment, startedAt: number, size: number, isShown: boolean }
 
@@ -20,6 +21,10 @@ local GROUND_SIZE, WATER_SIZE = 0.45, 1.1
 local FLATTEST = 0.8
 -- Waves are at most about 1 stud high.
 local WAVE_SHARE = 0.4
+
+local BITS_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
+local BITS_SIZE = NumberSequence.new(0.22, 0.1)
+local PICTURE_SIZE = NumberSequence.new(0.6, 1.3)
 
 local rings: { Ring } = {}
 local nextRing = 1
@@ -37,9 +42,9 @@ local function makeBits(folder: Folder)
 	bitsPlace.Transparency = 1
 	bitsPlace.Size = Vector3.one * 0.1
 	bits = Instance.new("ParticleEmitter")
-	bits.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	bits.Texture = BITS_TEXTURE
 	bits.Color = ColorSequence.new(COLOR)
-	bits.Size = NumberSequence.new(0.22, 0.1)
+	bits.Size = BITS_SIZE
 	bits.Transparency = NumberSequence.new(0.2, 0.8)
 	bits.Lifetime = NumberRange.new(0.15, 0.3)
 	bits.Speed = NumberRange.new(4, 7)
@@ -52,11 +57,32 @@ local function makeBits(folder: Folder)
 	bitsPlace.Parent = folder
 end
 
+-- A picture stands still where the drop landed. Our own bits jump up.
+local function useTexture(picture: string?)
+	local texture = picture or BITS_TEXTURE
+	if bits.Texture ~= texture then
+		bits.Texture = texture
+		bits.Size = if picture then PICTURE_SIZE else BITS_SIZE
+		bits.Speed = if picture then NumberRange.new(0) else NumberRange.new(4, 7)
+		bits.Acceleration = Vector3.new(0, if picture then 0 else -45, 0)
+	end
+end
+
 function Splashes.land(hit: RaycastResult)
 	if hit.Normal.Y < FLATTEST then
 		return
 	end
 	local now = os.clock()
+	local picture = Pictures.get("splash")
+	useTexture(picture)
+	if picture then
+		if now ~= lastBits then
+			lastBits = now
+			bitsPlace.CFrame = CFrame.new(hit.Position + hit.Normal * 0.4)
+			bits:Emit(1)
+		end
+		return
+	end
 	local ring = rings[nextRing]
 	if ring.isShown then
 		-- All of them are in use.

@@ -1,15 +1,16 @@
 --!strict
 -- What blows past in a thunderstorm: soft sheets of rain, and mist that drifts low between the trees.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
-local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Outside = require(script.Parent:WaitForChild("Outside"))
+local PictureRain = require(script.Parent:WaitForChild("PictureRain"))
+local Pictures = require(script.Parent:WaitForChild("Pictures"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 local Mist = {}
@@ -28,8 +29,6 @@ local ROOF_SEARCH = 60
 local MIST_HEIGHT = 2.5
 
 local random = Random.new()
-local params = RaycastParams.new()
-params.FilterType = Enum.RaycastFilterType.Exclude
 
 local function makeEmitter(folder: Folder, name: string, size: Vector3): ParticleEmitter
 	local place = Instance.new("Part")
@@ -49,15 +48,6 @@ local function makeEmitter(folder: Folder, name: string, size: Vector3): Particl
 	return emitter
 end
 
--- True when something is right above this place, like a roof.
-local function isCovered(position: Vector3): boolean
-	-- The player's own hat isn't a roof.
-	local character = Players.LocalPlayer.Character
-	params.FilterDescendantsInstances = if character then { character } else {}
-	return Cave.contains(position.X, position.Y, position.Z)
-		or Workspace:Raycast(position, Vector3.yAxis * ROOF_SEARCH, params) ~= nil
-end
-
 local function blowMist(emitter: ParticleEmitter, camera: CFrame, wind: Vector3)
 	local turn = random:NextNumber(0, 2 * math.pi)
 	local distance = random:NextNumber(look.mistDistance[1], look.mistDistance[2])
@@ -74,6 +64,12 @@ local function blowMist(emitter: ParticleEmitter, camera: CFrame, wind: Vector3)
 	local spot = hit.Position + Vector3.yAxis * MIST_HEIGHT
 	local place = emitter.Parent :: BasePart
 	place.CFrame = if wind.Magnitude > 0.1 then CFrame.lookAlong(spot, wind) else CFrame.new(spot)
+	-- The picture is an animation of 8 by 8 frames. Our own is one soft spot.
+	local picture = Pictures.get("mist")
+	emitter.Texture = picture or SOFT_TEXTURE
+	emitter.FlipbookLayout = if picture
+		then Enum.ParticleFlipbookLayout.Grid8x8
+		else Enum.ParticleFlipbookLayout.None
 	emitter:Emit(1)
 end
 
@@ -97,6 +93,7 @@ function Mist.start()
 	mist.Lifetime = NumberRange.new(5, 8)
 	mist.EmissionDirection = Enum.NormalId.Front
 	mist.SpreadAngle = Vector2.new(8, 3)
+	mist.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	mist.Rotation = NumberRange.new(-8, 8)
 
 	local sheets = makeEmitter(folder, "RainSheets", SHEET_AREA)
@@ -116,7 +113,7 @@ function Mist.start()
 	sheets.EmissionDirection = Enum.NormalId.Bottom
 	folder.Parent = Workspace
 
-	local sinceMist, sinceCheck, isOutside = 0, 0, false
+	local sinceMist = 0
 	RunService.Heartbeat:Connect(function(delta)
 		local camera = Workspace.CurrentCamera
 		local thunder = if Weather.state() == "Typhoon" then Weather.thunder() else 0
@@ -125,13 +122,9 @@ function Mist.start()
 			return
 		end
 		local wind = Workspace.GlobalWind
-		sinceCheck += delta
-		if sinceCheck > 0.25 then
-			sinceCheck = 0
-			-- Indoors neither may show, because they go through walls.
-			isOutside = not isCovered(camera.CFrame.Position)
-			sheets.Rate = if isOutside then sheetRate * thunder else 0
-		end
+		-- Indoors neither may show, because they go through walls.
+		local isOutside = Outside.isCamera()
+		sheets.Rate = if isOutside and not PictureRain.isShown() then sheetRate * thunder else 0
 		local ahead = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		local velocity = Vector3.new(0, -look.dropSpeed, 0) + wind * look.thunderSlant
 		local falling = velocity.Unit

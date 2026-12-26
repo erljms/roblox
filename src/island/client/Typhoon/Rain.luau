@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local PictureRain = require(script.Parent:WaitForChild("PictureRain"))
 local Splashes = require(script.Parent:WaitForChild("Splashes"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
@@ -100,6 +101,7 @@ end
 function Rain.start()
 	makeDrops()
 	Splashes.start()
+	PictureRain.start()
 	local wasRaining = false
 	RunService.Heartbeat:Connect(function(delta)
 		local camera = Workspace.CurrentCamera
@@ -137,7 +139,10 @@ function Rain.start()
 				end
 				local from = drop.from :: Vector3
 				local direction = drop.velocity.Unit
-				place = CFrame.lookAlong(from + direction * drop.passed, direction)
+				-- Under pictures the drops still fall, but only their splashes show.
+				if not PictureRain.isShown() then
+					place = CFrame.lookAlong(from + direction * drop.passed, direction)
+				end
 			end
 			parts[index] = drop.part
 			places[index] = place
