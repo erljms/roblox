@@ -15,6 +15,7 @@ local PlantCopy = require(Rules:WaitForChild("PlantCopy"))
 local Plants = require(Rules:WaitForChild("Plants"))
 local Scenery = require(Rules:WaitForChild("Scenery"))
 local HouseCover = require(script.Parent:WaitForChild("HouseCover"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 -- The server shares the models when the island is finished, which takes a while.
 local MODELS_WAIT = 180
@@ -53,10 +54,12 @@ type Plant = {
 	place: CFrame,
 	stiff: boolean,
 	hidden: boolean,
+	-- Lies on the water of the river.
+	floats: boolean,
 	-- The box around a solid rock. Nil for everything else.
 	box: Box?,
 }
-type Cell = { plants: { Plant }, x: number, z: number }
+type Cell = { plants: { Plant }, floating: { Plant }, x: number, z: number }
 -- Large plants are shown further away than small ones, so each kind has squares of its own.
 type Layer = {
 	isLarge: boolean,
@@ -112,13 +115,21 @@ local function boxAround(model: PVInstance): Box?
 	return nil
 end
 
-local function isCovered(place: CFrame, box: Box?): boolean
+local function isCovered(place: CFrame, box: Box?, floats: boolean): boolean
+	if floats then
+		-- Foam on the river would hang in the middle of a flood.
+		local floodY = Weather.floodY()
+		if floodY and floodY > place.Position.Y + Config.river.ringUnder then
+			return true
+		end
+	end
 	return HouseCover.isUnder(place.Position)
 		or (box ~= nil and HouseCover.isTouching(box.place, box.size))
 end
 
 local function growCell(cellX: number, cellZ: number, isLarge: boolean): Cell
 	local plants: { Plant } = {}
+	local floating: { Plant } = {}
 	local startedAt = os.clock()
 	for _, plant in Scenery.plantsIn(cellX, cellZ) do
 		if (Config.plants.largeKinds[plant.kind] == true) ~= isLarge then
@@ -145,17 +156,28 @@ local function growCell(cellX: number, cellZ: number, isLarge: boolean): Cell
 			* CFrame.Angles(0, plant.turn, 0)
 		local model = PlantCopy.make(template :: PVInstance, place, plant.scale)
 		local box = if Plants.solid[plant.kind] then boxAround(model) else nil
-		local hidden = isCovered(place, box)
+		local floats = plant.floats == true
+		local hidden = isCovered(place, box, floats)
 		model.Parent = if hidden then nil else folder
-		table.insert(plants, {
+		local grown: Plant = {
 			model = model,
 			place = place,
 			stiff = STIFF[plant.kind] == true or not model:IsA("BasePart"),
 			hidden = hidden,
+			floats = floats,
 			box = box,
-		})
+		}
+		table.insert(plants, grown)
+		if floats then
+			table.insert(floating, grown)
+		end
 	end
-	return { plants = plants, x = (cellX + 0.5) * cellSize, z = (cellZ + 0.5) * cellSize }
+	return {
+		plants = plants,
+		floating = floating,
+		x = (cellX + 0.5) * cellSize,
+		z = (cellZ + 0.5) * cellSize,
+	}
 end
 
 local function flatDistance(cell: Cell, position: Vector3): number
@@ -201,9 +223,9 @@ local function growNearest(layer: Layer, position: Vector3): boolean
 end
 
 -- Hides plants where someone built a house, and brings them back when it is gone.
-local function checkHouses(cell: Cell)
-	for _, plant in cell.plants do
-		local covered = isCovered(plant.place, plant.box)
+local function check(plants: { Plant })
+	for _, plant in plants do
+		local covered = isCovered(plant.place, plant.box, plant.floats)
 		if covered ~= plant.hidden then
 			plant.hidden = covered
 			plant.model.Parent = if covered then nil else folder
@@ -284,7 +306,10 @@ local function checkSomeHouses(layer: Layer, position: Vector3)
 	local cells = layer.cells
 	for _, near in cells do
 		if flatDistance(near, position) < NEAR_CELLS * cellSize then
-			checkHouses(near)
+			check(near.plants)
+		else
+			-- All the foam on the river, because a flood covers it everywhere at once.
+			check(near.floating)
 		end
 	end
 	-- The rest take turns, one each time, because plants far away are hard to see.
@@ -292,7 +317,7 @@ local function checkSomeHouses(layer: Layer, position: Vector3)
 	local key, cell = next(cells, if last and cells[last] then last else nil)
 	layer.checkedKey = key
 	if cell then
-		checkHouses(cell)
+		check(cell.plants)
 	end
 end
 

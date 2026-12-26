@@ -86,10 +86,16 @@ Damage per second to a wall that faces the wind **(call)**. Wet health is in bra
 Pieces under water lose 0.1 a second, yero 0.05 and bato 0.03 **(call)**.
 
 **Walking in the wind (the brother, 2026-12-26):** wind never moves someone who stands still. From 2 up, walking into
-it is slower and walking with it is faster, up to 50% slower and 40% faster at 5. Walkers can stumble: 3% to 18% each second
-with the wind behind them, and a fifth of that otherwise. They lie down and get up in 1.5 seconds and lose no health.
+it is slower and walking with it is faster, up to 50% slower and 40% faster at 5. Walkers can stumble: 3% to 18% each
+second with the wind behind them, and a fifth of that otherwise. They lie down and get up in 1.5 seconds and lose no health.
 The server decides who stumbles. This replaces "pushed by the wind" in the design.
 `boostSide` in the config turns the directions around.
+
+**Trees** (the brother, 2026-12-26): from strong wind on, the trees near the camera lean and swing, only on each
+player's screen (`client/Island/TreeSway.client.luau`). Trees that are being chopped stand still.
+
+**The river in a flood:** the streaks of foam float on top of the flood, faster and over a wider stretch, and the
+waterfall lands on it. The rings of foam around stones are hidden until the water is gone.
 
 **Water:** from waist deep it carries people, and they
 can swim in it. The player's own device does both, because it moves the character. A cheater could turn that
