@@ -9,6 +9,7 @@ local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local BuildingScreens = require(script.Parent:WaitForChild("Building"))
 local InventoryScreens = require(script.Parent:WaitForChild("Inventory"))
 local MatchScreen = require(script.Parent:WaitForChild("Match"))
+local MoneyScreens = require(script.Parent:WaitForChild("Money"))
 local SurvivalScreens = require(script.Parent:WaitForChild("Survival"))
 local WeatherScreens = require(script.Parent:WaitForChild("Typhoon"))
 
@@ -17,6 +18,7 @@ BuildingScreens.start()
 InventoryScreens.start()
 SurvivalScreens.start()
 WeatherScreens.start()
+MoneyScreens.start()
 
 if Debug.enabled then
 	print("Island client started")
