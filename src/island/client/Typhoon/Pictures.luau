@@ -5,6 +5,7 @@
 local ContentProvider = game:GetService("ContentProvider")
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
@@ -15,6 +16,8 @@ local Pictures = {}
 local ids = Config.look.pictures
 local IMAGE = Enum.AssetType.Image.Value
 
+-- They aren't ours, so a published game never loads them, not even one that still has the test buttons.
+local isAllowed = Debug.enabled and RunService:IsStudio()
 local isOn = false
 local loaded: { [string]: string } = {}
 
@@ -23,12 +26,16 @@ function Pictures.get(name: string): string?
 	return if isOn then loaded[name] else nil
 end
 
+function Pictures.isAllowed(): boolean
+	return isAllowed
+end
+
 function Pictures.isOn(): boolean
 	return isOn
 end
 
 function Pictures.setOn(on: boolean)
-	isOn = on
+	isOn = on and isAllowed
 end
 
 function Pictures.countText(): string
@@ -78,7 +85,7 @@ local function load(name: string, id: number)
 end
 
 function Pictures.start()
-	if not Debug.enabled then
+	if not isAllowed then
 		return
 	end
 	for name, id in ids do

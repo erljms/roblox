@@ -132,7 +132,7 @@ for 20 seconds starts in Low by itself, unless its player pressed the button **(
 
 **Pictures instead of shapes** (the brother, 2026-12-26), only a test: the **Our own shapes** button switches the rain,
 splashes and mist to pictures from a tutorial, and adds faint raindrops on the screen. They aren't ours. Output says
-who made each one and if it loads. They stay out of the real game until we know that we may use them.
+who made each one and if it loads. Only Studio loads them, never a published game, until we know that we may use them.
 
 **The river in a flood:** the streaks of foam float on top of the flood, faster and over a wider stretch, and the
 waterfall lands on it. The rings of foam around stones are hidden until the water is gone.

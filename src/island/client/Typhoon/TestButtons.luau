@@ -115,11 +115,13 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 	add("Stumble", function()
 		remote:FireServer("Stumble")
 	end)
-	addChoice(function()
-		return if Pictures.isOn() then `Pictures ({Pictures.countText()})` else "Our own shapes"
-	end, function()
-		Pictures.setOn(not Pictures.isOn())
-	end)
+	if Pictures.isAllowed() then
+		addChoice(function()
+			return if Pictures.isOn() then `Pictures ({Pictures.countText()})` else "Our own shapes"
+		end, function()
+			Pictures.setOn(not Pictures.isOn())
+		end)
+	end
 	local meter = Ui.text("No flood", 16, count + 1, panel)
 	task.spawn(function()
 		while true do

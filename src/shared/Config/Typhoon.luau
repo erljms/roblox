@@ -276,7 +276,7 @@ local Typhoon = {
 		boltDistance = { 150, 270 },
 		boltHeight = 190,
 
-		-- Pictures to compare with our own shapes. Only test builds load them, until we know that we may use them.
+		-- Pictures to compare with our own shapes. Only Studio loads them, until we know that we may use them.
 		-- Not made by us. A tutorial showed them: youtube.com/watch?v=vqhhMHFm-go
 		-- Each has its name on Roblox and who uploaded it. None is marked as free to use.
 		pictures = {
