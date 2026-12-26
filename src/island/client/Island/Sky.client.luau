@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
 local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local RiverView = require(Shared:WaitForChild("Island"):WaitForChild("RiverView"))
 local Zones = require(Shared:WaitForChild("Island"):WaitForChild("Zones"))
 local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
 local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
@@ -39,8 +40,6 @@ if not DeviceSpeed.isPhone() then
 end
 
 local water, terrain = Config.river, Workspace.Terrain
-terrain.WaterTransparency = water.transparency
-terrain.WaterReflectance = water.reflectance
 terrain.WaterWaveSpeed = water.waveSpeed
 
 local calmTint, stormTint = toColor(sky.tint), toColor(storm.tint)
@@ -50,6 +49,15 @@ local CLEAR_CLOUDS = Color3.new(1, 1, 1)
 
 local function mix(from: number, to: number, share: number): number
 	return from + (to - from) * share
+end
+
+-- The water of the river and the sea share one look, so it depends on where the camera is.
+local function showWater()
+	local camera = Workspace.CurrentCamera
+	local at = if camera then camera.CFrame.Position else Vector3.zero
+	local clear = RiverView.clearShare(at.X, at.Z, Weather.mud())
+	terrain.WaterTransparency = mix(water.transparency, water.clearTransparency, clear)
+	terrain.WaterReflectance = mix(water.reflectance, water.clearReflectance, clear)
 end
 
 local function showSky()
@@ -90,6 +98,7 @@ local nextGustAt = os.clock() + wind.secondsBetweenGusts[1]
 local now = calm
 while true do
 	showSky()
+	showWater()
 
 	local passed = os.clock() - nextGustAt
 	local gust = 1

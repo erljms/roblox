@@ -137,6 +137,13 @@ local Scenery = {
 		color = { 62, 168, 160 },
 		transparency = 0.55,
 		reflectance = 0.35,
+		-- Near the river the water is clearer and mirrors less of the sky, so players see the fish in it. All of
+		-- Roblox's water shares these two numbers, so they change as the camera goes from the river to the sea.
+		clearTransparency = 0.92,
+		clearReflectance = 0.08,
+		-- Clearest this close to the middle of the river, and like the sea this far from it.
+		clearNear = 60,
+		clearFar = 170,
 		-- Low waves, so the foam that floats on them doesn't sink.
 		waveSize = 0.06,
 		waveSpeed = 12,

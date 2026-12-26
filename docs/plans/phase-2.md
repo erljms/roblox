@@ -300,6 +300,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   don't give players a way to climb.
 - **Darker sea:** under water, everything gets darker the deeper a player goes or looks. It hides at most half of
   the view, so corals and fish stay visible. Above the water nothing changes.
+- **Clear river** (the brother, 2026-12-26): near the river the water is clearer and mirrors less sky, so the fish show.
+  All water in Roblox shares one look, so it slowly turns back into the sea's as the camera moves away. A flood
+  is murky, and the river clears up after it.
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
