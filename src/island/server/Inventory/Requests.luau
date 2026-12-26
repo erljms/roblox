@@ -27,6 +27,7 @@ local Requests = {}
 
 local limit = RateLimit.new(Config.requestLimit, Config.requestSeconds)
 local timer = Gathering.newTimer()
+local noticeRemote: RemoteEvent
 -- User id -> the part of a bonus piece they still get. Kept when they leave.
 local saved: { [number]: number } = {}
 
@@ -126,9 +127,14 @@ local function handle(player: Player, action: any, value: any, amount: any): str
 	return nil
 end
 
+-- Shows a line of text to a player.
+function Requests.notify(player: Player, text: string)
+	noticeRemote:FireClient(player, text)
+end
+
 function Requests.start()
 	local requestRemote = Remotes.create("BagRequest")
-	local noticeRemote = Remotes.create("BagNotice")
+	noticeRemote = Remotes.create("BagNotice")
 
 	requestRemote.OnServerEvent:Connect(function(player, action, value, amount)
 		local userId = player.UserId
@@ -137,7 +143,7 @@ function Requests.start()
 		end
 		local text = handle(player, action, value, amount)
 		if text then
-			noticeRemote:FireClient(player, text)
+			Requests.notify(player, text)
 		end
 	end)
 	Match.playerJoined:connect(function(player)

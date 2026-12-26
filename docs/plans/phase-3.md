@@ -103,10 +103,24 @@ The brother asked for sideways chopping, hits from many angles, and resources th
   it's ready. It shows for chopping, mining, picking, catching and filling the balde, only to the player who does it.
   When the last hit uses something up the ring goes away at once, and it comes back above the next thing if there is
   still a wait.
+- **Shaking:** what is hit shakes for half a second, away from the player and back. Meanwhile leaves fall from trees
+  and plants, and small stones from bato and iron. `ShakeView` and `FallingBits` do this on each screen. Low graphics
+  shows about a third of the parts, phones half, and players who turned on reduced motion see no shaking. Fish don't
+  shake. A tree sways in the wind until its first hit, and only shakes once the server gave it a cut trunk, so
+  the two never move the same parts.
 - What a spot gives and how fast stay the same. The piece goes in the bag when the swing starts, and the chip
   comes off when the tool hits, a quarter of a second later.
 - The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
   and costs the same as before.
+
+### The rare carnation
+
+Holding **Kunin** (F) for a second at the carnation picks it (`RareFind`). Whoever is first gets it, so it can be
+found once per match. It goes in the bag as a keepsake: it takes no room, can't be thrown away and does nothing.
+Gold and blue sparkles show it from up to 170 studs away, unless something is in front of it.
+
+It pays nothing yet. The brother wants an achievement that each player claims once, ever, for saved lobby money. That
+needs Phase 7 and both brothers' yes. `onFound` in `RareFind.luau` is the place for it.
 
 ### How many spots are used
 
@@ -179,6 +193,7 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `src/shared/Resources/Gathering.luau` * | Best tool, seconds per piece, bonus fractions |
 | `src/shared/Resources/ChipShapes.luau` * | What trees, rocks and plants look like after each hit |
 | `src/shared/Resources/SwingPose.luau` * | How far the arm has turned at each moment of a swing |
+| `src/shared/Resources/ShakePose.luau` * | How far something leans after a hit, and how its parts fall |
 | `src/shared/Resources/SpotShare.luau` * | How many spots to use for a number of players |
 | `src/shared/Resources/RegrowQueue.luau` * | Which spots are due to grow back |
 | `src/shared/Resources/PropShapes.luau` * | What the tools, torch and campfire look like |
@@ -193,12 +208,15 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../Inventory/Fires.luau` | Placing, burning out and removing campfires |
 | `.../Inventory/HeldItem.luau` | The tool or torch in the player's hand |
 | `.../Inventory/Swings.luau` | Tells players nearby that someone swings |
+| `.../Inventory/RareFind.luau` | Picking the carnation |
 | `.../Inventory/Where.luau` | Where a living player is |
 | `.../Inventory/DebugTools.luau` | What the test buttons do |
 | `src/island/client/Inventory/init.luau` | Starts the screens below, and shows notices |
 | `.../client/Inventory/BagData.luau` | What this player carries |
 | `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
 | `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
+| `.../client/Inventory/ShakeView.luau` | Shakes what they hit |
+| `.../client/Inventory/FallingBits.luau` | Leaves and small stones that fall off it |
 | `.../client/Inventory/CooldownRing.luau` | The ring that shows when the next hit is ready |
 | `.../client/Inventory/ChipBits.luau` | The little pieces that fly off |
 | `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |

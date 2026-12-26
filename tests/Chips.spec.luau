@@ -3,7 +3,9 @@
 local ChipShapes = require("../src/shared/Resources/ChipShapes")
 local Config = require("../src/shared/Config/Resources")
 local Gathering = require("../src/shared/Resources/Gathering")
+local Graphics = require("../src/shared/Config/Graphics")
 local PlantShapes = require("../src/shared/Island/PlantShapes")
+local ShakePose = require("../src/shared/Resources/ShakePose")
 local SpotShare = require("../src/shared/Resources/SpotShare")
 local SwingPose = require("../src/shared/Resources/SwingPose")
 local TreePlants = require("../src/shared/Island/TreePlants")
@@ -172,6 +174,57 @@ return {
 			assert(SwingPose.dotFilled((dot - 0.5) / dots, dot, dots) - 0.5 < 1e-6)
 			assert(dot == dots or SwingPose.dotFilled(dot / dots, dot + 1, dots) < 1e-6)
 		end
+	end,
+
+	["everything shakes after a hit and ends exactly where it stood"] = function()
+		local rule = Config.swing.shake
+		assert(ShakePose.lean(0) == 0 and ShakePose.lean(rule.seconds) == nil)
+		assert(math.abs(assert(ShakePose.lean(rule.seconds - 0.001))) < 0.01, "it jumps back")
+		local before = math.huge
+		local each = rule.seconds / (2 * rule.swings)
+		for swing = 1, 2 * rule.swings do
+			local most = 0
+			for step = 0, 20 do
+				local lean = ShakePose.lean((swing - 1 + step / 20 * 0.999) * each) :: number
+				most = math.max(most, math.abs(lean))
+			end
+			assert(most <= 1 and most > 0 and most < before, `swing {swing} leans {most}`)
+			before = most
+		end
+	end,
+
+	["everything that can be hit shakes and sheds parts of its own color"] = function()
+		local rule = Config.swing.shake
+		for kind in Config.spots do
+			-- Fish swim, so nothing shakes.
+			local isFish = kind == "Fish"
+			assert((rule.degrees[kind] == nil) == isFish, kind)
+			assert((rule.falls[rule.sheds[kind]] == nil) == isFish, kind)
+		end
+		for kind in rule.sheds do
+			assert(rule.degrees[kind] and ChipShapes.colors[kind], kind)
+		end
+		for look in TreePlants.trunks do
+			assert(#ChipShapes.leaves[look] > 0, `{look} has no leaves to lose`)
+		end
+	end,
+
+	["low graphics shows fewer falling parts, but some"] = function()
+		local low = Graphics.low.bits
+		for _, isPhone in { true, false } do
+			local few, all = ShakePose.amount(isPhone, low), ShakePose.amount(isPhone, 1)
+			assert(few >= 1 and few < all, `{few} of {all}`)
+		end
+		assert(Graphics.low.sparkles > 0, "nobody finds the carnation")
+	end,
+
+	["stones drop fast and leaves float down"] = function()
+		local falls = Config.swing.shake.falls
+		assert(ShakePose.drop(falls.Leaf, 0) == 0)
+		-- From the top of a rock, and from the leaves of a tree.
+		assert(ShakePose.drop(falls.Stone, 0.3) > 2.6)
+		assert(ShakePose.drop(falls.Leaf, 0.3) < 2)
+		assert(ShakePose.drop(falls.Leaf, falls.Leaf.seconds) > 15, "leaves vanish in the air")
 	end,
 
 	["even the fastest tool hits before the next swing"] = function()
