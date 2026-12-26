@@ -248,8 +248,9 @@ local Island = {
 
 	-- The warning tower on the peak, at the middle of `mountain`. A watchman on top sounds the siren.
 	sirenTower = {
-		-- Nobody may build this close to its middle.
-		noBuildRadius = 50,
+		-- Nobody may build this close to its middle. Just outside the corners of the fence, because the peak is
+		-- the only flat ground up high and players want to live there.
+		noBuildRadius = 32,
 		-- From the middle to the fence around it, which is square.
 		fenceDistance = 18,
 		-- No plants or rocks this close to the fence, on both sides.

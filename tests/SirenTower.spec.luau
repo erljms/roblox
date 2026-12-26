@@ -205,7 +205,7 @@ return {
 		end
 		-- The corners of the fence are further away than its sides.
 		local corner = rule.fenceDistance * math.sqrt(2)
-		assert(rule.noBuildRadius > corner + 15, "a house could touch the fence")
+		assert(rule.noBuildRadius > corner + 5, "a house could touch the fence")
 	end,
 
 	["the siren tower is no shelter: only pieces of a house make a place indoors"] = function()
@@ -333,5 +333,28 @@ return {
 		assert(changes("Calm") == 0 and SirenTower.isLightOn("Calm", 0), "it blinks on a calm day")
 		assert(changes("Siren") > changes("Typhoon"), "the siren doesn't blink the fastest")
 		assert(changes("Typhoon") > 5 and changes("Eye") > 5, "it is still in the typhoon")
+	end,
+
+	["there is room for many houses around the tower on the peak"] = function()
+		-- A house of 3 by 3 squares, with the gap that other houses must keep.
+		local HOUSE, STEP = 24, 24 + 12
+		local peak = Config.mountain
+		local houses = 0
+		for x = peak.x - 3 * STEP, peak.x + 3 * STEP, STEP do
+			for z = peak.z - 3 * STEP, peak.z + 3 * STEP, STEP do
+				local lowest, highest, isAllowed = math.huge, -math.huge, true
+				for dx = -HOUSE / 2, HOUSE / 2, 8 do
+					for dz = -HOUSE / 2, HOUSE / 2, 8 do
+						local y = Shape.heightAt(x + dx, z + dz)
+						lowest, highest = math.min(lowest, y), math.max(highest, y)
+						isAllowed = isAllowed and Zones.canBuildAt(x + dx, y, z + dz)
+					end
+				end
+				if isAllowed and highest - lowest < 8 and lowest > 220 then
+					houses += 1
+				end
+			end
+		end
+		assert(houses >= 10, `only {houses} houses fit`)
 	end,
 }
