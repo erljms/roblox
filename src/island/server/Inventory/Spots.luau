@@ -25,6 +25,8 @@ export type Spot = {
 	look: string,
 	place: CFrame,
 	left: number,
+	-- How far the notch in a tree is turned, in radians. Nil until the first hit.
+	facing: number?,
 	-- What is in the world for it. Nil until it has grown for the first time.
 	root: BasePart?,
 }
@@ -114,6 +116,7 @@ local function grow(spot: Spot)
 	end
 	spot.place = place
 	spot.left = SpotShare.pieces(spot.kind, spot.id)
+	spot.facing = nil
 	spot.look = SpotModels.lookOf(spot.kind, spot.id, place, scaleOf(spot))
 	local root = SpotModels.make(spot.kind, spot.look, place, scaleOf(spot))
 	root:SetAttribute(Messages.spotLook, spot.look)
@@ -141,6 +144,7 @@ local function addForPlayers()
 				look = kind,
 				place = table.remove(unused[kind], 1) :: CFrame,
 				left = 0,
+				facing = nil,
 				root = nil,
 			}
 			spots[spot.id] = spot
@@ -156,16 +160,30 @@ function Spots.get(id: any): Spot?
 	return if spot and spot.left > 0 then spot else nil
 end
 
--- Takes one piece out of a spot.
-function Spots.takeOne(spot: Spot)
+-- Takes one piece out of a spot, for a player who stands at `from`.
+function Spots.takeOne(spot: Spot, from: Vector3)
 	spot.left -= 1
 	local root = spot.root
 	if root == nil then
 		return
 	end
 	root:SetAttribute(Messages.spotLeft, spot.left)
-	if spot.left <= 0 then
-		SpotModels.useUp(root, spot.look, spot.place, scaleOf(spot))
+	local side = spot.place:PointToObjectSpace(from)
+	local facing = spot.facing or math.atan2(-side.X, -side.Z)
+	spot.facing = facing
+	local left, look, place, scale = spot.left, spot.look, spot.place, scaleOf(spot)
+	-- The piece comes off when the tool hits, not when the swing starts.
+	task.delay(Config.swing.hitSeconds, function()
+		if spot.root ~= root then
+			return
+		elseif left > 0 then
+			local total = SpotShare.pieces(spot.kind, spot.id)
+			SpotModels.chip(root, look, place, scale, left, total, facing)
+		else
+			SpotModels.useUp(root, look, place, scale)
+		end
+	end)
+	if left <= 0 then
 		queue:add(spot.id, growAfter(Config.spots[spot.kind].growSeconds))
 	end
 end

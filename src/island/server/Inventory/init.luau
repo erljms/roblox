@@ -10,6 +10,7 @@ local Fires = require(script.Fires)
 local HeldItem = require(script.HeldItem)
 local Requests = require(script.Requests)
 local Spots = require(script.Spots)
+local Swings = require(script.Swings)
 local UseItem = require(script.UseItem)
 
 local Inventory: Contracts.Inventory = {
@@ -17,6 +18,7 @@ local Inventory: Contracts.Inventory = {
 		Spots.start()
 		Fires.start()
 		HeldItem.start()
+		Swings.start()
 		Requests.start()
 	end,
 

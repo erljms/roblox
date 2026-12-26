@@ -20,6 +20,17 @@ export type SpotRule = {
 	-- The Minero gets more of these.
 	isMined: boolean?,
 }
+-- How a character moves when it takes a piece. All angles are in degrees.
+export type SwingStyle = {
+	-- The direction of each swing, one after the other: 0 is sideways from the right, 90 is straight down
+	-- from above, and more than 90 comes from the left.
+	angles: { number },
+	-- How far the arm and the upper body turn along that direction, before and at the hit.
+	raised: { arm: number, body: number },
+	hit: { arm: number, body: number },
+	-- How far the arm hangs down in a sideways swing.
+	drop: number,
+}
 export type ItemRule = {
 	label: string,
 	-- "Carried" things take room, and are lost on death. Tools and gear do neither.
@@ -127,6 +138,38 @@ local Resources = {
 			handSeconds = 3,
 		},
 	} :: { [string]: SpotRule },
+
+	swing = {
+		-- From the start of a swing until the tool is raised, until it hits, and until the arm rests again.
+		raiseSeconds = 0.16,
+		hitSeconds = 0.25,
+		stuckSeconds = 0.33,
+		restSeconds = 0.65,
+		-- Players further away than this don't see it.
+		seenFrom = 150,
+		styles = {
+			Chop = {
+				angles = { 0, 12, -8 },
+				raised = { arm = -90, body = -40 },
+				hit = { arm = -45, body = 45 },
+				drop = 32,
+			},
+			Mine = {
+				angles = { 90, 50, 115, 70, 100, 45 },
+				raised = { arm = -135, body = -12 },
+				hit = { arm = -28, body = 24 },
+				drop = 8,
+			},
+			Pick = {
+				angles = { 90, 62, 118 },
+				raised = { arm = -110, body = 5 },
+				hit = { arm = -60, body = 40 },
+				drop = 0,
+			},
+		} :: { [string]: SwingStyle },
+		-- The little pieces that fly off with each hit, only on the screens of players.
+		chips = { amount = 6, phoneAmount = 3, size = 0.35, speed = 13, seconds = 0.9 },
+	},
 
 	-- How the server puts spots in the world: a little work, many times a second.
 	growing = {

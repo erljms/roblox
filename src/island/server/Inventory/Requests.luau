@@ -19,6 +19,7 @@ local Fires = require(script.Parent.Fires)
 local HeldItem = require(script.Parent.HeldItem)
 local Match = require(script.Parent.Parent.Match)
 local Spots = require(script.Parent.Spots)
+local Swings = require(script.Parent.Swings)
 local UseItem = require(script.Parent.UseItem)
 local Where = require(script.Parent.Where)
 
@@ -56,9 +57,10 @@ local function gather(player: Player, position: Vector3, id: any): string?
 		pieces, saved[userId] =
 			Gathering.withBonus(saved[userId] or 0, Classes.getBonus(userId, "MiningYield"))
 	end
-	Spots.takeOne(spot)
+	Spots.takeOne(spot, position)
 	Bags.give(userId, spot.kind, pieces)
-	HeldItem.swing(userId, swing.tool)
+	HeldItem.show(userId, swing.tool)
+	Swings.send(player, Gathering.styleFor(spot.kind, swing.tool), spot.root)
 	return nil
 end
 
@@ -73,7 +75,8 @@ local function fill(player: Player, position: Vector3): string?
 	end
 	Bags.take(userId, "Balde", 1)
 	Bags.give(userId, "BaldeTubig", 1)
-	HeldItem.swing(userId, "BaldeTubig")
+	HeldItem.show(userId, "BaldeTubig")
+	Swings.send(player, "Pick", nil)
 	return "Your balde is full of water"
 end
 

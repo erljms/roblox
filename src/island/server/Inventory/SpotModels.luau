@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ChipShapes = require(ReplicatedStorage.Shared.Resources.ChipShapes)
 local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
 local SeaCreatures = require(ReplicatedStorage.Shared.Island.SeaCreatures)
@@ -20,11 +21,45 @@ local SOLID: { [string]: { width: number, height: number } } = {
 local PLANT = "Plant"
 -- The roots are a part of their own, so the outline around what a player can gather leaves them out.
 local ROOTS = "Roots"
+-- What gets smaller in a tree that someone is cutting. The rest of the tree stays as it is.
+local TRUNK = "Trunk"
 
 local templates: Folder
+-- Look -> the models for each stage of taking pieces out of it.
+local stages: { [string]: { PVInstance } } = {}
+-- Look -> a tree without its trunk.
+local rests: { [string]: PVInstance } = {}
+
+local function makeStages()
+	for look, models in ChipShapes.thinned do
+		local named: { [string]: Plants.Model } = {}
+		for stage, model in models do
+			named[tostring(stage)] = model
+		end
+		local folder = PlantModels.build(named)
+		local list: { PVInstance } = {}
+		for stage = 1, #models do
+			list[stage] = folder:FindFirstChild(tostring(stage)) :: PVInstance
+		end
+		stages[look] = list
+	end
+	for look, carving in ChipShapes.carvings do
+		local list = PlantModels.carve(look, carving.body, carving.bites)
+		if #list == 0 then
+			continue
+		end
+		if carving.rest then
+			rests[look] =
+				PlantModels.build({ [look] = carving.rest }):FindFirstChild(look) :: PVInstance
+		end
+		stages[look] = (list :: any) :: { PVInstance }
+	end
+end
 
 function SpotModels.start()
 	templates = PlantModels.build(Plants.markers)
+	-- Takes a few seconds more, and nobody has to wait for it. Until then things only look untouched.
+	task.spawn(makeStages)
 end
 
 -- Which model a spot gets.
@@ -68,6 +103,49 @@ function SpotModels.make(kind: string, look: string, place: CFrame, scale: numbe
 	root.CanQuery = solid ~= nil
 	setPlant(root, look, place, scale)
 	return root
+end
+
+local function replace(parent: Instance, name: string, new: PVInstance)
+	local old = parent:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	new.Name = name
+	new.Parent = parent
+end
+
+-- Shows that only `left` of `total` pieces are still there. `facing` is how far a tree's trunk turns, in
+-- radians, so its notch is on the side of the player who began.
+function SpotModels.chip(
+	root: BasePart,
+	look: string,
+	place: CFrame,
+	scale: number,
+	left: number,
+	total: number,
+	facing: number
+)
+	local list = stages[look]
+	if list == nil then
+		return
+	end
+	local stage = ChipShapes.stageFor(left, total, #list)
+	if stage == 0 then
+		return
+	end
+	local rest = rests[look]
+	if rest == nil then
+		replace(root, PLANT, PlantCopy.make(list[stage], place, scale))
+		return
+	end
+	local tree = root:FindFirstChild(PLANT)
+	if tree == nil or tree:FindFirstChild(TRUNK) == nil then
+		local new = PlantCopy.make(rest, place, scale)
+		replace(root, PLANT, new)
+		tree = new
+	end
+	local turned = place * CFrame.Angles(0, facing, 0)
+	replace(tree :: Instance, TRUNK, PlantCopy.make(list[stage], turned, scale))
 end
 
 -- A used-up tree leaves a stump, which doesn't stop anyone from building. The rest just disappears.

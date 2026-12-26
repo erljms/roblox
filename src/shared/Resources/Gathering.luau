@@ -33,6 +33,14 @@ function Gathering.swingFor(kind: string, count: (item: string) -> number): Swin
 	return if handSeconds then { seconds = handSeconds } else nil
 end
 
+-- The name of the swing in the config.
+function Gathering.styleFor(kind: string, tool: string?): string
+	if tool == nil then
+		return "Pick"
+	end
+	return if kind == "Kahoy" then "Chop" else "Mine"
+end
+
 -- With a bonus of 1.2, every fifth piece comes with an extra one. `saved` is the part of a piece still owed.
 function Gathering.withBonus(saved: number, bonus: number): (number, number)
 	-- The tiny extra makes five times 0.2 count as 1.

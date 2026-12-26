@@ -19,6 +19,7 @@ local HammerScreen = require(Building:WaitForChild("HammerScreen"))
 local BagData = require(script:WaitForChild("BagData"))
 local BagScreen = require(script:WaitForChild("BagScreen"))
 local Gather = require(script:WaitForChild("Gather"))
+local SwingView = require(script:WaitForChild("SwingView"))
 local TestButtons = require(script:WaitForChild("TestButtons"))
 
 local InventoryScreens = {}
@@ -75,6 +76,7 @@ function InventoryScreens.start()
 	Gather.start(screen, function()
 		return isBuilding() or BagScreen.isOpen()
 	end)
+	SwingView.start()
 	startNotices(screen)
 
 	local topBar = Ui.topBar("MatchTopBar", playerGui)

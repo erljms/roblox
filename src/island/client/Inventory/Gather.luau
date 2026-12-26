@@ -47,6 +47,9 @@ local isBlocked: () -> boolean
 
 local button: TextButton
 local highlight: Highlight
+-- What the outline is around, and what tells when its model changes.
+local outlined: BasePart?
+local changes: RBXScriptConnection?
 local remote: RemoteEvent
 
 local function cellOf(position: Vector3): Vector3
@@ -106,14 +109,28 @@ local function findTarget(): Target?
 	return { root = root, label = label, seconds = swing.seconds }
 end
 
+-- A hit puts another model in its place, and the outline has to follow it at once.
+local function outline(root: BasePart?)
+	local plant = root and root:FindFirstChild("Plant")
+	highlight.Adornee = plant
+	highlight.Enabled = plant ~= nil
+end
+
 local function refresh()
 	target = findTarget()
 	local current = target
 	button.Visible = current ~= nil
 	local root = current and current.root
-	local plant = root and root:FindFirstChild("Plant")
-	highlight.Adornee = plant
-	highlight.Enabled = plant ~= nil
+	if root ~= outlined then
+		outlined = root
+		if changes then
+			changes:Disconnect()
+		end
+		changes = root and root.ChildAdded:Connect(function()
+			outline(root)
+		end)
+	end
+	outline(root)
 	if current == nil then
 		return
 	end

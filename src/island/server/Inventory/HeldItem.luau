@@ -1,5 +1,5 @@
 --!strict
--- The tool or torch in a player's hand. A tool shows while they swing it. A lit torch stays until it burns out.
+-- The tool or torch in a player's hand. A tool shows while they use it. A lit torch stays until it burns out.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,23 +63,14 @@ local function update(userId: number, hand: Hand, now: number)
 	end
 end
 
--- Shows the tool and swings it once. Nil is for bare hands.
-function HeldItem.swing(userId: number, item: string?)
+-- Shows the tool in the hand for a while. Nil is for bare hands. Swings makes the arm move.
+function HeldItem.show(userId: number, item: string?)
 	if item == nil then
 		return
 	end
 	local hand = handOf(userId)
 	hand.swingingUntil = os.clock() + Config.toolSeconds
 	show(userId, hand, item)
-	local tool = hand.tool
-	if tool then
-		-- Roblox's own character animation plays a swing when it finds this in the tool, and removes it.
-		local swing = Instance.new("StringValue")
-		swing.Name = "toolanim"
-		swing.Value = "Slash"
-		swing.Parent = tool
-		task.delay(1, swing.Destroy, swing)
-	end
 end
 
 function HeldItem.hasTorch(userId: number): boolean
