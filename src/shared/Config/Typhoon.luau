@@ -43,7 +43,7 @@ local Typhoon = {
 	-- At least one of this many last typhoons has long rain.
 	longAmongLast = 2,
 	-- How long before a typhoon nature shows signs, and the siren sounds.
-	signsBefore = 100,
+	signsBefore = 110,
 	sirenBefore = 60,
 
 	droughts = {

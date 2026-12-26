@@ -8,10 +8,10 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
 local SeaShade = require(Shared:WaitForChild("Island"):WaitForChild("SeaShade"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
+local Tide = require(Shared:WaitForChild("Typhoon"):WaitForChild("Tide"))
 local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
@@ -52,7 +52,8 @@ gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 -- How deep the camera is in the water, or 0 when it isn't in it.
 local function depthOf(position: Vector3): number
-	local depth = (Weather.floodY() or Island.seaLevel) - position.Y
+	local waterY = Weather.floodY() or Tide.seaY(Weather.seaDrop(), position.X, position.Z)
+	local depth = waterY - position.Y
 	if depth <= 0 or Shape.heightAt(position.X, position.Z) > position.Y then
 		return 0
 	end

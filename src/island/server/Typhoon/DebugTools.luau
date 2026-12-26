@@ -10,6 +10,7 @@ local RateLimit = require(ReplicatedStorage.Shared.RateLimit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Clock = require(script.Parent.Clock)
+local Crates = require(script.Parent.Crates)
 local HouseFires = require(script.Parent.HouseFires)
 local Match = require(script.Parent.Parent.Match)
 local Notices = require(script.Parent.Notices)
@@ -47,6 +48,15 @@ local function run(player: Player, tool: unknown, first: unknown, second: unknow
 		return if Clock.testFlood(DEEP_SIGNAL, "Long", DEEP_SECONDS)
 			then "The deepest flood. It sinks after 1 minute"
 			else BUSY
+	elseif tool == "Sea" then
+		return if Clock.testSea()
+			then "The sea goes out. In half a minute the sand is bare"
+			else BUSY
+	elseif tool == "Crates" and type(first) == "number" then
+		if first % 1 ~= 0 or first < 1 or first > Config.wind.strongest then
+			return nil
+		end
+		return Crates.test(player, first)
 	elseif tool == "Drought" then
 		return if Clock.testDrought() then "A drought comes in 1 minute" else BUSY
 	elseif tool == "Fire" then

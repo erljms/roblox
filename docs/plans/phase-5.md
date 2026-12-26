@@ -52,7 +52,7 @@ Choices the design doesn't settle are marked **(call)**. All numbers are startin
 | Calm day | 17 |
 | Typhoon, 2 days | 120, 240 or 360 for short, normal and long rain |
 | Days 296, 297 and 298 | 60 each |
-| Nature's signs, siren | 100 and 60 before a typhoon |
+| Nature's signs, siren | 110 and 60 before a typhoon |
 | Water going down | 120 after a typhoon |
 | Drought | 170, on Days 113-122 and 212-221. The warning comes 60 before |
 
@@ -158,13 +158,30 @@ As in the design. Also **(call)**:
 - Flames, smoke and a message to the team show a fire at once.
 - A siga under water goes out, as agreed in the Phase 3 plan.
 
+## The beach
+
+All numbers are in `Config/Beach.luau` **(call)**.
+
+- **The sea goes out** 5 studs over 30 seconds, from the first signs. That bares about 17 studs of sand. It never sinks
+  more than 5, because Survival counts someone whose head is below the normal sea as drowning.
+- **Fish** lie on the bare sand near the players: 3 for each, 8 to 60 in all. Each gives 2 isda.
+- **It comes back** 12 seconds after the siren, within 14 seconds. Whoever still stands there falls and is carried out
+  for 4 seconds. It takes no health: that would need a new function in `Contracts.luau`.
+- **Crates** come when the flood was chest deep or more: 1 for every 4 players, 2 to 10, on the beach near players.
+  They hold 2 to 4 kinds of things, and more after stronger typhoons. What doesn't fit in the bag stays inside. The
+  next siren clears them.
+- **Money** in crates (10 to 30) and a rare **treasure** (150 to 300, from Signal 3 on) are built but turned off with
+  `money.isOn`. Phase 7 has to pay out what `Crates.moneyFound` reports, through `Contracts.luau`. Both brothers must
+  agree first.
+- Screens lower the water themselves, like the flood: up to 4 blocks of 128 studs around the camera, 2 on a phone.
+
 ## tian's extra wishes
 
 | Wish | In this phase |
 | --- | --- |
-| Birds leave and wind gets louder before the siren | Task 6 |
-| The sea pulls back before a storm | Task 6, tried last. The sea is Roblox terrain, so only the part near the player's screen can move. If it looks bad or lags, we leave it out |
-| Floods wash treasure crates and wreck pieces onto the beach | Task 7. After each flood, 1 crate for every 4 players, at least 2 and at most 10 **(call)**. A crate has a few pako, yero, kahoy or food, and is gone when someone opens it or the next siren sounds |
+| Birds leave and wind gets louder before the siren | Built. The wind is `action_falling.ogg`, which comes with every Roblox client, so any game may use it |
+| The sea pulls back before a storm | Built, see "The beach" |
+| Floods wash crates and treasure onto the beach | Built, see "The beach". Money and treasure wait for Phase 7 |
 | Merchant and dogs leave in storms | Task 7, once the brothers agree on the shop functions below |
 | A different merchant face every day | Same |
 
@@ -225,9 +242,10 @@ Files marked * don't touch Roblox objects and get automated tests.
 | `.../Typhoon/CaveWater.luau` | Water in the iron cave |
 | `.../Typhoon/Outdoors.luau` | Wind and water at a point, and sigas under water |
 | `.../Typhoon/Notices.luau` | Short messages to a player or a house |
-| `.../Typhoon/Crates.luau` | What the flood washes ashore |
+| `.../Typhoon/Crates.luau`, `BeachFinds.luau` | What the flood washes ashore, and taking it |
+| `.../Typhoon/Sea.luau` | Stranded fish, and people whom the sea sweeps away when it comes back |
 | `.../Typhoon/DebugTools.luau` | Test buttons, only while `Debug.enabled` is on |
-| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Splashes`, `Mist`, `Puddles`, `Lightning`, `Notices`, `Slides`, `Mud`, `Stumbling`, `TestButtons` |
+| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Splashes`, `Mist`, `Puddles`, `Lightning`, `Notices`, `Slides`, `Mud`, `Stumbling`, `SeaWater`, `SeaEdge`, `WindVoice`, `TestButtons` |
 | Changed: `client/Island/Sky`, `Fog`, `Animals`, `SeaShade` | Follow the weather instead of always being calm |
 
 ## Tasks

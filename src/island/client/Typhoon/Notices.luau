@@ -26,7 +26,7 @@ local function messageFor(state: Messages.State): Message?
 	if state == "Siren" then
 		return {
 			title = "SIREN",
-			text = "The watchman on the siren tower sees a typhoon. It comes in 1 minute. Get ready!",
+			text = "The watchman on the siren tower sees a typhoon. It comes in 1 minute. Get off the beach, the sea is coming back!",
 			isDanger = true,
 		}
 	elseif state == "Typhoon" then
