@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local NumberStream = require(Shared:WaitForChild("Island"):WaitForChild("NumberStream"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
@@ -153,7 +154,7 @@ function Puddles.start()
 			elseif Weather.wetness() == 0 then
 				full = 0
 			end
-			local wet = full * Weather.wetness()
+			local wet = if Graphics.isLow() then 0 else full * Weather.wetness()
 			local camera = Workspace.CurrentCamera
 			if camera and (wet > 0 or next(puddles) ~= nil) then
 				update(camera.CFrame.Position, wet, most, reach)

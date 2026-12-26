@@ -15,7 +15,6 @@ export type WindRule = {
 type Sky = {
 	cloudColor: { number },
 	fogColor: { number },
-	fogDensity: number,
 	fogHaze: number,
 	saturation: number,
 	brightness: number,
@@ -184,11 +183,14 @@ local Typhoon = {
 		thunderSignal = 3,
 		-- Seconds for a change between the two.
 		thunderSeconds = 12,
+		-- Harder rain hides more: how thick the air is, and which share of the drops falls, for signals 1 to 5.
+		-- The fog is the same with low graphics, so nobody sees further than others.
+		fogDensity = { 0.38, 0.44, 0.51, 0.58, 0.65 },
+		rainDrops = { 0.5, 0.65, 0.8, 0.9, 1 },
 		-- Saturation and brightness are added to the normal colors at the worst.
 		rain = {
 			cloudColor = { 128, 134, 142 },
 			fogColor = { 152, 159, 166 },
-			fogDensity = 0.46,
 			fogHaze = 6,
 			saturation = -0.4,
 			brightness = -0.07,
@@ -197,7 +199,6 @@ local Typhoon = {
 		thunder = {
 			cloudColor = { 66, 66, 96 },
 			fogColor = { 88, 90, 126 },
-			fogDensity = 0.5,
 			fogHaze = 5,
 			saturation = -0.22,
 			brightness = -0.16,
@@ -223,8 +224,6 @@ local Typhoon = {
 
 		drops = 170,
 		phoneDrops = 60,
-		-- Plain rain shows this share of them.
-		rainDrops = 0.7,
 		dropReach = 38,
 		dropHeight = 45,
 		dropSpeed = 110,
@@ -238,6 +237,20 @@ local Typhoon = {
 		-- In a thunderstorm, soft sheets of rain blow past: how many each second.
 		sheets = 14,
 		phoneSheets = 5,
+		-- Foam and spray that strong wind blows over the water near the camera.
+		windyWater = {
+			most = 90,
+			phoneMost = 24,
+			reach = 70,
+			-- From 0 to 1, like the force that trees sway with.
+			startForce = 0.12,
+			-- Share of the wind that the foam and the spray move with.
+			windShare = 0.16,
+			sprayWind = 0.4,
+			sprayBits = 2,
+			seconds = { 1.2, 2.6 },
+			triesPerFrame = 2,
+		},
 		-- Mist that drifts over the ground: seconds between two clouds, and how far away they start.
 		mistSeconds = 0.35,
 		phoneMistSeconds = 1,

@@ -9,7 +9,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
+local GraphicsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local Rules = Shared:WaitForChild("Island")
 local PlantCopy = require(Rules:WaitForChild("PlantCopy"))
 local Plants = require(Rules:WaitForChild("Plants"))
@@ -73,7 +75,10 @@ if models == nil then
 	return
 end
 
-local isPhone = DeviceSpeed.isPhone()
+-- Low graphics show plants as near as phones do. What is further away goes away by itself.
+local function isLight(): boolean
+	return DeviceSpeed.isPhone() or Graphics.isLow()
+end
 local cellSize = Config.plants.cellSize
 
 local folder = Instance.new("Folder")
@@ -90,20 +95,26 @@ HouseCover.start(folder)
 local layers: { Layer } = {
 	{
 		isLarge = true,
-		viewDistance = if isPhone then Config.plants.phoneDistance else Config.plants.distance,
+		viewDistance = Config.plants.distance,
 		cells = {},
 		checkedKey = nil,
 	},
 	{
 		isLarge = false,
-		viewDistance = if isPhone
-			then Config.plants.phoneSmallDistance
-			else Config.plants.smallDistance,
+		viewDistance = Config.plants.smallDistance,
 		cells = {},
 		checkedKey = nil,
 	},
 }
 local swaying: { Plant } = {}
+
+local function setDistances()
+	local plants = Config.plants
+	layers[1].viewDistance = if isLight() then plants.phoneDistance else plants.distance
+	layers[2].viewDistance = if isLight() then plants.phoneSmallDistance else plants.smallDistance
+end
+setDistances()
+Graphics.changed:connect(setDistances)
 
 local function boxAround(model: PVInstance): Box?
 	if model:IsA("Model") then
@@ -234,7 +245,8 @@ local function check(plants: { Plant })
 end
 
 local function pickSwaying(position: Vector3)
-	local most = if isPhone then Config.sway.phoneMost else Config.sway.most
+	local most = if DeviceSpeed.isPhone() then Config.sway.phoneMost else Config.sway.most
+	most = math.ceil(most * Graphics.share(GraphicsConfig.low.sway))
 	local reach = Config.sway.distance
 	local picked: { Plant } = {}
 	if not GuiService.ReducedMotionEnabled then

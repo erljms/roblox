@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local Outside = require(script.Parent:WaitForChild("Outside"))
 local PictureRain = require(script.Parent:WaitForChild("PictureRain"))
 local Pictures = require(script.Parent:WaitForChild("Pictures"))
@@ -117,14 +118,16 @@ function Mist.start()
 	RunService.Heartbeat:Connect(function(delta)
 		local camera = Workspace.CurrentCamera
 		local thunder = if Weather.state() == "Typhoon" then Weather.thunder() else 0
-		if camera == nil or thunder <= 0 then
+		if camera == nil or thunder <= 0 or Graphics.isLow() then
 			sheets.Rate = 0
 			return
 		end
 		local wind = Workspace.GlobalWind
 		-- Indoors neither may show, because they go through walls.
 		local isOutside = Outside.isCamera()
-		sheets.Rate = if isOutside and not PictureRain.isShown() then sheetRate * thunder else 0
+		sheets.Rate = if isOutside and not PictureRain.isShown()
+			then sheetRate * thunder * Weather.bySignal(look.rainDrops)
+			else 0
 		local ahead = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		local velocity = Vector3.new(0, -look.dropSpeed, 0) + wind * look.thunderSlant
 		local falling = velocity.Unit

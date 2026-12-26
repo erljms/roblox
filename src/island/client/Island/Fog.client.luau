@@ -32,7 +32,7 @@ while true do
 		local density = fog.lowDensity + (fog.highDensity - fog.lowDensity) * share
 		local bad, thunder = Weather.storm(), Weather.thunder()
 		local rain, worst = storm.rain, storm.thunder
-		local thick = rain.fogDensity + (worst.fogDensity - rain.fogDensity) * thunder
+		local thick = Weather.bySignal(storm.fogDensity)
 		local haze = rain.fogHaze + (worst.fogHaze - rain.fogHaze) * thunder
 		atmosphere.Density = density + math.max(thick - density, 0) * bad
 		atmosphere.Haze = fog.haze + (haze - fog.haze) * bad
