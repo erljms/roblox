@@ -17,7 +17,7 @@ local Weather = {}
 local look = Config.look
 local MUDDY = 1
 
-local storm, drought, mud = 0, 0, 0
+local storm, thunder, drought, mud = 0, 0, 0, 0
 
 local function read(name: string, default: number): number
 	local value = Workspace:GetAttribute(name)
@@ -58,6 +58,11 @@ function Weather.storm(): number
 	return storm
 end
 
+-- 0 for plain rain, 1 for a thunderstorm, and in between while it changes.
+function Weather.thunder(): number
+	return thunder
+end
+
 -- 0 or 1, and in between while it changes.
 function Weather.drought(): number
 	return drought
@@ -80,6 +85,8 @@ RunService.Heartbeat:Connect(function(delta)
 	end
 	local step = delta / look.changeSeconds
 	storm = approach(storm, math.min(target, 1), step)
+	local isThunder = state == "Typhoon" and Weather.signal() >= look.thunderSignal
+	thunder = approach(thunder, if isThunder then 1 else 0, delta / look.thunderSeconds)
 	drought = approach(drought, if state == "Drought" then 1 else 0, step)
 	mud = approach(mud, if Weather.floodY() then MUDDY else 0, step)
 end)

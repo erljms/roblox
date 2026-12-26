@@ -11,6 +11,17 @@ export type WindRule = {
 	burns: boolean,
 }
 
+-- How the sky and the air look in one kind of storm. Colors are { red, green, blue }.
+type Sky = {
+	cloudColor: { number },
+	fogColor: { number },
+	fogDensity: number,
+	fogHaze: number,
+	saturation: number,
+	brightness: number,
+	tint: { number },
+}
+
 local Typhoon = {
 	days = 300,
 	calmDaySeconds = 17,
@@ -165,14 +176,29 @@ local Typhoon = {
 		changeSeconds = 25,
 		cloudCover = 0.95,
 		cloudDensity = 0.9,
-		cloudColor = { 88, 94, 104 },
-		fogDensity = 0.52,
-		fogHaze = 6,
-		fogColor = { 120, 128, 138 },
-		-- Added to the normal colors at the worst.
-		saturation = -0.4,
-		brightness = -0.12,
-		tint = { 205, 218, 232 },
+		-- Typhoons from this signal on look like a thunderstorm, and weaker ones like plain gray rain.
+		thunderSignal = 3,
+		-- Seconds for a change between the two.
+		thunderSeconds = 12,
+		-- Saturation and brightness are added to the normal colors at the worst.
+		rain = {
+			cloudColor = { 128, 134, 142 },
+			fogColor = { 152, 159, 166 },
+			fogDensity = 0.46,
+			fogHaze = 6,
+			saturation = -0.4,
+			brightness = -0.07,
+			tint = { 220, 227, 234 },
+		} :: Sky,
+		thunder = {
+			cloudColor = { 66, 66, 96 },
+			fogColor = { 88, 90, 126 },
+			fogDensity = 0.5,
+			fogHaze = 5,
+			saturation = -0.22,
+			brightness = -0.16,
+			tint = { 190, 194, 238 },
+		} :: Sky,
 		droughtTint = { 255, 236, 200 },
 		-- Muddy water.
 		floodColor = { 116, 98, 70 },
@@ -191,14 +217,48 @@ local Typhoon = {
 		waterStep = 0.25,
 		sheetReach = 1000,
 
-		drops = 160,
+		drops = 170,
 		phoneDrops = 60,
+		-- Plain rain shows this share of them.
+		rainDrops = 0.7,
 		dropReach = 38,
 		dropHeight = 45,
 		dropSpeed = 110,
-		-- From this signal on there is lightning, this many seconds apart.
-		lightningSignal = 2,
+		-- Share of the wind that falling drops follow. Plain rain falls almost straight down.
+		rainSlant = 0.12,
+		thunderSlant = 0.85,
+		-- Rings that open where drops land. Everything beyond these numbers lands without one.
+		rings = 45,
+		phoneRings = 14,
+		ringSeconds = 0.45,
+		-- In a thunderstorm, soft sheets of rain blow past: how many each second.
+		sheets = 14,
+		phoneSheets = 5,
+		-- Mist that drifts over the ground: seconds between two clouds, and how far away they start.
+		mistSeconds = 0.35,
+		phoneMistSeconds = 1,
+		mistDistance = { 22, 75 },
+		-- Puddles form on flat ground in a thunderstorm. The ground is split into squares, and some get one.
+		puddles = {
+			square = 22,
+			chance = 0.45,
+			reach = 75,
+			phoneReach = 45,
+			most = 24,
+			phoneMost = 10,
+			-- Their length and width.
+			size = { 5, 11 },
+			-- Ground that is less flat than this over the size of a puddle stays without one.
+			unevenness = 0.35,
+			fillSeconds = 30,
+			drySeconds = 70,
+			checkSeconds = 1,
+		},
+		-- Seconds between two flashes of lightning, how long a bolt takes to vanish, and how far away it is.
 		lightningSeconds = { 9, 24 },
+		boltSeconds = 0.55,
+		boltDistance = { 150, 270 },
+		boltHeight = 190,
 
 		shakeReach = 220,
 		mud = {

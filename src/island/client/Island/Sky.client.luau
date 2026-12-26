@@ -42,9 +42,10 @@ end
 local water, terrain = Config.river, Workspace.Terrain
 terrain.WaterWaveSpeed = water.waveSpeed
 
-local calmTint, stormTint = toColor(sky.tint), toColor(storm.tint)
+local calmTint = toColor(sky.tint)
+local rainTint, thunderTint = toColor(storm.rain.tint), toColor(storm.thunder.tint)
 local droughtTint = toColor(storm.droughtTint)
-local stormClouds = toColor(storm.cloudColor)
+local rainClouds, thunderClouds = toColor(storm.rain.cloudColor), toColor(storm.thunder.cloudColor)
 local CLEAR_CLOUDS = Color3.new(1, 1, 1)
 
 local function mix(from: number, to: number, share: number): number
@@ -61,12 +62,14 @@ local function showWater()
 end
 
 local function showSky()
-	local share, drought = Weather.storm(), Weather.drought()
+	local share, drought, thunder = Weather.storm(), Weather.drought(), Weather.thunder()
+	local rain, worst = storm.rain, storm.thunder
 	clouds.Cover = mix(mix(sky.cloudCover, 0.2, drought), storm.cloudCover, share)
 	clouds.Density = mix(sky.cloudDensity, storm.cloudDensity, share)
-	clouds.Color = CLEAR_CLOUDS:Lerp(stormClouds, share)
-	colors.Saturation = sky.saturation + storm.saturation * share
-	colors.Brightness = storm.brightness * share
+	clouds.Color = CLEAR_CLOUDS:Lerp(rainClouds:Lerp(thunderClouds, thunder), share)
+	colors.Saturation = sky.saturation + mix(rain.saturation, worst.saturation, thunder) * share
+	colors.Brightness = mix(rain.brightness, worst.brightness, thunder) * share
+	local stormTint = rainTint:Lerp(thunderTint, thunder)
 	colors.TintColor = calmTint:Lerp(droughtTint, drought):Lerp(stormTint, share)
 	terrain.WaterWaveSize = math.min(mix(water.waveSize, 1, share), 1)
 	if rays then

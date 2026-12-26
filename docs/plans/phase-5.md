@@ -94,6 +94,15 @@ The server decides who stumbles. This replaces "pushed by the wind" in the desig
 **Trees** (the brother, 2026-12-26): from strong wind on, the trees near the camera lean and swing, only on each
 player's screen (`client/Island/TreeSway.client.luau`). Trees that are being chopped stand still.
 
+**Two kinds of storm** (the brother, 2026-12-26), only looks:
+
+- Signals 1 and 2 are plain rain: thin pale drops, almost straight down, and gray haze.
+- Signals 3 to 5 are thunderstorms: a dark blue-purple sky, more and thicker drops that slant with the wind, soft
+  sheets of rain, mist that drifts over the ground, puddles on flat ground, and jagged lightning 150 to 270 studs away.
+  Lightning hurts nobody and starts no fire. Its flash is soft, comes at most every 9 seconds, and is off for players
+  who turned on reduced motion.
+- In both, drops make small rings and splashes where they land. Phones get fewer of everything.
+
 **The river in a flood:** the streaks of foam float on top of the flood, faster and over a wider stretch, and the
 waterfall lands on it. The rings of foam around stones are hidden until the water is gone.
 
@@ -187,7 +196,7 @@ Files marked * don't touch Roblox objects and get automated tests.
 | `.../Typhoon/Notices.luau` | Short messages to a player or a house |
 | `.../Typhoon/Crates.luau` | What the flood washes ashore |
 | `.../Typhoon/DebugTools.luau` | Test buttons, only while `Debug.enabled` is on |
-| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Lightning`, `Notices`, `Slides`, `TestButtons` |
+| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Splashes`, `Mist`, `Puddles`, `Lightning`, `Notices`, `Slides`, `Mud`, `Stumbling`, `TestButtons` |
 | Changed: `client/Island/Sky`, `Fog`, `Animals`, `SeaShade` | Follow the weather instead of always being calm |
 
 ## Tasks

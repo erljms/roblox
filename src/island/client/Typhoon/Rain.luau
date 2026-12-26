@@ -1,5 +1,6 @@
 --!strict
--- Rain around the camera. Every drop first looks for what is below it, so it never rains through a roof.
+-- Rain around the camera: thin and almost straight in weaker typhoons, heavy and slanted in a thunderstorm. Every
+-- drop first looks for what is below it, so it never rains through a roof.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,18 +11,27 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Splashes = require(script.Parent:WaitForChild("Splashes"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
-type Drop = { part: BasePart, from: Vector3?, velocity: Vector3, length: number, passed: number }
+type Drop = {
+	part: BasePart,
+	from: Vector3?,
+	velocity: Vector3,
+	length: number,
+	passed: number,
+	-- What it lands on, or nil when it falls past everything.
+	hit: RaycastResult?,
+}
 
 local Rain = {}
 
 local look = Config.look
 local AWAY = CFrame.new(0, -500, 0)
-local DROP_SIZE = Vector3.new(0.07, 0.07, 3.6)
-local COLOR = Color3.fromRGB(196, 212, 224)
--- Share of the wind that a falling drop follows.
-local WIND_SHARE = 0.6
+local THIN = Vector3.new(0.045, 0.045, 3)
+local HEAVY = Vector3.new(0.075, 0.075, 5)
+local PALE = Color3.fromRGB(206, 216, 224)
+local BLUE = Color3.fromRGB(176, 188, 226)
 local EYE_SHARE = 0.15
 
 local random = Random.new()
@@ -41,9 +51,9 @@ local function makeDrops()
 		part.CanTouch = false
 		part.CastShadow = false
 		part.Material = Enum.Material.SmoothPlastic
-		part.Color = COLOR
+		part.Color = PALE
 		part.Transparency = 0.55
-		part.Size = DROP_SIZE
+		part.Size = THIN
 		part.CFrame = AWAY
 		part.Parent = folder
 		table.insert(drops, {
@@ -52,13 +62,22 @@ local function makeDrops()
 			velocity = Vector3.zero,
 			length = 0,
 			passed = 0,
+			hit = nil,
 		})
 	end
 	folder.Parent = Workspace
 end
 
 local function startDrop(drop: Drop, camera: CFrame)
-	local velocity = Vector3.new(0, -look.dropSpeed, 0) + Workspace.GlobalWind * WIND_SHARE
+	local thunder = Weather.thunder()
+	local slant = look.rainSlant + (look.thunderSlant - look.rainSlant) * thunder
+	local velocity = Vector3.new(0, -look.dropSpeed, 0) + Workspace.GlobalWind * slant
+	-- Each drop changes when it starts again, so the rain turns into a storm bit by bit.
+	local size = THIN:Lerp(HEAVY, thunder)
+	if drop.part.Size ~= size then
+		drop.part.Size = size
+		drop.part.Color = PALE:Lerp(BLUE, thunder)
+	end
 	local direction = velocity.Unit
 	-- Mostly in front of the camera, where someone can see it.
 	local middle = camera.Position + camera.LookVector * look.dropReach * 0.4
@@ -71,6 +90,7 @@ local function startDrop(drop: Drop, camera: CFrame)
 	local from = target - direction * look.dropHeight
 	local hit = Workspace:Raycast(from, direction * look.dropHeight * 2, params)
 	drop.from = from
+	drop.hit = hit
 	drop.velocity = velocity
 	drop.length = if hit then hit.Distance else look.dropHeight * 2
 	-- Drops start spread out, instead of falling in sheets.
@@ -79,6 +99,7 @@ end
 
 function Rain.start()
 	makeDrops()
+	Splashes.start()
 	local wasRaining = false
 	RunService.Heartbeat:Connect(function(delta)
 		local camera = Workspace.CurrentCamera
@@ -91,10 +112,17 @@ function Rain.start()
 			return
 		end
 		wasRaining = isRaining
+		if not isRaining then
+			-- Or a drop would land where the camera was before.
+			for _, drop in drops do
+				drop.from = nil
+			end
+		end
 		local character = Players.LocalPlayer.Character
 		params.FilterDescendantsInstances = if character then { character } else {}
 
-		local amount = if state == "Eye" then math.ceil(#drops * EYE_SHARE) else #drops
+		local share = look.rainDrops + (1 - look.rainDrops) * Weather.thunder()
+		local amount = math.ceil(#drops * (if state == "Eye" then EYE_SHARE else share))
 		local parts: { BasePart } = {}
 		local places: { CFrame } = {}
 		for index, drop in drops do
@@ -102,6 +130,9 @@ function Rain.start()
 			if isRaining and camera and index <= amount then
 				drop.passed += drop.velocity.Magnitude * delta
 				if drop.from == nil or drop.passed >= drop.length then
+					if drop.from and drop.hit then
+						Splashes.land(drop.hit)
+					end
 					startDrop(drop, camera.CFrame)
 				end
 				local from = drop.from :: Vector3
