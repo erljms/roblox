@@ -14,6 +14,11 @@ export type State =
 return {
 	-- Attributes on Workspace, written only by the server.
 	day = "WeatherDay",
+	-- How much of the day was over at the server time in dayShareAt, from 0 to 1, and how much more each second.
+	-- Days follow each other at the same speed, so above 1 it is the next day.
+	dayShare = "WeatherDayShare",
+	dayShareSpeed = "WeatherDayShareSpeed",
+	dayShareAt = "WeatherDayShareAt",
 	-- One of State.
 	state = "Weather",
 	-- 0 until a typhoon starts, so nobody can look up a coming one.

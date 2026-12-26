@@ -23,26 +23,24 @@ type Sky = {
 }
 
 local Typhoon = {
-	days = 300,
-	calmDaySeconds = 17,
-	-- Days that take another time than a calm one, for the repair break between the last two typhoons.
-	longDays = { [296] = 60, [297] = 60, [298] = 60 } :: { [number]: number },
-	typhoonDays = 2,
+	days = 50,
+	calmDaySeconds = 120,
+	-- A day with a typhoon takes as long as its rain.
+	typhoonDays = 1,
 	typhoons = {
-		{ day = 30, signal = 1 },
-		{ day = 63, signal = 1 },
-		{ day = 96, signal = 2 },
-		{ day = 129, signal = 2 },
-		{ day = 162, signal = 3 },
-		{ day = 195, signal = 3 },
-		{ day = 228, signal = 4 },
-		{ day = 261, signal = 4 },
-		{ day = 294, signal = 5 },
-		{ day = 299, signal = 5 },
+		{ day = 6, signal = 1 },
+		{ day = 10, signal = 1 },
+		{ day = 14, signal = 2 },
+		{ day = 23, signal = 2 },
+		{ day = 27, signal = 3 },
+		{ day = 31, signal = 3 },
+		{ day = 35, signal = 4 },
+		{ day = 45, signal = 5 },
+		{ day = 50, signal = 5 },
 	},
 	rainSeconds = { Short = 120, Normal = 240, Long = 360 } :: { [RainLength]: number },
 	-- How many typhoons of a match have each length. They are shuffled.
-	rainCounts = { Short = 3, Normal = 4, Long = 3 } :: { [RainLength]: number },
+	rainCounts = { Short = 3, Normal = 3, Long = 3 } :: { [RainLength]: number },
 	-- At least one of this many last typhoons has long rain.
 	longAmongLast = 2,
 	-- How long before a typhoon nature shows signs, and the siren sounds.
@@ -50,8 +48,8 @@ local Typhoon = {
 	sirenBefore = 60,
 
 	droughts = {
-		{ firstDay = 113, lastDay = 122 },
-		{ firstDay = 212, lastDay = 221 },
+		{ firstDay = 18, lastDay = 19 },
+		{ firstDay = 39, lastDay = 40 },
 	},
 	droughtWarningBefore = 60,
 
@@ -147,8 +145,8 @@ local Typhoon = {
 
 	fire = {
 		rollSeconds = 30,
-		firstChance = 0.05,
-		addedChance = 0.01,
+		firstChance = 0.03,
+		addedChance = 0.005,
 		-- Share of its full health that a burning piece loses each second.
 		burnShare = 0.03,
 		spreadSeconds = 10,

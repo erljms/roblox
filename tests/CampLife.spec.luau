@@ -115,7 +115,7 @@ return {
 
 	["the merchant has another face every day"] = function()
 		local seen: { [string]: boolean } = {}
-		for day = 1, 300 do
+		for day = 1, Typhoon.days do
 			local face = MerchantFaces.pick(day, false)
 			assert(MerchantFaces.models[face], `there is no {face}`)
 			assert(face ~= MerchantFaces.pick(day + 1, false), `day {day + 1} looks the same`)

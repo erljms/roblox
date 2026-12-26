@@ -30,6 +30,14 @@ export type Plan = {
 	events: { Event },
 	-- When each day starts.
 	days: { number },
+	-- When the last day is over.
+	endsAt: number,
+}
+export type DayTime = {
+	-- How much of the day is over, from 0 to 1.
+	share: number,
+	-- How much of it goes by each second. 0 after the last day.
+	speed: number,
 }
 
 local Calendar = {}
@@ -86,7 +94,7 @@ function Calendar.plan(rains: { RainLength }, signals: { number }?): Plan
 		if number then
 			now += Config.rainSeconds[rains[number]] / Config.typhoonDays
 		else
-			now += Config.longDays[day] or Config.calmDaySeconds
+			now += Config.calmDaySeconds
 		end
 	end
 
@@ -103,7 +111,7 @@ function Calendar.plan(rains: { RainLength }, signals: { number }?): Plan
 			startsAt = startsAt,
 			endsAt = endsAt,
 		})
-		-- The water of one typhoon is always gone before the signs of the next, except in the last week.
+		-- The water of one typhoon is always gone before the signs of the next.
 		add(startsAt - Config.signsBefore, "Signs", number)
 		add(startsAt - Config.sirenBefore, "Siren", number)
 		add(startsAt, "Started", number)
@@ -119,17 +127,17 @@ function Calendar.plan(rains: { RainLength }, signals: { number }?): Plan
 		add(endsAt, "DroughtEnded", number)
 	end
 
-	-- At the same moment, the old typhoon goes first: its water is gone just as the last siren sounds.
+	-- At the same moment, the older one goes first.
 	table.sort(events, function(a: Event, b: Event)
 		if a.at ~= b.at then
 			return a.at < b.at
 		end
 		return a.number < b.number
 	end)
-	return { typhoons = typhoons, droughts = droughts, events = events, days = days }
+	return { typhoons = typhoons, droughts = droughts, events = events, days = days, endsAt = now }
 end
 
--- 1 to 300. The last day never ends.
+-- 1 to 50. The last day never ends.
 function Calendar.dayAt(plan: Plan, seconds: number): number
 	local low, high = 1, #plan.days
 	while low < high do
@@ -141,6 +149,16 @@ function Calendar.dayAt(plan: Plan, seconds: number): number
 		end
 	end
 	return low
+end
+
+function Calendar.dayTimeAt(plan: Plan, seconds: number): DayTime
+	if seconds >= plan.endsAt then
+		return { share = 1, speed = 0 }
+	end
+	local day = Calendar.dayAt(plan, seconds)
+	local startsAt = plan.days[day]
+	local length = (plan.days[day + 1] or plan.endsAt) - startsAt
+	return { share = (seconds - startsAt) / length, speed = 1 / length }
 end
 
 -- The typhoon that is going on, or nil.
@@ -176,6 +194,16 @@ end
 function Calendar.droughtAt(plan: Plan, seconds: number): Drought?
 	for _, drought in plan.droughts do
 		if seconds >= drought.startsAt and seconds < drought.endsAt then
+			return drought
+		end
+	end
+	return nil
+end
+
+-- The next one that hasn't started, or nil.
+function Calendar.nextDrought(plan: Plan, seconds: number): Drought?
+	for _, drought in plan.droughts do
+		if drought.startsAt > seconds then
 			return drought
 		end
 	end
