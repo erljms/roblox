@@ -1,0 +1,70 @@
+--!strict
+-- Every number for money, the merchant's store and the radio (Phase 7). Times are in seconds, lengths in studs.
+
+export type Good = {
+	-- What a client asks for. The only thing it sends.
+	id: string,
+	-- An id from Config/Resources.
+	item: string,
+	amount: number,
+	price: number,
+	-- What it is good for, in a few words.
+	text: string,
+}
+
+local Money = {
+	-- For living through a typhoon of signal 1 to 5.
+	payouts = { 100, 200, 350, 500, 1000 },
+	-- A long rain pays this share on top.
+	longRainExtra = 0.5,
+
+	-- In the order of the store.
+	goods = {
+		{
+			id = "Radyo",
+			item = "Radyo",
+			amount = 1,
+			price = 150,
+			text = "Tells you which typhoon is coming",
+		},
+		{
+			id = "Brace",
+			item = "Brace",
+			amount = 4,
+			price = 100,
+			text = "Each makes one piece stronger",
+		},
+	} :: { Good },
+
+	store = {
+		-- The prompt is this high above the ground of the shop spot.
+		promptHeight = 4,
+		promptDistance = 12,
+		-- The store closes further away than this.
+		reach = 16,
+		-- Allowed on top, because the server sees a moving player a moment late.
+		reachSlack = 4,
+		-- How often the server looks if the merchant is there.
+		updateSeconds = 0.5,
+	},
+
+	radio = {
+		item = "Radyo",
+		-- How long before a typhoon or drought it tells something.
+		formingBefore = 300,
+		forecastBefore = 180,
+		droughtBefore = 180,
+		updateSeconds = 1,
+		-- The start of a typhoon may move this much before the screens hear about it. Only test buttons move it.
+		startSlack = 3,
+	},
+
+	-- What the test button gives.
+	testMoney = 500,
+
+	-- Requests one player may send in `requestSeconds`.
+	requestLimit = 5,
+	requestSeconds = 1,
+}
+
+return Money
