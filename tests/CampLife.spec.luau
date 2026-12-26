@@ -140,7 +140,7 @@ return {
 			checkRoom(now, `at {time}`)
 			for who, edges in EDGES do
 				for _, spot in edgesOf((now :: any)[who], edges) do
-					assert(fromMiddle(spot) < 25, `the {who} leaves the camp at {time}`)
+					assert(fromMiddle(spot) < 28, `the {who} leaves the camp at {time}`)
 				end
 			end
 		end
@@ -237,7 +237,7 @@ return {
 				local now = CampTrips.leaving(plan, seconds)
 				for _, who in ALL do
 					local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
-					assert(moved < 1.3, `the {who} jumps {moved}, {seconds} after {time}`)
+					assert(moved < 1.7, `the {who} jumps {moved}, {seconds} after {time}`)
 				end
 				before = now
 			end
@@ -313,7 +313,7 @@ return {
 	end,
 
 	["they come down from the hills and unpack before the day starts"] = function()
-		local jobs = { "Look", "Load", "Close", "Pack", "Tend" }
+		local jobs = { "Load", "Close", "Pack", "Tend" }
 		local done = 0
 		local before = CampTrips.arriving(0)
 		assert(before.hasPacks)
@@ -321,7 +321,7 @@ return {
 			local now = CampTrips.arriving(seconds)
 			for _, who in ALL do
 				local moved = CampPaths.distance((before :: any)[who].at, (now :: any)[who].at)
-				assert(moved < 1.3, `the {who} jumps {moved} at {seconds}`)
+				assert(moved < 1.7, `the {who} jumps {moved} at {seconds}`)
 			end
 			before = now
 			local activity = now.merchant.activity
@@ -349,8 +349,17 @@ return {
 	end,
 
 	["they don't walk through the rocks around the camp"] = function()
-		for seconds = 0, CampTrips.ARRIVE_SECONDS, 0.5 do
-			local at = CampTrips.arriving(seconds).bigDog.at
+		local spots = {}
+		for seconds = 0, CampTrips.ARRIVE_SECONDS, 0.25 do
+			local now = CampTrips.arriving(seconds)
+			table.insert(spots, now.merchant.at)
+			table.insert(spots, now.bigDog.at)
+			table.insert(spots, now.smallDog.at)
+		end
+		for time = 0, CampLife.LOOP_SECONDS, 0.5 do
+			table.insert(spots, CampLife.day(time).bigDog.at)
+		end
+		for _, at in spots do
 			local x, z = Config.shop.x + at[2], Config.shop.z - at[1]
 			local cellX, cellZ = Scenery.cellAt(x, z)
 			for nearX = cellX - 1, cellX + 1 do
@@ -390,6 +399,43 @@ return {
 		end
 		assert(CampTrips.fadeAt(CampTrips.arriving(0).merchant.at) == 1, "they appear at once")
 		assert(CampTrips.fadeAt({ 0, 0 }) == 0)
+	end,
+
+	["the big dog walks at the side of the merchant"] = function()
+		-- Beside means about as far ahead, and one or two steps away.
+		local function checkBeside(now: any, words: string)
+			local yaw = math.rad(now.merchant.yaw)
+			local x = now.bigDog.at[1] - now.merchant.at[1]
+			local z = now.bigDog.at[2] - now.merchant.at[2]
+			local ahead = x * math.sin(yaw) + z * math.cos(yaw)
+			local side = math.abs(x * math.cos(yaw) - z * math.sin(yaw))
+			assert(math.abs(ahead) < 0.5, `the big dog is {ahead} ahead, {words}`)
+			assert(side > 2.8 and side < 4, `the big dog is {side} away, {words}`)
+			local turn = (now.bigDog.yaw - now.merchant.yaw + 180) % 360 - 180
+			assert(math.abs(turn) < 5, `they walk in different ways, {words}`)
+		end
+		local plan = CampTrips.plan(30)
+		for seconds = plan.offAt, plan.goneAt - STEP, STEP do
+			checkBeside(CampTrips.leaving(plan, seconds), `{seconds} after the siren`)
+		end
+		for seconds = 0, CampTrips.ARRIVE_SECONDS, STEP do
+			local now = CampTrips.arriving(seconds)
+			if now.merchant.activity ~= "Walk" then
+				break
+			end
+			checkBeside(now, `{seconds} after they set off`)
+		end
+		local together = 0
+		for time = 0, CampLife.LOOP_SECONDS, STEP do
+			local now = CampLife.day(time)
+			local apart = CampPaths.distance(now.merchant.at, now.bigDog.at)
+			local isWalking = now.merchant.activity == "Walk" and now.bigDog.activity == "Walk"
+			if isWalking and apart < 3.6 then
+				checkBeside(now, `at {time}`)
+				together += STEP
+			end
+		end
+		assert(together > 2.5, `they walk together for only {together} seconds in the camp`)
 	end,
 
 	["they walk back to where their day starts"] = function()

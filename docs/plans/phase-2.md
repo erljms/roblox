@@ -253,19 +253,21 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   the mud and puddles shrink as it dries. The merchant sets off as soon as it is dry (the brother, 2026-12-26), 20
   seconds after the last water. The numbers are in `Config.shop` and `Config.soil`. In Studio, the **Shop
   weather** button goes to the next look, with a sheet of water in place of a flood.
-- **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, sweeps, waves toward the river, arranges
-  the goods, checks a crate, tends the fire and sits on a log. It takes about 70 seconds and then starts again. The
-  merchant also waves at a player who comes close. Two dogs live there without a leash (the brother, 2026-12-26; they replaced a pig). The big one is calm: it sits, rests
-  and naps, and carries a saddle with bags. The small one runs around, sniffs, barks and plays. All three are
-  only for looks, and players can walk through them. What they do depends only on the time, so all players see the
-  same and the server sends nothing for it.
+- **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, strolls along the front with the big
+  dog, sweeps, waves, arranges the goods, checks a crate, tends the fire and sits on a log. It takes about 85 seconds
+  and then starts again. The merchant also waves at a player who comes close. Two dogs live there without a leash (the
+  brother, 2026-12-26; they replaced a pig). The big one is calm: it sits, rests and naps, carries a saddle with bags,
+  and comes to the merchant's side when it is called. The small one runs around, sniffs, barks and plays. All three
+  are only for looks, and players can walk through them. What they do depends only on the time, so all players see
+  the same and the server sends nothing for it.
 - **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
   day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
   on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
-  on the big dog, and they walk up a trail to the hills with the small dog running ahead, and fade away behind big rocks. All of it takes about 50 seconds,
+  on the big dog, and the two walk up a trail to the hills side by side (the brother, 2026-12-26). The small dog runs
+  ahead and around them. They fade away behind big rocks. All of it takes about 48 seconds,
   and the storm comes a minute after the siren. If the shop opens again, a bell rings for everybody, they walk down, and the
-  merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 55
+  merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 48
   seconds after the bell. The times are in `CampTrips.luau`.
 - **Merchant's trail:** `Config.shop.trail`, straight north to the first hills, with the rocks at its end in
   `hideRocks`. They can't walk around anything, so nothing grows on it and nobody can build within 6 studs, or 18 around its
@@ -331,7 +333,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
 | `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau` | The parts of the merchant, and the face of each day |
 | `src/shared/Island/BigDogShape.luau`, `SmallDogShape.luau`, `DogParts.luau` | The parts and faces of the two dogs |
-| `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
+| `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `SmallDogTrip.luau`, `CampRoom.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
 | `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |
 | `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the dogs, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |

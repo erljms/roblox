@@ -152,7 +152,7 @@ local Island = {
 		-- Around the end of the trail, where the rocks are that they disappear behind.
 		hideNoBuild = 18,
 		hideRocks = {
-			{ x = -23, z = 571, turn = 20, scale = 2.4 },
+			{ x = -24, z = 573, turn = 20, scale = 2.4 },
 			{ x = -32, z = 570, turn = 140, scale = 2.7 },
 			{ x = -40, z = 565, turn = 260, scale = 2.2 },
 		} :: { Rock },

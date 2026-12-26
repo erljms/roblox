@@ -17,38 +17,42 @@ local CampTrail = {}
 CampTrail.SPEED = 8.5
 -- They fade away over this many studs at the end of the trail.
 local FADE_STUDS = 10
+-- And are gone this close to it, because they walk beside its middle.
+local GONE_STUDS = 2.5
+local BEND = 4
 
--- The trail in the places of the camp, whose front points along the x of the island.
-local TRAIL: Path = {}
-for index, place in Config.shop.trail do
-	TRAIL[index] = { Config.shop.z - place.z, place.x - Config.shop.x }
+-- The trail in the places of the camp, whose front points along the x of the island. It starts at the front of
+-- the camp.
+local TRAIL: Path = { { -7, 22.3 }, { 10, 23.4 } }
+for _, place in Config.shop.trail do
+	table.insert(TRAIL, { Config.shop.z - place.z, place.x - Config.shop.x })
 end
 local HIDING = TRAIL[#TRAIL]
+CampTrail.LENGTH = CampPaths.length(TRAIL)
 
--- Around the front of the camp to the trail.
-function CampTrail.wayOut(first: Path): Path
-	return table.move(TRAIL, 1, #TRAIL, #first + 1, first)
+-- `ahead` is from the start of the trail, and `side` from its middle. Seen while leaving, right is above 0.
+function CampTrail.spot(ahead: number, side: number): (Spot, number)
+	-- The way it bends over a few studs, so nobody beside the middle jumps in a corner.
+	local before = CampPaths.along(TRAIL, math.max(ahead, 0) - BEND)
+	local after = CampPaths.along(TRAIL, math.min(ahead, CampTrail.LENGTH) + BEND)
+	local yaw = CampPaths.yaw(before, after)
+	local at = CampPaths.along(TRAIL, ahead)
+	local turn = math.rad(yaw)
+	return { at[1] - math.cos(turn) * side, at[2] + math.sin(turn) * side }, yaw
 end
 
--- With this many studs left to the end of the trail.
-function CampTrail.onExit(
-	path: Path,
-	long: number,
-	left: number,
-	isLeaving: boolean,
-	moves: CampLife.Activity?
-): State
-	local walked = math.clamp(long - left, 0, long)
-	local at, yaw = CampPaths.along(path, walked)
+-- Someone who walks along the trail, this far from its start.
+function CampTrail.walker(ahead: number, side: number, isLeaving: boolean): State
+	local at, yaw = CampTrail.spot(ahead, side)
 	-- So their legs don't move backwards on the way to the camp.
-	local done = if isLeaving then walked else left
+	local walked = if isLeaving then ahead else CampTrail.LENGTH - ahead
 	return {
 		at = at,
 		yaw = if isLeaving then yaw else yaw + 180,
-		activity = moves or "Walk",
+		activity = "Walk",
 		-- Goes on while they walk, for a tail that wags.
-		seconds = done / CampTrail.SPEED,
-		walked = done,
+		seconds = walked / CampTrail.SPEED,
+		walked = walked,
 	}
 end
 
@@ -76,7 +80,7 @@ end
 
 -- How see-through someone is at this place: 1 is invisible.
 function CampTrail.fadeAt(at: Spot): number
-	return math.clamp(1 - CampPaths.distance(at, HIDING) / FADE_STUDS, 0, 1)
+	return math.clamp(1 - (CampPaths.distance(at, HIDING) - GONE_STUDS) / FADE_STUDS, 0, 1)
 end
 
 return CampTrail

@@ -20,6 +20,10 @@ local CORNERS: { Spot } = {
 	{ -10.5, 6 },
 	{ -14.5, 7.6 },
 	{ -9.2, 21 },
+	-- Around the bowls.
+	{ -14.6, 13.4 },
+	{ -17, 16 },
+	{ -14.5, 20.8 },
 }
 -- How far apart the places on a line are that get checked.
 local STEP = 0.25
@@ -102,6 +106,14 @@ function CampPaths.find(from: Spot, to: Spot, room: number): Path
 		index = before[index]
 	end
 	return path
+end
+
+-- Straight along the places of `via`, and then the shortest way.
+function CampPaths.through(from: Spot, via: Path, to: Spot, room: number): Path
+	local path: Path = { from }
+	table.move(via, 1, #via, 2, path)
+	local rest = CampPaths.find(path[#path], to, room)
+	return table.move(rest, 2, #rest, #path + 1, path)
 end
 
 function CampPaths.length(path: Path): number
