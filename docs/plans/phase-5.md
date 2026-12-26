@@ -103,6 +103,21 @@ player's screen (`client/Island/TreeSway.client.luau`). Trees that are being cho
   who turned on reduced motion.
 - In both, drops make small rings and splashes where they land. Phones get fewer of everything.
 
+**Harder rain, less sight** (the brother, 2026-12-26): the air gets thicker and more drops fall with each signal
+(`look.fogDensity` and `look.rainDrops`). The numbers are **(call)**.
+
+**Strong wind breaks things** (the brother, 2026-12-26), only looks, on each player's screen:
+
+- About from Signal 3 on, some trees near the camera lose a branch, which flies off with loose leaves
+  (`client/Island/TornTrees.luau`, `FlyingBranches.luau`, `BlownLeaves.luau`). The tree gives the same Kahoy. It is
+  whole again after the storm, as soon as its player looks away. One that is being chopped always looks whole.
+- On water, the waves get higher and foam and spray move with the wind (`client/Typhoon/WindyWater.luau`).
+
+**Low graphics** (the brother, 2026-12-26): a button at the top, kept until the player leaves the match. Low takes away
+mist, spray, puddles, leaves and broken branches, and shows less rain, foam and swaying, and plants less far away. Fog,
+flood, wind on players, warnings and landslides are the same in both. A device that stays below 24 frames a second
+for 20 seconds starts in Low by itself, unless its player pressed the button **(call)**. Numbers: `Config/Graphics.luau`.
+
 **Pictures instead of shapes** (the brother, 2026-12-26), only a test: the **Our own shapes** button switches the rain,
 splashes and mist to pictures from a tutorial, and adds faint raindrops on the screen. They aren't ours. Output says
 who made each one and if it loads. They stay out of the real game until we know that we may use them.

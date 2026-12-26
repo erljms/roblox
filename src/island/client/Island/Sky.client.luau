@@ -12,7 +12,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
 local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local RiverView = require(Shared:WaitForChild("Island"):WaitForChild("RiverView"))
+local TreeSway = require(Shared:WaitForChild("Island"):WaitForChild("TreeSway"))
 local Zones = require(Shared:WaitForChild("Island"):WaitForChild("Zones"))
 local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
 local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
@@ -40,7 +42,6 @@ if not DeviceSpeed.isPhone() then
 end
 
 local water, terrain = Config.river, Workspace.Terrain
-terrain.WaterWaveSpeed = water.waveSpeed
 
 local calmTint = toColor(sky.tint)
 local rainTint, thunderTint = toColor(storm.rain.tint), toColor(storm.thunder.tint)
@@ -71,9 +72,20 @@ local function showSky()
 	colors.Brightness = mix(rain.brightness, worst.brightness, thunder) * share
 	local stormTint = rainTint:Lerp(thunderTint, thunder)
 	colors.TintColor = calmTint:Lerp(droughtTint, drought):Lerp(stormTint, share)
-	terrain.WaterWaveSize = math.min(mix(water.waveSize, 1, share), 1)
 	if rays then
+		rays.Enabled = not Graphics.isLow()
 		rays.Intensity = sky.sunRays * (1 - share)
+	end
+end
+
+-- The waves show how hard the wind blows. `speed` is without gusts, or the waves would pump up and down.
+local function showWaves(speed: number)
+	local rough = math.min(0.4 * Weather.storm() + 0.75 * TreeSway.force(speed), 1)
+	terrain.WaterWaveSize = mix(water.waveSize, 1, rough)
+	-- One step for each typhoon, because the waves may jump whenever this number changes.
+	local waveSpeed = water.waveSpeed + water.waveSpeedPerSignal * Weather.signal()
+	if terrain.WaterWaveSpeed ~= waveSpeed then
+		terrain.WaterWaveSpeed = waveSpeed
 	end
 end
 
@@ -116,5 +128,6 @@ while true do
 	gust = mix(gust, 1 + (gust - 1) * 0.3, Weather.storm())
 	now = now:Lerp(steadyWind(), 0.15)
 	Workspace.GlobalWind = now * gust
+	showWaves(now.Magnitude)
 	task.wait(wind.updateSeconds)
 end

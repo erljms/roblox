@@ -10,10 +10,14 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Scenery"))
+local GraphicsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local Messages = require(Shared:WaitForChild("Resources"):WaitForChild("Messages"))
 local SpotShare = require(Shared:WaitForChild("Resources"):WaitForChild("SpotShare"))
 local TreeSway = require(Shared:WaitForChild("Island"):WaitForChild("TreeSway"))
+local BlownLeaves = require(script.Parent:WaitForChild("BlownLeaves"))
+local TornTrees = require(script.Parent:WaitForChild("TornTrees"))
 
 type Piece = {
 	part: BasePart,
@@ -72,6 +76,36 @@ local function isWhole(root: BasePart): boolean
 	return type(id) == "number" and type(left) == "number" and left >= SpotShare.pieces("Kahoy", id)
 end
 
+-- Parts that a tree gets while it sways. They start where they are without wind.
+local function addPieces(tree: Tree, parts: { BasePart })
+	for _, part in parts do
+		table.insert(tree.pieces, pieceOf(part))
+	end
+end
+
+-- Some of the trees that sway lose a branch.
+local function breakBranches(force: number, seconds: number)
+	if force < Config.stormTrees.breakForce or Graphics.isLow() then
+		return
+	end
+	for root, tree in swaying do
+		if tree.isWanted and isWhole(root) then
+			addPieces(tree, TornTrees.maybeBreak(root, seconds))
+		end
+	end
+end
+
+-- The foot of a tree that sways, for leaves to come from.
+local function anyTree(): Vector3?
+	local list: { Vector3 } = {}
+	for _, tree in swaying do
+		if tree.isWanted then
+			table.insert(list, tree.foot)
+		end
+	end
+	return if #list > 0 then list[math.random(#list)] else nil
+end
+
 local function pick(position: Vector3, isWindy: boolean)
 	for _, tree in swaying do
 		tree.isWanted = false
@@ -79,6 +113,7 @@ local function pick(position: Vector3, isWindy: boolean)
 	if not isWindy or GuiService.ReducedMotionEnabled then
 		return
 	end
+	local amount = math.ceil(most * Graphics.share(GraphicsConfig.low.sway))
 	local near: { Near } = {}
 	for root, foot in feet do
 		local distance = (foot - position).Magnitude
@@ -86,12 +121,12 @@ local function pick(position: Vector3, isWindy: boolean)
 			table.insert(near, { root = root, distance = distance })
 		end
 	end
-	if #near > most then
+	if #near > amount then
 		table.sort(near, function(a: Near, b: Near)
 			return a.distance < b.distance
 		end)
 	end
-	for index = 1, math.min(#near, most) do
+	for index = 1, math.min(#near, amount) do
 		local root = near[index].root
 		local tree = swaying[root]
 		if tree then
@@ -100,6 +135,8 @@ local function pick(position: Vector3, isWindy: boolean)
 			local pieces = piecesOf(root)
 			if #pieces > 0 then
 				swaying[root] = { foot = feet[root], pieces = pieces, isWanted = true, share = 0 }
+				-- One that lost a branch before still misses it when it loads again.
+				addPieces(swaying[root], TornTrees.again(root))
 			end
 		end
 	end
@@ -181,10 +218,14 @@ RunService.Heartbeat:Connect(function(delta)
 	end
 end)
 
+BlownLeaves.start(anyTree)
 while true do
 	local camera = Workspace.CurrentCamera
 	if camera then
-		pick(camera.CFrame.Position, TreeSway.force(Workspace.GlobalWind.Magnitude) > 0)
+		local force = TreeSway.force(Workspace.GlobalWind.Magnitude)
+		pick(camera.CFrame.Position, force > 0)
+		breakBranches(force, rule.pickSeconds)
+		TornTrees.heal(camera, force > 0)
 	end
 	task.wait(rule.pickSeconds)
 end

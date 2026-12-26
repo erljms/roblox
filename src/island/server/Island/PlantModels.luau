@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local CutShapes = require(ReplicatedStorage.Shared.Island.CutShapes)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
+local StormTrees = require(ReplicatedStorage.Shared.Island.StormTrees)
 
 local PlantModels = {}
 
@@ -176,6 +177,17 @@ function PlantModels.share()
 	local animals = PlantModels.build(Plants.seaAnimals)
 	animals.Name = "SeaAnimalModels"
 	animals.Parent = ReplicatedStorage
+
+	-- Nobody needs these before the first typhoon, so nothing waits for them.
+	task.spawn(function()
+		local storm = Instance.new("Folder")
+		storm.Name = "StormTreeModels"
+		local torn, branches =
+			PlantModels.build(StormTrees.torn), PlantModels.build(StormTrees.branches)
+		torn.Name, branches.Name = "Torn", "Branches"
+		torn.Parent, branches.Parent = storm, storm
+		storm.Parent = ReplicatedStorage
+	end)
 end
 
 return PlantModels

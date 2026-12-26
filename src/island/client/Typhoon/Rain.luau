@@ -10,7 +10,9 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
+local GraphicsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local PictureRain = require(script.Parent:WaitForChild("PictureRain"))
 local Splashes = require(script.Parent:WaitForChild("Splashes"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
@@ -123,7 +125,8 @@ function Rain.start()
 		local character = Players.LocalPlayer.Character
 		params.FilterDescendantsInstances = if character then { character } else {}
 
-		local share = look.rainDrops + (1 - look.rainDrops) * Weather.thunder()
+		local share = Weather.bySignal(look.rainDrops)
+		share *= Graphics.share(GraphicsConfig.low.rain)
 		local amount = math.ceil(#drops * (if state == "Eye" then EYE_SHARE else share))
 		local parts: { BasePart } = {}
 		local places: { CFrame } = {}

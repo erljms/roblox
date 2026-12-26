@@ -19,6 +19,8 @@ local look = Config.look
 local MUDDY = 1
 
 local storm, thunder, drought, mud = 0, 0, 0, 0
+-- The signal of this typhoon, or of the last one while its sky clears up.
+local strength = 1
 -- How wet the soil got, and how long ago the last rain or water was there.
 local soaked, secondsDry = 0, math.huge
 
@@ -66,6 +68,13 @@ function Weather.thunder(): number
 	return thunder
 end
 
+-- Reads a list with one number for each signal, at a strength that changes slowly.
+function Weather.bySignal(list: { number }): number
+	local below = math.clamp(math.floor(strength), 1, #list)
+	local above = math.min(below + 1, #list)
+	return list[below] + (list[above] - list[below]) * (strength - below)
+end
+
 -- 0 or 1, and in between while it changes.
 function Weather.drought(): number
 	return drought
@@ -95,6 +104,12 @@ RunService.Heartbeat:Connect(function(delta)
 	storm = approach(storm, math.min(target, 1), step)
 	local isThunder = state == "Typhoon" and Weather.signal() >= look.thunderSignal
 	thunder = approach(thunder, if isThunder then 1 else 0, delta / look.thunderSeconds)
+	if Weather.signal() > 0 then
+		-- Without a storm in the sky nobody sees this jump.
+		strength = if storm <= 0
+			then Weather.signal()
+			else approach(strength, Weather.signal(), delta * 5 / look.thunderSeconds)
+	end
 	drought = approach(drought, if state == "Drought" then 1 else 0, step)
 	if Soil.isSoaked(state, Weather.floodY()) then
 		-- Goes on from how wet it still was.

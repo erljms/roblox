@@ -9,7 +9,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
+local GraphicsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local Outside = require(script.Parent:WaitForChild("Outside"))
 local Pictures = require(script.Parent:WaitForChild("Pictures"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
@@ -92,7 +94,9 @@ function PictureRain.start()
 		local kind = if thunder > 0.5 then HEAVY else LIGHT
 		local texture = if isRaining then Pictures.get(kind.name) else nil
 		isShown = texture ~= nil
-		emitter.Rate = if texture then kind.rate * share else 0
+		emitter.Rate = if texture
+			then kind.rate * share * Graphics.share(GraphicsConfig.low.rain)
+			else 0
 		if texture and camera then
 			if emitter.Texture ~= texture then
 				emitter.Texture = texture
@@ -109,7 +113,7 @@ function PictureRain.start()
 		end
 
 		local drops = Pictures.get("glass")
-		local goal = if drops and isRaining and thunder > 0.5 then 1 else 0
+		local goal = if drops and isRaining and thunder > 0.5 and not Graphics.isLow() then 1 else 0
 		local step = delta / GLASS_SECONDS
 		glassShare += math.clamp(goal - glassShare, -step, step)
 		glass.Visible = drops ~= nil and glassShare > 0

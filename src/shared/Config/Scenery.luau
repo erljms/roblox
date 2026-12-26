@@ -147,6 +147,8 @@ local Scenery = {
 		-- Low waves, so the foam that floats on them doesn't sink.
 		waveSize = 0.06,
 		waveSpeed = 12,
+		-- In a typhoon they go this much faster for each signal, and strong wind makes them as high as Roblox can.
+		waveSpeedPerSignal = 6,
 		-- Streaks of foam that float down the river near the camera.
 		streaks = 48,
 		phoneStreaks = 18,
@@ -203,6 +205,28 @@ local Scenery = {
 		-- How long a tree takes to start or stop, and how often the nearest trees are looked up.
 		easeSeconds = 1,
 		pickSeconds = 0.5,
+	},
+
+	-- Strong wind breaks branches off trees near the camera and blows leaves away. Only for looks.
+	stormTrees = {
+		-- From 0 to 1, like the force that trees sway with. Signal 3 gives about 0.5.
+		breakForce = 0.45,
+		leafForce = 0.25,
+		-- Share of the trees that can lose a branch, and the chance each second for one of them.
+		share = 0.55,
+		perSecond = 0.03,
+		-- How many branches fly at the same time.
+		flying = 5,
+		phoneFlying = 2,
+		-- Share of the wind that they fly with, and how long they stay on the ground.
+		branchWind = 0.55,
+		lieSeconds = 8,
+		leaves = 60,
+		phoneLeaves = 18,
+		leafWind = 0.5,
+		leafSeconds = 4,
+		-- After a storm a tree is whole again when nobody is looking at it, or when it is this far away.
+		healDistance = 120,
 	},
 
 	butterflies = {
