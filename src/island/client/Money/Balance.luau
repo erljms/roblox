@@ -3,19 +3,18 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Messages = require(Shared:WaitForChild("Money"):WaitForChild("Messages"))
 local Payouts = require(Shared:WaitForChild("Money"):WaitForChild("Payouts"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
+
 local Balance = {}
 
--- The same as the day, which is in the middle and 120 wide.
-local TOP = if Debug.enabled and RunService:IsStudio() then 84 else 8
 local HEIGHT = 28
+-- The day is in the middle and 120 wide.
 local FROM_MIDDLE = 68
 local WIDTH = 90
 local NOTICE_SECONDS = 5
@@ -39,10 +38,11 @@ local function addLabel(screen: ScreenGui)
 	middle.Name = "Money"
 	middle.BackgroundTransparency = 1
 	middle.AnchorPoint = Vector2.new(0.5, 0)
-	middle.Position = UDim2.new(0.5, 0, 0, TOP)
+	middle.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP)
 	middle.Size = UDim2.fromOffset(2 * (FROM_MIDDLE + WIDTH), HEIGHT)
 	middle.Parent = screen
 	Ui.scale(middle)
+	TopLabels.add(middle)
 
 	local label = Ui.text("", 18, 1, middle)
 	label.AnchorPoint = Vector2.new(1, 0)

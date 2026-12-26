@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Messages = require(Shared:WaitForChild("Money"):WaitForChild("Messages"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
@@ -32,12 +33,33 @@ local function closeOthers()
 	BaulScreen.close()
 end
 
+-- On a phone there is no room for the radio beside these.
+local function coversRadio(): boolean
+	return DeviceSpeed.isPhone()
+		and (
+			BagScreen.isOpen()
+			or BuildScreen.isOpen()
+			or BaulScreen.isOpen()
+			or StoreScreen.isOpen()
+		)
+end
+
+local function makeRoomForRadio()
+	if coversRadio() then
+		closeOthers()
+		StoreScreen.close()
+	end
+end
+
 -- The other screens don't know about the store, so it closes itself when one of them opens.
 local function watch()
 	while true do
 		task.wait(CHECK_SECONDS)
 		local state = Players.LocalPlayer:GetAttribute("LifeState")
 		local isDown = state ~= nil and state ~= "Alive"
+		if RadioScreen.isOpen() and coversRadio() then
+			RadioScreen.close()
+		end
 		if isDown then
 			RadioScreen.close()
 		end
@@ -62,7 +84,7 @@ function MoneyScreens.start()
 	local topBar = Ui.topBar("MatchTopBar", playerGui)
 	local showNotice = Balance.start(screen)
 	StoreScreen.start(screen, closeOthers)
-	RadioScreen.start(screen, topBar)
+	RadioScreen.start(screen, topBar, coversRadio, makeRoomForRadio)
 	if Debug.enabled then
 		TestButtons.start(screen, topBar)
 	end

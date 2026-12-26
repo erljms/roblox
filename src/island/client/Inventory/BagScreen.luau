@@ -15,6 +15,8 @@ local BagScreen = {}
 
 local WIDTH = 440
 local LIST_HEIGHT = 250
+-- The title, the tabs, the buttons and the gaps.
+local OTHERS_HEIGHT = 160
 local BUTTON_WIDTH = 78
 local UPDATE_SECONDS = 0.5
 local AMOUNTS = { 1, 5, Config.mostAtOnce }
@@ -163,8 +165,6 @@ end
 function BagScreen.start(screen: ScreenGui, isOtherOpen: () -> boolean)
 	remote = Remotes.get("BagRequest")
 	panel = Ui.panel("Bag", WIDTH, screen)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Visible = false
 	Ui.scale(panel)
 	title = Ui.text("", 20, 1, panel)
@@ -172,7 +172,6 @@ function BagScreen.start(screen: ScreenGui, isOtherOpen: () -> boolean)
 	list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.Size = UDim2.new(1, 0, 0, LIST_HEIGHT)
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
@@ -183,6 +182,7 @@ function BagScreen.start(screen: ScreenGui, isOtherOpen: () -> boolean)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
 	addTabs()
+	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, LIST_HEIGHT)
 
 	-- Side by side, so the panel still fits on a small phone.
 	local bottom = Instance.new("Frame")

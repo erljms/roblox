@@ -20,7 +20,8 @@ local BagData = require(script.Parent.Parent:WaitForChild("Inventory"):WaitForCh
 
 local RadioScreen = {}
 
-local WIDTH = 270
+-- Narrower on a phone, so it ends where the messages about the weather start.
+local WIDTH, PHONE_WIDTH = 270, 225
 -- In Studio the buttons that jump to places are at the left.
 local LEFT = if Debug.enabled and RunService:IsStudio() then 150 else 12
 local POPUP_SECONDS = 12
@@ -34,9 +35,15 @@ local latest = 0
 
 local panel: Frame
 local label: TextLabel
+local isCovered: () -> boolean
+local makeRoom: () -> ()
 
 local function refresh()
 	label.Text = Forecast.describe(news, Workspace:GetServerTimeNow())
+end
+
+function RadioScreen.isOpen(): boolean
+	return panel.Visible
 end
 
 function RadioScreen.close()
@@ -60,6 +67,9 @@ local function popUp()
 	latest += 1
 	local waiting = latest
 	task.wait(POPUP_AFTER)
+	while latest == waiting and isCovered() do
+		task.wait(UPDATE_SECONDS)
+	end
 	if latest ~= waiting or news == nil then
 		return
 	end
@@ -76,6 +86,7 @@ local function onNews(new: Forecast.News?, isUsing: boolean)
 	news = new
 	refresh()
 	if isUsing then
+		makeRoom()
 		open()
 	elseif isNew then
 		popUp()
@@ -87,6 +98,7 @@ local function addButton(topBar: Frame)
 		if panel.Visible then
 			RadioScreen.close()
 		else
+			makeRoom()
 			open()
 		end
 	end)
@@ -99,8 +111,15 @@ local function addButton(topBar: Frame)
 	update()
 end
 
-function RadioScreen.start(screen: ScreenGui, topBar: Frame)
-	panel = Ui.panel("Radio", WIDTH, screen)
+-- `isOtherOpen` says when another screen has the radio's place, and `closeOthers` frees it.
+function RadioScreen.start(
+	screen: ScreenGui,
+	topBar: Frame,
+	isOtherOpen: () -> boolean,
+	closeOthers: () -> ()
+)
+	isCovered, makeRoom = isOtherOpen, closeOthers
+	panel = Ui.panel("Radio", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, screen)
 	panel.AnchorPoint = Vector2.new(0, 0.5)
 	-- Between the chat and the bars, or the thumbstick on a phone.
 	panel.Position = UDim2.new(0, LEFT, if DeviceSpeed.isPhone() then 0.4 else 0.6, 0)

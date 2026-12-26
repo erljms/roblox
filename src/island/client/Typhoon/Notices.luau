@@ -2,15 +2,15 @@
 -- The day at the top of the screen, and big messages when the weather changes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Messages = require(Shared:WaitForChild("Typhoon"):WaitForChild("Messages"))
 local Ui = require(Shared:WaitForChild("Ui"))
 local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 type Message = { title: string, text: string, isDanger: boolean }
@@ -19,8 +19,8 @@ local Notices = {}
 
 local SECONDS = 7
 local SHORT_SECONDS = 4
--- In Studio the place readout covers the top of the screen.
-local TOP = if Debug.enabled and RunService:IsStudio() then 84 else 8
+-- Narrower on a phone, where the radio and the martilyo are beside it.
+local WIDTH, PHONE_WIDTH = 460, 390
 
 local function messageFor(state: Messages.State): Message?
 	if state == "Siren" then
@@ -67,7 +67,7 @@ end
 local function addDay(screen: ScreenGui)
 	local label = Ui.text("", 18, 1, screen)
 	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 0, TOP)
+	label.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP)
 	label.Size = UDim2.fromOffset(120, 28)
 	label.AutomaticSize = Enum.AutomaticSize.None
 	label.BackgroundColor3 = Ui.colors.panel
@@ -76,6 +76,7 @@ local function addDay(screen: ScreenGui)
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = label
 	Ui.scale(label)
+	TopLabels.add(label)
 	local function update()
 		label.Text = `Day {Weather.day()}`
 	end
@@ -86,9 +87,10 @@ end
 function Notices.start(screen: ScreenGui)
 	addDay(screen)
 
-	local box = Ui.panel("WeatherNotice", 460, screen)
+	local box =
+		Ui.panel("WeatherNotice", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, screen)
 	box.AnchorPoint = Vector2.new(0.5, 0)
-	box.Position = UDim2.new(0.5, 0, 0, TOP + 40)
+	box.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP + 40)
 	box.Visible = false
 	Ui.scale(box)
 	local title = Ui.text("", 24, 1, box)

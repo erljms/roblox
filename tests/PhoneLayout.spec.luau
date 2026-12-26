@@ -1,0 +1,48 @@
+--!strict
+-- Tests for how our panels fit around Roblox's jump button and our bars on a small phone.
+
+local PhoneLayout = require("../src/shared/PhoneLayout")
+
+-- A small phone, and what is left of its height below Roblox's own buttons at the top.
+local WIDTH, HEIGHT = 667, 375
+local ROOM = HEIGHT - 58
+
+return {
+	["panels shrink on a small screen and grow on a big one, within limits"] = function()
+		assert(PhoneLayout.scale(HEIGHT) == 0.75)
+		assert(PhoneLayout.scale(720) == 1)
+		assert(PhoneLayout.scale(2160) == 1.25)
+	end,
+
+	["a panel above the jump button doesn't touch it"] = function()
+		-- Roblox draws the button 70 big and 20 from the bottom on a phone, and 120 big and 90 from it on a tablet.
+		assert(PhoneLayout.aboveJump(WIDTH, HEIGHT - 58) > 90)
+		assert(PhoneLayout.aboveJump(1024, 710) > 210)
+	end,
+
+	["the building buttons fit between the pieces and the jump button"] = function()
+		local rowBottom = 4 + (24 + 58 + 8 + 17) * 0.75
+		local buttons = (24 + 52 + 8 + 44 + 8 + 44) * 0.75
+		assert(ROOM - PhoneLayout.aboveJump(WIDTH, ROOM) - buttons >= rowBottom)
+	end,
+
+	["the martilyo panel fits above the jump button with all its buttons"] = function()
+		-- Two lines of title and one of health.
+		local panel = (24 + 2 * 18 + 16 + 4 * 44 + 5 * 8) * 0.75
+		assert(ROOM - PhoneLayout.aboveJump(WIDTH, ROOM) - panel >= 0)
+	end,
+
+	["a list shrinks so its panel stays above the bars, but only when it has to"] = function()
+		local OTHERS, WANTED = 160, 250
+		local list = PhoneLayout.listHeight(ROOM, 0.75, OTHERS, WANTED)
+		assert(list < WANTED and list > 170, `{list} high`)
+		local middle = ROOM / 2 - PhoneLayout.BARS / 2
+		local half = (OTHERS + list) * 0.75 / 2
+		assert(middle + half <= ROOM - PhoneLayout.BARS and middle - half >= 0)
+		assert(PhoneLayout.listHeight(662, 1, OTHERS, WANTED) == WANTED)
+	end,
+
+	["a list never disappears"] = function()
+		assert(PhoneLayout.listHeight(1, 0.75, 160, 250) >= 60)
+	end,
+}

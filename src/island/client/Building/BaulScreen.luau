@@ -15,6 +15,8 @@ local BaulScreen = {}
 
 local WIDTH = 430
 local LIST_HEIGHT = 240
+-- The title, the buttons and the gaps.
+local OTHERS_HEIGHT = 176
 local BUTTON_WIDTH = 78
 -- How many one press moves.
 local AMOUNTS = { 1, 10, Config.baulLimit }
@@ -88,6 +90,10 @@ function BaulScreen.close()
 	refresh()
 end
 
+function BaulScreen.isOpen(): boolean
+	return state ~= nil
+end
+
 -- Closes when the player walks away or the baul is gone.
 local function closeWhenAway()
 	local open = state
@@ -111,20 +117,18 @@ function BaulScreen.start(screen: ScreenGui, onOpen: () -> ())
 	requestRemote = Remotes.get("BuildRequest")
 
 	panel = Ui.panel("Baul", WIDTH, screen)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
 	Ui.scale(panel)
 	title = Ui.text("", 20, 1, panel)
 
 	list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.Size = UDim2.new(1, 0, 0, LIST_HEIGHT)
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
 	list.LayoutOrder = 2
 	list.Parent = panel
+	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, LIST_HEIGHT)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

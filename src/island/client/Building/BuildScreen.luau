@@ -14,12 +14,15 @@ local Ui = require(Shared:WaitForChild("Ui"))
 local Aim = require(script.Parent:WaitForChild("Aim"))
 local OwnHouse = require(script.Parent:WaitForChild("OwnHouse"))
 local Preview = require(script.Parent:WaitForChild("Preview"))
+local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local BuildScreen = {}
 
 local PIECE_WIDTH = 84
 local PIECE_HEIGHT = 58
 local SIDE_WIDTH = 150
+local TOUCH_SIDE_WIDTH = 190
+local BUTTON_HEIGHT = 44
 -- The preview follows the player's aim this often.
 local UPDATE_SECONDS = 1 / 15
 
@@ -31,6 +34,7 @@ local panel: Frame
 local side: Frame
 local message: TextLabel
 local higherButton: TextButton
+local turnButton: TextButton
 local pieceButtons: { [string]: TextButton } = {}
 local requestRemote: RemoteEvent
 
@@ -70,6 +74,14 @@ local function refresh()
 	result = current
 	local isFirst = OwnHouse.get() == nil
 	higherButton.Visible = isFirst and choice.kind == "Post"
+	if Aim.usesTouch() then
+		turnButton.Size = UDim2.new(
+			if higherButton.Visible then 0.5 else 1,
+			if higherButton.Visible then -4 else 0,
+			1,
+			0
+		)
+	end
 	higherButton.Text = `Height {choice.lift}` .. (if Aim.usesTouch() then "" else " (Q)")
 
 	local text = "Click to place. Everyone in your team can build here."
@@ -93,6 +105,8 @@ function BuildScreen.open()
 		return
 	end
 	isOpen = true
+	-- On a phone the pieces are at the top too.
+	TopLabels.setHidden(Aim.usesTouch())
 	panel.Visible = true
 	side.Visible = true
 	task.spawn(function()
@@ -105,6 +119,7 @@ end
 
 function BuildScreen.close()
 	isOpen = false
+	TopLabels.setHidden(false)
 	result = nil
 	panel.Visible = false
 	side.Visible = false
@@ -140,6 +155,21 @@ local function buildPieceRow(parent: Instance)
 	end
 end
 
+-- On a phone Turn and Height share a line, or Close would be under the jump button.
+local function addTurnLine(parent: Frame): Frame
+	local line = Instance.new("Frame")
+	line.BackgroundTransparency = 1
+	line.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
+	line.LayoutOrder = 2
+	line.Parent = parent
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.Padding = UDim.new(0, 8)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = line
+	return line
+end
+
 function BuildScreen.start(screen: ScreenGui)
 	requestRemote = Remotes.get("BuildRequest")
 	local usesTouch = Aim.usesTouch()
@@ -155,17 +185,27 @@ function BuildScreen.start(screen: ScreenGui)
 	buildPieceRow(panel)
 	message = Ui.text("", 16, 2, panel)
 
-	side = Ui.panel("BuildButtons", SIDE_WIDTH, screen)
-	side.AnchorPoint = Vector2.new(1, 0.5)
-	side.Position = UDim2.new(1, -12, 0.52, 0)
+	side = Ui.panel("BuildButtons", if usesTouch then TOUCH_SIDE_WIDTH else SIDE_WIDTH, screen)
 	Ui.scale(side)
 	Ui.button("Place", Ui.colors.main, 1, side, place)
-	local turnButton = Ui.button("Turn" .. hint("R"), Ui.colors.quiet, 2, side, turn)
-	higherButton = Ui.button("Height", Ui.colors.quiet, 3, side, raise)
+	local turnParent: Frame = side
+	if usesTouch then
+		Ui.placeAboveJump(side, screen)
+		turnParent = addTurnLine(side)
+	else
+		side.AnchorPoint = Vector2.new(1, 0.5)
+		side.Position = UDim2.new(1, -12, 0.52, 0)
+	end
+	turnButton = Ui.button("Turn" .. hint("R"), Ui.colors.quiet, 2, turnParent, turn)
+	higherButton = Ui.button("Height", Ui.colors.quiet, 3, turnParent, raise)
 	local closeButton = Ui.button("Close" .. hint("B"), Ui.colors.quiet, 4, side, BuildScreen.close)
-	-- Low enough to fit between the pieces and the jump button on a small phone.
 	for _, button in { turnButton, higherButton, closeButton } do
-		button.Size = UDim2.new(1, 0, 0, 44)
+		button.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
+	end
+	if usesTouch then
+		turnButton.TextSize = 15
+		higherButton.TextSize = 15
+		higherButton.Size = UDim2.new(0.5, -4, 1, 0)
 	end
 
 	choose("Post")

@@ -19,6 +19,8 @@ local OwnHouse = require(script.Parent:WaitForChild("OwnHouse"))
 local HammerScreen = {}
 
 local WIDTH = 230
+-- Low enough for all buttons to fit above the jump button on a small phone.
+local TOUCH_HEIGHT = 44
 local UPDATE_SECONDS = 0.2
 -- The server decides how fast hits count. This only has to be faster.
 local REPAIR_EVERY = 0.25
@@ -174,10 +176,15 @@ function HammerScreen.start(screen: ScreenGui)
 	requestRemote = Remotes.get("BuildRequest")
 
 	panel = Ui.panel("Hammer", WIDTH, screen)
-	panel.AnchorPoint = Vector2.new(1, 0.5)
-	panel.Position = UDim2.new(1, -12, 0.42, 0)
+	local usesTouch = Aim.usesTouch()
+	if usesTouch then
+		Ui.placeAboveJump(panel, screen)
+	else
+		panel.AnchorPoint = Vector2.new(1, 0.5)
+		panel.Position = UDim2.new(1, -12, 0.42, 0)
+	end
 	Ui.scale(panel)
-	title = Ui.text("", 20, 1, panel)
+	title = Ui.text("", if usesTouch then 18 else 20, 1, panel)
 	health = Ui.text("", 16, 2, panel)
 	repairButton = Ui.button("", Ui.colors.main, 3, panel, function() end)
 	upgradeButton = Ui.button("", Ui.colors.quiet, 4, panel, function()
@@ -202,6 +209,11 @@ function HammerScreen.start(screen: ScreenGui)
 	closeButton.TextSize = 16
 	for _, button in { repairButton, upgradeButton, braceButton, takeDownButton } do
 		button.TextSize = 16
+	end
+	if usesTouch then
+		for _, part in { repairButton, upgradeButton, braceButton, lastLine } :: { GuiObject } do
+			part.Size = UDim2.new(1, 0, 0, TOUCH_HEIGHT)
+		end
 	end
 
 	highlight = Instance.new("Highlight")

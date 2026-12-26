@@ -21,11 +21,11 @@ local TELL_DISTANCE = 16
 -- How long the rain has been falling on each fire. Forgets fires that are gone.
 local rainedOn: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
-local function tellNearby(at: Vector3)
+local function tellNearby(at: Vector3, text: string)
 	for _, player in Match.getPlayers() do
 		local character = player.Character
 		if character and (character:GetPivot().Position - at).Magnitude <= TELL_DISTANCE then
-			Notices.send(player, "The rain put out the siga. It needs a roof.")
+			Notices.send(player, text)
 		end
 	end
 end
@@ -40,12 +40,13 @@ function Sigas.update(seconds: number, waterDepth: (position: Vector3) -> number
 		local at = fire:GetPivot().Position
 		if waterDepth(at) > 0 then
 			fire:Destroy()
+			tellNearby(at, "The water put out the siga.")
 		elseif isRaining and not Island.isInCave(at) and not Cover.hasRoof(at) then
 			local wet = (rainedOn[fire] or 0) + seconds
 			rainedOn[fire] = wet
 			if wet >= Config.sigaRainSeconds then
 				fire:Destroy()
-				tellNearby(at)
+				tellNearby(at, "The rain put out the siga. It needs a roof.")
 			end
 		end
 	end

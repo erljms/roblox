@@ -24,6 +24,8 @@ local ROW_GAP = 6
 -- More goods than this scroll.
 local MOST_ROWS = 4
 local BUTTON_WIDTH = 78
+-- The title, your money, a message, Close and the gaps.
+local OTHERS_HEIGHT = 176
 local MESSAGE_SECONDS = 3
 
 -- Where the store is while the panel is open.
@@ -125,8 +127,6 @@ function StoreScreen.start(screen: ScreenGui, onOpen: () -> ())
 	remote = Remotes.get(Messages.request)
 
 	panel = Ui.panel("Store", WIDTH, screen)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Visible = false
 	Ui.scale(panel)
 	Ui.text("Sari-sari store", 22, 1, panel)
@@ -136,12 +136,12 @@ function StoreScreen.start(screen: ScreenGui, onOpen: () -> ())
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
 	local rows = math.min(#Config.goods, MOST_ROWS)
-	list.Size = UDim2.new(1, 0, 0, rows * (ROW_HEIGHT + ROW_GAP))
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
 	list.LayoutOrder = 3
 	list.Parent = panel
+	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, rows * (ROW_HEIGHT + ROW_GAP))
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, ROW_GAP)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder

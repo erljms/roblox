@@ -1,7 +1,10 @@
 --!strict
 -- Building blocks for our screens, so the lobby and island look the same. Client only.
 
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+
+local PhoneLayout = require(script.Parent:WaitForChild("PhoneLayout"))
 
 local Ui = {}
 
@@ -14,12 +17,6 @@ Ui.colors = {
 	warning = Color3.fromRGB(190, 85, 65),
 	quiet = Color3.fromRGB(70, 84, 98),
 }
-
--- Screens are laid out for this height and shrink or grow with the real one.
-local DESIGN_HEIGHT = 720
--- Smaller than this and buttons get hard to tap.
-local MIN_SCALE = 0.75
-local MAX_SCALE = 1.25
 
 local function round(parent: Instance)
 	local corner = Instance.new("UICorner")
@@ -75,10 +72,49 @@ function Ui.scale(panel: GuiObject)
 		return
 	end
 	local function update()
-		scale.Scale = math.clamp(camera.ViewportSize.Y / DESIGN_HEIGHT, MIN_SCALE, MAX_SCALE)
+		scale.Scale = PhoneLayout.scale(camera.ViewportSize.Y)
 	end
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
 	update()
+end
+
+local function followSize(screen: ScreenGui, update: () -> ())
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	update()
+end
+
+local function usesTouch(): boolean
+	return UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+end
+
+-- Puts something at the right of the screen, right above the jump button.
+function Ui.placeAboveJump(panel: GuiObject, screen: ScreenGui)
+	panel.AnchorPoint = Vector2.new(1, 1)
+	followSize(screen, function()
+		local size = screen.AbsoluteSize
+		panel.Position = UDim2.new(1, -12, 1, -PhoneLayout.aboveJump(size.X, size.Y))
+	end)
+end
+
+-- Puts a panel in the middle, and on a phone above the bars. A list in it gets the height it wants, or what fits.
+-- `others` is the height of everything else in the panel.
+function Ui.placeInMiddle(
+	panel: GuiObject,
+	screen: ScreenGui,
+	list: GuiObject?,
+	others: number,
+	wanted: number
+)
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	followSize(screen, function()
+		panel.Position = UDim2.new(0.5, 0, 0.5, if usesTouch() then -PhoneLayout.BARS / 2 else 0)
+		local camera = Workspace.CurrentCamera
+		if list and camera then
+			local scale = PhoneLayout.scale(camera.ViewportSize.Y)
+			local height = PhoneLayout.listHeight(screen.AbsoluteSize.Y, scale, others, wanted)
+			list.Size = UDim2.new(1, 0, 0, height)
+		end
+	end)
 end
 
 -- A box that stacks what's inside it and grows to fit.
