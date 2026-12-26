@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Beach)
 local Loot = require(ReplicatedStorage.Shared.Typhoon.Loot)
 local Messages = require(ReplicatedStorage.Shared.Typhoon.Messages)
 local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
+local Resources = require(ReplicatedStorage.Shared.Config.Resources)
 local SeaCreatures = require(ReplicatedStorage.Shared.Island.SeaCreatures)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local Tide = require(ReplicatedStorage.Shared.Typhoon.Tide)
@@ -69,7 +70,7 @@ local function showFish(one: Fish)
 	local model = PlantCopy.make(template :: PVInstance, lying, scale)
 	CollectionService:AddTag(model, Messages.strandedFish)
 	one.remove = BeachFinds.add({
-		name = SeaCreatures.kinds[one.kind].label,
+		name = Resources.items.Fish.label,
 		action = "Kunin",
 		holdSeconds = Config.fish.holdSeconds,
 		model = model,
