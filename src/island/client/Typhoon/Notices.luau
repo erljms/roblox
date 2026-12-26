@@ -10,6 +10,7 @@ local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Messages = require(Shared:WaitForChild("Typhoon"):WaitForChild("Messages"))
 local Ui = require(Shared:WaitForChild("Ui"))
+local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
 type Message = { title: string, text: string, isDanger: boolean }
@@ -25,13 +26,14 @@ local function messageFor(state: Messages.State): Message?
 	if state == "Siren" then
 		return {
 			title = "SIREN",
-			text = "A typhoon comes in 1 minute. Get ready!",
+			text = "The watchman on the siren tower sees a typhoon. It comes in 1 minute. Get ready!",
 			isDanger = true,
 		}
 	elseif state == "Typhoon" then
+		local slowest, fastest = Wind.kph(Weather.signal())
 		return {
 			title = `TYPHOON: SIGNAL NO. {Weather.signal()}`,
-			text = "Strong wind up high. Rising water down low.",
+			text = `Wind of {slowest} to {fastest} kph up high. Rising water down low.`,
 			isDanger = true,
 		}
 	elseif state == "Eye" then

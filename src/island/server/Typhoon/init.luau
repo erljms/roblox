@@ -59,12 +59,8 @@ local Typhoon: Contracts.Typhoon = {
 	end,
 
 	getDay = Clock.day,
-	getDayShare = function()
-		return 0
-	end,
-	getNextDrought = function()
-		return nil, math.huge
-	end,
+	getDayShare = Clock.dayShare,
+	getNextDrought = Clock.nextDrought,
 
 	isActive = function()
 		return Clock.typhoon() ~= nil

@@ -5,14 +5,18 @@ local Fire = require("../src/shared/Typhoon/Fire")
 
 return {
 	["a house has about a 30% chance of fire in a whole drought"] = function()
-		local seconds = 10 * Config.calmDaySeconds
-		local rolls = math.floor(seconds / Config.fire.rollSeconds)
-		assert(rolls == 5, `there are {rolls} rolls`)
-		local safe = 1
-		for roll = 1, rolls do
-			safe *= 1 - Fire.chance(roll)
+		for _, drought in Config.droughts do
+			local days = drought.lastDay - drought.firstDay + 1
+			local seconds = days * Config.calmDaySeconds
+			assert(seconds == 240, `it takes {seconds} seconds`)
+			-- The drought is over at the moment of the last one, so that one doesn't count.
+			local rolls = math.ceil(seconds / Config.fire.rollSeconds) - 1
+			local safe = 1
+			for roll = 1, rolls do
+				safe *= 1 - Fire.chance(roll)
+			end
+			assert(math.abs(1 - safe - 0.3) < 0.03, `the chance is {1 - safe}`)
 		end
-		assert(math.abs(1 - safe - 0.3) < 0.02, `the chance is {1 - safe}`)
 	end,
 
 	["only dry kogon and kahoy burn"] = function()

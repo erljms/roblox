@@ -19,6 +19,11 @@ local Clock = {
 	event = Signal.new() :: Signal.Signal<Calendar.Event>,
 }
 
+-- Attributes that belong together, for showMoving.
+local FLOOD = { value = Messages.floodY, speed = Messages.floodSpeed, at = Messages.floodAt }
+local DAY_SHARE =
+	{ value = Messages.dayShare, speed = Messages.dayShareSpeed, at = Messages.dayShareAt }
+
 local random = Random.new()
 local rains = Calendar.shuffleRain(function(highest)
 	return random:NextInteger(1, highest)
@@ -33,7 +38,10 @@ local isRunning = false
 local nextIndex = 1
 -- Where the wind of this typhoon blows to, before the eye.
 local windTo = Vector3.xAxis
-local shownFlood: { speed: number }? = nil
+-- The speeds that screens know, by attribute.
+local shownSpeeds: { [string]: number } = {}
+-- A smaller change of speed than this isn't sent.
+local SPEED_STEP = 0.0001
 
 function Clock.now(): number
 	return if isRunning then passed + (os.clock() - passedAt) * speed else passed
@@ -45,6 +53,10 @@ end
 
 function Clock.day(): number
 	return Calendar.dayAt(plan, Clock.now())
+end
+
+function Clock.dayShare(): number
+	return Calendar.dayTimeAt(plan, Clock.now()).share
 end
 
 function Clock.typhoon(): Calendar.Typhoon?
@@ -61,6 +73,15 @@ function Clock.nextTyphoon(): (Calendar.Typhoon?, number)
 	local now = Clock.now()
 	local typhoon = Calendar.nextTyphoon(plan, now)
 	return typhoon, if typhoon then typhoon.startsAt - now else math.huge
+end
+
+function Clock.nextDrought(): (number?, number)
+	local now = Clock.now()
+	local drought = Calendar.nextDrought(plan, now)
+	if drought == nil then
+		return nil, math.huge
+	end
+	return drought.number, drought.startsAt - now
 end
 
 function Clock.flood(): Flood.Level?
@@ -114,22 +135,37 @@ function Clock.state(): Messages.State
 	return "Calm"
 end
 
--- Screens work out the height of the water in between, so this sends something only when its speed changes.
+-- Screens work out how a value goes on by themselves, so this sends one only when its speed changes. `matchSpeed`
+-- is its change in one second of the match's clock.
+local function showMoving(
+	names: { value: string, speed: string, at: string },
+	value: number,
+	matchSpeed: number
+)
+	local realSpeed = if isRunning then matchSpeed * speed else 0
+	local shown = shownSpeeds[names.value]
+	if shown and math.abs(shown - realSpeed) < SPEED_STEP then
+		return
+	end
+	shownSpeeds[names.value] = realSpeed
+	Workspace:SetAttribute(names.speed, realSpeed)
+	Workspace:SetAttribute(names.at, Workspace:GetServerTimeNow())
+	Workspace:SetAttribute(names.value, value)
+end
+
 local function showFlood()
 	local level = Clock.flood()
 	if level == nil then
-		shownFlood = nil
+		shownSpeeds[Messages.floodY] = nil
 		Workspace:SetAttribute(Messages.floodY, nil)
 		return
 	end
-	local realSpeed = level.speed * speed
-	if shownFlood and math.abs(shownFlood.speed - realSpeed) < 0.0001 then
-		return
-	end
-	shownFlood = { speed = realSpeed }
-	Workspace:SetAttribute(Messages.floodSpeed, realSpeed)
-	Workspace:SetAttribute(Messages.floodAt, Workspace:GetServerTimeNow())
-	Workspace:SetAttribute(Messages.floodY, level.y)
+	showMoving(FLOOD, level.y, level.speed)
+end
+
+local function showDayShare()
+	local time = Calendar.dayTimeAt(plan, Clock.now())
+	showMoving(DAY_SHARE, time.share, time.speed)
 end
 
 local function show()
@@ -140,6 +176,7 @@ local function show()
 	Workspace:SetAttribute(Messages.windX, direction.X)
 	Workspace:SetAttribute(Messages.windZ, direction.Z)
 	showFlood()
+	showDayShare()
 	-- Last, because screens react to this one and then read the others.
 	Workspace:SetAttribute(Messages.state, Clock.state())
 end
@@ -190,13 +227,13 @@ local function setClock(seconds: number)
 	while plan.events[nextIndex] and plan.events[nextIndex].at < seconds do
 		nextIndex += 1
 	end
-	shownFlood = nil
+	table.clear(shownSpeeds)
 end
 
 function Clock.setSpeed(newSpeed: number)
 	passed, passedAt = Clock.now(), os.clock()
 	speed = newSpeed
-	shownFlood = nil
+	table.clear(shownSpeeds)
 end
 
 -- Goes to just before the next thing that happens, and returns it.
@@ -211,7 +248,7 @@ end
 local CAN_JUMP: { [string]: boolean } =
 	{ Calm = true, Signs = true, Siren = true, DroughtWarning = true }
 -- Tests don't use the last two typhoons, because the last one ends the match.
-local LAST_TEST_TYPHOON = 8
+local LAST_TEST_TYPHOON = #Config.typhoons - 2
 
 -- Makes the next typhoon this one, and goes to its signs. False while there is other weather.
 function Clock.testTyphoon(signal: number, rain: Config.RainLength): boolean

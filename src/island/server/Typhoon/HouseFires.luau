@@ -128,7 +128,8 @@ local function update()
 	-- Never negative, because a test can turn the clock back.
 	local seconds = math.max(now - lastAt, 0)
 	lastAt = now
-	if not isDrought then
+	-- The clock can already be past the end before it tells us, and then a last roll would come too late.
+	if not isDrought or Clock.state() ~= "Drought" then
 		return
 	end
 	while now >= nextRollAt do

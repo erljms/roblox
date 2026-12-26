@@ -83,14 +83,14 @@ local Survival = {
 	-- When only players who left could still win, the match waits this long for them. It also never ends
 	-- earlier than this, because some may still be loading.
 	emptyMatchSeconds = 60,
-	lastWeekDay = 294,
-	lastTyphoon = 10,
+	lastWeekDay = 43,
+	lastTyphoon = 9,
 	-- Between the end of the last typhoon and the end of the match, so Phase 7 can pay first.
 	finishSeconds = 3,
 
-	daySeconds = 6 * 60,
-	nightSeconds = 4 * 60,
-	-- Hours. A match starts at sunrise.
+	-- This share of every day is light, and the rest is night. Typhoon decides how long a day takes.
+	lightShare = 0.6,
+	-- Hours. Every day starts at sunrise.
 	sunrise = 6,
 	sunset = 18,
 	-- It gets dark and light this many hours around them.

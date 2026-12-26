@@ -44,11 +44,9 @@ end
 
 -- To the next sunset or sunrise.
 local function skipSky(): string
-	local played = Around.secondsPlayed()
-	local wasNight = Sky.isNight(played)
-	local now = played % (Config.daySeconds + Config.nightSeconds)
-	local length = Config.daySeconds + if wasNight then Config.nightSeconds else 0
-	Around.skip(length - now + 1)
+	local share = Around.skyShare()
+	local wasNight = Sky.isNight(share)
+	Around.skipSky(Sky.untilChange(share))
 	return if wasNight then "Morning" else "Night"
 end
 
@@ -81,7 +79,9 @@ function DebugTools.run(player: Player, person: People.Person, tool: any): strin
 		return "The typhoon is over"
 	elseif tool == "LastWeek" then
 		Around.test.isLastWeek = not Around.test.isLastWeek
-		return if Around.test.isLastWeek then "It is Day 294" else "It is before Day 294"
+		return if Around.test.isLastWeek
+			then `It counts as Day {Config.lastWeekDay}`
+			else "The calendar counts again"
 	elseif tool == "LastTyphoonEnds" then
 		Ending.typhoonEnded(Config.lastTyphoon)
 	elseif tool == "Snapshot" then

@@ -7,9 +7,11 @@
 -- "SurvivalNotice", server to client: a line of text for the player.
 --
 -- Everything else is in attributes on each player: Health, Hunger, Warmth, Air, LifeState, StateEnds,
--- HurtBy and Watching. The time of day comes from MatchStartedAt on Workspace.
+-- HurtBy and Watching. The time of day comes from the attributes of Typhoon/Messages on Workspace.
 
 return {
 	-- On a knocked-down player.
 	helpPrompt = "HelpPrompt",
+	-- An attribute on Workspace that only a test button changes: the sky is this share of a day ahead.
+	skyAhead = "SkyAhead",
 }

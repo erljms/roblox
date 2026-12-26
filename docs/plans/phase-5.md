@@ -3,6 +3,18 @@
 Status: building. The brother saw the main points on 2026-12-25 and asked to go on. Tasks 1 to 5 and most of Task 6 are
 written and wait for his first Studio test. Task 7 waits for the shared functions below.
 
+**Changed on 2026-12-26:** a match now has 50 days, 9 typhoons and 2 droughts, see [the plan](fifty-days.md). Where this
+file says something else, that plan wins:
+
+- A calm day takes 120 seconds and a typhoon takes one day. There are no longer days before the last typhoon.
+- Typhoons start on Days 6, 10, 14, 23, 27, 31, 35, 45 and 50, with 3 short, 3 normal and 3 long rains.
+- Droughts are on Days 18-19 and 39-40 and take 240 seconds. Each house gets 7 rolls: 3%, then 0.5% more each time,
+  together about 28%. An 8th would come at the moment the drought ends, so it doesn't count.
+- At least 3 calm days, or 6 minutes, lie between two typhoons. The water is gone and houses are dry before the next signs,
+  so the shop can also open between the last two.
+- `WeatherDayShare`, `WeatherDayShareSpeed` and `WeatherDayShareAt` tell screens how much of the day is over, the way
+  `FloodY` does it for the water.
+
 **Goal:** a match runs through 300 days with 10 typhoons and 2 droughts. Wind breaks weak houses up high, floods
 cover the low ground, and fire threatens dry houses.
 

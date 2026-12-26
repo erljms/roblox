@@ -178,13 +178,11 @@ return {
 		end
 	end,
 
-	["campfires can follow the night"] = function()
+	["campfires follow the night"] = function()
 		assert(NightFire.isNight(18) and NightFire.isNight(23.9) and NightFire.isNight(0))
 		assert(NightFire.isNight(5.9))
 		assert(not NightFire.isNight(6) and not NightFire.isNight(12))
 		assert(not NightFire.isNight(17.9))
-		-- Until there is day and night, the fire burns at noon too.
-		assert(NightFire.isLit(12) == not Config.nightFire.onlyAtNight)
-		assert(NightFire.isLit(22))
+		assert(NightFire.isLit(22) and not NightFire.isLit(12), "the fire burns at noon")
 	end,
 }

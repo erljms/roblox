@@ -3,6 +3,11 @@
 Status: approved by the owner on 2026-12-25, and the brother agreed to the shared functions below. They are in
 `Contracts.luau`, and Phase 3 is merged, so building has started.
 
+**Changed on 2026-12-26:** a match now has 50 days, see [the plan](fifty-days.md). The last week starts on Day 43 and the
+last typhoon is number 9. The sky no longer has its own 10 minutes: it follows the calendar, so every day is light for 60%
+and then dark, and goes by slowly in a typhoon. `Sky.hourAt` and `Sky.isNight` take the share of the day that is over.
+`MatchStartedAt` is gone.
+
 **Goal:** players can get hungry, cold and hurt, be helped up, die and be out, and the match ends in
 a win or a loss.
 
