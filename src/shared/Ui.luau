@@ -18,6 +18,9 @@ Ui.colors = {
 	quiet = Color3.fromRGB(70, 84, 98),
 }
 
+-- Room at both ends of the row at the top.
+local BAR_LEFT = 8
+
 local function round(parent: Instance)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
@@ -47,6 +50,8 @@ function Ui.topBar(name: string, parent: Instance): Frame
 	bar.Name = "Buttons"
 	bar.BackgroundTransparency = 1
 	bar.Size = UDim2.fromScale(1, 1)
+	bar.AnchorPoint = Vector2.new(0, 0.5)
+	bar.Position = UDim2.fromScale(0, 0.5)
 	bar.Parent = screen
 
 	local list = Instance.new("UIListLayout")
@@ -57,8 +62,18 @@ function Ui.topBar(name: string, parent: Instance): Frame
 	list.Parent = bar
 
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 8)
+	padding.PaddingLeft = UDim.new(0, BAR_LEFT)
 	padding.Parent = bar
+
+	-- Not all buttons fit on a phone, so the row shrinks.
+	local scale = Instance.new("UIScale")
+	scale.Parent = bar
+	local function fit()
+		local needed = list.AbsoluteContentSize.X / scale.Scale + 2 * BAR_LEFT
+		scale.Scale = PhoneLayout.fit(needed, screen.AbsoluteSize.X)
+	end
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	return bar
 end
 

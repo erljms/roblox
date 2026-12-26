@@ -45,4 +45,12 @@ return {
 	["a list never disappears"] = function()
 		assert(PhoneLayout.listHeight(1, 0.75, 160, 250) >= 60)
 	end,
+
+	["the buttons at the top shrink to fit, but stay big enough to tap"] = function()
+		assert(PhoneLayout.fit(500, 530) == 1, "they fit")
+		assert(PhoneLayout.fit(662, 530) * 662 <= 530, "they don't fit on a phone")
+		assert(PhoneLayout.fit(1500, 530) == 0.6)
+		-- Before the screen has loaded.
+		assert(PhoneLayout.fit(0, 530) == 1 and PhoneLayout.fit(662, 0) == 1)
+	end,
 }

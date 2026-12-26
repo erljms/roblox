@@ -18,6 +18,7 @@ local SMALL_SCREEN = 500
 local SMALL_JUMP, BIG_JUMP = 90, 210
 local GAP = 4
 local SHORTEST_LIST = 60
+local SMALLEST_FIT = 0.6
 
 function PhoneLayout.scale(height: number): number
 	return math.clamp(height / DESIGN_HEIGHT, MIN_SCALE, MAX_SCALE)
@@ -34,6 +35,14 @@ end
 function PhoneLayout.listHeight(room: number, scale: number, others: number, wanted: number): number
 	local left = math.floor((room - PhoneLayout.BARS) / scale - others)
 	return math.clamp(left, SHORTEST_LIST, wanted)
+end
+
+-- How much a row of buttons shrinks when it needs more pixels than there are.
+function PhoneLayout.fit(needed: number, room: number): number
+	if needed <= 0 or room <= 0 then
+		return 1
+	end
+	return math.clamp(room / needed, SMALLEST_FIT, 1)
 end
 
 return PhoneLayout
