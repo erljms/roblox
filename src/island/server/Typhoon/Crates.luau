@@ -19,7 +19,7 @@ local Notices = require(script.Parent.Notices)
 local PlantModels = require(script.Parent.Parent.Island.PlantModels)
 
 local Crates = {
-	-- Money that someone found. Nobody hears it until Phase 7 does; see Config.money.
+	-- Typhoon passes it on to Money, which adds it to what the player has.
 	moneyFound = Signal.new() :: Signal.Signal<{ userId: number, amount: number }>,
 }
 
@@ -41,7 +41,7 @@ local function tell(player: Player, found: { string })
 end
 
 -- Gives what fits. The rest stays in the crate for whoever comes next.
-local function openCrate(player: Player, piles: { Loot.Pile }, money: number): number
+local function openCrate(player: Player, piles: { Loot.Pile }, money: number)
 	local found: { string } = {}
 	for index = #piles, 1, -1 do
 		local pile = piles[index]
@@ -63,7 +63,6 @@ local function openCrate(player: Player, piles: { Loot.Pile }, money: number): n
 	else
 		tell(player, found)
 	end
-	return 0
 end
 
 local function add(name: string, look: string, at: Vector3, take: (Player) -> boolean): boolean
@@ -95,7 +94,9 @@ local function addCrate(signal: number, at: Vector3): boolean
 	local piles = Loot.crate(signal, nextNumber)
 	local money = Loot.crateMoney(signal)
 	return add("Crate", "Crate", at, function(player)
-		money = openCrate(player, piles, money)
+		openCrate(player, piles, money)
+		-- Only the first one who opens it gets the money.
+		money = 0
 		return #piles == 0
 	end)
 end

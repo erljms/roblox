@@ -111,10 +111,28 @@ return {
 		end
 	end,
 
-	["there is no money in them until something pays it out"] = function()
-		if not Config.money.isOn then
-			assert(Loot.crateMoney(5) == 0 and not Loot.hasTreasure(5, 0))
+	["money and treasure come only while they are turned on"] = function()
+		local money = Config.money
+		local wasOn = money.isOn
+		money.isOn = false
+		local isOff = Loot.crateMoney(5) == 0 and not Loot.hasTreasure(5, 0)
+		money.isOn = true
+		local last, treasures = 0, 0
+		for signal = 1, 5 do
+			local amount = Loot.crateMoney(signal)
+			assert(amount > last and amount >= 10 and amount <= 30, `{amount} at Signal {signal}`)
+			last = amount
+			if signal >= 3 then
+				local found = money.inTreasure[signal]
+				assert(found >= 150 and found <= 300, `a treasure of {found}`)
+				treasures += money.treasureChance[signal]
+			else
+				assert(not Loot.hasTreasure(signal, 0), `treasure at Signal {signal}`)
+			end
 		end
+		money.isOn = wasOn
+		assert(isOff, "money while it is off")
+		assert(treasures < 1, "treasure isn't rare")
 	end,
 
 	["the wind gets louder until the siren ends, and quiet again"] = function()
