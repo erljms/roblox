@@ -139,6 +139,8 @@ export type Typhoon = {
 	droughtEnded: Signal.Signal<number>,
 	-- Fires with the user id, once for each player caught in a landslide. Survival decides how much it hurts.
 	landslideHit: Signal.Signal<number>,
+	-- Someone found money that the flood left on the beach. Money adds it to what they have in this match.
+	moneyFound: Signal.Signal<{ userId: number, amount: number }>,
 }
 
 -- Phase 6 (Owner)
