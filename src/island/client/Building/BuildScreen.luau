@@ -14,6 +14,7 @@ local Ui = require(Shared:WaitForChild("Ui"))
 local Aim = require(script.Parent:WaitForChild("Aim"))
 local OwnHouse = require(script.Parent:WaitForChild("OwnHouse"))
 local Preview = require(script.Parent:WaitForChild("Preview"))
+local MyClass = require(script.Parent.Parent:WaitForChild("Classes"):WaitForChild("MyClass"))
 local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local BuildScreen = {}
@@ -140,16 +141,22 @@ local function buildPieceRow(parent: Instance)
 	list.Parent = row
 
 	for index, kind in Config.kinds do
-		local piece = Config.pieces[kind]
-		-- One material per line. The brackets drop gsub's second result.
-		local text = `{piece.label}\n` .. (string.gsub(Costs.describe(piece.cost), ", ", "\n"))
-		local button = Ui.button(text, Ui.colors.row, index, row, function()
+		local button = Ui.button("", Ui.colors.row, index, row, function()
 			choose(kind)
 		end)
 		button.Size = UDim2.fromOffset(PIECE_WIDTH, PIECE_HEIGHT)
 		button.TextSize = 14
 		pieceButtons[kind] = button
 	end
+	-- A Karpintero pays less.
+	MyClass.follow(function()
+		local bonus = MyClass.bonus("BuildCost")
+		for kind, button in pieceButtons do
+			-- One material per line. The brackets drop gsub's second result.
+			local cost = (string.gsub(Costs.describe(Costs.toBuild(kind, bonus)), ", ", "\n"))
+			button.Text = `{Config.pieces[kind].label}\n{cost}`
+		end
+	end)
 end
 
 -- On a phone Turn and Height share a line, or Close would be under the jump button.

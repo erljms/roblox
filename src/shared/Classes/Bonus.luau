@@ -7,6 +7,8 @@ local Contracts = require("../Contracts")
 local Bonus = {
 	-- The class that everyone has.
 	FREE = Classes[1].id,
+	-- An attribute on each player on the island: their class.
+	ATTRIBUTE = "Class",
 }
 
 -- Takes anything, because clients send ids. Nil when there is no such class.

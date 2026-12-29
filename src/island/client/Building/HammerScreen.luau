@@ -14,6 +14,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
 local Aim = require(script.Parent:WaitForChild("Aim"))
+local MyClass = require(script.Parent.Parent:WaitForChild("Classes"):WaitForChild("MyClass"))
 local OwnHouse = require(script.Parent:WaitForChild("OwnHouse"))
 
 local HammerScreen = {}
@@ -84,9 +85,10 @@ local function refresh()
 	repairButton.Visible = now < max
 	local upgrade = rule.upgrade
 	upgradeButton.Visible = upgrade ~= nil
-	if upgrade then
+	local cost = Costs.toUpgrade(material, MyClass.bonus("BuildCost"))
+	if upgrade and cost then
 		local label = Config.materials[upgrade.next].label
-		upgradeButton.Text = `{label}\n{Costs.describe(upgrade.cost)}`
+		upgradeButton.Text = `{label}\n{Costs.describe(cost)}`
 	end
 
 	braceButton.Visible = kind ~= "Baul" and not isBraced
