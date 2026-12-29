@@ -26,4 +26,5 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 - Saved money without the ProfileStore library, see [[phase-7]]. It locks a player's data to one server, but our money has
   to arrive while the player may already be in the lobby. Look again if a server ever has to keep a player's data open
 - Class prices, Robux prices and bonuses in [[phase-7]]
+- `dogFound` in `Contracts.Island`, with the user id of who found the merchant's lost dog. Until then nobody pays for it
 - How dark a storm at night should be. In the test it was almost black

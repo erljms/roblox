@@ -21,6 +21,8 @@ local PeopleRig = require(Rules:WaitForChild("PeopleRig"))
 local Shape = require(Rules:WaitForChild("Shape"))
 local SmallDogShape = require(Rules:WaitForChild("SmallDogShape"))
 
+local DogVoice = require(script.Parent:WaitForChild("DogVoice"))
+local LostDogView = require(script.Parent:WaitForChild("LostDogView"))
 local Walkers = require(script.Parent:WaitForChild("Walkers"))
 
 -- The server shares the models when the island is finished, which takes a while.
@@ -49,6 +51,7 @@ local campPlace =
 
 local world = Instance.new("Folder")
 world.Name = "ShopPeople"
+world.Parent = Workspace
 
 local merchant = Walkers.new(world, "Merchant")
 local bigDog, smallDog = Walkers.new(world, "BigDog"), Walkers.new(world, "SmallDog")
@@ -133,24 +136,34 @@ local function placeDog(
 	Walkers.setFade(walker, state.at)
 end
 
-local function hide()
-	if world.Parent then
-		world.Parent = nil
-		-- So they don't slide from here when they come back.
-		merchant.pose, bigDog.pose, smallDog.pose = nil, nil, nil
-		merchant.face, bigDog.face, smallDog.face = nil, nil, nil
+-- The small dog somewhere on the island, while it is lost or runs home. Returns whether it is one of the camp now.
+local function updateLostDog(seconds: number, now: number, eye: Vector3): boolean
+	local status, state = LostDogView.now(shared, now)
+	if status == "Home" then
+		DogVoice.update(nil, Vector3.zero)
+		return true
 	end
+	local at = if state then onGround(state.at[1], state.at[2]) else Vector3.zero
+	DogVoice.update(state, at)
+	if state and (eye - at).Magnitude <= VIEW_DISTANCE then
+		placeDog(smallDog, SmallDogShape, state, {}, seconds, now)
+		Walkers.show(smallDog, world)
+	else
+		Walkers.hide(smallDog)
+	end
+	return false
 end
 
 local function update(seconds: number)
 	local camera = Workspace.CurrentCamera
 	local cameAt = shared:GetAttribute("CameAt")
 	if camera == nil or type(cameAt) ~= "number" then
-		hide()
 		return
 	end
 
 	local now = Workspace:GetServerTimeNow()
+	local eye = camera.CFrame.Position
+	local isSmallDogHere = updateLostDog(seconds, now, eye)
 	local leftAt = shared:GetAttribute("LeftAt")
 	local dayTime = now - cameAt - CampTrips.ARRIVE_SECONDS
 	local both: CampLife.Both
@@ -165,11 +178,12 @@ local function update(seconds: number)
 		both = CampLife.day(dayTime)
 	end
 	local at = both.merchant.at
-	if
-		both.isGone
-		or (camera.CFrame.Position - onGround(at[1], at[2])).Magnitude > VIEW_DISTANCE
-	then
-		hide()
+	if both.isGone or (eye - onGround(at[1], at[2])).Magnitude > VIEW_DISTANCE then
+		Walkers.hide(merchant)
+		Walkers.hide(bigDog)
+		if isSmallDogHere then
+			Walkers.hide(smallDog)
+		end
 		return
 	end
 
@@ -181,8 +195,9 @@ local function update(seconds: number)
 			PeopleRig.waveAt(target, yaw, now - waveStart)
 		end
 	end
-	local name =
-		MerchantFaces.pick((shared:GetAttribute("Day") :: number?) or 1, type(leftAt) == "number")
+	-- About the storm, or about the lost dog.
+	local isWorried = type(leftAt) == "number" or not isSmallDogHere
+	local name = MerchantFaces.pick((shared:GetAttribute("Day") :: number?) or 1, isWorried)
 	local parts = PeopleRig.merchant(
 		Walkers.fadePose(merchant, target, seconds),
 		nil,
@@ -203,9 +218,11 @@ local function update(seconds: number)
 		seconds,
 		now
 	)
-	placeDog(smallDog, SmallDogShape, both.smallDog, {}, seconds, now)
-	if world.Parent == nil then
-		world.Parent = Workspace
+	Walkers.show(merchant, world)
+	Walkers.show(bigDog, world)
+	if isSmallDogHere then
+		placeDog(smallDog, SmallDogShape, both.smallDog, {}, seconds, now)
+		Walkers.show(smallDog, world)
 	end
 end
 

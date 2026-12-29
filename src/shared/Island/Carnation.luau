@@ -23,8 +23,8 @@ function Carnation.appears(roll: number): boolean
 	return roll < Look.carnation.chance
 end
 
-local function isFree(x: number, z: number, taken: { Spot }): boolean
-	local gap = Look.carnation.clearance
+-- Whether no tree, rock or plant is within `gap` studs.
+function Carnation.isFree(x: number, z: number, taken: { Spot }, gap: number): boolean
 	for _, spot in taken do
 		if Shape.distance(x, z, spot.x, spot.z) < gap then
 			return false
@@ -63,7 +63,9 @@ function Carnation.pickSpot(seed: number, taken: { Spot }): Spot?
 	for _ = 1, TRIES do
 		local x = (random() * 2 - 1) * Config.coast.radius
 		local z = (random() * 2 - 1) * Config.coast.radius
-		if Carnation.canStandAt(x, z) and isFree(x, z, taken) then
+		if
+			Carnation.canStandAt(x, z) and Carnation.isFree(x, z, taken, Look.carnation.clearance)
+		then
 			return { x = x, y = Shape.heightAt(x, z), z = z }
 		end
 	end

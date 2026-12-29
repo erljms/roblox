@@ -24,6 +24,7 @@ local PlantModels = require(script.PlantModels)
 local RareFlower = require(script.RareFlower)
 local Ruins = require(script.Landmarks.Ruins)
 local HidingRocks = require(script.Landmarks.HidingRocks)
+local LostDog = require(script.Landmarks.LostDog)
 local ShopCamp = require(script.Landmarks.ShopCamp)
 local ShopCampTest = require(script.Landmarks.ShopCampTest)
 local ShopWeather = require(script.Landmarks.ShopWeather)
@@ -105,6 +106,7 @@ local Island: Contracts.Island = {
 		PlantModels.share()
 		pickResourceSpots()
 		RareFlower.start(getTakenSpots(), folder)
+		LostDog.start(getTakenSpots(), folder)
 		DebugView.build(folder)
 
 		if Debug.enabled then

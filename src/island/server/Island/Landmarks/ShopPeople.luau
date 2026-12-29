@@ -10,6 +10,7 @@ local CampShape = require(ReplicatedStorage.Shared.Island.CampShape)
 local CampTrips = require(ReplicatedStorage.Shared.Island.CampTrips)
 local MerchantFaces = require(ReplicatedStorage.Shared.Island.MerchantFaces)
 local MerchantShape = require(ReplicatedStorage.Shared.Island.MerchantShape)
+local PawPrint = require(ReplicatedStorage.Shared.Island.PawPrint)
 local SmallDogShape = require(ReplicatedStorage.Shared.Island.SmallDogShape)
 
 local PlantModels = require(script.Parent.Parent.PlantModels)
@@ -33,7 +34,8 @@ local folder: Folder? = nil
 local isOpen = true
 local cameAt = 0
 
-local function share(name: string, value: number?)
+-- Tells every screen, also those of players who join later.
+function ShopPeople.share(name: string, value: (number | string | Vector3)?)
 	if folder then
 		folder:SetAttribute(name, value)
 	end
@@ -41,7 +43,9 @@ end
 
 function ShopPeople.build(day: number)
 	local models = table.clone(MerchantShape.models)
-	for _, more in { BigDogShape.models, SmallDogShape.models, MerchantFaces.models } do
+	for _, more in
+		{ BigDogShape.models, SmallDogShape.models, MerchantFaces.models, PawPrint.models }
+	do
 		for name, model in more do
 			models[name] = model
 		end
@@ -56,17 +60,17 @@ function ShopPeople.build(day: number)
 	folder = made
 	-- They are already there when the match starts.
 	cameAt = Workspace:GetServerTimeNow() - CampTrips.ARRIVE_SECONDS
-	share("CameAt", cameAt)
+	ShopPeople.share("CameAt", cameAt)
 	if not isOpen then
-		share("LeftAt", cameAt - LONG_AGO)
+		ShopPeople.share("LeftAt", cameAt - LONG_AGO)
 	end
-	share("Day", day)
+	ShopPeople.share("Day", day)
 	-- Last, so a client that finds it finds everything in it.
 	made.Parent = ReplicatedStorage
 end
 
 function ShopPeople.setDay(day: number)
-	share("Day", day)
+	ShopPeople.share("Day", day)
 end
 
 -- Returns after how many seconds each stage begins: of CampShape.packing when they start to leave, and of
@@ -80,16 +84,16 @@ function ShopPeople.setLook(before: CampShape.LookName, look: CampShape.LookName
 	if isOpen then
 		cameAt = now
 		-- In this order, so they are never back at the shop for a moment before they set off.
-		share("CameAt", now)
-		share("LeftAt", nil)
+		ShopPeople.share("CameAt", now)
+		ShopPeople.share("LeftAt", nil)
 		return CampTrips.unpackStages
 	elseif look == "Leaving" then
-		share("LeftAt", now)
+		ShopPeople.share("LeftAt", now)
 		-- The same plan as on the screens.
 		return CampTrips.plan(math.max(now - cameAt - CampTrips.ARRIVE_SECONDS, 0)).stages
 	elseif not (look == "Closed" and before == "Leaving") then
 		-- No time to walk away.
-		share("LeftAt", now - LONG_AGO)
+		ShopPeople.share("LeftAt", now - LONG_AGO)
 	end
 	return nil
 end

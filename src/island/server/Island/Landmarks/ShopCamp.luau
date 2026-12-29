@@ -12,6 +12,7 @@ local PlantShapes = require(ReplicatedStorage.Shared.Island.PlantShapes)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 
 local CampEffects = require(script.Parent.CampEffects)
+local LostDog = require(script.Parent.LostDog)
 local PartMaker = require(script.Parent.PartMaker)
 local PlantModels = require(script.Parent.Parent.PlantModels)
 local ShopPeople = require(script.Parent.ShopPeople)
@@ -39,6 +40,8 @@ local passing: CampShape.Look? = nil
 local lookNumber = 0
 local steam: ParticleEmitter? = nil
 local currentDepth = 0
+-- The deepest water since the merchant left.
+local deepest = 0
 local wetness = 1
 local currentDay = 1
 
@@ -229,6 +232,14 @@ function ShopCamp.setLook(wanted: CampShape.LookName, waterDepth: number?)
 	if wanted == "Leaving" and currentLook == "Open" and not ShopPeople.canSell() then
 		-- After a heavy flood the tents aren't up yet.
 		look = if passing == CampShape.looks.AfterFlood then "AfterFlood" else "Closed"
+	end
+	deepest = math.max(deepest, waterDepth or 0)
+	if look == "Open" and look ~= currentLook then
+		-- First, so no screen shows the small dog on the way down when it is lost.
+		LostDog.merchantReturns(deepest)
+		deepest = 0
+	elseif look ~= "Open" and currentLook == "Open" then
+		LostDog.stormComes()
 	end
 	local stages = ShopPeople.setLook(currentLook, look)
 	if look ~= currentLook then

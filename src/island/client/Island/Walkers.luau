@@ -57,6 +57,20 @@ local function newCopy(walker: Walker, name: string): Copy?
 	return { model = model, parts = parts }
 end
 
+function Walkers.show(walker: Walker, world: Instance)
+	if walker.folder.Parent ~= world then
+		walker.folder.Parent = world
+	end
+end
+
+-- It starts afresh the next time, so nobody slides from here to where they come back.
+function Walkers.hide(walker: Walker)
+	if walker.folder.Parent then
+		walker.folder.Parent = nil
+		walker.pose, walker.face = nil, nil
+	end
+end
+
 -- Only for a model of one block. Setting the same size again would cost time in every frame.
 local function setSize(copy: Copy, size: Vector3)
 	for _, part in copy.parts do
