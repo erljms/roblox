@@ -62,6 +62,10 @@ local Money = {
 	},
 
 	saving = {
+		-- How often the lobby looks again, because a match can pay while its player is already there.
+		reloadSeconds = 30,
+		-- A match starts without someone's class when their record takes longer than this to load.
+		loadingSeconds = 6,
 		tries = 3,
 		retrySeconds = 1,
 		-- When all of those failed, it starts again after this long.

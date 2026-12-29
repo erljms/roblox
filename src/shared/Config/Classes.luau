@@ -49,7 +49,7 @@ local Classes: { Class } = {
 		price = 4000,
 		-- Proposed: 99 Robux.
 		passId = 0,
-		text = "Swims faster, holds breath longer and stays warmer in water",
+		text = "20% better in water: speed, breath and warmth",
 		bonuses = { SwimSpeed = 1.2, Breath = 1.2, WaterWarmth = 0.8 },
 	},
 	{
@@ -67,7 +67,7 @@ local Classes: { Class } = {
 		price = 5000,
 		-- Proposed: 129 Robux.
 		passId = 0,
-		text = "Faster uphill, and feels the wind less",
+		text = "20% faster uphill, and feels the wind 20% less",
 		bonuses = { ClimbSpeed = 1.2, WindResist = 0.8 },
 	},
 	{
@@ -76,7 +76,7 @@ local Classes: { Class } = {
 		price = 6000,
 		-- Proposed: 149 Robux.
 		passId = 0,
-		text = "Builds with fewer materials and repairs faster",
+		text = "15% cheaper building, and 20% faster repairs",
 		-- Amounts are whole numbers, so 0.8 would save a quarter on most pieces.
 		bonuses = { BuildCost = 0.85, RepairSpeed = 0.8 },
 	},

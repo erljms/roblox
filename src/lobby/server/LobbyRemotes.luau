@@ -6,8 +6,10 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local Lobby = require(script.Parent.Lobby)
+local Profiles = require(script.Parent.Profiles)
 local RateLimit = require(ReplicatedStorage.Shared.RateLimit)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -32,6 +34,12 @@ local function handle(player: Player, action: unknown, target: unknown)
 		Lobby.leaveQueue(player)
 	elseif action == "Rejoin" then
 		Lobby.rejoin(player)
+	elseif action == "BuyClass" then
+		Lobby.buyClass(player, target)
+	elseif action == "ChooseClass" then
+		Lobby.chooseClass(player, target)
+	elseif action == "TestMoney" and Debug.enabled then
+		Profiles.addTestMoney(player.UserId)
 	elseif type(target) == "number" and target % 1 == 0 then
 		-- The rest are about another player, who has to be in this lobby.
 		local other = Players:GetPlayerByUserId(target)

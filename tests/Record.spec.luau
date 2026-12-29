@@ -46,6 +46,7 @@ return {
 		local record = rich(7000)
 		assert(Record.buy(record, "Medic") == nil)
 		assert(record.money == 4000 and Record.owns(record, "Medic"))
+		assert(record.class == "Medic", "didn't choose the new class")
 		assert(Record.buy(record, "Medic") == "Owned" and record.money == 4000, "paid twice")
 	end,
 
@@ -65,6 +66,18 @@ return {
 		local again = Record.read(record)
 		assert(again.money == 2505 and Record.owns(again, "Minero") and again.class == "Minero")
 		assert(not Record.pay(again, "a", 5), "forgot the match")
+	end,
+
+	["the chosen class only counts while they have it"] = function()
+		local record = Record.read({ classes = { Medic = true }, class = "Minero" })
+		assert(Record.inUse(record, {}) == "Survivor", "used a class they don't have")
+		assert(Record.inUse(record, { Minero = true }) == "Minero", "a game pass didn't count")
+		record.class = "Medic"
+		assert(Record.inUse(record, {}) == "Medic")
+		assert(Record.has(record, "Medic", {}) and not Record.has(record, "Minero", {}))
+		assert(
+			Record.has(record, "Survivor", {}) and Record.has(record, "Minero", { Minero = true })
+		)
 	end,
 
 	["broken records keep what is still good"] = function()

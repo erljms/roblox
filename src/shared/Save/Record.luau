@@ -55,6 +55,16 @@ function Record.owns(record: Record, class: string): boolean
 	return class == Bonus.FREE or record.classes[class] == true
 end
 
+-- Bought, or from a game pass. `passes` has the ids of the classes they have a pass for.
+function Record.has(record: Record, class: string, passes: { [string]: boolean }): boolean
+	return Record.owns(record, class) or passes[class] == true
+end
+
+-- The class they play. The free one when they don't have their chosen one any more.
+function Record.inUse(record: Record, passes: { [string]: boolean }): string
+	return if Record.has(record, record.class, passes) then record.class else Bonus.FREE
+end
+
 -- False when this match already paid, or when there is nothing to pay.
 function Record.pay(record: Record, match: string, amount: number): boolean
 	if not isAmount(amount) or table.find(record.paid, match) then
@@ -68,7 +78,7 @@ function Record.pay(record: Record, match: string, amount: number): boolean
 	return true
 end
 
--- Takes the money and gives the class. Returns what is wrong, and then changes nothing.
+-- Takes the money, gives the class and chooses it. Returns what is wrong, and then changes nothing.
 function Record.buy(record: Record, id: string): Problem?
 	local class = Bonus.find(id)
 	if class == nil then
@@ -80,6 +90,7 @@ function Record.buy(record: Record, id: string): Problem?
 	end
 	record.money -= class.price
 	record.classes[id] = true
+	record.class = id
 	return nil
 end
 
