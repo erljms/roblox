@@ -199,6 +199,7 @@ Typhoon.floodGone: Signal<TyphoonInfo>
 Typhoon.droughtStarted: Signal<number>           -- the drought's number, 1 or 2
 Typhoon.droughtEnded: Signal<number>
 Typhoon.landslideHit: Signal<number>             -- user id, once for each player caught in a landslide
+Typhoon.moneyFound: Signal<{ userId, amount }>   -- money that the flood left on the beach
 
 -- Phase 6: Survival (Owner)
 Survival.damage(userId: number, amount: number, cause: DamageCause)
@@ -228,6 +229,7 @@ Who does what where two phases meet:
 - **`Typhoon.getWaterDepth`** covers only the flood. **Survival** asks at a player's knees and head, and looks for
   the river and sea itself.
 - **Typhoon** fires `landslideHit` when a landslide catches a player. **Survival** takes the health.
+- **Typhoon** fires `moneyFound` when a player opens a crate or treasure with money in it. **Money** adds it.
 - **Survival** sets `Lighting.ClockTime`, `Brightness` and `Ambient`. **Typhoon** uses `Atmosphere`, `Clouds` and
   color effects for dark clouds and rain, so the two don't fight.
 - **Survival** decides when players spawn, with `Match.spawn`.

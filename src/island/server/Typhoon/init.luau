@@ -26,6 +26,9 @@ local floodGone = Signal.new() :: Signal.Signal<Contracts.TyphoonInfo>
 local droughtStarted = Signal.new() :: Signal.Signal<number>
 local droughtEnded = Signal.new() :: Signal.Signal<number>
 
+-- Nothing fires it yet: the crates and the treasure on the beach will.
+local moneyFound = Signal.new() :: Signal.Signal<{ userId: number, amount: number }>
+
 local ofTyphoon: { [string]: Signal.Signal<Contracts.TyphoonInfo> } = {
 	Siren = siren,
 	Started = started,
@@ -88,6 +91,7 @@ local Typhoon: Contracts.Typhoon = {
 	droughtStarted = droughtStarted,
 	droughtEnded = droughtEnded,
 	landslideHit = Slides.hit,
+	moneyFound = moneyFound,
 }
 
 return Typhoon
