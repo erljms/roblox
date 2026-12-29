@@ -137,7 +137,8 @@ others. They are listed in `Config/Fish.luau`. `Config.items[id].fish` is the pr
 
 Holding **Kunin** (F) for a second at the carnation picks it (`RareFind`). Whoever is first gets it, so it can be
 found once per match. It goes in the bag as a keepsake: it takes no room, can't be thrown away and does nothing.
-Gold and blue sparkles show it from up to 170 studs away, unless something is in front of it.
+Nothing on it shines while it stands in the grass. There is one short sparkle when it is picked. The brother asked for
+this after test 8, where it sparkled all the time.
 
 Both brothers agreed on the reward on 2026-12-29: 2,000 saved money, once per player, ever. Phase 7 pays it and saves
 that it was claimed. It needs no new function: `Inventory.count(userId, "Carnation")` is 1 for whoever found it, until
@@ -237,6 +238,7 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
 | `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
 | `.../client/Inventory/ShakeView.luau` | Shakes what they hit |
+| `.../client/Inventory/RareSparkle.luau` | The sparkle when the carnation is picked |
 | `.../client/Inventory/FallingBits.luau` | Leaves and small stones that fall off it |
 | `.../client/Inventory/CooldownRing.luau` | The ring that shows when the next hit is ready |
 | `.../client/Inventory/ChipBits.luau` | The little pieces that fly off |

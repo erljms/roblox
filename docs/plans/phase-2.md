@@ -301,8 +301,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   each player's screen, so the server doesn't know about them. They don't block building: they hide
   while a house touches them. Tree roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
-  it grows, so everyone sees the same one. Sparkles show it from up to 170 studs away, and
-  players can pick it (Phase 3). In Studio, the **Carnation** button grows it if needed and takes you there.
+  it grows, so everyone sees the same one. Players can pick it (Phase 3). In Studio, the **Carnation** button grows it if needed and takes you there.
 - **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
   and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
   streaks of foam float downstream. The stream and pond above the waterfall look the same.
@@ -366,7 +365,6 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/CarnationShape.luau` | How the carnation looks |
 | `src/shared/Island/Carnation.luau` | The carnation's chance, and where it can stand |
 | `src/island/server/Island/RareFlower.luau` | Puts the carnation in the world |
-| `src/island/client/Island/RareFlowerGlow.client.luau` | The sparkles above it |
 | `src/shared/Island/PlantCopy.luau` | Copies a plant onto the ground |
 | `src/shared/Island/NumberStream.luau` | Random numbers that repeat for the same seed |
 | `src/shared/DeviceSpeed.luau` | Tells phones from computers |

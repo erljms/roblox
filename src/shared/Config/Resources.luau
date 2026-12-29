@@ -236,7 +236,16 @@ local Resources = {
 	},
 
 	-- Picking the carnation. Where it grows, and how rarely, is in Scenery.luau.
-	carnation = { item = "Carnation", reach = 9, holdSeconds = 1 },
+	carnation = {
+		item = "Carnation",
+		reach = 9,
+		holdSeconds = 1,
+		-- The one burst when it is picked. Sizes are in studs.
+		sparkles = 16,
+		sparkleSize = 0.7,
+		sparkleSpeed = 7,
+		sparkleSeconds = 1,
+	},
 
 	-- How the server puts spots in the world: a little work, many times a second.
 	growing = {

@@ -215,7 +215,7 @@ return {
 			local few, all = ShakePose.amount(isPhone, low), ShakePose.amount(isPhone, 1)
 			assert(few >= 1 and few < all, `{few} of {all}`)
 		end
-		assert(Graphics.low.sparkles > 0, "nobody finds the carnation")
+		assert(Graphics.low.sparkles > 0, "picking the carnation shows nothing")
 	end,
 
 	["stones drop fast and leaves float down"] = function()

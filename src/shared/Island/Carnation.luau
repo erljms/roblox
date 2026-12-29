@@ -18,7 +18,7 @@ local Carnation = {}
 local TRIES = 2000
 
 Carnation.model = CarnationShape
--- The tag of the flower in the world. Picking and the sparkles find it by this.
+-- The tag of the flower in the world. Picking finds it by this.
 Carnation.tag = "RareFlower"
 
 -- `roll` is a random number from 0 to 1, drawn once per match.

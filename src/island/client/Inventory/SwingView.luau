@@ -12,6 +12,7 @@ local SwingPose = require(Shared:WaitForChild("Resources"):WaitForChild("SwingPo
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ChipBits = require(script.Parent:WaitForChild("ChipBits"))
 local FallingBits = require(script.Parent:WaitForChild("FallingBits"))
+local RareSparkle = require(script.Parent:WaitForChild("RareSparkle"))
 local ShakeView = require(script.Parent:WaitForChild("ShakeView"))
 
 -- What connects two parts of a character. New characters have AnimationConstraints and old ones Motor6Ds,
@@ -132,6 +133,7 @@ local function update(character: Model, swing: Swing, now: number)
 				ChipBits.fly(target, root.Position)
 				FallingBits.shed(target)
 				ShakeView.hit(target, root.Position)
+				RareSparkle.burst(target)
 			end
 		end
 	end

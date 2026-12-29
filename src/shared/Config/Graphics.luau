@@ -11,7 +11,7 @@ return {
 		sway = 0.4,
 		-- Share of the chips, leaves and bits that fly and fall while gathering.
 		bits = 0.34,
-		-- Share of the sparkles above the carnation. Never none, because they show where it is.
+		-- Share of the sparkles when someone picks the carnation.
 		sparkles = 0.5,
 	},
 	-- A slow device starts in the low mode by itself, until its player presses the button.
