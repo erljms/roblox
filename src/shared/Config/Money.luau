@@ -36,6 +36,27 @@ local Money = {
 			price = 100,
 			text = "Each makes one piece stronger",
 		},
+		{
+			id = "Flashlight",
+			item = "Flashlight",
+			amount = 1,
+			price = 50,
+			text = "Light with free hands. Use it in the bag",
+		},
+		{
+			id = "Medkit",
+			item = "Medkit",
+			amount = 1,
+			price = 100,
+			text = "Heals whoever near you is hurt most",
+		},
+		{
+			id = "Kapote",
+			item = "Kapote",
+			amount = 1,
+			price = 150,
+			text = "Rain makes you cold more slowly",
+		},
 	} :: { Good },
 
 	store = {
@@ -60,6 +81,11 @@ local Money = {
 		-- The start of a typhoon may move this much before the screens hear about it. Only test buttons move it.
 		startSlack = 3,
 	},
+
+	-- It makes nights easier, but the sun and a siga are still brighter.
+	flashlight = { item = "Flashlight", range = 60, angle = 70, brightness = 3 },
+	-- Works while it is in the bag. Rain takes this share of the warmth it normally takes.
+	kapote = { item = "Kapote", rainWarmth = 0.75 },
 
 	saving = {
 		-- How often the lobby looks again, because a match can pay while its player is already there.

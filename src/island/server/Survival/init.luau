@@ -18,8 +18,10 @@ local Classes = require(script.Parent.Classes)
 local Ending = require(script.Ending)
 local Hazards = require(script.Hazards)
 local Helping = require(script.Helping)
+local Inventory = require(script.Parent.Inventory)
 local Lives = require(script.Lives)
 local Match = require(script.Parent.Match)
+local Money = require(ReplicatedStorage.Shared.Config.Money)
 local People = require(script.People)
 local Requests = require(script.Requests)
 local Watchers = require(script.Watchers)
@@ -33,6 +35,9 @@ local function liveOn(person: People.Person, root: BasePart, round: Around.Round
 	local userId, now = person.userId, Workspace:GetServerTimeNow()
 	local cause = Vitals.step(person.vitals, around, {
 		waterWarmth = Classes.getBonus(userId, "WaterWarmth"),
+		rainWarmth = if Inventory.count(userId, Money.kapote.item) > 0
+			then Money.kapote.rainWarmth
+			else 1,
 		windResist = Classes.getBonus(userId, "WindResist"),
 		breath = Classes.getBonus(userId, "Breath"),
 	}, seconds)

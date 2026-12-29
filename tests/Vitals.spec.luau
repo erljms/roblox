@@ -1,9 +1,11 @@
 -- Tests for src/shared/Survival/Vitals.luau.
 
+local Money = require("../src/shared/Config/Money")
+local Typhoon = require("../src/shared/Config/Typhoon")
 local Vitals = require("../src/shared/Survival/Vitals")
 
 local STEP = 0.5
-local PLAIN: Vitals.Bonuses = { waterWarmth = 1, windResist = 1, breath = 1 }
+local PLAIN: Vitals.Bonuses = { waterWarmth = 1, rainWarmth = 1, windResist = 1, breath = 1 }
 
 -- Outside on a dry, calm day, with some things changed.
 local function around(changes: { [string]: any }): Vitals.Around
@@ -136,7 +138,7 @@ return {
 
 	["class bonuses change cold, wind and air"] = function()
 		local vitals = Vitals.new()
-		local bonuses = { waterWarmth = 0.8, windResist = 0.5, breath = 2 }
+		local bonuses = { waterWarmth = 0.8, rainWarmth = 1, windResist = 0.5, breath = 2 }
 		wait(vitals, 37, { isInWater = true }, bonuses)
 		assert(vitals.warmth > 0, "cold too early")
 		wait(vitals, 0.5, { isInWater = true }, bonuses)
@@ -147,6 +149,22 @@ return {
 		assert(near(vitals.health, 75), `health {vitals.health}`)
 		wait(vitals, 20, { isUnderWater = true }, bonuses)
 		assert(near(vitals.air, 50), `air {vitals.air}`)
+	end,
+
+	["a kapote keeps you warm longer in the rain, but never replaces a house"] = function()
+		local bonuses = table.clone(PLAIN)
+		bonuses.rainWarmth = Money.kapote.rainWarmth
+		local vitals = Vitals.new()
+		wait(vitals, 239, { isInRain = true }, bonuses)
+		assert(vitals.warmth > 0, "cold too early")
+		wait(vitals, 1, { isInRain = true }, bonuses)
+		assert(vitals.warmth == 0, `warmth {vitals.warmth}`)
+		wait(vitals, Typhoon.rainSeconds.Long - 240, { isInRain = true }, bonuses)
+		assert(vitals.health < 40, `{vitals.health} health left after a long rain`)
+
+		vitals = Vitals.new()
+		wait(vitals, 30, { isInWater = true }, bonuses)
+		assert(vitals.warmth == 0, "it helps in the water")
 	end,
 
 	["food fills up to 100, and other things aren't food"] = function()

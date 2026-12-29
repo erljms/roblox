@@ -117,6 +117,13 @@ return {
 		assert(BRACE.price == 100 and BRACE.amount == 4 and BRACE.item == "Brace", "brace")
 	end,
 
+	["the gear costs what the design says"] = function()
+		for id, price in { Flashlight = 50, Medkit = 100, Kapote = 150 } do
+			local good = assert(Store.find(id), `the store has no {id}`)
+			assert(good.price == price and good.amount == 1 and good.item == id, id)
+		end
+	end,
+
 	["every good has its own id and a price"] = function()
 		local seen: { [string]: boolean } = {}
 		for _, good in Config.goods do
