@@ -1,9 +1,9 @@
 --!strict
--- How much faster a class swims and walks uphill.
+-- How much faster a class swims, and walks uphill or climbs a ladder.
 
 export type Bonuses = { swim: number, climb: number }
 export type Situation = {
-	isSwimming: boolean,
+	state: "Walking" | "Swimming" | "Climbing",
 	-- How much the ground goes up for one stud forward. Negative is downhill.
 	rise: number,
 }
@@ -16,10 +16,12 @@ local TINY = 0.01
 
 -- A multiplier for the walking speed.
 function Speed.factor(situation: Situation, bonuses: Bonuses): number
-	if situation.isSwimming then
+	if situation.state == "Swimming" then
 		return bonuses.swim
+	elseif situation.state == "Climbing" or situation.rise > UPHILL then
+		return bonuses.climb
 	end
-	return if situation.rise > UPHILL then bonuses.climb else 1
+	return 1
 end
 
 -- `normalX/Y/Z` is the direction that points straight out of the ground, and `walkX/Z` the way someone walks.

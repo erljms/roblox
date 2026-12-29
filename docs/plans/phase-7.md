@@ -1,8 +1,10 @@
 # Build plan: Phase 7, money, store and radio
 
-Status: the first part is in `main` and tested in Studio. The second part, below, was approved by the owner on 2026-12-29. The first
-was part 4 of [50 days](fifty-days.md). Rules: [the
-design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau`.
+Status: the first part is in `main` and tested in Studio. It was part 4 of [50 days](fifty-days.md). The second part, below,
+was approved by the owner on 2026-12-29 and is built, but not yet tested in Studio. Open: the salbabida and the six game passes.
+
+Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau` and
+`Config/Classes.luau`.
 
 ## Built
 
@@ -11,7 +13,7 @@ design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Num
   it fits in the bag, nothing is sold. Another good only needs a line in the config, and its item in `Config/Resources`.
 - **Radio:** tells only its owner what is coming. The panel opens by itself for news, with the "Radyo" button, or with
   "Use" in the bag.
-- **Test buttons:** "Money tests" has free money and fake requests.
+- **Test buttons:** "Money tests" has free money, the next class and fake requests. The lobby has "Free money (test)".
 
 | Where | What |
 | --- | --- |
@@ -117,12 +119,14 @@ the last 20 matches that paid.
 | `lobby/client/ClassPanel.luau` (new) | The panel and the saved money |
 | `server/Money/Savings.luau` (new), `Accounts`, `Wallets` | Win bonus, closing the wallet, saving, and waiting before the server closes |
 | `server/Money/Flashlight.luau` (new) | The light |
-| `server/Classes`, `client/Classes/init.luau` (new) | `getBonus` for real. Swimming and uphill speed, on the player's own device |
+| `server/Classes`, `client/Classes` (new) | `getBonus` for real. Swimming and uphill speed, on the player's own device |
+| `src/shared/Classes/Speed.luau` (new) | Who moves faster, and where |
 | `Survival/Vitals`, `server/Survival` | The kapote |
 
 `Contracts.luau` doesn't change.
 
 **To agree with the brother:** the salbabida needs one line in his `client/Typhoon/Pushing.luau`, where the flood carries people.
+Until then the store doesn't sell it, because it would do nothing.
 
 ## Order
 

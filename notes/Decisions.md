@@ -20,10 +20,9 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-26 | 50 long days instead of 300 short ones | A day has to feel like a day. A match still takes about 2 hours |
 | 2026-12-26 | A radio instead of a phone, a siren tower on the peak, and a steel brace | See [[fifty-days]] |
 | 2026-12-26 | The no-build circle around the siren tower is 32 studs, not 50 | Players must have room for houses on the peak |
+| 2026-12-29 | Saved money without the ProfileStore library, see [[phase-7]] | It locks a player's data to one server, but our money has to arrive while the player may already be in the lobby. Look again if a server ever has to keep a player's data open |
+| 2026-12-29 | The class prices, Robux prices and bonuses in [[phase-7]] | Approved by the owner. One win buys almost any class |
 
 ## Waiting for a yes
 
-- Saved money without the ProfileStore library, see [[phase-7]]. It locks a player's data to one server, but our money has
-  to arrive while the player may already be in the lobby. Look again if a server ever has to keep a player's data open
-- Class prices, Robux prices and bonuses in [[phase-7]]
 - How dark a storm at night should be. In the test it was almost black

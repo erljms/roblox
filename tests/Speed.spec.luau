@@ -11,21 +11,26 @@ end
 
 return {
 	["the swimming bonus only counts in the water"] = function()
-		assert(Speed.factor({ isSwimming = true, rise = 0 }, { swim = 1.2, climb = 1 }) == 1.2)
-		assert(Speed.factor({ isSwimming = false, rise = 0 }, { swim = 1.2, climb = 1 }) == 1)
+		assert(Speed.factor({ state = "Swimming", rise = 0 }, { swim = 1.2, climb = 1 }) == 1.2)
+		assert(Speed.factor({ state = "Walking", rise = 0 }, { swim = 1.2, climb = 1 }) == 1)
 	end,
 
 	["the climbing bonus only counts uphill"] = function()
 		local function on(degrees: number): number
-			return Speed.factor({ isSwimming = false, rise = rise(degrees) }, BOTH)
+			return Speed.factor({ state = "Walking", rise = rise(degrees) }, BOTH)
 		end
 		assert(on(0) == 1 and on(9) == 1, "faster on flat ground")
 		assert(on(11) == 1.2 and on(40) == 1.2, "not faster uphill")
 		assert(on(-30) == 1, "faster downhill")
 	end,
 
+	["the climbing bonus counts on ladders"] = function()
+		assert(Speed.factor({ state = "Climbing", rise = 0 }, { swim = 1, climb = 1.2 }) == 1.2)
+		assert(Speed.factor({ state = "Climbing", rise = 0 }, { swim = 1.2, climb = 1 }) == 1)
+	end,
+
 	["the two never add up"] = function()
-		assert(Speed.factor({ isSwimming = true, rise = rise(40) }, BOTH) == 1.2)
+		assert(Speed.factor({ state = "Swimming", rise = rise(40) }, BOTH) == 1.2)
 	end,
 
 	["the rise comes from the ground and the way someone walks"] = function()

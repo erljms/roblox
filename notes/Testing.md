@@ -18,6 +18,9 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 
 ## Not checked yet
 
+- [ ] Everything in the second part of [[phase-7]]: saved money, classes, flashlight and kapote. Only the automatic checks and
+  simulations ran
+- [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."
 - [ ] The sound of the siren, by ear
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference

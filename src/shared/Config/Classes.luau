@@ -67,7 +67,7 @@ local Classes: { Class } = {
 		price = 5000,
 		-- Proposed: 129 Robux.
 		passId = 0,
-		text = "20% faster uphill, and feels the wind 20% less",
+		text = "20% faster uphill and on ladders, 20% less wind",
 		bonuses = { ClimbSpeed = 1.2, WindResist = 0.8 },
 	},
 	{

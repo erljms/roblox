@@ -1,5 +1,5 @@
 --!strict
--- Makes this player faster in water or uphill when their class is.
+-- Makes this player faster in water, uphill or on ladders when their class is.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +30,14 @@ local function riseUnder(character: Model, root: BasePart, walking: Vector3): nu
 	return Speed.rise(normal.X, normal.Y, normal.Z, walking.X, walking.Z)
 end
 
+local function stateOf(humanoid: Humanoid): "Walking" | "Swimming" | "Climbing"
+	local state = humanoid:GetState()
+	if state == Enum.HumanoidStateType.Swimming then
+		return "Swimming"
+	end
+	return if state == Enum.HumanoidStateType.Climbing then "Climbing" else "Walking"
+end
+
 local function watch()
 	local current: Humanoid? = nil
 	local normalSpeed = 0
@@ -47,7 +55,7 @@ local function watch()
 		end
 		local bonuses = { swim = MyClass.bonus("SwimSpeed"), climb = MyClass.bonus("ClimbSpeed") }
 		local factor = Speed.factor({
-			isSwimming = humanoid:GetState() == Enum.HumanoidStateType.Swimming,
+			state = stateOf(humanoid),
 			rise = if bonuses.climb ~= 1
 				then riseUnder(character, root, humanoid.MoveDirection)
 				else 0,
