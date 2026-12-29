@@ -281,6 +281,11 @@ After Task 3 the brother gets a first test file, and another after Tasks 5 and 7
 | Both droughts come on their days | Test from Task 1 |
 | A bucket can stop a fire | Test from Task 5, then in Studio |
 
+## No jumping in deep water
+
+In water 2.5 studs deep or more (sea, river and flood) people can only swim (`Swimming`, `NoWaterJump`). Holding jump
+still swims up to breathe. Within 3.5 studs of land, a rock or a floor they can jump, so nobody gets stuck in the water.
+
 ## Not included
 
 How much weather hurts players, night, and dying (Phase 6). Money, the forecast, kapote and salbabida (Phase 7).

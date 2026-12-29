@@ -72,6 +72,22 @@ local Typhoon = {
 		carrySpeed = 3,
 		carrySpeedGoing = 5,
 	},
+	-- In the sea, the river and a flood, people can only swim, not jump out of the water.
+	swimming = {
+		-- Water this deep is for swimming. People in anything lower still jump.
+		depth = 2.5,
+		-- The middle of the body is at most this far above the surface when water holds someone.
+		inWater = 2.5,
+		-- Swimming up ends with the middle of the body this far under the surface, so the head is out to breathe.
+		restBelow = 0.5,
+		-- How quickly they slow down on the way up, and the fastest they sink back. Per second, and studs per second.
+		slowing = 8,
+		sinkSpeed = 6,
+		-- Land, rocks and floors this far ahead can be climbed onto with a jump, when their top is between these
+		-- heights from the surface.
+		ledgeAhead = { 2, 3.5 },
+		ledge = { -1.5, 6 },
+	},
 	cave = {
 		-- Just below the lowest floor, and just above the highest ceiling.
 		bottomY = 94,
