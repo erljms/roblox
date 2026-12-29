@@ -57,6 +57,13 @@ local Money = {
 			price = 150,
 			text = "Rain makes you cold more slowly",
 		},
+		{
+			id = "Salbabida",
+			item = "Salbabida",
+			amount = 1,
+			price = 200,
+			text = "Floods carry you half as fast",
+		},
 	} :: { Good },
 
 	store = {
@@ -86,6 +93,8 @@ local Money = {
 	flashlight = { item = "Flashlight", range = 60, angle = 70, brightness = 3 },
 	-- Works while it is in the bag. Rain takes this share of the warmth it normally takes.
 	kapote = { item = "Kapote", rainWarmth = 0.75 },
+	-- Works while it is in the bag. The flood carries its owner at this share of the normal speed.
+	salbabida = { item = "Salbabida", carryShare = 0.5 },
 
 	saving = {
 		-- How often the lobby looks again, because a match can pay while its player is already there.

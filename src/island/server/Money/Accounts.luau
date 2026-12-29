@@ -71,6 +71,10 @@ end
 
 function Accounts.start()
 	Typhoon.ended:connect(onTyphoonEnded)
+	-- Typhoon tells the player what they found.
+	Typhoon.moneyFound:connect(function(found)
+		Accounts.add(found.userId, found.amount)
+	end)
 	Match.playerJoined:connect(function(player)
 		show(player.UserId)
 	end)

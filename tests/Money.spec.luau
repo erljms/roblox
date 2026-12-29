@@ -118,7 +118,7 @@ return {
 	end,
 
 	["the gear costs what the design says"] = function()
-		for id, price in { Flashlight = 50, Medkit = 100, Kapote = 150 } do
+		for id, price in { Flashlight = 50, Medkit = 100, Kapote = 150, Salbabida = 200 } do
 			local good = assert(Store.find(id), `the store has no {id}`)
 			assert(good.price == price and good.amount == 1 and good.item == id, id)
 		end
