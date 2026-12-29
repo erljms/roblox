@@ -2,6 +2,7 @@
 
 local Carnation = require("../src/shared/Island/Carnation")
 local Config = require("../src/shared/Config/Island")
+local Fish = require("../src/shared/Config/Fish")
 local CutShapes = require("../src/shared/Island/CutShapes")
 local Look = require("../src/shared/Config/Scenery")
 local NumberStream = require("../src/shared/Island/NumberStream")
@@ -229,7 +230,7 @@ return {
 			end
 		end
 		for kind in SeaCreatures.kinds do
-			assert(home[kind], `{kind} lives nowhere`)
+			assert(home[kind] or kind == Fish.golden.look, `{kind} lives nowhere`)
 		end
 	end,
 

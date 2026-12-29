@@ -59,7 +59,7 @@ local function gather(player: Player, position: Vector3, id: any): string?
 			Gathering.withBonus(saved[userId] or 0, Classes.getBonus(userId, "MiningYield"))
 	end
 	Spots.takeOne(spot, position)
-	Bags.give(userId, spot.kind, pieces)
+	Bags.give(userId, Gathering.itemFor(spot.kind, spot.look), pieces)
 	HeldItem.show(userId, swing.tool)
 	Swings.send(player, Gathering.styleFor(spot.kind, swing.tool), spot.root)
 	return nil

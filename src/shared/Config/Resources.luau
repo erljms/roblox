@@ -1,6 +1,8 @@
 --!strict
 -- Every number for gathering, items and crafting (Phase 3). Lengths are in studs, times in seconds.
 
+local Fish = require("./Fish")
+
 export type ToolKind = "Axe" | "Pickaxe"
 export type SpotRule = {
 	-- How many pieces a spot of average size holds. Bigger ones hold more.
@@ -49,6 +51,10 @@ export type ItemRule = {
 	use: ("Eat" | "Heal" | "PlaceFire" | "LightTorch" | "Splash" | "Signal")?,
 	-- Only one of these per bag. Items with the same word here count as the same thing.
 	onlyOne: string?,
+	-- Recipes that need this other item take this one too, and eating it does the same.
+	countsAs: string?,
+	-- Which price group a fish is in. Nil for everything that isn't one.
+	fish: Fish.Tier?,
 }
 export type Recipe = {
 	id: string,
@@ -275,6 +281,7 @@ local Resources = {
 		Brace = { label = "Bakal na brace", group = "Carried" },
 		Strawberry = { label = "Strawberry", group = "Carried", use = "Eat" },
 		Kamote = { label = "Kamote", group = "Carried", use = "Eat" },
+		-- Any fish. What players catch are the kinds in Config/Fish, which are added below.
 		Fish = { label = "Isda", group = "Carried", use = "Eat" },
 		CookedKamote = { label = "Nilagang kamote", group = "Carried", use = "Eat" },
 		CookedFish = { label = "Inihaw na isda", group = "Carried", use = "Eat" },
@@ -400,5 +407,18 @@ local Resources = {
 	requestLimit = 12,
 	requestSeconds = 1,
 }
+
+local afterFish = assert(table.find(Resources.itemOrder, "Fish"))
+for index, kind in Fish.kinds do
+	local isFood = kind.tier ~= "Golden"
+	Resources.items[kind.id] = {
+		label = kind.label,
+		group = "Carried",
+		use = if isFood then "Eat" else nil,
+		countsAs = if isFood then "Fish" else nil,
+		fish = kind.tier,
+	}
+	table.insert(Resources.itemOrder, afterFish + index, kind.id)
+end
 
 return Resources

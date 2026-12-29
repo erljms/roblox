@@ -23,6 +23,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
 - [ ] Picking kamote
+- [ ] Shaking resources, picking the carnation, and the separate kinds of fish: catching, cooking and eating them
 - [ ] Foam on the river in a storm
 - [ ] Whether a flying branch can go through a house
 - [ ] A full queue, and more than 2 players

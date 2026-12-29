@@ -398,9 +398,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 6: nothing here sets the time of day. The shop's campfire is only for looks and warms nobody unless you
   add it. It can follow `Lighting.ClockTime`; see **Campfire** above.
 - Phase 7: `getShopSpot()` is the free place in front of the counter's tent.
-- Phase 7, later: players can pick the carnation. The brother wants that to be an achievement, claimed once per
-  player for saved lobby money. That part is not built, and both brothers still have to agree on it. Its place is
-  `onFound` in `src/island/server/Inventory/RareFind.luau`.
+- Phase 7, later: players can pick the carnation. Both brothers agreed that it pays 2,000 saved money, once per
+  player, ever. See "The rare carnation" in the Phase 3 plan.
 
 **Studio check:**
 

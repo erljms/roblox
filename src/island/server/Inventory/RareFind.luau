@@ -1,5 +1,9 @@
 --!strict
 -- Picking the island's one rare carnation. Whoever is first gets it, once per match.
+--
+-- The reward is Phase 7's: 2,000 saved money, once per player, ever. Money can see who found it with
+-- Inventory.count(userId, "Carnation"). It stays in the bag until the end of the run, also after dying, and this file
+-- is the only way to get one.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,12 +21,6 @@ local Where = require(script.Parent.Where)
 local RareFind = {}
 
 local rule = Config.carnation
--- Who found the carnation in this match.
-local finder: number? = nil
-
--- The place for the reward. The brother wants an achievement that each player can claim once, ever, and that pays
--- saved lobby money. Money is Phase 7 and both brothers have to agree on it first, so nothing is paid yet.
-local function onFound(_userId: number) end
 
 -- The one part that shakes and loses petals.
 local function partOf(flower: Instance): BasePart?
@@ -45,11 +43,6 @@ local function pick(player: Player, flower: PVInstance, prompt: ProximityPrompt)
 	Bags.give(userId, rule.item, 1)
 	Swings.send(player, "Pick", partOf(flower))
 	Requests.notify(player, "You found the rare carnation!")
-	-- Only the test button in Studio can grow a second one, and that one doesn't count.
-	if finder == nil then
-		finder = userId
-		onFound(userId)
-	end
 	-- It shakes and loses petals first.
 	task.delay(Config.swing.hitSeconds + Config.swing.shake.seconds, function()
 		flower:Destroy()

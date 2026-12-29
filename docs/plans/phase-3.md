@@ -75,7 +75,7 @@ By hand: kogon 0.6, strawberry and kamote 1.0, fish 3.0.
 The basic axe can chip bato, because the first pickaxe is made from bato. The Minero bonus (`MiningYield`)
 adds extra bato and iron on top, and leftover fractions are saved until they make a whole piece.
 
-**River and sea creatures** all give the same item, `Fish`, but each has its own look and name on the button.
+**River and sea creatures** each have their own look, and are items of their own. See "Kinds of fish" below.
 They live where they do in real life, and in one place only:
 
 | Place | Swimming | On the bottom |
@@ -113,14 +113,35 @@ The brother asked for sideways chopping, hits from many angles, and resources th
 - The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
   and costs the same as before.
 
+### Kinds of fish
+
+Every fish and shellfish is an item with its own name since 2026-12-29, so the merchant can pay more for some and ask for
+others. They are listed in `Config/Fish.luau`. `Config.items[id].fish` is the price group, and Phase 7 sets the prices:
+
+| Group | Kinds | Agreed price |
+| --- | --- | --- |
+| `Common` | Tilapia, ayungin, biya, martiniko, bangus, clownfish, halaan, tahong | 5 |
+| `Medium` | Dalag, hito, igat, ulang, lapu-lapu, maya-maya, loro, alimasag, banagan | 15 |
+| `Big` | Tuna | 40 |
+| `Golden` | Golden tilapia (`GoldenTilapia`) | 200 |
+
+- Which kind is in which group is our choice **(call)**.
+- **Golden tilapia:** each new tilapia has a chance of 2% to be a golden one **(call)**. It gives one piece, and can't be
+  eaten or cooked, so nobody loses it by mistake.
+- **Cooking and eating:** any other kind works as before. Cooking takes the cheapest first. `itemUsed` still says `Fish`,
+  so Survival doesn't change.
+- `Fish` stays as an item for whatever gives a fish without a kind.
+- **For Phase 4:** the baul's list, `baulItems` in `Config/Building.luau`, needs these ids, or fish can't be stored.
+
 ### The rare carnation
 
 Holding **Kunin** (F) for a second at the carnation picks it (`RareFind`). Whoever is first gets it, so it can be
 found once per match. It goes in the bag as a keepsake: it takes no room, can't be thrown away and does nothing.
 Gold and blue sparkles show it from up to 170 studs away, unless something is in front of it.
 
-It pays nothing yet. The brother wants an achievement that each player claims once, ever, for saved lobby money. That
-needs Phase 7 and both brothers' yes. `onFound` in `RareFind.luau` is the place for it.
+Both brothers agreed on the reward on 2026-12-29: 2,000 saved money, once per player, ever. Phase 7 pays it and saves
+that it was claimed. It needs no new function: `Inventory.count(userId, "Carnation")` is 1 for whoever found it, until
+the end of the run, also when they died or left.
 
 ### How many spots are used
 

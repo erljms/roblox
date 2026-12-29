@@ -41,6 +41,11 @@ function Gathering.styleFor(kind: string, tool: string?): string
 	return if kind == "Kahoy" then "Chop" else "Mine"
 end
 
+-- What goes in the bag. Every kind of fish is an item of its own.
+function Gathering.itemFor(kind: string, look: string): string
+	return if kind == "Fish" then look else kind
+end
+
 -- With a bonus of 1.2, every fifth piece comes with an extra one. `saved` is the part of a piece still owed.
 function Gathering.withBonus(saved: number, bonus: number): (number, number)
 	-- The tiny extra makes five times 0.2 count as 1.
