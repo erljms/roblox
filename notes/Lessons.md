@@ -17,6 +17,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
 - What players get changes only after publishing. Studio can show new code while the published game is still old.
 - Studio can't check match servers, real teleports between published places, or private server ids. Those need the
   published game.
+- A script `Life.client.luau` beside a folder `Life` gives two things named `Life`, and `WaitForChild` may find the wrong
+  one. Give them different names.
 
 ## Phones
 

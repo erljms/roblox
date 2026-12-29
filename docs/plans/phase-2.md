@@ -327,6 +327,16 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   is murky, and the river clears up after it.
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
+- **Small life** (the brother, 2026-12-29: "things that could make the game look more lively"; what to add was Claude's
+  choice). Only for looks, near the camera, and moved by one loop. Phones and low graphics get fewer.
+  - Small brown birds peck on the grass by day. They fly off when a player comes within 15 studs, and when the first
+    signs of a typhoon come. Pale little crabs run over the beach and dig themselves in.
+  - Fireflies blink over the grass at night. Dragonflies dart over the river by day.
+  - Now and then a fish jumps out of the river or the sea. Low waves roll onto the beach, only in calm weather.
+  - Bats hang in both rooms of the iron cave, and fly around for 7 seconds when a player walks in.
+  - Running makes dust on dry sand and soil, and drops in shallow water.
+  - None of these animals can be caught, so they have no ring, outline or button. `LifeEvents.luau` tells the sounds when
+    birds flee, a fish splashes, bats fly or a wave lands.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
 - **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.
 
@@ -374,6 +384,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
 | `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
 | `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
+| `src/shared/Config/Life.luau` | All numbers for the small life |
+| `src/shared/Island/LifeShapes.luau`, `LifeRules.luau` | How those animals look, and where they and the waves can be |
+| `src/island/client/Island/IslandLife.client.luau`, `Life/` | Moves the small life, with one file for each kind |
 | `src/shared/Island/RiverFlow.luau` | Finds places along the river and the stream |
 | `src/island/client/Island/River.client.luau` | Foam that floats down the river and the stream |
 | `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
