@@ -87,8 +87,12 @@ the last 20 matches that paid.
 - **Every change starts from what is stored**, never from what a server remembers. So two servers can't undo each other, and
   a player whose record didn't load is never written over with an empty one.
 - **Buying a class** checks and takes the money, and gives the class, in the same step.
-- **Test money stays out:** while `Debug.enabled` is on, a separate store `PlayersTest` is used. The real store starts empty at
-  launch.
+- **Test money stays out:** while `Debug.enabled` is on, and always in Studio, a separate store `PlayersTest` is used. The real
+  store starts empty at launch.
+- **No lock on one server (call):** libraries like ProfileStore let one server at a time own a player's data. Here a match can end
+  while the player is in the lobby, so both must be able to change it. That is safe, because every change is one small step
+  on what is stored.
+- **A version number** in each record, so a later change can read old ones.
 - **Not covered (call):** if Roblox's server itself crashes, that match and its money are gone.
 
 ## How classes travel

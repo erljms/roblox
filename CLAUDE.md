@@ -11,7 +11,7 @@ both Claudes. Read it fully before you do anything.
    the numbers. **It is approved. Follow it.** For your phase, read its section plus "Intent",
    "Constraints" and "Match timeline".
 4. [notes/Home.md](notes/Home.md): the project's memory. Then open the notes it links to that fit your task: `Decisions`,
-   `Lessons` and `Testing`.
+   `Lessons`, `Testing` and `Roblox facts`.
 
 If the notes disagree with the design, the design wins. `notes/Baguio Survival.md` is the owner's first ideas in Taglish,
 and is out of date.
