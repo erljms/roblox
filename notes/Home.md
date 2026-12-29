@@ -30,7 +30,7 @@ The map of the project's memory. Open the whole `roblox` folder as the Obsidian 
 
 - [ ] Test the second part of [[phase-7]] in Studio, then in the published game. It is built, but nobody has seen it run
 - [ ] Owner: make the six game passes, and put their ids in `Config/Classes`. Until then there is no Robux button
-- [ ] Brother: agree to the salbabida line in his flood code, see [[phase-7]]
+- [ ] Brother: agree to the salbabida line in his flood code, and say what a custom class set is, see [[phase-7]]
 - [ ] Brother: pull the newest `main`, and update the status of Phases 3 and 5 in [[PHASES]]
 - [ ] Publish the lobby and the island again from the newest `main`
 - [ ] Look at the open points in [[Testing]]

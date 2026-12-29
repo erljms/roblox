@@ -158,3 +158,52 @@ Only in the published game, because Studio has no real match servers:
 - A solo player who leaves: the server closes, and the money still arrives.
 - Leave, rejoin, and finish: paid once, and the class is the same.
 - Buying a class with Robux, by the owner.
+
+# Third part: the brother's ideas
+
+Status: the owner agreed to these numbers and limits on 2026-12-29. Not built. It starts after the second part is tested in
+Studio.
+
+## What was agreed
+
+| Idea | Pays | Limit |
+| --- | --- | --- |
+| Achievement: find the carnation | 2,000, straight to saved money | Once per player, ever |
+| Selling fish: common, medium, tuna | 5, 15, 40 | 100 per player from the end of one typhoon to the end of the next |
+| Selling a golden tilapia | 200, outside the limit for fish | One per player per match |
+| Merchant's request, such as 5 tilapia | 50% more than the normal price, outside the limit for fish | One per player per visit |
+| Repairing a part of another team's house | 20 | 200 per typhoon, together with rescues |
+| Helping up a fallen player | 150 | Same, and once per match for the same person |
+| Finding the merchant's lost dog | 200, and 20% off in the store for one day | Once per match |
+| Money in crates, and treasure | 10 to 30, and 150 to 300 | As rare as in the brother's `Config/Beach` |
+
+Everything except the achievement goes to the match money, so it can be spent, and what is left is saved at the end.
+
+**Why the limits:** a won match pays about 6,400 to 7,050. Without a limit, ten minutes of fishing could pay more than living
+through a Signal No. 5, and friends could knock themselves down to be paid for helping. With them, typhoons stay the main pay.
+
+## What each brother builds
+
+| Part | Owner | Brother |
+| --- | --- | --- |
+| Achievements | Saving which ones are claimed, in the same step as the money | The carnation in the bag, on his branch |
+| Fish and requests | Selling, prices, limits, the request | A separate item for each kind of fish. Now they are all `Fish` |
+| Repairs | Letting others repair a house, and nothing else. Phase 4 | |
+| Rescues | Reporting who helped whom. Phase 6 | |
+| Lost dog | Pay and discount | The dog, and reporting who found it |
+| Crates | Adding the money | Reporting it, and `money.isOn` |
+
+## Changes in `Contracts.luau`
+
+Both brothers agree first, and the change goes to `main` by itself.
+
+- `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. Asked for by the brother, and agreed.
+- To agree: `Survival` reports a rescue, `Building` reports a repair for another team, and `Island` reports the dog.
+
+## Still open
+
+- **Custom class sets:** waits until the brother says what is in a set. A set may not add up bonuses beyond the 15-20% of the
+  design.
+- **More achievements:** the carnation grows in 1 of 10,000 matches, so almost nobody gets that one. Proposed: some that
+  everyone can reach, such as the first typhoon, the first rescue and the first win.
+- **Salbabida:** the brother's yes to the line in his flood code.
