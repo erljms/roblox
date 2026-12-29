@@ -15,11 +15,13 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | --- | --- | --- |
 | 2026-12-26 | 50 days, siren tower, radio, brace, store, one life, phone layout | `f86daf1` |
 | 2026-12-26 | Chopping sideways, chips, broken branches, rough water, low graphics, 2 players on one tree | `a7860f2` |
+| 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
 
 ## Not checked yet
 
-- [ ] Everything in the second part of [[phase-7]]: saved money, classes, flashlight and kapote. Only the automatic checks and
-  simulations ran
+- [ ] The fixes after that test: the row of buttons at the top in a window about 960 wide, the Build and Martilyo panels on a
+  phone, the result card, and the lobby's messages at the bottom
+- [ ] What a player who leaves takes home, in the published game. The simulation pays them
 - [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."
 - [ ] The sound of the siren, by ear

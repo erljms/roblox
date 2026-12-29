@@ -31,11 +31,16 @@ local choice: Preview.Choice = { kind = "Post", turn = 0, houseTurn = 0, lift = 
 local isOpen = false
 local result: Preview.Result?
 
+local screenGui: ScreenGui
 local panel: Frame
 local side: Frame
 local message: TextLabel
 local higherButton: TextButton
 local turnButton: TextButton
+local closeButton: TextButton
+local turnLine: Frame
+-- What the buttons are laid out for. Nil until the first time.
+local isTouchLayout: boolean?
 local pieceButtons: { [string]: TextButton } = {}
 local requestRemote: RemoteEvent
 
@@ -70,12 +75,38 @@ local function choose(kind: string)
 	end
 end
 
+-- Roblox can learn only later that a screen is touched, and a tablet can get a mouse. So this runs again when it
+-- changes.
+local function arrange(isTouch: boolean)
+	isTouchLayout = isTouch
+	-- The thumbstick and jump button are at the bottom of a phone, so there the pieces go on top.
+	panel.AnchorPoint = Vector2.new(0.5, if isTouch then 0 else 1)
+	panel.Position = if isTouch then UDim2.new(0.5, 0, 0, 4) else UDim2.new(0.5, 0, 1, -12)
+	side.Size = UDim2.fromOffset(if isTouch then TOUCH_SIDE_WIDTH else SIDE_WIDTH, 0)
+	Ui.placeAtRight(side, screenGui, isTouch, 0.52)
+
+	turnLine.Visible = isTouch
+	for _, button in { turnButton, higherButton } do
+		button.Parent = if isTouch then turnLine else side
+		button.Size = if isTouch
+			then UDim2.new(0.5, -4, 1, 0)
+			else UDim2.new(1, 0, 0, BUTTON_HEIGHT)
+		button.TextSize = if isTouch then 15 else 20
+	end
+	turnButton.Text = if isTouch then "Turn" else "Turn (R)"
+	closeButton.Text = if isTouch then "Close" else "Close (B)"
+end
+
 local function refresh()
+	local isTouch = Aim.usesTouch()
+	if isTouch ~= isTouchLayout then
+		arrange(isTouch)
+	end
 	local current = Preview.update(choice)
 	result = current
 	local isFirst = OwnHouse.get() == nil
 	higherButton.Visible = isFirst and choice.kind == "Post"
-	if Aim.usesTouch() then
+	if isTouch then
 		turnButton.Size = UDim2.new(
 			if higherButton.Visible then 0.5 else 1,
 			if higherButton.Visible then -4 else 0,
@@ -83,11 +114,11 @@ local function refresh()
 			0
 		)
 	end
-	higherButton.Text = `Height {choice.lift}` .. (if Aim.usesTouch() then "" else " (Q)")
+	higherButton.Text = `Height {choice.lift}` .. (if isTouch then "" else " (Q)")
 
 	local text = "Click to place. Everyone in your team can build here."
 	local color = Ui.colors.text
-	if Aim.usesTouch() then
+	if isTouch then
 		text = "Aim with the middle of the screen"
 	end
 	if current.problem then
@@ -176,42 +207,26 @@ end
 
 function BuildScreen.start(screen: ScreenGui)
 	requestRemote = Remotes.get("BuildRequest")
-	local usesTouch = Aim.usesTouch()
-	local function hint(key: string): string
-		return if usesTouch then "" else ` ({key})`
-	end
+	screenGui = screen
 
 	panel = Ui.panel("Pieces", #Config.kinds * (PIECE_WIDTH + 6) + 18, screen)
-	-- The thumbstick and jump button are at the bottom of a phone, so there it goes on top.
-	panel.AnchorPoint = Vector2.new(0.5, if usesTouch then 0 else 1)
-	panel.Position = if usesTouch then UDim2.new(0.5, 0, 0, 4) else UDim2.new(0.5, 0, 1, -12)
 	Ui.scale(panel)
 	TopLabels.makeRoomFor(panel)
 	buildPieceRow(panel)
 	message = Ui.text("", 16, 2, panel)
 
-	side = Ui.panel("BuildButtons", if usesTouch then TOUCH_SIDE_WIDTH else SIDE_WIDTH, screen)
+	side = Ui.panel("BuildButtons", SIDE_WIDTH, screen)
 	Ui.scale(side)
 	Ui.button("Place", Ui.colors.main, 1, side, place)
-	local turnParent: Frame = side
-	if usesTouch then
-		Ui.placeAboveJump(side, screen)
-		turnParent = addTurnLine(side)
-	else
-		side.AnchorPoint = Vector2.new(1, 0.5)
-		side.Position = UDim2.new(1, -12, 0.52, 0)
-	end
-	turnButton = Ui.button("Turn" .. hint("R"), Ui.colors.quiet, 2, turnParent, turn)
-	higherButton = Ui.button("Height", Ui.colors.quiet, 3, turnParent, raise)
-	local closeButton = Ui.button("Close" .. hint("B"), Ui.colors.quiet, 4, side, BuildScreen.close)
-	for _, button in { turnButton, higherButton, closeButton } do
-		button.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
-	end
-	if usesTouch then
-		turnButton.TextSize = 15
-		higherButton.TextSize = 15
-		higherButton.Size = UDim2.new(0.5, -4, 1, 0)
-	end
+	turnLine = addTurnLine(side)
+	turnButton = Ui.button("", Ui.colors.quiet, 2, side, turn)
+	higherButton = Ui.button("Height", Ui.colors.quiet, 3, side, raise)
+	closeButton = Ui.button("", Ui.colors.quiet, 4, side, BuildScreen.close)
+	closeButton.Size = UDim2.new(1, 0, 0, BUTTON_HEIGHT)
+	arrange(Aim.usesTouch())
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		arrange(Aim.usesTouch())
+	end)
 
 	choose("Post")
 	BuildScreen.close()

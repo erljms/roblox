@@ -17,6 +17,8 @@ local REJOIN_TEXT =
 	"You can rejoin while someone else is still in this match. If you're the last one here, it ends."
 local OUT_TEXT = "You're out, so you can't come back to this match."
 
+local RESULT_ORDER = 40
+
 local MatchScreen = {}
 
 local function centeredCard(name: string, screen: ScreenGui): Frame
@@ -113,7 +115,11 @@ function MatchScreen.start()
 		confirm.Visible = false
 		endCard.Visible = false
 
+		-- Over the day, the typhoon banner and whatever else is open.
+		screen.DisplayOrder = RESULT_ORDER
 		local card = centeredCard("Result", screen)
+		card.Position = UDim2.fromScale(0.5, 0.5)
+		card.BackgroundTransparency = 0
 		card.Visible = true
 		Ui.text(if result.won then "You survived!" else "Match over", 32, 1, card)
 		addTakenHome(card)

@@ -22,6 +22,7 @@ local HammerScreen = {}
 local WIDTH = 230
 -- Low enough for all buttons to fit above the jump button on a small phone.
 local TOUCH_HEIGHT = 44
+local BUTTON_HEIGHT = 52
 local UPDATE_SECONDS = 0.2
 -- The server decides how fast hits count. This only has to be faster.
 local REPAIR_EVERY = 0.25
@@ -34,6 +35,7 @@ local falling = 0
 local countedTarget: Model?
 local countedHouse: OwnHouse.OwnHouse?
 
+local screenGui: ScreenGui
 local panel: Frame
 local title: TextLabel
 local health: TextLabel
@@ -41,6 +43,9 @@ local repairButton: TextButton
 local upgradeButton: TextButton
 local braceButton: TextButton
 local takeDownButton: TextButton
+local lastLine: Frame
+-- What the panel is laid out for. Nil until the first time.
+local isTouchLayout: boolean?
 local highlight: Highlight
 local requestRemote: RemoteEvent
 
@@ -50,7 +55,21 @@ local function send(action: string)
 	end
 end
 
+-- Runs again when it changes, because Roblox can learn only later that a screen is touched.
+local function arrange(isTouch: boolean)
+	isTouchLayout = isTouch
+	Ui.placeAtRight(panel, screenGui, isTouch, 0.42)
+	title.TextSize = if isTouch then 18 else 20
+	for _, part in { repairButton, upgradeButton, braceButton, lastLine } :: { GuiObject } do
+		part.Size = UDim2.new(1, 0, 0, if isTouch then TOUCH_HEIGHT else BUTTON_HEIGHT)
+	end
+end
+
 local function refresh()
+	local isTouch = Aim.usesTouch()
+	if isTouch ~= isTouchLayout then
+		arrange(isTouch)
+	end
 	if target and target.Parent == nil then
 		target = nil
 	end
@@ -64,9 +83,7 @@ local function refresh()
 	if piece == nil then
 		isRepairing = false
 		title.Text = "Martilyo"
-		health.Text = if Aim.usesTouch()
-			then "Tap a piece of your house"
-			else "Click a piece of your house"
+		health.Text = if isTouch then "Tap a piece of your house" else "Click a piece of your house"
 		return
 	end
 
@@ -178,15 +195,9 @@ function HammerScreen.start(screen: ScreenGui)
 	requestRemote = Remotes.get("BuildRequest")
 
 	panel = Ui.panel("Hammer", WIDTH, screen)
-	local usesTouch = Aim.usesTouch()
-	if usesTouch then
-		Ui.placeAboveJump(panel, screen)
-	else
-		panel.AnchorPoint = Vector2.new(1, 0.5)
-		panel.Position = UDim2.new(1, -12, 0.42, 0)
-	end
+	screenGui = screen
 	Ui.scale(panel)
-	title = Ui.text("", if usesTouch then 18 else 20, 1, panel)
+	title = Ui.text("", 20, 1, panel)
 	health = Ui.text("", 16, 2, panel)
 	repairButton = Ui.button("", Ui.colors.main, 3, panel, function() end)
 	upgradeButton = Ui.button("", Ui.colors.quiet, 4, panel, function()
@@ -196,9 +207,8 @@ function HammerScreen.start(screen: ScreenGui)
 		send("Brace")
 	end)
 	-- These two share a line, or the panel wouldn't fit on a phone.
-	local lastLine = Instance.new("Frame")
+	lastLine = Instance.new("Frame")
 	lastLine.BackgroundTransparency = 1
-	lastLine.Size = UDim2.new(1, 0, 0, 52)
 	lastLine.LayoutOrder = 6
 	lastLine.Parent = panel
 	takeDownButton = Ui.button("", Ui.colors.warning, 1, lastLine, function()
@@ -212,11 +222,10 @@ function HammerScreen.start(screen: ScreenGui)
 	for _, button in { repairButton, upgradeButton, braceButton, takeDownButton } do
 		button.TextSize = 16
 	end
-	if usesTouch then
-		for _, part in { repairButton, upgradeButton, braceButton, lastLine } :: { GuiObject } do
-			part.Size = UDim2.new(1, 0, 0, TOUCH_HEIGHT)
-		end
-	end
+	arrange(Aim.usesTouch())
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		arrange(Aim.usesTouch())
+	end)
 
 	highlight = Instance.new("Highlight")
 	highlight.FillTransparency = 0.7

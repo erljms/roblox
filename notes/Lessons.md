@@ -24,6 +24,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
   `TopLabels.makeRoomFor`.
 - In the phone emulator, tap while the game loads, or it keeps the computer layout.
 - Test buttons make the top row too wide for a phone. That is expected. Switch `Debug.enabled` off to see what players see.
+- Whether a screen is touched can change after the start, at least in the phone simulator. Lay out again when it does.
+- Never set a `UIScale` from a size on the screen that it changes itself. It repeats without end ("re-entrancy depth exceeded").
 
 ## Building pieces and performance
 
