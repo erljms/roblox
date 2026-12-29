@@ -1,6 +1,6 @@
 # Build plan: Phase 7, money, store and radio
 
-Status: the first part is in `main` and tested in Studio. The second part, below, waits for the owner's OK. The first
+Status: the first part is in `main` and tested in Studio. The second part, below, was approved by the owner on 2026-12-29. The first
 was part 4 of [50 days](fifty-days.md). Rules: [the
 design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau`.
 

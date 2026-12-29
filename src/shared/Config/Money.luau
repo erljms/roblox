@@ -1,5 +1,5 @@
 --!strict
--- Every number for money, the merchant's store and the radio (Phase 7). Times are in seconds, lengths in studs.
+-- Every number for money, the merchant's store, the radio and saving (Phase 7). Times are in seconds, lengths in studs.
 
 export type Good = {
 	-- What a client asks for. The only thing it sends.
@@ -17,6 +17,8 @@ local Money = {
 	payouts = { 100, 200, 350, 500, 1000 },
 	-- A long rain pays this share on top.
 	longRainExtra = 0.5,
+	-- For being alive at the end. It goes to the lobby with what is left.
+	winBonus = 2000,
 
 	-- In the order of the store.
 	goods = {
@@ -59,8 +61,18 @@ local Money = {
 		startSlack = 3,
 	},
 
-	-- What the test button gives.
+	saving = {
+		tries = 3,
+		retrySeconds = 1,
+		-- When all of those failed, it starts again after this long.
+		againSeconds = 5,
+		-- A closing server waits at most this long for saves. Roblox stops it after 30.
+		closingSeconds = 25,
+	},
+
+	-- What the test buttons give, in a match and in the lobby.
 	testMoney = 500,
+	testSavedMoney = 5000,
 
 	-- Requests one player may send in `requestSeconds`.
 	requestLimit = 5,

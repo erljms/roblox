@@ -7,6 +7,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local MatchScreenState = require(Shared:WaitForChild("MatchScreenState"))
+local Money = Shared:WaitForChild("Money")
+local Messages = require(Money:WaitForChild("Messages"))
+local Payouts = require(Money:WaitForChild("Payouts"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
@@ -24,6 +27,21 @@ local function centeredCard(name: string, screen: ScreenGui): Frame
 	panel.Visible = false
 	Ui.scale(panel)
 	return panel
+end
+
+-- What this player gets in the lobby. It can arrive a moment after the result.
+local function addTakenHome(card: Frame)
+	local player = Players.LocalPlayer
+	local label = Ui.text("", 18, 2, card)
+	local function update()
+		local amount = player:GetAttribute(Messages.takenHome)
+		label.Visible = type(amount) == "number" and amount > 0
+		label.Text = if type(amount) == "number"
+			then `{Payouts.peso(amount)} goes to your saved money`
+			else ""
+	end
+	player:GetAttributeChangedSignal(Messages.takenHome):Connect(update)
+	update()
 end
 
 local function isOut(): boolean
@@ -104,7 +122,8 @@ function MatchScreen.start()
 		local card = centeredCard("Result", screen)
 		card.Visible = true
 		Ui.text(if result.won then "You survived!" else "Match over", 32, 1, card)
-		local countdown = Ui.text("", 18, 2, card)
+		addTakenHome(card)
+		local countdown = Ui.text("", 18, 3, card)
 		for secondsLeft = result.secondsLeft, 1, -1 do
 			countdown.Text = `Back to the lobby in {secondsLeft}`
 			task.wait(1)

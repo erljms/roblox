@@ -95,6 +95,23 @@ return {
 		end
 	end,
 
+	["a wallet closes once, and nothing gets in or out after that"] = function()
+		local wallets = Wallets.new()
+		wallets:add(1, 700)
+		wallets:spend(1, 200)
+		assert(wallets:close(1) == 500 and wallets:balance(1) == 0, "wrong amount")
+		assert(wallets:close(1) == 0, "took it twice")
+		wallets:add(1, 100)
+		assert(wallets:payTyphoon(1, { number = 1, signal = 5, rain = "Short" }) == 0, "paid")
+		assert(wallets:balance(1) == 0 and not wallets:spend(1, 0), "still open")
+		assert(wallets:close(2) == 0, "someone without money")
+	end,
+
+	["a run takes home what is left, and winners get 2,000 more"] = function()
+		assert(Payouts.takeHome(500, false) == 500 and Payouts.takeHome(500, true) == 2500)
+		assert(Payouts.takeHome(0, false) == 0 and Payouts.takeHome(0, true) == 2000)
+	end,
+
 	["the store sells the radio for 150 and 4 braces for 100"] = function()
 		assert(RADIO.price == 150 and RADIO.amount == 1 and RADIO.item == "Radyo", "radio")
 		assert(BRACE.price == 100 and BRACE.amount == 4 and BRACE.item == "Brace", "brace")
