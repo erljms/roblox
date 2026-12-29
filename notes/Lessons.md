@@ -34,3 +34,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
 
 - Test buttons give free money. While `Debug.enabled` is on, saved money must go to a separate test store.
 - What travels with a player between places can be faked. The class goes in the match record instead, see [[phase-7]].
+
+## Messages between server and players
+
+- 2026-12-29: a RemoteEvent keeps early messages for the first script that connects. A second listener that is faster takes
+  them away from the screen that needs them. Listen to `BagData.changed` instead of the "BagState" remote.

@@ -266,8 +266,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   it up to 400 studs. So nobody can climb it, stand under it or get stuck in it. No building within 50 studs, and no
   plants inside. Only house pieces count as indoors, so standing next to it gives no shelter.
 - **Siren sound:** heard on the whole island, about half as loud on the furthest beach. `sirenSound` in
-  `Config.sirenTower` is a short ping that comes with Roblox, played over and over. Pick a longer, steady tone in Studio;
-  the game makes it rise and fall. The siren's speed, loudness and blinking are there too.
+  `Config.sirenTower` is a recording of an old air raid siren that rises and falls by itself. The siren's speed,
+  loudness and blinking are there too.
 - **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, strolls along the front with the big
   dog, sweeps, waves, arranges the goods, checks a crate, tends the fire and sits on a log. It takes about 85 seconds
   and then starts again. The merchant also waves at a player who comes close. Two dogs live there without a leash (the

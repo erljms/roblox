@@ -19,7 +19,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 ## Not checked yet
 
 - [ ] The loading screen "Getting the island ready..."
-- [ ] The sound of the siren, by ear
+- [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
 - [ ] Picking kamote

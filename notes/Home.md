@@ -24,7 +24,7 @@ The map of the project's memory. Open the whole `roblox` folder as the Obsidian 
 
 ## Build plans
 
-[[foundation]], [[phase-2]], [[phase-3]], [[phase-4]], [[phase-5]], [[phase-6]], [[phase-7]], [[fifty-days]]
+[[foundation]], [[phase-2]], [[phase-3]], [[phase-4]], [[phase-5]], [[phase-6]], [[phase-7]], [[phase-8]], [[fifty-days]]
 
 ## Now
 
