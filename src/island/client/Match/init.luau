@@ -5,7 +5,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local MatchScreenState = require(Shared:WaitForChild("MatchScreenState"))
 local Money = Shared:WaitForChild("Money")
 local Messages = require(Money:WaitForChild("Messages"))
@@ -108,11 +107,6 @@ function MatchScreen.start()
 		endCard.Visible = false
 		confirm.Visible = true
 	end)
-	if Debug.enabled then
-		Ui.topBarButton("End match (test)", Ui.colors.warning, 2, topBar, function()
-			send("EndMatch")
-		end)
-	end
 
 	Remotes.get("MatchResult").OnClientEvent:Connect(function(result: MatchScreenState.MatchResult)
 		topBar.Visible = false

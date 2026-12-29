@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Bonus = require(ReplicatedStorage.Shared.Classes.Bonus)
 local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local LobbyState = require(ReplicatedStorage.Shared.LobbyState)
 local MatchStore = require(ReplicatedStorage.Shared.MatchStore)
@@ -87,7 +88,9 @@ local function launch(groups: { Queue.Group })
 	for _, userId in userIds do
 		classes[tostring(userId)] = Profiles.classOf(userId)
 		if not Profiles.isReady(userId) then
-			tell({ userId }, "Your classes didn't load, so you play as Survivor this time.")
+			local class = Bonus.find(Profiles.classOf(userId))
+			local name = if class then class.name else Bonus.FREE
+			tell({ userId }, `Some of your classes didn't load, so you play as {name} this time.`)
 		end
 	end
 

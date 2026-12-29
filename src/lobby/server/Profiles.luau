@@ -20,6 +20,9 @@ type Profile = {
 	hasFailed: boolean,
 	-- Classes from a game pass. Never saved, because a pass can be refunded.
 	passes: { [string]: boolean },
+	isCheckingPasses: boolean,
+	-- True until Roblox answered about every pass.
+	needsPasses: boolean,
 	isBusy: boolean,
 	-- Counts what we changed, so a slow answer from before a change can tell that it is outdated.
 	changes: number,
@@ -33,8 +36,15 @@ local PASS_TRIES, PASS_WAIT = 5, 2
 
 -- By user id.
 local profiles: { [number]: Profile } = {}
+-- Whose new pass we are asking Roblox about.
+local checking: { [number]: boolean } = {}
 
 local function loadPasses(userId: number, profile: Profile)
+	if profile.isCheckingPasses then
+		return
+	end
+	profile.isCheckingPasses = true
+	local hasFailed = false
 	for _, class in Classes do
 		if class.passId ~= 0 then
 			local ok, isOwned = pcall(function()
@@ -43,9 +53,13 @@ local function loadPasses(userId: number, profile: Profile)
 			-- After an error we don't know, so then nothing changes.
 			if ok then
 				profile.passes[class.id] = isOwned
+			else
+				hasFailed = true
 			end
 		end
 	end
+	profile.needsPasses = hasFailed
+	profile.isCheckingPasses = false
 end
 
 local function load(userId: number)
@@ -53,7 +67,10 @@ local function load(userId: number)
 	if profile == nil then
 		return
 	end
-	loadPasses(userId, profile)
+	-- Beside the record, so slow passes don't hold up the money. Asked again only when it failed.
+	if profile.needsPasses then
+		task.spawn(loadPasses, userId, profile)
+	end
 	local changes = profile.changes
 	local record = SaveStore:load(userId)
 	if record == nil then
@@ -111,17 +128,21 @@ function Profiles.choose(userId: number, id: any): string?
 			return `You don't have {class.name} yet.`
 		end
 		-- Right away, so a match that starts now already has it.
+		local before = record.class
 		record.class = class.id
 		if SaveStore:choose(userId, class.id) then
 			return nil
 		end
-		return `You are a {class.name} for now, but we couldn't save it.`
+		-- Or the next reload would change it back without a word.
+		record.class = before
+		return `Couldn't switch to {class.name}. Please try again.`
 	end)
 end
 
+-- False when some of their classes may be missing.
 function Profiles.isReady(userId: number): boolean
 	local profile = profiles[userId]
-	return profile ~= nil and profile.record ~= nil
+	return profile ~= nil and profile.record ~= nil and not profile.needsPasses
 end
 
 -- The free class when nothing loaded.
@@ -131,13 +152,16 @@ function Profiles.classOf(userId: number): string
 	return if profile and record then Record.inUse(record, profile.passes) else Bonus.FREE
 end
 
--- Someone can start a match right after they joined, so give their records a moment.
+-- Someone can start a match right after they joined or bought a class, so give that a moment to finish.
 function Profiles.waitFor(userIds: { number })
 	local function isLoading(): boolean
 		for _, userId in userIds do
 			local profile = profiles[userId]
-			if profile and profile.record == nil and not profile.hasFailed then
-				return true
+			if profile then
+				local isWaiting = profile.record == nil and not profile.hasFailed
+				if isWaiting or profile.isBusy or profile.isCheckingPasses then
+					return true
+				end
 			end
 		end
 		return false
@@ -184,18 +208,21 @@ end
 -- A client can fake the end of a purchase, so ask Roblox whether they really have the pass.
 local function onPassBought(player: Player, passId: number, wasBought: boolean)
 	local profile = profiles[player.UserId]
-	if not wasBought or profile == nil then
+	-- One check at a time, or a cheater could make us ask Roblox without end.
+	if not wasBought or profile == nil or checking[player.UserId] then
 		return
 	end
 	for _, class in Classes do
 		if class.passId == passId and passId ~= 0 then
+			checking[player.UserId] = true
 			for _ = 1, PASS_TRIES do
 				loadPasses(player.UserId, profile)
 				if profile.passes[class.id] then
-					return
+					break
 				end
 				task.wait(PASS_WAIT)
 			end
+			checking[player.UserId] = nil
 		end
 	end
 end
@@ -205,6 +232,8 @@ local function add(player: Player)
 		record = nil,
 		hasFailed = false,
 		passes = {},
+		isCheckingPasses = false,
+		needsPasses = true,
 		isBusy = false,
 		changes = 0,
 	}

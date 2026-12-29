@@ -27,12 +27,13 @@ local function isAmount(amount: any): boolean
 	return type(amount) == "number" and amount > 0 and amount < math.huge and amount % 1 == 0
 end
 
--- A copy of what was stored, without anything broken. Nil gives an empty record for someone new.
+-- A copy of what was stored, with anything broken repaired. Nil gives an empty record for someone new. After an
+-- update, old matches still run for up to 2 hours, so what this version doesn't know stays in there.
 function Record.read(stored: any): Record
 	local old = if type(stored) == "table" then stored else {}
 	local classes: { [string]: boolean } = {}
 	for id, isOwned in if type(old.classes) == "table" then old.classes else {} do
-		if isOwned == true and Bonus.find(id) then
+		if isOwned == true and type(id) == "string" then
 			classes[id] = true
 		end
 	end
@@ -42,13 +43,13 @@ function Record.read(stored: any): Record
 			table.insert(paid, match)
 		end
 	end
-	return {
-		version = VERSION,
-		money = if isAmount(old.money) then old.money else 0,
-		classes = classes,
-		class = if Bonus.find(old.class) then old.class else Bonus.FREE,
-		paid = paid,
-	}
+	local record: any = table.clone(old)
+	record.version = if isAmount(old.version) then math.max(old.version, VERSION) else VERSION
+	record.money = if isAmount(old.money) then old.money else 0
+	record.classes = classes
+	record.class = if type(old.class) == "string" then old.class else Bonus.FREE
+	record.paid = paid
+	return record
 end
 
 function Record.owns(record: Record, class: string): boolean
@@ -62,7 +63,8 @@ end
 
 -- The class they play. The free one when they don't have their chosen one any more.
 function Record.inUse(record: Record, passes: { [string]: boolean }): string
-	return if Record.has(record, record.class, passes) then record.class else Bonus.FREE
+	local isKnown = Bonus.find(record.class) ~= nil
+	return if isKnown and Record.has(record, record.class, passes) then record.class else Bonus.FREE
 end
 
 -- False when this match already paid, or when there is nothing to pay.

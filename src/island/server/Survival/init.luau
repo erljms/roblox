@@ -26,6 +26,9 @@ local People = require(script.People)
 local Requests = require(script.Requests)
 local Watchers = require(script.Watchers)
 
+-- How long last-week typhoons have lasted so far. Someone who only comes now missed all of that.
+local lastWeekSeconds = 0
+
 -- The reason for losing health stays on screen this long.
 local HURT_SECONDS = 2
 
@@ -85,6 +88,9 @@ end
 
 local function updateAll(seconds: number)
 	local round = Around.round()
+	if Run.countsAway(Around.calendar()) then
+		lastWeekSeconds += seconds
+	end
 	for _, person in People.all() do
 		if Lives.isFrozen then
 			return
@@ -111,8 +117,12 @@ local function updateFalls(seconds: number)
 end
 
 local function onJoined(player: Player)
-	local person = People.add(player.UserId)
+	local person = People.add(player.UserId, lastWeekSeconds)
 	person.isHere = true
+	-- Or friends could skip the match, come in at the end, and win.
+	if Run.isGone(person.run) then
+		Lives.die(person)
+	end
 	People.show(person)
 	if not People.isLiving(person) then
 		Watchers.update(person, 0)

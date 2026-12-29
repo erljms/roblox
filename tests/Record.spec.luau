@@ -87,12 +87,29 @@ return {
 			class = "King",
 			paid = { "a", 5, "b" },
 		})
-		assert(record.money == 0 and record.class == "Survivor")
+		assert(record.money == 0 and Record.inUse(record, {}) == "Survivor")
 		assert(Record.owns(record, "Medic") and not Record.owns(record, "Minero"))
 		assert(not Record.pay(record, "a", 1) and not Record.pay(record, "b", 1))
 		for _, stored in { "text", 5, true, { money = -5 }, { classes = 1, paid = 1 } } :: { any } do
 			assert(Record.read(stored).money == 0)
 		end
+	end,
+
+	["an old server keeps what a newer one saved"] = function()
+		local record = Record.read({
+			version = 9,
+			money = 100,
+			classes = { NewClass = true },
+			class = "NewClass",
+			claimed = { Carnation = true },
+		})
+		assert(Record.pay(record, "a", 50) and record.money == 150)
+		local stored = record :: any
+		assert(stored.classes.NewClass == true, "lost a class it doesn't know")
+		assert(stored.class == "NewClass", "forgot the chosen class")
+		assert(stored.claimed.Carnation == true, "lost something it doesn't know")
+		assert(stored.version == 9, "lowered the version")
+		assert(Record.inUse(record, {}) == "Survivor", "used a class it doesn't know")
 	end,
 
 	["reading never changes what was stored"] = function()

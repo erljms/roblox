@@ -11,7 +11,6 @@ local RunService = game:GetService("RunService")
 
 local Bonus = require(ReplicatedStorage.Shared.Classes.Bonus)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local Island = require(script.Parent.Island)
 local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local MatchScreenState = require(ReplicatedStorage.Shared.MatchScreenState)
@@ -159,12 +158,6 @@ local function onAction(player: Player, action: unknown)
 	end
 	if action == "LeaveMatch" then
 		sendToLobby({ player })
-	elseif action == "EndMatch" and Debug.enabled then
-		local everyone = {}
-		for _, present in getPlayers() do
-			table.insert(everyone, present.UserId)
-		end
-		finish(everyone)
 	end
 end
 

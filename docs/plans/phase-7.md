@@ -1,7 +1,7 @@
 # Build plan: Phase 7, money, store and radio
 
 Status: the first part is in `main` and tested in Studio. It was part 4 of [50 days](fifty-days.md). The second part, below,
-was approved by the owner on 2026-12-29 and is built, but not yet tested in Studio. Open: the salbabida and the six game passes.
+was approved by the owner on 2026-12-29 and is built, but not yet tested in Studio. Open: the six game passes.
 
 Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau` and
 `Config/Classes.luau`.
@@ -125,8 +125,7 @@ the last 20 matches that paid.
 
 `Contracts.luau` doesn't change.
 
-**To agree with the brother:** the salbabida needs one line in his `client/Typhoon/Pushing.luau`, where the flood carries people.
-Until then the store doesn't sell it, because it would do nothing.
+The salbabida is one line in the brother's `client/Typhoon/Pushing.luau`, where the flood carries people. He agreed on 2026-12-29.
 
 ## Order
 
@@ -161,7 +160,7 @@ Only in the published game, because Studio has no real match servers:
 
 # Third part: the brother's ideas
 
-Status: the owner agreed to these numbers and limits on 2026-12-29. Not built. It starts after the second part is tested in
+Status: both brothers agreed to these numbers and limits on 2026-12-29. Only the money from crates is built. The rest starts after the second part is tested in
 Studio.
 
 ## What was agreed
@@ -197,13 +196,13 @@ through a Signal No. 5, and friends could knock themselves down to be paid for h
 
 Both brothers agree first, and the change goes to `main` by itself.
 
-- `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. Asked for by the brother, and agreed.
+- `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. In `main`, and Money pays it. The brother turns on
+  `money.isOn` once that is in `main` too.
 - To agree: `Survival` reports a rescue, `Building` reports a repair for another team, and `Island` reports the dog.
 
 ## Still open
 
-- **Custom class sets:** waits until the brother says what is in a set. A set may not add up bonuses beyond the 15-20% of the
-  design.
+- **Custom class sets:** a special outfit and a matching tool look for one class, bought with saved money. Only looks, never
+  power. The brother said so on 2026-12-29. Prices are open, and they come later.
 - **More achievements:** the carnation grows in 1 of 10,000 matches, so almost nobody gets that one. Proposed: some that
   everyone can reach, such as the first typhoon, the first rescue and the first win.
-- **Salbabida:** the brother's yes to the line in his flood code.

@@ -28,6 +28,8 @@ local BUTTON_WIDTH = 92
 local OTHERS_HEIGHT = 156
 -- A class costs whole matches of money, so buying takes a second tap within this time.
 local SURE_SECONDS = 3
+-- A quick double tap must not count as both.
+local TOO_FAST = 0.5
 
 local ClassPanel = {}
 
@@ -45,6 +47,7 @@ function ClassPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: ()
 	local latest: LobbyState.ProfileState? = nil
 	-- The class whose button was tapped once.
 	local sureAbout: string? = nil
+	local askedAt = 0
 
 	local panel = Ui.panel("ClassPanel", WIDTH, screen)
 	panel.Visible = false
@@ -85,15 +88,20 @@ function ClassPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: ()
 
 	local function buy(class: Classes.Class)
 		if sureAbout == class.id then
+			if os.clock() - askedAt < TOO_FAST then
+				return
+			end
 			sureAbout = nil
 			send("BuyClass", class.id)
 			draw()
 			return
 		end
 		sureAbout = class.id
+		askedAt = os.clock()
+		local mine = askedAt
 		draw()
 		task.delay(SURE_SECONDS, function()
-			if sureAbout == class.id then
+			if sureAbout == class.id and askedAt == mine then
 				sureAbout = nil
 				draw()
 			end
