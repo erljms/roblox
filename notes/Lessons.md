@@ -1,0 +1,36 @@
+---
+tags:
+  - baguio-survival
+  - lessons
+updated: 2026-12-29
+---
+
+# Lessons
+
+What went wrong before, and what to do instead. Back to [[Home]].
+
+## Studio and Rojo
+
+- The lobby and the island are two projects. "The pads show up on the island" or "still no island" means that Studio is
+  connected to the other one. Check which project `rojo serve` runs.
+- Rojo syncs over what is open in Studio. Connect to the right place, or it is overwritten.
+- What players get changes only after publishing. Studio can show new code while the published game is still old.
+- Studio can't check match servers, real teleports between published places, or private server ids. Those need the
+  published game.
+
+## Phones
+
+- Test at 667 x 375. New buttons and panels don't fit there by themselves: use `Ui.placeAboveJump`, `Ui.placeInMiddle` and
+  `TopLabels.makeRoomFor`.
+- In the phone emulator, tap while the game loads, or it keeps the computer layout.
+- Test buttons make the top row too wide for a phone. That is expected. Switch `Debug.enabled` off to see what players see.
+
+## Building pieces and performance
+
+- Models that the server cuts or joins are visible while it works. The camera starts near them, so `LoadingScreen` covers it.
+- Never a loop per piece or per tree. One loop that takes them in batches.
+
+## Money and saving
+
+- Test buttons give free money. While `Debug.enabled` is on, saved money must go to a separate test store.
+- What travels with a player between places can be faked. The class goes in the match record instead, see [[phase-7]].

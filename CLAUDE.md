@@ -10,8 +10,15 @@ both Claudes. Read it fully before you do anything.
 3. [The design](docs/superpowers/specs/2026-12-24-baguio-survival-design.md): what the game does, with all
    the numbers. **It is approved. Follow it.** For your phase, read its section plus "Intent",
    "Constraints" and "Match timeline".
+4. [notes/Home.md](notes/Home.md): the project's memory. Then open the notes it links to that fit your task: `Decisions`,
+   `Lessons`, `Testing` and `Roblox facts`.
 
-`notes/` is the owner's rough notes in Taglish. If they disagree with the design, the design wins.
+If the notes disagree with the design, the design wins. `notes/Baguio Survival.md` is the owner's first ideas in Taglish,
+and is out of date.
+
+**Keep the notes up to date.** Before you finish a task, add what the next Claude can't see in the code, the plans or the
+design: a decision and its reason, a mistake that cost time, or what was tested. One line each, with a date. Correct a
+line that is no longer true. If nothing is worth adding, add nothing. This repo is public, so no personal details.
 
 ## Whose work is this?
 
