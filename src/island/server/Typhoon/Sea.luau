@@ -54,9 +54,14 @@ local function planFish()
 	end
 end
 
-local function takeFish(player: Player): boolean
-	local got = Inventory.give(player.UserId, "Fish", Config.fish.gives)
-	Notices.send(player, if got > 0 then `+{got} Isda` else "Your bag is full")
+local function takeFish(player: Player, kind: string): boolean
+	-- Until each kind of fish is an item of its own, all of them are the same Isda.
+	local item = if Resources.items[kind] then kind else "Fish"
+	local got = Inventory.give(player.UserId, item, Config.fish.gives)
+	Notices.send(
+		player,
+		if got > 0 then `+{got} {Resources.items[item].label}` else "Your bag is full"
+	)
 	return got > 0
 end
 
@@ -75,7 +80,9 @@ local function showFish(one: Fish)
 		holdSeconds = Config.fish.holdSeconds,
 		model = model,
 		place = one.place,
-		take = takeFish,
+		take = function(player)
+			return takeFish(player, one.kind)
+		end,
 	})
 end
 
