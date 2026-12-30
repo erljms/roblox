@@ -167,8 +167,8 @@ short messages. Big enough to tap on a phone, and clear of the jump button and j
   `finish`.
 - `finish` closes the record first, so nobody can rejoin a finished match, then shows the result and sends
   everyone back. `game:BindToClose` closes the record when the server shuts down.
-- `src/island/client/Match/`: Back to lobby button, result screen, and an "End match" test button that only
-  exists while `Debug.enabled` is true. The server checks that too.
+- `src/island/client/Match/`: Back to lobby button, and result screen. The "End match" test button is gone since
+  2026-12-29, because it skipped the real ending. Use "Last typhoon ends".
 
 ## Task 7: Owner's setup and testing
 

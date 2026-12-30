@@ -5,8 +5,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local MatchScreenState = require(Shared:WaitForChild("MatchScreenState"))
+local Money = Shared:WaitForChild("Money")
+local Messages = require(Money:WaitForChild("Messages"))
+local Payouts = require(Money:WaitForChild("Payouts"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
@@ -14,6 +16,8 @@ local CARD_WIDTH = 360
 local REJOIN_TEXT =
 	"You can rejoin while someone else is still in this match. If you're the last one here, it ends."
 local OUT_TEXT = "You're out, so you can't come back to this match."
+
+local RESULT_ORDER = 40
 
 local MatchScreen = {}
 
@@ -24,6 +28,21 @@ local function centeredCard(name: string, screen: ScreenGui): Frame
 	panel.Visible = false
 	Ui.scale(panel)
 	return panel
+end
+
+-- What this player gets in the lobby. It can arrive a moment after the result.
+local function addTakenHome(card: Frame)
+	local player = Players.LocalPlayer
+	local label = Ui.text("", 18, 2, card)
+	local function update()
+		local amount = player:GetAttribute(Messages.takenHome)
+		label.Visible = type(amount) == "number" and amount > 0
+		label.Text = if type(amount) == "number"
+			then `{Payouts.peso(amount)} goes to your saved money`
+			else ""
+	end
+	player:GetAttributeChangedSignal(Messages.takenHome):Connect(update)
+	update()
 end
 
 local function isOut(): boolean
@@ -90,21 +109,21 @@ function MatchScreen.start()
 		endCard.Visible = false
 		confirm.Visible = true
 	end)
-	if Debug.enabled then
-		Ui.topBarButton("End match (test)", Ui.colors.warning, 2, topBar, function()
-			send("EndMatch")
-		end)
-	end
 
 	Remotes.get("MatchResult").OnClientEvent:Connect(function(result: MatchScreenState.MatchResult)
 		topBar.Visible = false
 		confirm.Visible = false
 		endCard.Visible = false
 
+		-- Over the day, the typhoon banner and whatever else is open.
+		screen.DisplayOrder = RESULT_ORDER
 		local card = centeredCard("Result", screen)
+		card.Position = UDim2.fromScale(0.5, 0.5)
+		card.BackgroundTransparency = 0
 		card.Visible = true
 		Ui.text(if result.won then "You survived!" else "Match over", 32, 1, card)
-		local countdown = Ui.text("", 18, 2, card)
+		addTakenHome(card)
+		local countdown = Ui.text("", 18, 3, card)
 		for secondsLeft = result.secondsLeft, 1, -1 do
 			countdown.Text = `Back to the lobby in {secondsLeft}`
 			task.wait(1)

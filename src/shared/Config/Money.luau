@@ -1,5 +1,5 @@
 --!strict
--- Every number for money, the merchant's store and the radio (Phase 7). Times are in seconds, lengths in studs.
+-- Every number for money, the merchant's store, the radio and saving (Phase 7). Times are in seconds, lengths in studs.
 
 export type Good = {
 	-- What a client asks for. The only thing it sends.
@@ -17,6 +17,8 @@ local Money = {
 	payouts = { 100, 200, 350, 500, 1000 },
 	-- A long rain pays this share on top.
 	longRainExtra = 0.5,
+	-- For being alive at the end. It goes to the lobby with what is left.
+	winBonus = 2000,
 
 	-- In the order of the store.
 	goods = {
@@ -33,6 +35,34 @@ local Money = {
 			amount = 4,
 			price = 100,
 			text = "Each makes one piece stronger",
+		},
+		{
+			id = "Flashlight",
+			item = "Flashlight",
+			amount = 1,
+			price = 50,
+			text = "Light with free hands. Use it in the bag",
+		},
+		{
+			id = "Medkit",
+			item = "Medkit",
+			amount = 1,
+			price = 100,
+			text = "Heals whoever near you is hurt most",
+		},
+		{
+			id = "Kapote",
+			item = "Kapote",
+			amount = 1,
+			price = 150,
+			text = "Rain makes you cold more slowly",
+		},
+		{
+			id = "Salbabida",
+			item = "Salbabida",
+			amount = 1,
+			price = 200,
+			text = "Floods carry you half as fast",
 		},
 	} :: { Good },
 
@@ -59,8 +89,29 @@ local Money = {
 		startSlack = 3,
 	},
 
-	-- What the test button gives.
+	-- It makes nights easier, but the sun and a siga are still brighter.
+	flashlight = { item = "Flashlight", range = 60, angle = 70, brightness = 3 },
+	-- Works while it is in the bag. Rain takes this share of the warmth it normally takes.
+	kapote = { item = "Kapote", rainWarmth = 0.75 },
+	-- Works while it is in the bag. The flood carries its owner at this share of the normal speed.
+	salbabida = { item = "Salbabida", carryShare = 0.5 },
+
+	saving = {
+		-- How often the lobby looks again, because a match can pay while its player is already there.
+		reloadSeconds = 30,
+		-- A match starts without someone's class when their record takes longer than this to load.
+		loadingSeconds = 6,
+		tries = 3,
+		retrySeconds = 1,
+		-- When all of those failed, it starts again after this long.
+		againSeconds = 5,
+		-- A closing server waits at most this long for saves. Roblox stops it after 30.
+		closingSeconds = 25,
+	},
+
+	-- What the test buttons give, in a match and in the lobby.
 	testMoney = 500,
+	testSavedMoney = 5000,
 
 	-- Requests one player may send in `requestSeconds`.
 	requestLimit = 5,

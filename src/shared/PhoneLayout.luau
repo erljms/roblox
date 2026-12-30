@@ -37,6 +37,18 @@ function PhoneLayout.listHeight(room: number, scale: number, others: number, wan
 	return math.clamp(left, SHORTEST_LIST, wanted)
 end
 
+-- How much room a row of buttons takes before it shrinks. `margin` is at both ends.
+function PhoneLayout.rowWidth(widths: { number }, gap: number, margin: number): number
+	if #widths == 0 then
+		return 0
+	end
+	local total = 2 * margin + (#widths - 1) * gap
+	for _, width in widths do
+		total += width
+	end
+	return total
+end
+
 -- How much a row of buttons shrinks when it needs more pixels than there are.
 function PhoneLayout.fit(needed: number, room: number): number
 	if needed <= 0 or room <= 0 then

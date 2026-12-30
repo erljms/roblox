@@ -8,6 +8,7 @@ local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Touching = require(ReplicatedStorage.Shared.Building.Touching)
 
 local Bauls = require(script.Bauls)
+local Hammer = require(script.Hammer)
 local Homes = require(script.Homes)
 local Houses = require(script.Houses)
 local Requests = require(script.Requests)
@@ -64,6 +65,7 @@ local Building: Contracts.Building = {
 	end,
 
 	pieceFell = Houses.pieceFell,
+	repairedForOthers = Hammer.repairedForOthers,
 }
 
 return Building

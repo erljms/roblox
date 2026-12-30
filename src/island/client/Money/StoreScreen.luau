@@ -28,6 +28,8 @@ local BUTTON_WIDTH = 78
 -- The title, your money, a message, Close and the gaps.
 local OTHERS_HEIGHT = 176
 local MESSAGE_SECONDS = 3
+-- Keeps the place of the message, so the panel and its buttons don't move when one comes.
+local NO_MESSAGE = " "
 
 -- Where the store is while the panel is open.
 local place: Vector3? = nil
@@ -95,7 +97,7 @@ end
 
 local function open(at: Vector3)
 	place = at
-	message.Visible = false
+	message.Text = NO_MESSAGE
 	list.CanvasPosition = Vector2.zero
 	panel.Visible = true
 	refresh()
@@ -116,10 +118,9 @@ function StoreScreen.say(text: string)
 	latest += 1
 	local mine = latest
 	message.Text = text
-	message.Visible = true
 	task.wait(MESSAGE_SECONDS)
 	if latest == mine then
-		message.Visible = false
+		message.Text = NO_MESSAGE
 	end
 end
 
@@ -149,8 +150,7 @@ function StoreScreen.start(screen: ScreenGui, onOpen: () -> ())
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = list
 
-	message = Ui.text("", 17, 4, panel)
-	message.Visible = false
+	message = Ui.text(NO_MESSAGE, 17, 4, panel)
 	Ui.button("Close", Ui.colors.quiet, 5, panel, StoreScreen.close)
 
 	Balance.follow(refresh)
