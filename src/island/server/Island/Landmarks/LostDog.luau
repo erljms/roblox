@@ -19,8 +19,7 @@ local PartMaker = require(script.Parent.PartMaker)
 local ShopPeople = require(script.Parent.ShopPeople)
 
 local LostDog = {
-	-- Fires with the user id of the player who found it. Money pays them when both brothers have added this to
-	-- Contracts.Island.
+	-- Fires with the user id of the player who found it. Others hear it as Island.dogFound.
 	found = Signal.new() :: Signal.Signal<number>,
 }
 

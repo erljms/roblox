@@ -291,9 +291,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   without the small dog. It hides on gentle ground in the hills, up to 420 studs from the shop. Paw prints lead there
   from the camp and stop 45 studs before it; from there players follow its barking. Whoever pets it first found it: everybody
   sees the name, and the dog runs home. At the next siren a dog that nobody found runs to the hills by itself. The numbers are in
-  `Config/LostDog.luau` and are Claude's. `LostDog.found` fires with the finder's user id, but nobody listens yet: the ₱200 and
-  the discount are Phase 7's, and `dogFound` in `Contracts.Island` needs a yes from both brothers. The merchant's requests are
-  built in Phase 7, see its plan.
+  `Config/LostDog.luau` and are Claude's. `Island.dogFound` fires with the finder's user id. The ₱200 and the discount are Phase 7's,
+  which still has to connect to it in `Rewards.start()`. The merchant's requests are built in Phase 7, see its plan.
 - **Merchant's trail:** `Config.shop.trail`, straight north to the first hills, with the rocks at its end in
   `hideRocks`. They can't walk around anything, so nothing grows on it and nobody can build within 6 studs, or 18 around its
   end. The rocks are open above and behind, so they are no shelter.

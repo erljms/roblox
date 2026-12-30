@@ -156,6 +156,8 @@ local Island: Contracts.Island = {
 
 	-- The camp is open and the merchant stands in it, not packing, away or still walking back.
 	canShopSell = ShopCamp.canSell,
+
+	dogFound = LostDog.found,
 }
 
 return Island
