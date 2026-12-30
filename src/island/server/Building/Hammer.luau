@@ -18,9 +18,7 @@ local Team = require(script.Parent.Team)
 type Piece = Houses.Piece
 
 local Hammer = {
-	-- Fires with the user id of who finished the repair of a part of another team's house. Money pays for it once
-	-- both brothers have added this to Contracts.Building.
-	helped = Signal.new() :: Signal.Signal<number>,
+	repairedForOthers = Signal.new() :: Signal.Signal<number>,
 }
 
 -- The client asks a bit early, so that holding the button stays smooth.
@@ -49,7 +47,7 @@ function Hammer.repair(player: Player, piece: Piece): string?
 	nextHit[userId] = now + Config.repairSeconds * Classes.getBonus(userId, "RepairSpeed")
 	Houses.repair(piece)
 	if piece.share >= 1 and piece.houseId ~= Team.houseId(userId) then
-		Hammer.helped:fire(userId)
+		Hammer.repairedForOthers:fire(userId)
 	end
 	return nil
 end

@@ -17,8 +17,6 @@ local Lives = require(script.Parent.Lives)
 local People = require(script.Parent.People)
 
 local Helping = {
-	-- Fires when someone got a knocked-down player up. Money pays the helper once both brothers have added this to
-	-- Contracts.Survival.
 	helpedUp = Signal.new() :: Signal.Signal<{ helper: number, helped: number }>,
 }
 
