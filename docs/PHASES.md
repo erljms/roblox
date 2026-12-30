@@ -183,6 +183,7 @@ Building.getTouching(piece: Model): { Model }    -- same house only
 Building.isIndoors(position: Vector3): boolean
 Building.getHome(userId: number): CFrame?        -- nil if no house stands
 Building.pieceFell: Signal<Model>                -- lost its support, about to fall
+Building.repairedForOthers: Signal<number>       -- user id of who finished a repair of another team's house
 
 -- Phase 5: Typhoon (Brother)
 Typhoon.getDay(): number                         -- 1 to 50
@@ -208,6 +209,7 @@ Survival.isAlive(userId: number): boolean        -- false once they are out
 Survival.isOut(userId: number): boolean          -- died or ended their run
 Survival.died: Signal<number>
 Survival.runOver: Signal<{ userId: number, won: boolean }>   -- once per player: out, ended their run, or match over
+Survival.helpedUp: Signal<{ helper: number, helped: number }>   -- someone got a knocked-down player up
 
 -- Phase 7: Money and Classes (Owner)
 Money.getBalance(userId: number): number
@@ -230,6 +232,7 @@ Who does what where two phases meet:
   the river and sea itself.
 - **Typhoon** fires `landslideHit` when a landslide catches a player. **Survival** takes the health.
 - **Typhoon** fires `moneyFound` when a player opens a crate or treasure with money in it. **Money** adds it.
+- **Building** fires `repairedForOthers` and **Survival** fires `helpedUp`. **Money** pays the helper, up to a limit.
 - **Survival** sets `Lighting.ClockTime`, `Brightness` and `Ambient`. **Typhoon** uses `Atmosphere`, `Clouds` and
   color effects for dark clouds and rain, so the two don't fight.
 - **Survival** decides when players spawn, with `Match.spawn`.

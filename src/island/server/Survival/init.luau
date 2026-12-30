@@ -197,6 +197,7 @@ local Survival: Contracts.Survival = {
 
 	died = Lives.died,
 	runOver = Lives.runOver,
+	helpedUp = Helping.helpedUp,
 }
 
 return Survival

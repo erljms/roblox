@@ -110,6 +110,8 @@ export type Building = {
 	getHome: (userId: number) -> CFrame?,
 	-- Fires when a piece loses its support, just before it falls.
 	pieceFell: Signal.Signal<Model>,
+	-- Fires with the user id of who finished the repair of a part of another team's house. Money pays them.
+	repairedForOthers: Signal.Signal<number>,
 }
 
 -- Phase 5 (Brother)
@@ -156,6 +158,8 @@ export type Survival = {
 	died: Signal.Signal<number>,
 	-- Once per player: when they are out, end their run, or the match ends. Phase 7 saves the money then.
 	runOver: Signal.Signal<{ userId: number, won: boolean }>,
+	-- Someone got a knocked-down player up. Money pays the helper.
+	helpedUp: Signal.Signal<{ helper: number, helped: number }>,
 }
 
 -- Phase 7 (Owner)
