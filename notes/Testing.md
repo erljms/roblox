@@ -33,3 +33,4 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Whether a flying branch can go through a house
 - [ ] A full queue, and more than 2 players
 - [ ] Rejoining in the published game with the newest code
+- [ ] The faster start of the island: the "Island built" and "Resource models made" lines in Output, the deep sea, and all plants

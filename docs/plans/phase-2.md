@@ -213,8 +213,8 @@ No agreed function changes its name or types.
 
 ## Risks
 
-- **Build time:** working out the blocks takes about 2 seconds outside Roblox. Writing them into Roblox
-  hasn't been timed. If it's slow, shrink the sea around the island.
+- **Build time:** 13.2 seconds on 2026-12-25, about 35 on 2026-12-30, on the same laptop. Since then models are joined
+  at the same time and deep water is filled in one go, not timed in Studio yet. Output shows the time of each step.
 - **Smoothing:** Roblox drew the ground 2 studs higher than written, which `Voxels.luau` now corrects.
   Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
   says. The Studio check covers it. The fix is a steeper bank.
