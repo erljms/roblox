@@ -160,8 +160,8 @@ Only in the published game, because Studio has no real match servers:
 
 # Third part: the brother's ideas
 
-Status: both brothers agreed to these numbers and limits on 2026-12-29. Only the money from crates is built. The rest starts after the second part is tested in
-Studio.
+Status: both brothers agreed to these numbers and limits on 2026-12-29. Built on 2026-12-30 and tested in the simulation, but
+not in Studio yet. Pay for repairs, rescues and the lost dog still waits for three signals, see "Changes in `Contracts.luau`".
 
 ## What was agreed
 
@@ -198,7 +198,49 @@ Both brothers agree first, and the change goes to `main` by itself.
 
 - `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. In `main`, and Money pays it. The brother turns on
   `money.isOn` once that is in `main` too.
-- To agree: `Survival` reports a rescue, `Building` reports a repair for another team, and `Island` reports the dog.
+- **To agree, all three at once:**
+
+  | Add to | Line | Fires |
+  | --- | --- | --- |
+  | `Island` | `dogFound: Signal.Signal<number>` | With the user id of who found the merchant's dog. It is `LostDog.found` now |
+  | `Building` | `repairedForOthers: Signal.Signal<number>` | With the user id of who finished the repair of a part of another team's house. It is `Hammer.helped` now |
+  | `Survival` | `helpedUp: Signal.Signal<{ helper: number, helped: number }>` | When someone got a knocked-down player up. It is `Helping.helpedUp` now |
+
+  Then Money connects `Rewards.dogFound`, `Rewards.repaired` and `Rewards.rescued` to them, one line each. The dog's line can
+  only go in together with the brother's lost dog.
+
+## Built
+
+| Where | What |
+| --- | --- |
+| `src/shared/Money/Selling`, `Sales`, `Wanted` | Prices, the limits, and what the merchant asks for. Tests in `Selling.spec` |
+| `src/shared/Money/HelpPay` | Pay for helping, its limit, and how long the dog's discount lasts. Tests in `HelpPay.spec` |
+| `server/Money/FishTrade`, `Rewards`, `Achievements` | The same on the server |
+| `client/Money/FishRows`, `StoreRow` | "Sell fish" in the store |
+| `server/Building/Hammer`, `Requests` | Anyone can repair any house, and nothing else |
+
+Choices **(call)**:
+
+- **Selling:** "Sell 1" or "All". "All" stops at the limit, so nobody gives fish away for nothing. Only raw fish, not cooked.
+- **Request:** 4 to 6 of a common fish, or 2 or 3 of a medium one, in one go. It is the same for everyone and changes each time
+  the merchant comes back.
+- **Repairs:** pay 20 when a part is back at full health, not for each hit. The helper pays the materials.
+- **Rescues:** teammates count too.
+- **Dog:** only the finder gets the discount. A day is a day in the game.
+- **Achievement:** the server looks every 2 seconds who has the carnation, and once more when their run is over.
+- **Kinds of fish:** `Selling` and the baul read them from `Config/Resources`, so they work as soon as the brother's fish are in
+  `main`. Until then there is only `Isda`, for 5.
+
+**Test buttons** in "Money tests": free fish, a new request, a repair, a rescue, the dog and the achievement.
+
+**To test in Studio:**
+
+- [ ] Selling 1 and all, up to the limit, and again after a typhoon
+- [ ] The request, and a new one after the merchant comes back
+- [ ] The discount for one day
+- [ ] The achievement: 2,000 in the lobby, and nothing the second time
+- [ ] With 2 players: repairing the other's house, but not upgrading, bracing or taking it down
+- [ ] The store and the martilyo on a small phone
 
 ## Still open
 

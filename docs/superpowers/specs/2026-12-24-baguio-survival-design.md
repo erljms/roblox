@@ -169,7 +169,7 @@ seconds to walk straight across. (Was 1,600; made wider after the first Studio t
   spots below.
 - The whole team can build and repair the same house. Limit of 150 pieces per player; teams share theirs.
 - Other players can't damage a house, take from it or build on it. Doors can be locked, and nobody can
-  build right against another team's house, a spawn point, the shop or the iron cave **(call)**.
+  build right against another team's house, a spawn point, the shop or the iron cave **(call)**. They can help repair it.
 
 ## Phase 5: Typhoon
 
@@ -293,6 +293,8 @@ numbers and details below are **(call)**.
 - **Sari-sari store** on low ground, closed from the siren until the flood is gone **(call for
   the exact times)**: radio 150, steel brace 100 for 4, flashlight 50, medkit 100, kapote 150 (colder more slowly), salbabida 200
   (flood carries you less). Gear lasts for that match only.
+- **Other ways to earn (both brothers, 2026-12-29):** selling fish, what the merchant asks for, helping others, his lost dog,
+  crates, and an achievement. All have limits, so typhoons stay the main pay. The numbers are in `docs/plans/phase-7.md`.
 - **Radio:** says "may namumuo" about 5 minutes before a typhoon. About 3 minutes before, it tells the wind in kph,
   the signal and how long it will rain. For the second Signal No. 5 it shows everything at once.
 - **Classes** are permanent, cost 3,000-6,000 saved money or Robux, and are used one at a time. Bonuses

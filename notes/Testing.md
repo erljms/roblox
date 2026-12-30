@@ -22,6 +22,8 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] The fixes after that test: the row of buttons at the top in a window about 960 wide, the Build and Martilyo panels on a
   phone, the result card, and the lobby's messages at the bottom
 - [ ] That a Weather Watcher's radio really gets its news earlier
+- [ ] The third part of [[phase-7]]: selling fish, the merchant's request, the achievement, and repairing another team's house.
+  Only the automatic checks and simulations ran
 - [ ] What a player who leaves takes home, in the published game. The simulation pays them
 - [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."

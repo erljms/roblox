@@ -25,8 +25,10 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-29 | Extra ways to earn get limits: fish 100 and helping 200 per typhoon, see [[phase-7]] | Or fishing would pay more than living through a typhoon, and friends could farm rescues |
 | 2026-12-29 | Custom class sets are only looks, bought with saved money. They come later | Power for sale would break the 15-20% rule |
 | 2026-12-29 | Whoever comes for the first time after more than 60 seconds of last-week typhoons only watches | Or friends could skip the match, rejoin at the end and win 2,000 each |
+| 2026-12-30 | Players choose between selling one fish and all of it | Fish is also food, so one button for everything would leave people hungry |
 
 ## Waiting for a yes
 
-- More achievements and three small `Contracts` signals, see the third part of [[phase-7]]
+- More achievements, and the signals `dogFound`, `repairedForOthers` and `helpedUp` in `Contracts`. Until then nobody is paid for
+  those three, see the third part of [[phase-7]]
 - How dark a storm at night should be. In the test it was almost black
