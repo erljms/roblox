@@ -7,10 +7,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Bonus = require(ReplicatedStorage.Shared.Classes.Bonus)
 local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local LobbyState = require(ReplicatedStorage.Shared.LobbyState)
 local MatchStore = require(ReplicatedStorage.Shared.MatchStore)
 local Places = require(ReplicatedStorage.Shared.Config.Places)
+local Profiles = require(script.Parent.Profiles)
 local Queue = require(script.Parent.Queue)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 local Teams = require(script.Parent.Teams)
@@ -81,8 +83,19 @@ local function launch(groups: { Queue.Group })
 		return
 	end
 
+	Profiles.waitFor(userIds)
+	local classes: { [string]: string } = {}
+	for _, userId in userIds do
+		classes[tostring(userId)] = Profiles.classOf(userId)
+		if not Profiles.isReady(userId) then
+			local class = Bonus.find(Profiles.classOf(userId))
+			local name = if class then class.name else Bonus.FREE
+			tell({ userId }, `Some of your classes didn't load, so you play as {name} this time.`)
+		end
+	end
+
 	local matchId = HttpService:GenerateGUID(false)
-	if not MatchStore:create(matchId, groups) then
+	if not MatchStore:create(matchId, groups, classes) then
 		for _, userId in userIds do
 			traveling[userId] = nil
 		end
@@ -172,6 +185,27 @@ function Lobby.leaveTeam(player: Player)
 	end
 end
 
+-- `class` comes from a client, so it can be anything.
+function Lobby.buyClass(player: Player, class: unknown)
+	if traveling[player.UserId] then
+		return
+	end
+	local text = Profiles.buy(player.UserId, class)
+	if text then
+		tell({ player.UserId }, text)
+	end
+end
+
+function Lobby.chooseClass(player: Player, class: unknown)
+	if traveling[player.UserId] then
+		return
+	end
+	local text = Profiles.choose(player.UserId, class)
+	if text then
+		tell({ player.UserId }, text)
+	end
+end
+
 function Lobby.rejoin(player: Player)
 	local userId = player.UserId
 	if traveling[userId] or not canRejoin[userId] then
@@ -238,6 +272,7 @@ function Lobby.getState(player: Player): LobbyState.LobbyState
 		queue = if queue then getQueueState(queue) else nil,
 		canRejoin = canRejoin[userId] == true,
 		traveling = traveling[userId] == true,
+		profile = Profiles.getState(userId),
 	}
 end
 

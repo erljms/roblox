@@ -1,16 +1,19 @@
 --!strict
--- What bonuses each player's class gives.
--- Stand-in: Phase 7 replaces the insides. The functions must keep matching Contracts.Classes.
+-- What bonuses each player's class gives. The player's own device does the two for speed, because it moves its own
+-- character.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bonus = require(ReplicatedStorage.Shared.Classes.Bonus)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 
-local Classes: Contracts.Classes = {
-	start = function() end,
+local Chosen = require(script.Chosen)
 
-	getBonus = function(_userId, _bonus)
-		return 1
+local Classes: Contracts.Classes = {
+	start = Chosen.start,
+
+	getBonus = function(userId, bonus)
+		return Bonus.of(Chosen.of(userId), bonus)
 	end,
 }
 

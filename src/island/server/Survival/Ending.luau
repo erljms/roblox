@@ -16,12 +16,15 @@ local Ending = {}
 
 -- How long nobody who can still win has been here.
 local secondsWithoutAnyone = 0
+-- Known a few seconds before the match ends, and the server can close in between.
+local knownWinners: { number } = {}
 
 local function finish(winners: { number })
 	if Lives.isFrozen then
 		return
 	end
 	Lives.isFrozen = true
+	knownWinners = winners
 	task.delay(Config.finishSeconds, function()
 		for userId, person in People.all() do
 			Lives.finishRun(person, table.find(winners, userId) ~= nil)
@@ -53,7 +56,7 @@ function Ending.start()
 	-- Roblox closes the server when nobody is left, and the match ends with it.
 	game:BindToClose(function()
 		for _, person in People.all() do
-			Lives.finishRun(person, false)
+			Lives.finishRun(person, table.find(knownWinners, person.userId) ~= nil)
 		end
 	end)
 end

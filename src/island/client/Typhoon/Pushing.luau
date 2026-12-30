@@ -11,11 +11,13 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
+local Money = require(Shared:WaitForChild("Config"):WaitForChild("Money"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 local Rules = Shared:WaitForChild("Typhoon")
 local Messages = require(Rules:WaitForChild("Messages"))
 local Wind = require(Rules:WaitForChild("Wind"))
+local BagData = require(script.Parent.Parent:WaitForChild("Inventory"):WaitForChild("BagData"))
 local Stumbling = require(script.Parent:WaitForChild("Stumbling"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
@@ -84,6 +86,11 @@ local function cavePush(position: Vector3): Vector3
 	return if away.Magnitude > 1 then away.Unit * Config.cave.pushSpeed else Vector3.zero
 end
 
+-- A salbabida helps while it is in the bag.
+local function carryShare(): number
+	return if BagData.count(Money.salbabida.item) > 0 then Money.salbabida.carryShare else 1
+end
+
 local function floodPush(position: Vector3): Vector3
 	local y = Weather.floodY()
 	if y == nil or y - (position.Y - FEET_BELOW_MIDDLE) < flood.carryDepth then
@@ -92,7 +99,8 @@ local function floodPush(position: Vector3): Vector3
 		return Vector3.zero
 	end
 	local fromPeak = Vector3.new(position.X - Island.mountain.x, 0, position.Z - Island.mountain.z)
-	local speed = if Weather.state() == "Receding" then flood.carrySpeedGoing else flood.carrySpeed
+	local speed = carryShare()
+		* (if Weather.state() == "Receding" then flood.carrySpeedGoing else flood.carrySpeed)
 	return if fromPeak.Magnitude > 1 then fromPeak.Unit * speed else Vector3.zero
 end
 

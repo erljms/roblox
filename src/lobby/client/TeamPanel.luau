@@ -10,7 +10,10 @@ local LobbyState = require(Shared:WaitForChild("LobbyState"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
 export type Send = (action: LobbyState.LobbyAction, target: number?) -> ()
-export type TeamPanel = { update: (state: LobbyState.LobbyState) -> () }
+export type TeamPanel = {
+	update: (state: LobbyState.LobbyState) -> (),
+	close: () -> (),
+}
 
 local LIST_HEIGHT = 230
 
@@ -21,7 +24,8 @@ local function nameOf(userId: number): string
 	return if player then player.DisplayName else "Player"
 end
 
-function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send): TeamPanel
+-- `onOpen` closes the other panel.
+function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: () -> ()): TeamPanel
 	local latest: LobbyState.LobbyState? = nil
 
 	local panel = Ui.panel("TeamPanel", 300, screen)
@@ -32,6 +36,9 @@ function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send): TeamPanel
 
 	local toggle = Ui.topBarButton("Team", Ui.colors.quiet, 1, topBar, function()
 		panel.Visible = not panel.Visible
+		if panel.Visible then
+			onOpen()
+		end
 	end)
 
 	local list = Instance.new("ScrollingFrame")
@@ -108,6 +115,9 @@ function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send): TeamPanel
 			if before == nil or table.concat(before.team, ",") ~= table.concat(state.team, ",") then
 				draw()
 			end
+		end,
+		close = function()
+			panel.Visible = false
 		end,
 	}
 end

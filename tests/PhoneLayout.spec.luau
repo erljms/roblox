@@ -46,6 +46,12 @@ return {
 		assert(PhoneLayout.listHeight(1, 0.75, 160, 250) >= 60)
 	end,
 
+	["the row at the top needs room for its buttons, the gaps and both ends"] = function()
+		assert(PhoneLayout.rowWidth({ 100, 50 }, 8, 10) == 100 + 8 + 50 + 20)
+		assert(PhoneLayout.rowWidth({ 100 }, 8, 10) == 120)
+		assert(PhoneLayout.rowWidth({}, 8, 10) == 0)
+	end,
+
 	["the buttons at the top shrink to fit, but stay big enough to tap"] = function()
 		assert(PhoneLayout.fit(500, 530) == 1, "they fit")
 		assert(PhoneLayout.fit(662, 530) * 662 <= 530, "they don't fit on a phone")

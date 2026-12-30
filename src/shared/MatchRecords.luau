@@ -4,6 +4,8 @@
 
 export type MatchRecord = {
 	teams: { { number } },
+	-- User id as text -> class. Someone who isn't in here plays the free one.
+	classes: { [string]: string }?,
 	-- The island server running this match. Nil until it starts.
 	claimedBy: string?,
 }
@@ -26,7 +28,12 @@ export type Options = {
 export type ClaimProblem = "Missing" | "Claimed" | "StoreFailed"
 
 export type MatchRecords = {
-	create: (self: MatchRecords, matchId: string, teams: { { number } }) -> boolean,
+	create: (
+		self: MatchRecords,
+		matchId: string,
+		teams: { { number } },
+		classes: { [string]: string }?
+	) -> boolean,
 	-- Remembers which match a player is in, so the lobby can offer Rejoin.
 	remember: (self: MatchRecords, userId: number, matchId: string) -> boolean,
 	-- Gives the match to one server. A second server gets "Claimed", which means the first is gone.
@@ -62,8 +69,8 @@ function MatchRecords.new(matches: Map, playerMatches: Map, options: Options): M
 	end
 
 	return {
-		create = function(_self, matchId, teams)
-			local record: MatchRecord = { teams = teams }
+		create = function(_self, matchId, teams, classes)
+			local record: MatchRecord = { teams = teams, classes = classes }
 			return (
 				try(function()
 					return matches:SetAsync(matchId, record, options.expiry)

@@ -40,6 +40,20 @@ return {
 		assert(not Run.away(run, 31, LAST_TYPHOON) and Run.away(run, 30, LAST_TYPHOON), "31 + 30")
 	end,
 
+	["someone who first comes near the end was away until then"] = function()
+		assert(not Run.isGone(Run.new(60)) and Run.isGone(Run.new(61)), "61")
+		assert(not Run.isGone(Run.new()), "gone from the start")
+		local run = Run.new(31)
+		assert(Run.away(run, 30, LAST_TYPHOON), "forgot the time before they came")
+	end,
+
+	["only last-week typhoons count as time away"] = function()
+		assert(Run.countsAway(LAST_TYPHOON))
+		for _, calendar in { CALM, TYPHOON, LAST_BREAK } do
+			assert(not Run.countsAway(calendar))
+		end
+	end,
+
 	["being away at other times counts nothing"] = function()
 		local run = Run.new()
 		for _, calendar in { CALM, TYPHOON, LAST_BREAK } do

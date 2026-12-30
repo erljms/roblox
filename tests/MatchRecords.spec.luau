@@ -56,6 +56,13 @@ return {
 		assert(second == nil and problem == "Claimed", `second claim got {problem}`)
 	end,
 
+	["the match knows everyone's class"] = function()
+		local records = new()
+		assert(records:create("m", { { 1, 2 } }, { ["1"] = "Medic" }))
+		local record = assert(records:claim("m", "serverA"))
+		assert(record.classes and record.classes["1"] == "Medic" and record.classes["2"] == nil)
+	end,
+
 	["the same server can claim again, in case the first answer got lost"] = function()
 		local records = new()
 		records:create("m", { { 1 } })

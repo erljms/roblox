@@ -41,13 +41,14 @@ function People.get(userId: number): Person?
 	return people[userId]
 end
 
-function People.add(userId: number): Person
+-- `secondsAway` only counts for someone who wasn't here before.
+function People.add(userId: number, secondsAway: number): Person
 	local person = people[userId]
 	if person == nil then
 		local new: Person = {
 			userId = userId,
 			vitals = Vitals.new(),
-			run = Run.new(),
+			run = Run.new(secondsAway),
 			fall = Falls.new(0),
 			isHere = false,
 			hasEnded = false,

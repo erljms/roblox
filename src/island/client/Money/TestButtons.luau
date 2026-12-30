@@ -1,5 +1,5 @@
 --!strict
--- Buttons for testing money, only while Debug.enabled is on. The server checks that too.
+-- Buttons for testing money and classes, only while Debug.enabled is on. The server checks that too.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -50,6 +50,12 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 			name = "Free money",
 			press = function()
 				remote:FireServer("Test", "Money")
+			end,
+		},
+		{
+			name = "Next class",
+			press = function()
+				remote:FireServer("Test", "Class")
 			end,
 		},
 		{

@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Survival)
 local Messages = require(ReplicatedStorage.Shared.Survival.Messages)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local Bodies = require(script.Parent.Bodies)
 local Classes = require(script.Parent.Parent.Classes)
@@ -15,7 +16,9 @@ local Inventory = require(script.Parent.Parent.Inventory)
 local Lives = require(script.Parent.Lives)
 local People = require(script.Parent.People)
 
-local Helping = {}
+local Helping = {
+	helpedUp = Signal.new() :: Signal.Signal<{ helper: number, helped: number }>,
+}
 
 -- The server sees a moving player, and a button, a moment late.
 local REACH_SLACK = 4
@@ -53,6 +56,7 @@ local function onHelped(prompt: ProximityPrompt, helper: Player)
 		return
 	end
 	Lives.helpUp(person, Classes.getBonus(helper.UserId, "HealAmount"))
+	Helping.helpedUp:fire({ helper = helper.UserId, helped = person.userId })
 end
 
 -- Heals whoever nearby has the least health. The user comes first when it's equal. Returns what to tell the user.
