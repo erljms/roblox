@@ -171,7 +171,7 @@ All numbers are in `Config/Beach.luau` **(call)**.
   They hold 2 to 4 kinds of things, and more after stronger typhoons. What doesn't fit in the bag stays inside. The
   next siren clears them.
 - **Money:** 10 to 30 in each crate, and a rare **treasure** of 150 to 300 from Signal 3 on. Both brothers agreed on
-  2026-12-29. Typhoon fires `moneyFound`, and Phase 7 adds the money. `money.isOn` stays off until Phase 7 listens.
+  2026-12-29. Typhoon fires `moneyFound`, and Phase 7 adds the money. On since 2026-12-30.
 - Screens lower the water themselves, like the flood: up to 4 blocks of 128 studs around the camera, 2 on a phone.
 
 ## tian's extra wishes
@@ -180,7 +180,7 @@ All numbers are in `Config/Beach.luau` **(call)**.
 | --- | --- |
 | Birds leave and wind gets louder before the siren | Built. The wind is `action_falling.ogg`, which comes with every Roblox client, so any game may use it |
 | The sea pulls back before a storm | Built, see "The beach" |
-| Floods wash crates and treasure onto the beach | Built, see "The beach". Money and treasure are off until Phase 7 pays them |
+| Floods wash crates and treasure onto the beach | Built, see "The beach". Phase 7 pays the money |
 | Merchant and dogs leave in storms | Task 7, once the brothers agree on the shop functions below |
 | A different merchant face every day | Same |
 

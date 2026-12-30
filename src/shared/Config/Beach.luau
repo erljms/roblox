@@ -70,9 +70,9 @@ return {
 		} :: { Loot },
 	},
 	money = {
-		-- Money belongs to Phase 7. While this is off, crates hold no money and there is no treasure. Turn it on once
-		-- Money listens to Typhoon.moneyFound, or players would read that they found money and not get it.
-		isOn = false,
+		-- Money (Phase 7) pays what Typhoon.moneyFound reports. While this is off, crates hold no money and there is
+		-- no treasure.
+		isOn = true,
 		-- In each crate, for signals 1 to 5.
 		inCrate = { 10, 15, 20, 25, 30 },
 		-- The chance that one treasure comes with the crates, and what it holds.
