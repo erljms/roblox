@@ -57,4 +57,38 @@ function PhoneLayout.fit(needed: number, room: number): number
 	return math.clamp(room / needed, SMALLEST_FIT, 1)
 end
 
+-- The bars at the left on a computer: how far they reach from the left side, before scaling.
+PhoneLayout.BARS_REACH = 284
+
+export type DockSize = { slot: number, gap: number, bottom: number }
+
+-- The picture buttons at the bottom. On a phone they are above the bars, between the thumbstick and the jump button.
+-- `bottom` is in pixels. The others are from before scaling.
+function PhoneLayout.dock(isPhone: boolean): DockSize
+	return if isPhone
+		then { slot = 60, gap = 10, bottom = PhoneLayout.BARS }
+		else { slot = 78, gap = 14, bottom = 14 }
+end
+
+-- How far from the bottom of the screen something above the picture buttons has to end.
+function PhoneLayout.aboveDock(isPhone: boolean, scale: number): number
+	local size = PhoneLayout.dock(isPhone)
+	return size.bottom + size.slot * scale + 2 * GAP
+end
+
+-- Where the middle of the picture buttons is. That is the middle of the screen, unless they would cover the bars.
+function PhoneLayout.dockMiddle(
+	width: number,
+	scale: number,
+	isPhone: boolean,
+	count: number
+): number
+	if isPhone then
+		return width / 2
+	end
+	local size = PhoneLayout.dock(false)
+	local half = (count * size.slot + math.max(count - 1, 0) * size.gap) * scale / 2
+	return math.max(width / 2, PhoneLayout.BARS_REACH * scale + 2 * GAP + half)
+end
+
 return PhoneLayout

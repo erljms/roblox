@@ -34,6 +34,7 @@ local Gather = {}
 local KEY = Enum.KeyCode.F
 local LOOK_SECONDS = 0.2
 local WIDTH = 210
+local HEIGHT = 66
 
 -- Larger than every reach, so only the squares around the player have to be searched.
 local CELL = 16
@@ -250,12 +251,18 @@ function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 
 	button = Ui.button("", Ui.colors.main, 1, screen, function() end)
 	button.Name = "Kunin"
-	button.AnchorPoint = Vector2.new(1, 1)
-	button.Size = UDim2.fromOffset(WIDTH, 66)
-	-- Above the jump button on a phone.
-	button.Position = if Aim.usesTouch()
-		then UDim2.new(1, -16, 1, -190)
-		else UDim2.new(0.5, WIDTH / 2, 1, -24)
+	button.Size = UDim2.fromOffset(WIDTH, HEIGHT)
+	local function place()
+		if Aim.usesTouch() then
+			-- Above the jump button.
+			button.AnchorPoint = Vector2.new(1, 1)
+			button.Position = UDim2.new(1, -16, 1, -190)
+		else
+			Ui.placeAboveDock(button, false, 0)
+		end
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
 	button.TextSize = 18
 	button.Visible = false
 	Ui.scale(button)

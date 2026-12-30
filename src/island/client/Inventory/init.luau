@@ -16,6 +16,8 @@ local BaulScreen = require(Building:WaitForChild("BaulScreen"))
 local BuildScreen = require(Building:WaitForChild("BuildScreen"))
 local HammerScreen = require(Building:WaitForChild("HammerScreen"))
 
+local Dock = require(script.Parent:WaitForChild("Dock"))
+
 local BagData = require(script:WaitForChild("BagData"))
 local BagScreen = require(script:WaitForChild("BagScreen"))
 local Gather = require(script:WaitForChild("Gather"))
@@ -79,10 +81,16 @@ function InventoryScreens.start()
 	SwingView.start()
 	startNotices(screen)
 
-	local topBar = Ui.topBar("MatchTopBar", playerGui)
-	Ui.topBarButton("Bag", Ui.colors.main, -3, topBar, toggleBag)
+	Dock.add({
+		icon = "🎒",
+		name = "Bag",
+		key = "C",
+		order = 1,
+		press = toggleBag,
+		isOpen = BagScreen.isOpen,
+	})
 	if Debug.enabled then
-		TestButtons.start(screen, topBar)
+		TestButtons.start(screen, Ui.topBar("MatchTopBar", playerGui))
 	end
 	UserInputService.InputBegan:Connect(function(input, wasUsed)
 		if not wasUsed and input.KeyCode == Enum.KeyCode.C then

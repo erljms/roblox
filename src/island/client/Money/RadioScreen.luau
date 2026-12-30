@@ -4,26 +4,24 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Money"))
-local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Forecast = require(Shared:WaitForChild("Money"):WaitForChild("Forecast"))
 local Messages = require(Shared:WaitForChild("Money"):WaitForChild("Messages"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local Dock = require(script.Parent.Parent:WaitForChild("Dock"))
 local BagData = require(script.Parent.Parent:WaitForChild("Inventory"):WaitForChild("BagData"))
 
 local RadioScreen = {}
 
 -- Narrower on a phone, so it ends where the messages about the weather start.
 local WIDTH, PHONE_WIDTH = 270, 225
--- In Studio the buttons that jump to places are at the left.
-local LEFT = if Debug.enabled and RunService:IsStudio() then 150 else 12
+local LEFT = 12
 local POPUP_SECONDS = 12
 local POPUP_AFTER = 8
 local UPDATE_SECONDS = 1
@@ -93,18 +91,24 @@ local function onNews(new: Forecast.News?, isUsing: boolean)
 	end
 end
 
-local function addButton(topBar: Frame)
-	local button = Ui.topBarButton("Radyo", Ui.colors.main, 0, topBar, function()
-		if panel.Visible then
-			RadioScreen.close()
-		else
-			makeRoom()
-			open()
-		end
-	end)
+local function addButton()
+	local show = Dock.add({
+		icon = "📻",
+		name = "Radyo",
+		order = 4,
+		press = function()
+			if panel.Visible then
+				RadioScreen.close()
+			else
+				makeRoom()
+				open()
+			end
+		end,
+		isOpen = RadioScreen.isOpen,
+	})
 	local function update()
 		local isAlive = player:GetAttribute("LifeState") == "Alive"
-		button.Visible = isAlive and BagData.count(Config.radio.item) > 0
+		show(isAlive and BagData.count(Config.radio.item) > 0)
 	end
 	BagData.changed:connect(update)
 	player:GetAttributeChangedSignal("LifeState"):Connect(update)
@@ -112,12 +116,7 @@ local function addButton(topBar: Frame)
 end
 
 -- `isOtherOpen` says when another screen has the radio's place, and `closeOthers` frees it.
-function RadioScreen.start(
-	screen: ScreenGui,
-	topBar: Frame,
-	isOtherOpen: () -> boolean,
-	closeOthers: () -> ()
-)
+function RadioScreen.start(screen: ScreenGui, isOtherOpen: () -> boolean, closeOthers: () -> ())
 	isCovered, makeRoom = isOtherOpen, closeOthers
 	panel = Ui.panel("Radio", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, screen)
 	panel.AnchorPoint = Vector2.new(0, 0.5)
@@ -131,7 +130,7 @@ function RadioScreen.start(
 	closeButton.Size = UDim2.new(1, 0, 0, 44)
 	closeButton.TextSize = 16
 
-	addButton(topBar)
+	addButton()
 	Remotes.get(Messages.news).OnClientEvent:Connect(onNews)
 	task.spawn(function()
 		while true do

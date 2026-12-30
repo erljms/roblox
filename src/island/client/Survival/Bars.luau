@@ -11,30 +11,34 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local Bars = {}
 
-type Bar = { attribute: string, name: string, color: Color3, hidesWhenFull: boolean }
+type Bar = { attribute: string, name: string, icon: string, color: Color3, hidesWhenFull: boolean }
 
 local BARS: { Bar } = {
 	{
 		attribute = "Health",
 		name = "Health",
+		icon = "❤️",
 		color = Color3.fromRGB(200, 70, 70),
 		hidesWhenFull = false,
 	},
 	{
 		attribute = "Hunger",
 		name = "Hunger",
+		icon = "🍗",
 		color = Color3.fromRGB(200, 140, 50),
 		hidesWhenFull = false,
 	},
 	{
 		attribute = "Warmth",
 		name = "Warmth",
+		icon = "🔥",
 		color = Color3.fromRGB(215, 105, 45),
 		hidesWhenFull = true,
 	},
 	{
 		attribute = "Air",
 		name = "Air",
+		icon = "💨",
 		color = Color3.fromRGB(60, 140, 200),
 		hidesWhenFull = true,
 	},
@@ -49,11 +53,15 @@ local REASONS: { [string]: string } = {
 	Landslide = "The landslide hit you",
 }
 local FULL = 100
--- Below this the bar's name turns red.
+-- Below this the number turns red.
 local LOW = 25
-local BAR_WIDTH = 118
-local BAR_HEIGHT = 24
+local BAR_WIDTH, PHONE_BAR_WIDTH = 210, 80
+local BAR_HEIGHT = 20
+local ICON = 24
+local ICON_GAP = 8
 local NOTICE_SECONDS = 3
+-- The button to gather is between the picture buttons and the messages.
+local GATHER_HEIGHT = 72
 
 local player = Players.LocalPlayer
 
@@ -68,14 +76,25 @@ local function round(parent: Instance)
 	corner.Parent = parent
 end
 
-local function addBar(bar: Bar, order: number, row: Frame)
+-- Returns a function that sets how wide the bar is.
+local function addBar(bar: Bar, order: number, row: Frame): (width: number) -> ()
+	local line = Instance.new("Frame")
+	line.Name = bar.name
+	line.BackgroundTransparency = 1
+	line.LayoutOrder = order
+	line.Parent = row
+
+	local icon = Ui.text(bar.icon, 18, 1, line)
+	icon.AutomaticSize = Enum.AutomaticSize.None
+	icon.Size = UDim2.fromOffset(ICON, ICON)
+
 	local back = Instance.new("Frame")
-	back.Name = bar.name
-	back.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT)
+	back.Name = "Back"
+	back.AnchorPoint = Vector2.new(1, 0.5)
+	back.Position = UDim2.fromScale(1, 0.5)
 	back.BackgroundColor3 = Ui.colors.row
 	back.BorderSizePixel = 0
-	back.LayoutOrder = order
-	back.Parent = row
+	back.Parent = line
 	round(back)
 
 	local fill = Instance.new("Frame")
@@ -94,23 +113,22 @@ local function addBar(bar: Bar, order: number, row: Frame)
 		local value = player:GetAttribute(bar.attribute)
 		local amount = if type(value) == "number" then value else FULL
 		fill.Size = UDim2.fromScale(amount / FULL, 1)
-		label.Text = `{bar.name} {amount}`
+		label.Text = tostring(amount)
 		label.TextColor3 = if amount <= LOW then Color3.fromRGB(255, 150, 140) else Ui.colors.text
-		back.Visible = not (bar.hidesWhenFull and amount >= FULL)
+		line.Visible = not (bar.hidesWhenFull and amount >= FULL)
 	end)
+	return function(width)
+		line.Size = UDim2.fromOffset(ICON + ICON_GAP + width, ICON)
+		back.Size = UDim2.fromOffset(width, BAR_HEIGHT)
+	end
 end
 
 local function addRow(screen: ScreenGui): Frame
-	-- The computer has room at the side. On a phone the joystick and the jump button leave the middle free.
-	local isPhone = DeviceSpeed.isPhone()
-	local side = if isPhone then 0.5 else 0
 	local row = Instance.new("Frame")
 	row.Name = "Bars"
-	row.AnchorPoint = Vector2.new(side, 1)
-	row.Position = UDim2.new(side, if isPhone then 0 else 12, 1, -10)
 	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundColor3 = Ui.colors.panel
-	row.BackgroundTransparency = 0.25
+	row.BackgroundTransparency = 0.2
 	row.BorderSizePixel = 0
 	row.Parent = screen
 	round(row)
@@ -124,18 +142,40 @@ local function addRow(screen: ScreenGui): Frame
 	padding.Parent = row
 
 	local list = Instance.new("UIListLayout")
-	list.FillDirection = Enum.FillDirection.Horizontal
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.Padding = UDim.new(0, 6)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = row
+
+	local setWidths: { (width: number) -> () } = {}
+	for index, bar in BARS do
+		table.insert(setWidths, addBar(bar, index, row))
+	end
+	-- The computer has room at the side. On a phone the joystick and the jump button leave the middle free.
+	local function arrange()
+		local isPhone = DeviceSpeed.isPhone()
+		local side = if isPhone then 0.5 else 0
+		row.AnchorPoint = Vector2.new(side, 1)
+		row.Position = UDim2.new(side, if isPhone then 0 else 12, 1, -10)
+		list.FillDirection = if isPhone
+			then Enum.FillDirection.Horizontal
+			else Enum.FillDirection.Vertical
+		for _, setWidth in setWidths do
+			setWidth(if isPhone then PHONE_BAR_WIDTH else BAR_WIDTH)
+		end
+	end
+	DeviceSpeed.changed(arrange)
+	arrange()
 	return row
 end
 
 local function addMessage(screen: ScreenGui): (string) -> ()
 	local box = Ui.panel("Message", 460, screen)
-	box.AnchorPoint = Vector2.new(0.5, 1)
-	box.Position = UDim2.new(0.5, 0, 1, -72)
+	local function place()
+		Ui.placeAboveDock(box, DeviceSpeed.isPhone(), GATHER_HEIGHT)
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
 	box.Visible = false
 	Ui.scale(box)
 	local label = Ui.text("", 18, 1, box)
@@ -147,9 +187,6 @@ end
 
 function Bars.start(screen: ScreenGui)
 	local row = addRow(screen)
-	for index, bar in BARS do
-		addBar(bar, index, row)
-	end
 	follow("LifeState", function()
 		row.Visible = player:GetAttribute("LifeState") == "Alive"
 	end)

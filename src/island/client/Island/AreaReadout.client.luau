@@ -38,7 +38,8 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
-label.Position = UDim2.new(0.5, 0, 0, 8)
+-- Below the day and the money.
+label.Position = UDim2.new(0.5, 0, 0, 52)
 label.Size = UDim2.fromOffset(620, 68)
 label.BackgroundColor3 = Color3.new(0, 0, 0)
 label.BackgroundTransparency = 0.4

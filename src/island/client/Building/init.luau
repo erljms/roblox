@@ -11,6 +11,8 @@ local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local Dock = require(script.Parent:WaitForChild("Dock"))
+
 local BaulScreen = require(script:WaitForChild("BaulScreen"))
 local BuildScreen = require(script:WaitForChild("BuildScreen"))
 local HammerScreen = require(script:WaitForChild("HammerScreen"))
@@ -69,15 +71,27 @@ function BuildingScreens.start()
 	BaulScreen.start(screen, closeAll)
 	startNotices(screen)
 
-	local topBar = Ui.topBar("MatchTopBar", playerGui)
-	Ui.topBarButton("Build", Ui.colors.main, -2, topBar, function()
-		toggle(BuildScreen)
-	end)
-	Ui.topBarButton("Martilyo", Ui.colors.main, -1, topBar, function()
-		toggle(HammerScreen)
-	end)
+	Dock.add({
+		icon = "🏠",
+		name = "Build",
+		key = "B",
+		order = 2,
+		press = function()
+			toggle(BuildScreen)
+		end,
+		isOpen = BuildScreen.isOpen,
+	})
+	Dock.add({
+		icon = "🔨",
+		name = "Martilyo",
+		order = 3,
+		press = function()
+			toggle(HammerScreen)
+		end,
+		isOpen = HammerScreen.isOpen,
+	})
 	if Debug.enabled then
-		TestButtons.start(screen, topBar)
+		TestButtons.start(screen, Ui.topBar("MatchTopBar", playerGui))
 	end
 
 	UserInputService.InputBegan:Connect(function(input, wasUsed)

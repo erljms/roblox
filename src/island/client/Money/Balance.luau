@@ -13,10 +13,7 @@ local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local Balance = {}
 
-local HEIGHT = 28
--- The day is in the middle and 120 wide.
-local FROM_MIDDLE = 68
-local WIDTH = 90
+local MONEY_COLOR = Color3.fromRGB(255, 215, 106)
 local NOTICE_SECONDS = 5
 
 local player = Players.LocalPlayer
@@ -32,28 +29,9 @@ function Balance.follow(update: () -> ())
 	update()
 end
 
-local function addLabel(screen: ScreenGui)
-	-- Scaled around the middle, so the money stays beside the day on every screen.
-	local middle = Instance.new("Frame")
-	middle.Name = "Money"
-	middle.BackgroundTransparency = 1
-	middle.AnchorPoint = Vector2.new(0.5, 0)
-	middle.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP)
-	middle.Size = UDim2.fromOffset(2 * (FROM_MIDDLE + WIDTH), HEIGHT)
-	middle.Parent = screen
-	Ui.scale(middle)
-	TopLabels.add(middle)
-
-	local label = Ui.text("", 18, 1, middle)
-	label.AnchorPoint = Vector2.new(1, 0)
-	label.Position = UDim2.fromScale(1, 0)
-	label.Size = UDim2.fromOffset(WIDTH, HEIGHT)
-	label.AutomaticSize = Enum.AutomaticSize.None
-	label.BackgroundColor3 = Ui.colors.panel
-	label.BackgroundTransparency = 0.25
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
+local function addLabel()
+	local label = TopLabels.addText(2)
+	label.TextColor3 = MONEY_COLOR
 	Balance.follow(function()
 		label.Text = Payouts.peso(Balance.get())
 	end)
@@ -83,7 +61,7 @@ local function addNotice(screen: ScreenGui): (text: string) -> ()
 end
 
 function Balance.start(screen: ScreenGui): (text: string) -> ()
-	addLabel(screen)
+	addLabel()
 	return addNotice(screen)
 end
 
