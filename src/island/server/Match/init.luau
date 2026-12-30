@@ -9,8 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Bonus = require(ReplicatedStorage.Shared.Classes.Bonus)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local Island = require(script.Parent.Island)
 local Joining = require(ReplicatedStorage.Shared.Config.Joining)
 local MatchScreenState = require(ReplicatedStorage.Shared.MatchScreenState)
@@ -35,6 +35,8 @@ local state: State = "Waiting"
 local matchId: string? = nil
 local roster: Roster.Roster? = nil
 local spawner: Spawner.Spawner? = nil
+-- User id as text -> class, from the lobby.
+local classes: { [string]: string } = {}
 
 -- User ids. Kept when a player leaves, so rejoining doesn't get a knocked-down player back up.
 local cannotAct: { [number]: boolean } = {}
@@ -75,6 +77,7 @@ local function open(firstPlayer: Player)
 		end
 		matchId = id
 		teams = record.teams
+		classes = record.classes or {}
 	elseif not RunService:IsStudio() then
 		state = "Refusing"
 		return
@@ -155,12 +158,6 @@ local function onAction(player: Player, action: unknown)
 	end
 	if action == "LeaveMatch" then
 		sendToLobby({ player })
-	elseif action == "EndMatch" and Debug.enabled then
-		local everyone = {}
-		for _, present in getPlayers() do
-			table.insert(everyone, present.UserId)
-		end
-		finish(everyone)
 	end
 end
 
@@ -196,8 +193,8 @@ local Match: Contracts.Match = {
 		return if roster then roster:getTeam(userId) else { userId }
 	end,
 
-	getClassId = function(_userId)
-		return "Survivor"
+	getClassId = function(userId)
+		return classes[tostring(userId)] or Bonus.FREE
 	end,
 
 	isAway = function(userId)

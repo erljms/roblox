@@ -15,8 +15,13 @@ export type Around = {
 	isOnBundok: boolean,
 	wind: number,
 }
--- Multipliers from the player's class, 1 without a bonus.
-export type Bonuses = { waterWarmth: number, windResist: number, breath: number }
+-- Multipliers from the player's class and gear, 1 without a bonus.
+export type Bonuses = {
+	waterWarmth: number,
+	rainWarmth: number,
+	windResist: number,
+	breath: number,
+}
 export type Cause = "Hunger" | "Cold" | "Drowning" | "Wind"
 
 local Vitals = {}
@@ -69,7 +74,7 @@ local function warmthChange(around: Around, bonuses: Bonuses): number
 		loss += FULL / Config.cold.waterSeconds * bonuses.waterWarmth
 	end
 	if around.isInRain then
-		loss += FULL / Config.cold.rainSeconds
+		loss += FULL / Config.cold.rainSeconds * bonuses.rainWarmth
 	end
 	if loss == 0 then
 		return FULL / Config.warm.outsideSeconds

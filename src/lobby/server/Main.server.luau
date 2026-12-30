@@ -10,6 +10,7 @@ local Lobby = require(script.Parent.Lobby)
 local LobbyRemotes = require(script.Parent.LobbyRemotes)
 local LobbyWorld = require(script.Parent.LobbyWorld)
 local Pads = require(script.Parent.Pads)
+local Profiles = require(script.Parent.Profiles)
 
 local UPDATE_TIME = 0.25
 
@@ -26,6 +27,7 @@ for _, pad in world.queuePads do
 end
 local pads = Pads.new(padParts)
 
+Profiles.start()
 LobbyRemotes.start()
 world.privatePrompt.Triggered:Connect(Lobby.startPrivateMatch)
 

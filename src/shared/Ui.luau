@@ -1,6 +1,7 @@
 --!strict
 -- Building blocks for our screens, so the lobby and island look the same. Client only.
 
+local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -18,8 +19,10 @@ Ui.colors = {
 	quiet = Color3.fromRGB(70, 84, 98),
 }
 
--- Room at both ends of the row at the top.
+-- Room at both ends of the row at the top, between its buttons, and beside the text in them.
 local BAR_LEFT = 8
+local BAR_GAP = 8
+local BAR_TEXT_SIDE = 14
 
 local function round(parent: Instance)
 	local corner = Instance.new("UICorner")
@@ -33,6 +36,23 @@ function Ui.screen(name: string, parent: Instance): ScreenGui
 	screen.ResetOnSpawn = false
 	screen.Parent = parent
 	return screen
+end
+
+-- How wide the buttons in the row at the top are before they shrink.
+local function barWidths(bar: Frame): { number }
+	local widths: { number } = {}
+	for _, button in bar:GetChildren() do
+		if button:IsA("TextButton") and button.Visible then
+			local text = TextService:GetTextSize(
+				button.Text,
+				button.TextSize,
+				button.Font,
+				Vector2.new(math.huge, math.huge)
+			)
+			table.insert(widths, math.ceil(text.X) + 2 * BAR_TEXT_SIDE)
+		end
+	end
+	return widths
 end
 
 -- A row for buttons beside Roblox's own ones at the very top. The chat covers the top left of the normal
@@ -57,7 +77,7 @@ function Ui.topBar(name: string, parent: Instance): Frame
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
-	list.Padding = UDim.new(0, 8)
+	list.Padding = UDim.new(0, BAR_GAP)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = bar
 
@@ -65,11 +85,12 @@ function Ui.topBar(name: string, parent: Instance): Frame
 	padding.PaddingLeft = UDim.new(0, BAR_LEFT)
 	padding.Parent = bar
 
-	-- Not all buttons fit on a phone, so the row shrinks.
+	-- Not all buttons fit on a phone, so the row shrinks. This never uses the size on the screen: that changes with
+	-- the scale, and text rounds to whole sizes, so the row could change its own size without end.
 	local scale = Instance.new("UIScale")
 	scale.Parent = bar
 	local function fit()
-		local needed = list.AbsoluteContentSize.X / scale.Scale + 2 * BAR_LEFT
+		local needed = PhoneLayout.rowWidth(barWidths(bar), BAR_GAP, BAR_LEFT)
 		scale.Scale = PhoneLayout.fit(needed, screen.AbsoluteSize.X)
 	end
 	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
@@ -102,13 +123,14 @@ local function usesTouch(): boolean
 	return UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 end
 
--- Puts something at the right of the screen, right above the jump button.
-function Ui.placeAboveJump(panel: GuiObject, screen: ScreenGui)
-	panel.AnchorPoint = Vector2.new(1, 1)
-	followSize(screen, function()
-		local size = screen.AbsoluteSize
-		panel.Position = UDim2.new(1, -12, 1, -PhoneLayout.aboveJump(size.X, size.Y))
-	end)
+-- Puts something at the right of the screen: right above the jump button when touch is used, or else at `height`, a
+-- share of the screen. Call it again when that changes.
+function Ui.placeAtRight(panel: GuiObject, screen: ScreenGui, isTouch: boolean, height: number)
+	local size = screen.AbsoluteSize
+	panel.AnchorPoint = Vector2.new(1, if isTouch then 1 else 0.5)
+	panel.Position = if isTouch
+		then UDim2.new(1, -12, 1, -PhoneLayout.aboveJump(size.X, size.Y))
+		else UDim2.new(1, -12, height, 0)
 end
 
 -- Puts a panel in the middle, and on a phone above the bars. A list in it gets the height it wants, or what fits.
@@ -212,8 +234,8 @@ function Ui.topBarButton(
 	button.TextSize = 17
 
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 14)
-	padding.PaddingRight = UDim.new(0, 14)
+	padding.PaddingLeft = UDim.new(0, BAR_TEXT_SIDE)
+	padding.PaddingRight = UDim.new(0, BAR_TEXT_SIDE)
 	padding.Parent = button
 	return button
 end

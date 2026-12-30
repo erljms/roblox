@@ -42,6 +42,13 @@ function Accounts.spend(userId: number, amount: number): boolean
 	return isPaid
 end
 
+-- Takes everything out, once their run is over.
+function Accounts.close(userId: number): number
+	local left = wallets:close(userId)
+	show(userId)
+	return left
+end
+
 function Accounts.tell(player: Player, text: string)
 	noticeRemote:FireClient(player, text)
 end
@@ -64,6 +71,10 @@ end
 
 function Accounts.start()
 	Typhoon.ended:connect(onTyphoonEnded)
+	-- Typhoon tells the player what they found.
+	Typhoon.moneyFound:connect(function(found)
+		Accounts.add(found.userId, found.amount)
+	end)
 	Match.playerJoined:connect(function(player)
 		show(player.UserId)
 	end)

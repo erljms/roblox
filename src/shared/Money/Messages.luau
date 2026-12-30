@@ -13,6 +13,8 @@ return {
 	balance = "Money",
 	-- An attribute on Workspace: whether the merchant sells now. Everyone can see that at the camp anyway.
 	isSelling = "MerchantSells",
+	-- An attribute on each player whose run is over: what they get in the lobby.
+	takenHome = "TakenHome",
 
 	-- Remotes
 	request = "MoneyRequest",

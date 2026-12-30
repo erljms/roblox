@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Building)
 local Brace = require(ReplicatedStorage.Shared.Building.Brace)
 local Costs = require(ReplicatedStorage.Shared.Building.Costs)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local Classes = require(script.Parent.Parent.Classes)
 local Houses = require(script.Parent.Houses)
@@ -15,7 +16,10 @@ local Payment = require(script.Parent.Payment)
 
 type Piece = Houses.Piece
 
-local Hammer = {}
+local Hammer = {
+	-- Never fires yet: repairing another team's house comes with the third part of Phase 7.
+	repairedForOthers = Signal.new() :: Signal.Signal<number>,
+}
 
 -- The client asks a bit early, so that holding the button stays smooth.
 local EARLY = 0.1

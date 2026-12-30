@@ -16,6 +16,7 @@ export type Cards = {
 
 local WIDTH = 340
 local NOTICE_TIME = 4
+local NOTICE_WIDTH = 460
 
 local Cards = {}
 
@@ -72,7 +73,12 @@ function Cards.new(screen: ScreenGui, send: Send): Cards
 	local warning = Ui.text("Starting a new match gives this one up.", 15, 3, rejoinCard)
 	warning.TextColor3 = Ui.colors.faint
 
-	local noticeCard = card("Notice", 5)
+	-- At the bottom, where it doesn't cover the title of an open panel.
+	local noticeCard = Ui.panel("Notice", NOTICE_WIDTH, screen)
+	noticeCard.AnchorPoint = Vector2.new(0.5, 1)
+	noticeCard.Position = UDim2.new(0.5, 0, 1, -6)
+	noticeCard.Visible = false
+	Ui.scale(noticeCard)
 	local noticeText = Ui.text("", 18, 1, noticeCard)
 	local noticeNumber = 0
 

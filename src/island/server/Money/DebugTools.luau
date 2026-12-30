@@ -1,5 +1,5 @@
 --!strict
--- Test buttons for money, only while Debug.enabled is on.
+-- Test buttons for money and classes, only while Debug.enabled is on.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Money)
 local Payouts = require(ReplicatedStorage.Shared.Money.Payouts)
 
 local Accounts = require(script.Parent.Accounts)
+local Chosen = require(script.Parent.Parent.Classes.Chosen)
 local Inventory = require(script.Parent.Parent.Inventory)
 
 local DebugTools = {}
@@ -24,6 +25,8 @@ function DebugTools.run(player: Player, tool: any): string?
 	if tool == "Money" then
 		Accounts.add(player.UserId, Config.testMoney)
 		return `You got {Payouts.peso(Config.testMoney)}`
+	elseif tool == "Class" then
+		return `You are now a {Chosen.testNext(player.UserId)}`
 	elseif tool == "Snapshot" then
 		printSnapshot(player.UserId)
 	end

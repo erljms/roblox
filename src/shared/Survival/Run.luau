@@ -16,8 +16,9 @@ export type Run = {
 
 local Run = {}
 
-function Run.new(): Run
-	return { state = "Alive", endsAt = nil, secondsAway = 0 }
+-- `secondsAway` is for someone who comes for the first time while the match is already going.
+function Run.new(secondsAway: number?): Run
+	return { state = "Alive", endsAt = nil, secondsAway = secondsAway or 0 }
 end
 
 function Run.knockDown(run: Run, now: number)
@@ -48,13 +49,22 @@ function Run.isTimeUp(run: Run, now: number): boolean
 	return run.endsAt ~= nil and now >= run.endsAt
 end
 
+function Run.countsAway(calendar: Calendar): boolean
+	return calendar.isTyphoon and calendar.isLastWeek
+end
+
+-- They have been away too long, so they can't win any more.
+function Run.isGone(run: Run): boolean
+	return run.secondsAway > Config.mostAwaySeconds
+end
+
 -- Call this while a player who left hasn't come back. True when they have been away too long.
 function Run.away(run: Run, seconds: number, calendar: Calendar): boolean
-	if not (calendar.isTyphoon and calendar.isLastWeek) then
+	if not Run.countsAway(calendar) then
 		return false
 	end
 	run.secondsAway += seconds
-	return run.secondsAway > Config.mostAwaySeconds
+	return Run.isGone(run)
 end
 
 return Run

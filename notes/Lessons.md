@@ -26,6 +26,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
   `TopLabels.makeRoomFor`.
 - In the phone emulator, tap while the game loads, or it keeps the computer layout.
 - Test buttons make the top row too wide for a phone. That is expected. Switch `Debug.enabled` off to see what players see.
+- Whether a screen is touched can change after the start, at least in the phone simulator. Lay out again when it does.
+- Never set a `UIScale` from a size on the screen that it changes itself. It repeats without end ("re-entrancy depth exceeded").
 
 ## Building pieces and performance
 
@@ -36,3 +38,5 @@ What went wrong before, and what to do instead. Back to [[Home]].
 
 - Test buttons give free money. While `Debug.enabled` is on, saved money must go to a separate test store.
 - What travels with a player between places can be faked. The class goes in the match record instead, see [[phase-7]].
+- Old servers run for up to 2 hours after an update. Saving must keep fields and classes it doesn't know, or it deletes them.
+- The match ends 3 seconds after the last typhoon, and the server can close in between. Whoever won must be known by then.

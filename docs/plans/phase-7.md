@@ -1,8 +1,10 @@
 # Build plan: Phase 7, money, store and radio
 
-Status: the first part is in `main` and tested in Studio. The second part, below, waits for the owner's OK. The first
-was part 4 of [50 days](fifty-days.md). Rules: [the
-design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau`.
+Status: the first part is in `main` and tested in Studio. It was part 4 of [50 days](fifty-days.md). The second part, below,
+was approved by the owner on 2026-12-29, passed its test in Studio, and is in `main`. Open: the six game passes, and the published game.
+
+Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau` and
+`Config/Classes.luau`.
 
 ## Built
 
@@ -11,7 +13,7 @@ design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Num
   it fits in the bag, nothing is sold. Another good only needs a line in the config, and its item in `Config/Resources`.
 - **Radio:** tells only its owner what is coming. The panel opens by itself for news, with the "Radyo" button, or with
   "Use" in the bag.
-- **Test buttons:** "Money tests" has free money and fake requests.
+- **Test buttons:** "Money tests" has free money, the next class and fake requests. The lobby has "Free money (test)".
 
 | Where | What |
 | --- | --- |
@@ -117,12 +119,13 @@ the last 20 matches that paid.
 | `lobby/client/ClassPanel.luau` (new) | The panel and the saved money |
 | `server/Money/Savings.luau` (new), `Accounts`, `Wallets` | Win bonus, closing the wallet, saving, and waiting before the server closes |
 | `server/Money/Flashlight.luau` (new) | The light |
-| `server/Classes`, `client/Classes/init.luau` (new) | `getBonus` for real. Swimming and uphill speed, on the player's own device |
+| `server/Classes`, `client/Classes` (new) | `getBonus` for real. Swimming and uphill speed, on the player's own device |
+| `src/shared/Classes/Speed.luau` (new) | Who moves faster, and where |
 | `Survival/Vitals`, `server/Survival` | The kapote |
 
 `Contracts.luau` doesn't change.
 
-**To agree with the brother:** the salbabida needs one line in his `client/Typhoon/Pushing.luau`, where the flood carries people.
+The salbabida is one line in the brother's `client/Typhoon/Pushing.luau`, where the flood carries people. He agreed on 2026-12-29.
 
 ## Order
 
@@ -154,3 +157,52 @@ Only in the published game, because Studio has no real match servers:
 - A solo player who leaves: the server closes, and the money still arrives.
 - Leave, rejoin, and finish: paid once, and the class is the same.
 - Buying a class with Robux, by the owner.
+
+# Third part: the brother's ideas
+
+Status: both brothers agreed to these numbers and limits on 2026-12-29. Only the money from crates is built. The rest starts after the second part is tested in
+Studio.
+
+## What was agreed
+
+| Idea | Pays | Limit |
+| --- | --- | --- |
+| Achievement: find the carnation | 2,000, straight to saved money | Once per player, ever |
+| Selling fish: common, medium, tuna | 5, 15, 40 | 100 per player from the end of one typhoon to the end of the next |
+| Selling a golden tilapia | 200, outside the limit for fish | One per player per match |
+| Merchant's request, such as 5 tilapia | 50% more than the normal price, outside the limit for fish | One per player per visit |
+| Repairing a part of another team's house | 20 | 200 per typhoon, together with rescues |
+| Helping up a fallen player | 150 | Same, and once per match for the same person |
+| Finding the merchant's lost dog | 200, and 20% off in the store for one day | Once per match |
+| Money in crates, and treasure | 10 to 30, and 150 to 300 | As rare as in the brother's `Config/Beach` |
+
+Everything except the achievement goes to the match money, so it can be spent, and what is left is saved at the end.
+
+**Why the limits:** a won match pays about 6,400 to 7,050. Without a limit, ten minutes of fishing could pay more than living
+through a Signal No. 5, and friends could knock themselves down to be paid for helping. With them, typhoons stay the main pay.
+
+## What each brother builds
+
+| Part | Owner | Brother |
+| --- | --- | --- |
+| Achievements | Saving which ones are claimed, in the same step as the money | The carnation in the bag, on his branch |
+| Fish and requests | Selling, prices, limits, the request | A separate item for each kind of fish. Now they are all `Fish` |
+| Repairs | Letting others repair a house, and nothing else. Phase 4 | |
+| Rescues | Reporting who helped whom. Phase 6 | |
+| Lost dog | Pay and discount | The dog, and reporting who found it |
+| Crates | Adding the money | Reporting it, and `money.isOn` |
+
+## Changes in `Contracts.luau`
+
+Both brothers agree first, and the change goes to `main` by itself.
+
+- `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. In `main`, and Money pays it. The brother turns on
+  `money.isOn` once that is in `main` too.
+- To agree: `Survival` reports a rescue, `Building` reports a repair for another team, and `Island` reports the dog.
+
+## Still open
+
+- **Custom class sets:** a special outfit and a matching tool look for one class, bought with saved money. Only looks, never
+  power. The brother said so on 2026-12-29. Prices are open, and they come later.
+- **More achievements:** the carnation grows in 1 of 10,000 matches, so almost nobody gets that one. Proposed: some that
+  everyone can reach, such as the first typhoon, the first rescue and the first win.

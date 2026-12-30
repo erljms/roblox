@@ -1,7 +1,7 @@
 --!strict
 -- What the island server and the match screen tell each other.
 
-export type MatchAction = "LeaveMatch" | "EndMatch"
+export type MatchAction = "LeaveMatch"
 
 -- Sent once, when the match is over.
 export type MatchResult = { won: boolean, secondsLeft: number }
