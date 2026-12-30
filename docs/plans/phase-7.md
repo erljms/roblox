@@ -161,7 +161,7 @@ Only in the published game, because Studio has no real match servers:
 # Third part: the brother's ideas
 
 Status: both brothers agreed to these numbers and limits on 2026-12-29. Built on 2026-12-30 and tested in the simulation, but
-not in Studio yet. Pay for repairs, rescues and the lost dog still waits for three signals, see "Changes in `Contracts.luau`".
+not in Studio yet. Pay for the lost dog still waits for the brother's branch, see "Changes in `Contracts.luau`".
 
 ## What was agreed
 
@@ -198,16 +198,17 @@ Both brothers agree first, and the change goes to `main` by itself.
 
 - `Typhoon.moneyFound: Signal.Signal<{ userId: number, amount: number }>`. In `main`, and Money pays it. The brother turns on
   `money.isOn` once that is in `main` too.
-- **To agree, all three at once:**
+- Both brothers agreed to these three on 2026-12-30:
 
-  | Add to | Line | Fires |
+  | Line | Fires | State |
   | --- | --- | --- |
-  | `Island` | `dogFound: Signal.Signal<number>` | With the user id of who found the merchant's dog. It is `LostDog.found` now |
-  | `Building` | `repairedForOthers: Signal.Signal<number>` | With the user id of who finished the repair of a part of another team's house. It is `Hammer.helped` now |
-  | `Survival` | `helpedUp: Signal.Signal<{ helper: number, helped: number }>` | When someone got a knocked-down player up. It is `Helping.helpedUp` now |
+  | `Building.repairedForOthers: Signal.Signal<number>` | With the user id of who finished the repair of a part of another team's house | Added, and Money pays |
+  | `Survival.helpedUp: Signal.Signal<{ helper: number, helped: number }>` | When someone got a knocked-down player up | Added, and Money pays |
+  | `Island.dogFound: Signal.Signal<number>` | With the user id of who found the merchant's dog | Comes with the brother's lost dog |
 
-  Then Money connects `Rewards.dogFound`, `Rewards.repaired` and `Rewards.rescued` to them, one line each. The dog's line can
-  only go in together with the brother's lost dog.
+- **For the dog, on the brother's branch:** add `dogFound: Signal.Signal<number>` to `Island` in `Contracts.luau`, and
+  `dogFound = LostDog.found` in `Island/init.luau`. Then Money needs one line in `Rewards.start()`:
+  `Island.dogFound:connect(Rewards.dogFound)`.
 
 ## Built
 
@@ -240,6 +241,7 @@ Choices **(call)**:
 - [ ] The discount for one day
 - [ ] The achievement: 2,000 in the lobby, and nothing the second time
 - [ ] With 2 players: repairing the other's house, but not upgrading, bracing or taking it down
+- [ ] With 2 players: +₱20 for that repair, and +₱150 for helping the other up, but not a second time for the same person
 - [ ] The store and the martilyo on a small phone
 
 ## Still open

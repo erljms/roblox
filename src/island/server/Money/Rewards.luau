@@ -10,6 +10,7 @@ local Messages = require(ReplicatedStorage.Shared.Money.Messages)
 local Payouts = require(ReplicatedStorage.Shared.Money.Payouts)
 
 local Accounts = require(script.Parent.Accounts)
+local Building = require(script.Parent.Parent.Building)
 local Survival = require(script.Parent.Parent.Survival)
 local Typhoon = require(script.Parent.Parent.Typhoon)
 
@@ -68,9 +69,13 @@ function Rewards.dogFound(userId: number)
 	)
 end
 
--- Nothing reports repairs, rescues and the dog yet: that needs three signals in Contracts, and both brothers have to
--- agree to those first. Until then only the test buttons call these.
+-- Nothing reports the dog yet, so only the test button calls dogFound. Island.dogFound comes with the brother's lost
+-- dog. Then it needs one line in here: Island.dogFound:connect(Rewards.dogFound)
 function Rewards.start()
+	Building.repairedForOthers:connect(Rewards.repaired)
+	Survival.helpedUp:connect(function(rescue)
+		Rewards.rescued(rescue.helper, rescue.helped)
+	end)
 	Typhoon.ended:connect(function()
 		help:nextTyphoon()
 	end)

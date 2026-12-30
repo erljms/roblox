@@ -26,9 +26,9 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-29 | Custom class sets are only looks, bought with saved money. They come later | Power for sale would break the 15-20% rule |
 | 2026-12-29 | Whoever comes for the first time after more than 60 seconds of last-week typhoons only watches | Or friends could skip the match, rejoin at the end and win 2,000 each |
 | 2026-12-30 | Players choose between selling one fish and all of it | Fish is also food, so one button for everything would leave people hungry |
+| 2026-12-30 | `repairedForOthers`, `helpedUp` and `dogFound` in `Contracts` | Money has to hear about these to pay. `dogFound` goes in with the lost dog |
 
 ## Waiting for a yes
 
-- More achievements, and the signals `dogFound`, `repairedForOthers` and `helpedUp` in `Contracts`. Until then nobody is paid for
-  those three, see the third part of [[phase-7]]
+- More achievements, see the third part of [[phase-7]]
 - How dark a storm at night should be. In the test it was almost black
