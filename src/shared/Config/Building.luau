@@ -1,6 +1,8 @@
 --!strict
 -- Every number for building (Phase 4). Lengths are in studs, times in seconds.
 
+local Resources = require("./Resources")
+
 export type MaterialRule = {
 	health: number,
 	-- What one repair hit costs.
@@ -129,7 +131,7 @@ local Building = {
 		"CookedFish",
 		"Sulo",
 		"Siga",
-	},
+	} :: { string },
 
 	-- Falling
 	updateSeconds = 0.1,
@@ -146,5 +148,14 @@ local Building = {
 	requestLimit = 12,
 	requestSeconds = 1,
 }
+
+-- Every kind of fish can be stored too. `fish` comes with the kinds of fish. Until those are in, this adds nothing.
+local afterFish = assert(table.find(Building.baulItems, "Fish"))
+for _, item in Resources.itemOrder do
+	if (Resources.items[item] :: any).fish then
+		afterFish += 1
+		table.insert(Building.baulItems, afterFish, item)
+	end
+end
 
 return Building

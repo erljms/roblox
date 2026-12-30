@@ -112,6 +112,22 @@ return {
 		assert(Record.inUse(record, {}) == "Survivor", "used a class it doesn't know")
 	end,
 
+	["an achievement pays once, ever"] = function()
+		local record = Record.read(nil)
+		assert(Record.achieve(record, "Carnation", 2000) and record.money == 2000)
+		assert(not Record.achieve(record, "Carnation", 2000) and record.money == 2000)
+		local again = Record.read(record)
+		assert(not Record.achieve(again, "Carnation", 2000), "forgot it")
+		assert(Record.achieve(again, "Other", 500) and again.money == 2500)
+	end,
+
+	["a strange achievement pays nothing and stays open"] = function()
+		local record = Record.read({ achievements = { Good = true, Bad = 5, [3] = true } })
+		assert(record.achievements.Good and record.achievements.Bad == nil)
+		assert(not Record.achieve(record, "New", 0 / 0) and not Record.achieve(record, "New", -5))
+		assert(record.money == 0 and Record.achieve(record, "New", 10))
+	end,
+
 	["reading never changes what was stored"] = function()
 		local stored = { money = 5, classes = {}, class = "Survivor", paid = { "a" } }
 		Record.pay(Record.read(stored), "b", 10)

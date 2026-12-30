@@ -10,7 +10,7 @@ local BRACE = assert(Store.find("Brace"), "the store has no brace")
 
 local function buyer(changes: { [string]: any }?): Store.Buyer
 	local new: { [string]: any } =
-		{ canAct = true, isOpen = true, isNear = true, hasOne = false, balance = 150 }
+		{ canAct = true, isOpen = true, isNear = true, hasOne = false, balance = 150, discount = 0 }
 	for key, value in changes or {} do
 		new[key] = value
 	end
@@ -147,7 +147,7 @@ return {
 
 	["each reason not to sell has its own words"] = function()
 		local cases = {
-			{ { canAct = false }, "You can't buy anything now" },
+			{ { canAct = false }, "You can't do that now" },
 			{ { isOpen = false }, "The merchant is away" },
 			{ { isNear = false }, "You're too far from the store" },
 			{ { hasOne = true }, "You already have one" },
@@ -162,21 +162,24 @@ return {
 
 	["buying gives the goods and takes the money once"] = function()
 		local trader, has = traderWith(10, 250)
-		assert(Store.trade(BRACE, trader) == nil, "refused")
+		assert(Store.trade(BRACE, 100, trader) == nil, "refused")
 		assert(has.items == 4 and has.balance == 150, `{has.items} items, {has.balance} left`)
 	end,
 
 	["a full bag costs nothing and keeps nothing"] = function()
 		for room = 0, 3 do
 			local trader, has = traderWith(room, 250)
-			assert(Store.trade(BRACE, trader) == "Your bag has no room for this", `room {room}`)
+			assert(
+				Store.trade(BRACE, 100, trader) == "Your bag has no room for this",
+				`room {room}`
+			)
 			assert(has.items == 0 and has.balance == 250, `room {room}: {has.items} items`)
 		end
 	end,
 
 	["goods go back when the money isn't there"] = function()
 		local trader, has = traderWith(10, 99)
-		assert(Store.trade(BRACE, trader) ~= nil, "sold")
+		assert(Store.trade(BRACE, 100, trader) ~= nil, "sold")
 		assert(has.items == 0 and has.balance == 99, "kept something")
 	end,
 }

@@ -8,15 +8,20 @@ local Config = require(ReplicatedStorage.Shared.Config.Money)
 local Messages = require(ReplicatedStorage.Shared.Money.Messages)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Resources = require(ReplicatedStorage.Shared.Config.Resources)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 local Store = require(ReplicatedStorage.Shared.Money.Store)
 
 local Accounts = require(script.Parent.Accounts)
 local Inventory = require(script.Parent.Parent.Inventory)
 local Island = require(script.Parent.Parent.Island)
 local Match = require(script.Parent.Parent.Match)
+local Rewards = require(script.Parent.Rewards)
 local Survival = require(script.Parent.Parent.Survival)
 
-local Shop = {}
+local Shop = {
+	-- The merchant is there, at the start and after every time he was away.
+	opened = Signal.new() :: Signal.Signal<nil>,
+}
 
 local rule = Config.store
 local place = Vector3.zero
@@ -34,6 +39,14 @@ local function canAct(userId: number): boolean
 	return Match.canAct(userId) and Survival.isAlive(userId)
 end
 
+function Shop.visitor(player: Player): Store.Visitor
+	return {
+		canAct = canAct(player.UserId),
+		isOpen = Island.canShopSell(),
+		isNear = isNear(player),
+	}
+end
+
 -- Returns what to tell the player, or nil. Nothing in here waits, so two requests can't spend the same money.
 function Shop.buy(player: Player, id: any): string?
 	local userId = player.UserId
@@ -42,13 +55,16 @@ function Shop.buy(player: Player, id: any): string?
 		return nil
 	end
 	local item = Resources.items[good.item]
+	local discount = Rewards.discount(userId)
+	local visitor = Shop.visitor(player)
 	local problem = Store.problem(good, {
-		canAct = canAct(userId),
-		isOpen = Island.canShopSell(),
-		isNear = isNear(player),
+		canAct = visitor.canAct,
+		isOpen = visitor.isOpen,
+		isNear = visitor.isNear,
+		discount = discount,
 		hasOne = item.onlyOne ~= nil and Inventory.count(userId, good.item) > 0,
 		balance = Accounts.balance(userId),
-	}) or Store.trade(good, {
+	}) or Store.trade(good, Store.price(good, discount), {
 		give = function(name, amount)
 			return Inventory.give(userId, name, amount)
 		end,
@@ -79,7 +95,7 @@ local function addPrompt(): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "Store"
 	prompt.ObjectText = "Merchant"
-	prompt.ActionText = "Buy"
+	prompt.ActionText = "Buy or sell"
 	prompt.MaxActivationDistance = rule.promptDistance
 	-- The tent and the counter would hide it.
 	prompt.RequiresLineOfSight = false
@@ -95,13 +111,18 @@ function Shop.start(mayAsk: (player: Player) -> boolean)
 	local prompt = addPrompt()
 	prompt.Triggered:Connect(function(player)
 		-- Roblox trusts the client about where it is, so the distance is checked again.
-		if mayAsk(player) and canAct(player.UserId) and Island.canShopSell() and isNear(player) then
+		if mayAsk(player) and Store.visitProblem(Shop.visitor(player)) == nil then
 			openedRemote:FireClient(player, place)
 		end
 	end)
 	task.spawn(function()
+		local wasSelling = false
 		while true do
 			local isSelling = Island.canShopSell()
+			if isSelling and not wasSelling then
+				Shop.opened:fire(nil)
+			end
+			wasSelling = isSelling
 			prompt.Enabled = isSelling
 			Workspace:SetAttribute(Messages.isSelling, isSelling)
 			task.wait(rule.updateSeconds)

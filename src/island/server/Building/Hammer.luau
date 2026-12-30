@@ -1,21 +1,27 @@
 --!strict
 -- What the martilyo does: repairing, upgrading, bracing and taking down. The caller has already checked that the
--- piece belongs to the player's team and is close enough.
+-- piece is close enough, and belongs to the player's team. Only repairing works on every house.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Building)
 local Brace = require(ReplicatedStorage.Shared.Building.Brace)
 local Costs = require(ReplicatedStorage.Shared.Building.Costs)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local Classes = require(script.Parent.Parent.Classes)
 local Houses = require(script.Parent.Houses)
 local Inventory = require(script.Parent.Parent.Inventory)
 local Payment = require(script.Parent.Payment)
+local Team = require(script.Parent.Team)
 
 type Piece = Houses.Piece
 
-local Hammer = {}
+local Hammer = {
+	-- Fires with the user id of who finished the repair of a part of another team's house. Money pays for it once
+	-- both brothers have added this to Contracts.Building.
+	helped = Signal.new() :: Signal.Signal<number>,
+}
 
 -- The client asks a bit early, so that holding the button stays smooth.
 local EARLY = 0.1
@@ -42,6 +48,9 @@ function Hammer.repair(player: Player, piece: Piece): string?
 	end
 	nextHit[userId] = now + Config.repairSeconds * Classes.getBonus(userId, "RepairSpeed")
 	Houses.repair(piece)
+	if piece.share >= 1 and piece.houseId ~= Team.houseId(userId) then
+		Hammer.helped:fire(userId)
+	end
 	return nil
 end
 

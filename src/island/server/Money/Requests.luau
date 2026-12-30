@@ -1,5 +1,5 @@
 --!strict
--- The only place that listens to clients about money. Every value they send is checked here or in Shop.
+-- The only place that listens to clients about money. Every value they send is checked here, in Shop or in FishTrade.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Accounts = require(script.Parent.Accounts)
 local DebugTools = require(script.Parent.DebugTools)
+local FishTrade = require(script.Parent.FishTrade)
 local Radio = require(script.Parent.Radio)
 local Shop = require(script.Parent.Shop)
 
@@ -26,6 +27,10 @@ local function handle(player: Player, action: any, value: any): string?
 		-- So a new radio tells its news right away.
 		Radio.update(player)
 		return text
+	elseif action == "Sell" or action == "SellAll" then
+		return FishTrade.sell(player, value, action == "SellAll")
+	elseif action == "Bring" then
+		return FishTrade.fill(player)
 	elseif action == "Test" and Debug.enabled then
 		return DebugTools.run(player, value)
 	end

@@ -97,6 +97,14 @@ return {
 		assert(assert(record).money == 1000, "the match's money is gone")
 	end,
 
+	["an achievement pays once, also when the answer got lost"] = function()
+		local store = fakeStore({ "lost" })
+		assert(new(store):achieve(1, "Carnation", 2000) == "Paid")
+		assert(new(store):achieve(1, "Carnation", 2000) == "Had")
+		assert(assert(new(store):load(1)).money == 2000)
+		assert(new(fakeStore(DOWN)):achieve(1, "Carnation", 2000) == nil, "said it worked")
+	end,
+
 	["the chosen class is kept"] = function()
 		local store = fakeStore()
 		assert(new(store):choose(1, "Medic"))

@@ -27,8 +27,8 @@ local Requests = {}
 
 local limit = RateLimit.new(Config.requestLimit, Config.requestSeconds)
 
--- A standing piece of the player's own team that is close enough, or nil.
-local function ownPiece(player: Player, value: any): (Piece?, string?)
+-- A standing piece that is close enough, or nil. Unless `isAnyones`, it has to be the player's own team's.
+local function nearPiece(player: Player, value: any, isAnyones: boolean): (Piece?, string?)
 	if typeof(value) ~= "Instance" then
 		return nil, nil
 	end
@@ -37,7 +37,7 @@ local function ownPiece(player: Player, value: any): (Piece?, string?)
 	if piece == nil then
 		return nil, nil
 	end
-	if piece.houseId ~= Team.houseId(player.UserId) then
+	if not isAnyones and piece.houseId ~= Team.houseId(player.UserId) then
 		return nil, "This isn't your house"
 	end
 	if not Team.isNear(player, piece.cframe.Position, Config.reach) then
@@ -47,7 +47,8 @@ local function ownPiece(player: Player, value: any): (Piece?, string?)
 end
 
 local function useHammer(player: Player, action: string, value: any): string?
-	local piece, problem = ownPiece(player, value)
+	-- Helping others repair is the only thing anyone can do to a house that isn't theirs.
+	local piece, problem = nearPiece(player, value, action == "Repair")
 	if piece == nil then
 		return problem
 	end
@@ -71,7 +72,7 @@ local function moveItems(
 	item: any,
 	amount: any
 ): string?
-	local piece, problem = ownPiece(player, value)
+	local piece, problem = nearPiece(player, value, false)
 	if piece == nil then
 		return problem
 	end

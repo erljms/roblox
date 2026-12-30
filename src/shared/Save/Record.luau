@@ -13,6 +13,8 @@ export type Record = {
 	class: string,
 	-- The last matches that paid, so none pays twice.
 	paid: { string },
+	-- What they were already paid for, once ever.
+	achievements: { [string]: boolean },
 }
 export type Problem = "Unknown" | "Owned" | "TooExpensive"
 
@@ -27,16 +29,21 @@ local function isAmount(amount: any): boolean
 	return type(amount) == "number" and amount > 0 and amount < math.huge and amount % 1 == 0
 end
 
+-- Only what is a name with true.
+local function readNames(stored: any): { [string]: boolean }
+	local names: { [string]: boolean } = {}
+	for name, isThere in if type(stored) == "table" then stored else {} do
+		if isThere == true and type(name) == "string" then
+			names[name] = true
+		end
+	end
+	return names
+end
+
 -- A copy of what was stored, with anything broken repaired. Nil gives an empty record for someone new. After an
 -- update, old matches still run for up to 2 hours, so what this version doesn't know stays in there.
 function Record.read(stored: any): Record
 	local old = if type(stored) == "table" then stored else {}
-	local classes: { [string]: boolean } = {}
-	for id, isOwned in if type(old.classes) == "table" then old.classes else {} do
-		if isOwned == true and type(id) == "string" then
-			classes[id] = true
-		end
-	end
 	local paid: { string } = {}
 	for _, match in if type(old.paid) == "table" then old.paid else {} do
 		if type(match) == "string" then
@@ -46,9 +53,10 @@ function Record.read(stored: any): Record
 	local record: any = table.clone(old)
 	record.version = if isAmount(old.version) then math.max(old.version, VERSION) else VERSION
 	record.money = if isAmount(old.money) then old.money else 0
-	record.classes = classes
+	record.classes = readNames(old.classes)
 	record.class = if type(old.class) == "string" then old.class else Bonus.FREE
 	record.paid = paid
+	record.achievements = readNames(old.achievements)
 	return record
 end
 
@@ -77,6 +85,16 @@ function Record.pay(record: Record, match: string, amount: number): boolean
 	while #record.paid > MOST_PAID do
 		table.remove(record.paid, 1)
 	end
+	return true
+end
+
+-- False when they already got it, or when there is nothing to pay.
+function Record.achieve(record: Record, id: string, amount: number): boolean
+	if not isAmount(amount) or record.achievements[id] then
+		return false
+	end
+	record.money += amount
+	record.achievements[id] = true
 	return true
 end
 

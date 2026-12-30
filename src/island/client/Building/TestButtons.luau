@@ -45,7 +45,6 @@ local function sendFakes(remote: RemoteEvent)
 		{ "Upgrade", stranger },
 		{ "Brace", stranger },
 		{ "Brace", Workspace },
-		{ "Repair", stranger },
 		{ "Take", stranger, "Kahoy", 100 },
 		{ "TakeDown", Workspace },
 		{ "Take", ownPiece, "Kahoy", 1000000 },

@@ -1,6 +1,6 @@
 --!strict
 -- The martilyo screen: pick a piece of your house to see its health, repair it, upgrade it, put a brace on it or
--- take it down.
+-- take it down. Pieces of other houses can only be repaired.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -83,7 +83,7 @@ local function refresh()
 	if piece == nil then
 		isRepairing = false
 		title.Text = "Martilyo"
-		health.Text = if isTouch then "Tap a piece of your house" else "Click a piece of your house"
+		health.Text = if isTouch then "Tap a piece of a house" else "Click a piece of a house"
 		return
 	end
 
@@ -93,22 +93,25 @@ local function refresh()
 	local max = piece:GetAttribute("MaxHealth") :: number
 	local isBraced = piece:GetAttribute("Braced") == true
 	local rule = Config.materials[material]
+	local isOwn = OwnHouse.owns(piece)
 	title.Text = if kind == "Baul" then rule.label else `{Config.pieces[kind].label}: {rule.label}`
 	health.Text = `Health {now} of {max}`
 		.. (if piece:GetAttribute("Wet") then ", wet" else "")
 		.. (if isBraced then ", with a brace" else "")
+		.. (if isOwn then "" else "\nNot your house: you can only repair it")
 
 	repairButton.Text = `Hold to repair\n{Costs.describe(rule.repair)} a hit`
 	repairButton.Visible = now < max
+	takeDownButton.Visible = isOwn
 	local upgrade = rule.upgrade
-	upgradeButton.Visible = upgrade ~= nil
+	upgradeButton.Visible = isOwn and upgrade ~= nil
 	local cost = Costs.toUpgrade(material, MyClass.bonus("BuildCost"))
 	if upgrade and cost then
 		local label = Config.materials[upgrade.next].label
 		upgradeButton.Text = `{label}\n{Costs.describe(cost)}`
 	end
 
-	braceButton.Visible = kind ~= "Baul" and not isBraced
+	braceButton.Visible = isOwn and kind ~= "Baul" and not isBraced
 	local problem = Brace.problem(material, isBraced)
 	braceButton.Text = if problem
 		then `Brace\n{problem}`
@@ -127,7 +130,7 @@ end
 local function pick(at: Vector2)
 	local instance = Aim.instanceAt(at)
 	local model = instance and instance:FindFirstAncestorOfClass("Model")
-	if model and model:GetAttribute("Kind") and OwnHouse.owns(model) then
+	if model and model:GetAttribute("Kind") and model:GetAttribute("HouseId") then
 		target = model
 	else
 		target = nil

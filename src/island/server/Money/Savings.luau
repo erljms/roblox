@@ -23,10 +23,11 @@ local rule = Config.saving
 -- Saves that aren't done.
 local unsaved = 0
 
-local function save(userId: number, amount: number)
+-- Calls `save` until it returns true. A closing server waits for it.
+function Savings.keepTrying(save: () -> boolean)
 	unsaved += 1
 	task.spawn(function()
-		while not SaveStore:pay(userId, MATCH, amount) do
+		while not save() do
 			task.wait(rule.againSeconds)
 		end
 		unsaved -= 1
@@ -43,7 +44,9 @@ local function onRunOver(over: { userId: number, won: boolean })
 	if amount <= 0 then
 		return
 	end
-	save(userId, amount)
+	Savings.keepTrying(function()
+		return SaveStore:pay(userId, MATCH, amount)
+	end)
 	if player then
 		Accounts.tell(player, `{Payouts.peso(amount)} goes to your saved money`)
 	end

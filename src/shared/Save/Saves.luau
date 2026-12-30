@@ -25,6 +25,8 @@ export type Saves = {
 	load: (self: Saves, userId: number) -> Record.Record?,
 	-- False when it couldn't be saved. Then try again: the same match never pays twice.
 	pay: (self: Saves, userId: number, match: string, amount: number) -> boolean,
+	-- Whether it paid now or before. Nil when it couldn't be saved. Then try again: it never pays twice.
+	achieve: (self: Saves, userId: number, id: string, amount: number) -> ("Paid" | "Had")?,
 	-- The record after it, also when something is wrong. Nil when the store failed.
 	buy: (self: Saves, userId: number, class: string) -> (Record.Record?, Problem?),
 	-- The caller checks that they own it, because a game pass isn't in here. False when it couldn't be saved.
@@ -73,6 +75,20 @@ function Saves.new(store: Store, options: Options): Saves
 			return update(userId, function(record)
 				return Record.pay(record, match, amount)
 			end)
+		end,
+
+		achieve = function(_self, userId, id, amount)
+			local isNew = false
+			local ok = update(userId, function(record)
+				local isPaid = Record.achieve(record, id, amount)
+				-- It may have been saved by a try whose answer got lost.
+				isNew = isNew or isPaid
+				return isPaid
+			end)
+			if not ok then
+				return nil
+			end
+			return if isNew then "Paid" else "Had"
 		end,
 
 		buy = function(_self, userId, class)

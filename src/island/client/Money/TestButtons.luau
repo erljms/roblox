@@ -22,6 +22,11 @@ local function sendFakes(remote: RemoteEvent)
 		{ "Buy", 0 / 0 },
 		{ "Buy", {} },
 		{ "Money", 1000 },
+		{ "Sell", "Fish" },
+		{ "SellAll", "Fish" },
+		{ "SellAll", "Kahoy" },
+		{ "Sell", {} },
+		{ "Bring" },
 		{ "Test", {} },
 		{ 5 },
 		{},
@@ -45,19 +50,17 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 	panel.Visible = false
 	Ui.scale(panel)
 
+	local tools = {
+		{ "Free money", "Money" },
+		{ "Free fish", "Fish" },
+		{ "New request", "Request" },
+		{ "Next class", "Class" },
+		{ "Repaired a house", "Repair" },
+		{ "Helped someone up", "Rescue" },
+		{ "Found the dog", "Dog" },
+		{ "Achievement", "Achievement" },
+	}
 	local buttons: { { name: string, press: () -> () } } = {
-		{
-			name = "Free money",
-			press = function()
-				remote:FireServer("Test", "Money")
-			end,
-		},
-		{
-			name = "Next class",
-			press = function()
-				remote:FireServer("Test", "Class")
-			end,
-		},
 		{
 			name = "Fake requests",
 			press = function()
@@ -65,9 +68,17 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 			end,
 		},
 	}
+	for _, tool in tools do
+		table.insert(buttons, {
+			name = tool[1],
+			press = function()
+				remote:FireServer("Test", tool[2])
+			end,
+		})
+	end
 	for index, button in buttons do
 		local made = Ui.button(button.name, Ui.colors.quiet, index, panel, button.press)
-		made.Size = UDim2.new(1, 0, 0, 40)
+		made.Size = UDim2.new(1, 0, 0, 36)
 		made.TextSize = 16
 	end
 	Ui.topBarButton("Money tests", Ui.colors.warning, 8, topBar, function()
