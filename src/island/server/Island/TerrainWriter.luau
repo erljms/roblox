@@ -36,6 +36,15 @@ local function writeChunk(cornerX: number, cornerZ: number, materials: { [string
 		LiquidOccupancy = chunk.liquid,
 	})
 
+	local waterDepth = chunk.waterTopY - chunk.topY
+	if waterDepth > 0 then
+		terrain:FillBlock(
+			CFrame.new(cornerX + size / 2, chunk.topY + waterDepth / 2, cornerZ + size / 2),
+			Vector3.new(size, waterDepth, size),
+			Enum.Material.Water
+		)
+	end
+
 	-- One big block for the rock underneath is much faster than writing it piece by piece.
 	local depth = chunk.bottomY - Config.terrain.bottomY
 	if depth > 0 then

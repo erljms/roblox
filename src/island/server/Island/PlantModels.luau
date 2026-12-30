@@ -11,6 +11,9 @@ local StormTrees = require(ReplicatedStorage.Shared.Island.StormTrees)
 
 local PlantModels = {}
 
+-- How many models of one set are made at the same time, so a small server isn't asked for a hundred at once.
+local MOST_AT_ONCE = 16
+
 local function makePiece(piece: Plants.Piece): Part
 	local part = Instance.new("Part")
 	if CutShapes.planes(piece.shape, 1, 1, 1) == nil then
@@ -167,10 +170,40 @@ function PlantModels.part(piece: Plants.Piece): Part
 	return part
 end
 
+-- Makes the models at the same time. Roblox joins parts in the background, so one after another is mostly waiting.
+-- Returns when all of them are finished.
 function PlantModels.build(plants: { [string]: Plants.Model }): Folder
 	local folder = Instance.new("Folder")
+	local caller = coroutine.running()
+	local working = 0
+	local isWaiting = false
+	local problem: string? = nil
 	for name, plant in plants do
-		makeModel(name, plant).Parent = folder
+		while working >= MOST_AT_ONCE do
+			isWaiting = true
+			coroutine.yield()
+		end
+		working += 1
+		task.spawn(function()
+			local ok, result = pcall(makeModel, name, plant)
+			if ok then
+				(result :: PVInstance).Parent = folder
+			else
+				problem = `Could not make the plant {name}: {result}`
+			end
+			working -= 1
+			if isWaiting then
+				isWaiting = false
+				task.spawn(caller)
+			end
+		end)
+	end
+	while working > 0 do
+		isWaiting = true
+		coroutine.yield()
+	end
+	if problem then
+		error(problem)
 	end
 	return folder
 end

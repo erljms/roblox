@@ -463,6 +463,10 @@ return {
 			local i = (x - cornerX) // Voxels.BLOCK + 1
 			local j = (y - chunk.bottomY) // Voxels.BLOCK + 1
 			local k = (z - cornerZ) // Voxels.BLOCK + 1
+			if chunk.solid[i][j] == nil and y < chunk.waterTopY then
+				-- Filled as one big block of water.
+				return 0, 1
+			end
 			return chunk.solid[i][j][k], chunk.liquid[i][j][k]
 		end
 

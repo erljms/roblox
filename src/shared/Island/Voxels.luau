@@ -13,6 +13,8 @@ export type Chunk = {
 	-- Height of the lowest and highest edge of the blocks. Everything under bottomY is solid rock.
 	bottomY: number,
 	topY: number,
+	-- Everything from topY up to this height is water. The same as topY where there is no deep sea.
+	waterTopY: number,
 	-- Indexed [x][y][z], like Terrain:WriteVoxelChannels wants.
 	material: Grid,
 	solid: Grid,
@@ -89,7 +91,13 @@ function Voxels.chunk(
 		lowest = math.min(lowest, caveFloor)
 	end
 	local bottomY = (math.floor(lowest / BLOCK) - 2) * BLOCK
-	local topY = (math.ceil(math.max(highest, Config.seaLevel) / BLOCK) + 1) * BLOCK
+	local waterTopY = (math.ceil(math.max(highest, Config.seaLevel) / BLOCK) + 1) * BLOCK
+	-- Far out at sea nothing but water is above the floor, and one big block of it is faster than many small ones.
+	local aboveGround = (math.ceil(highest / BLOCK) + 1) * BLOCK
+	local topY = waterTopY
+	if aboveGround < Config.seaLevel then
+		topY, waterTopY = aboveGround, Config.seaLevel
+	end
 	local layers = (topY - bottomY) / BLOCK
 
 	local material: Grid, solid: Grid, liquid: Grid = {}, {}, {}
@@ -142,6 +150,7 @@ function Voxels.chunk(
 	return {
 		bottomY = bottomY,
 		topY = topY,
+		waterTopY = waterTopY,
 		material = material,
 		solid = solid,
 		liquid = liquid,

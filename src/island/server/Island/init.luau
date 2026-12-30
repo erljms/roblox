@@ -92,6 +92,7 @@ local Island: Contracts.Island = {
 		folder.Parent = Workspace
 
 		TerrainWriter.build(folder)
+		local groundAt = os.clock()
 		Ruins.build(folder)
 		Waterfall.build(folder)
 		CaveEntrance.build(folder)
@@ -102,13 +103,24 @@ local Island: Contracts.Island = {
 		ShopCampTest.start(folder)
 		SirenTower.build(folder)
 		landslideAreas = LandslideAreas.build(folder)
+		local modelsFrom = os.clock()
 		PlantModels.share()
+		local modelsAt = os.clock()
 		pickResourceSpots()
 		RareFlower.start(getTakenSpots(), folder)
 		DebugView.build(folder)
 
 		if Debug.enabled then
-			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))
+			print(
+				string.format(
+					"Island built in %.1f seconds: ground %.1f, landmarks %.1f, plants %.1f, spots %.1f",
+					os.clock() - startedAt,
+					groundAt - startedAt,
+					modelsFrom - groundAt,
+					modelsAt - modelsFrom,
+					os.clock() - modelsAt
+				)
+			)
 			GroundCheck.run()
 		end
 	end,
