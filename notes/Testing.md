@@ -28,6 +28,9 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] The sound of the siren, by ear
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
+- [ ] The picture buttons, the gear menu and the new bars, on a computer and a small phone. So far only drawn from the code's
+  numbers outside Studio. Check that the emoji show
+- [ ] Hiding the test buttons with T, or Test on a phone
 - [ ] Picking kamote
 - [ ] Foam on the river in a storm
 - [ ] Whether a flying branch can go through a house
