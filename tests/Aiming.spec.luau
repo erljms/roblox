@@ -111,6 +111,25 @@ return {
 		assert(pick(houseOf(PLACE, pieces), "Roof", 0, 10.5, 0) == "F:0:0:3")
 	end,
 
+	["a post goes on top of a floor that has no room under it"] = function()
+		local house = houseOf(PLACE, { { kind = "Floor", x = 0, z = 0, storey = 1 } })
+		local function post(x: number, z: number, up: number, room: number): string
+			local worldX, worldZ = Grid.pointToWorld(PLACE, x, z)
+			local slot = Aiming.pick(house, "Post", worldX, PLACE.y + up, worldZ, 0)
+			return Grid.key(Aiming.postWithRoom(house, slot, room))
+		end
+		-- All four corners, aiming at the ground just outside.
+		for _, corner in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do
+			local x, z = corner[1], corner[2]
+			local key = post(x * 8 - 4, z * 8 - 4, -1, 0.2)
+			assert(key == `P:{x}:{z}:1`, `corner {x}, {z} gives {key}`)
+			-- A raised floor still gets its post under it.
+			assert(post(x * 8 - 4, z * 8 - 4, -1, 0.5) == `P:{x}:{z}:0`)
+		end
+		-- Away from the floor there is nothing to stand on.
+		assert(post(12, 4, -1, 0.2) == "P:2:1:0")
+	end,
+
 	["a ladder hangs on the side that has a floor"] = function()
 		local house = houseOf(PLACE, { { kind = "Floor", x = 0, z = 0, storey = 1 } })
 		for _, x in { 3.5, 4.5, 5 } do

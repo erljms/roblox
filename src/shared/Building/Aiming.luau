@@ -88,6 +88,24 @@ local function pickRoof(house: House, slot: Grid.Slot, x: number, y: number, z: 
 	return slot
 end
 
+-- Aiming at the ground or the lower edge of a floor means the post under it. A floor that lies on the ground has
+-- no room for one, so then this gives the post on top. `room` is the air from the floor's underside to the ground.
+function Aiming.postWithRoom(house: House, slot: Grid.Slot, room: number): Grid.Slot
+	if slot.kind ~= "Post" or slot.storey ~= 0 or room >= Config.shortestPost then
+		return slot
+	end
+	local x, z = slot.x, slot.z
+	if
+		hasFloor(house, x, z, 1)
+		or hasFloor(house, x - 1, z, 1)
+		or hasFloor(house, x, z - 1, 1)
+		or hasFloor(house, x - 1, z - 1, 1)
+	then
+		return { kind = "Post", x = x, z = z, storey = 1 }
+	end
+	return slot
+end
+
 -- `turn` is the way the player turned the piece.
 function Aiming.pick(
 	house: House,
