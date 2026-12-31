@@ -163,8 +163,8 @@ As in the design. Also **(call)**:
 
 All numbers are in `Config/Beach.luau` **(call)**.
 
-- **The sea goes out** 5 studs over 30 seconds, from the first signs. That bares about 17 studs of sand. It never sinks
-  more than 5, because Survival counts someone whose head is below the normal sea as drowning.
+- **The sea goes out** 5 studs over 30 seconds, from the first signs. That bares about 17 studs of sand. Survival asks
+  `Typhoon.getSeaY` for its height, so nobody drowns or gets cold above it.
 - **Fish** lie on the bare sand near the players: 3 for each, 8 to 60 in all. Each gives 2 isda.
 - **It comes back** 12 seconds after the siren, within 14 seconds. Whoever still stands there falls and is carried out
   for 4 seconds. It takes no health: that would need a new function in `Contracts.luau`.

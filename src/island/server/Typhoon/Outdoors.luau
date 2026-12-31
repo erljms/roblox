@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Flood = require(ReplicatedStorage.Shared.Typhoon.Flood)
 local Messages = require(ReplicatedStorage.Shared.Typhoon.Messages)
+local Tide = require(ReplicatedStorage.Shared.Typhoon.Tide)
 local Wind = require(ReplicatedStorage.Shared.Typhoon.Wind)
 
 local Building = require(script.Parent.Parent.Building)
@@ -31,6 +32,11 @@ function Outdoors.waterDepth(position: Vector3): number
 		return Flood.depth(level, position.Y)
 	end
 	return Flood.depth(Clock.flood(), position.Y)
+end
+
+function Outdoors.seaY(position: Vector3): number
+	local level = Clock.seaDrop()
+	return Tide.seaY(if level then level.y else 0, position.X, position.Z)
 end
 
 function Outdoors.wind(position: Vector3): number

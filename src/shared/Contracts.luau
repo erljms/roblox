@@ -127,6 +127,8 @@ export type Typhoon = {
 	-- How far this exact point is under the flood, in studs. 0 when it is above the water, so raised floors stay
 	-- dry. Only the flood counts, not the river or the sea.
 	getWaterDepth: (position: Vector3) -> number,
+	-- The height of the sea at this place. It is lower than normal just before a typhoon.
+	getSeaY: (position: Vector3) -> number,
 	-- Signal strength felt here, 0 to 5.
 	getWind: (position: Vector3) -> number,
 	-- The next typhoon and the seconds until it starts. Nil and math.huge when none are left.

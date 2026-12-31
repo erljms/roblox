@@ -13,8 +13,7 @@ export type Loot = {
 
 return {
 	sea = {
-		-- How far the water sinks. Never more than 5: heads of people who stand on the bare sand must stay above
-		-- the normal sea, or Survival would think that they drown.
+		-- How far the water sinks.
 		drop = 5,
 		-- From nature's first signs, the water takes this long to go out.
 		outSeconds = 30,
