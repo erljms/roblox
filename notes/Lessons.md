@@ -19,6 +19,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
   published game.
 - 2026-12-31: "no landslide" in a test was no bug. The slope below the hills slides only under houses, and mud shows only within
   300 studs of a marked area. Use the **Landslide** place button.
+- A script `Life.client.luau` beside a folder `Life` gives two things named `Life`, and `WaitForChild` may find the wrong
+  one. Give them different names.
 
 ## Phones
 

@@ -1,9 +1,11 @@
 -- Tests for the island's rules in src/shared/Island.
 
 local Cave = require("../src/shared/Island/Cave")
+local CaveStones = require("../src/shared/Island/CaveStones")
 local Config = require("../src/shared/Config/Island")
 local Landslides = require("../src/shared/Island/Landslides")
 local ResourceSpots = require("../src/shared/Island/ResourceSpots")
+local RiverFlow = require("../src/shared/Island/RiverFlow")
 local Shape = require("../src/shared/Island/Shape")
 local Spawns = require("../src/shared/Island/Spawns")
 local Surface = require("../src/shared/Island/Surface")
@@ -282,6 +284,57 @@ return {
 		end
 	end,
 
+	["the closed tunnel goes on from the last room and holds no iron"] = function()
+		local cave = Config.cave
+		local tunnel, last = cave.closedTunnel, cave.points[#cave.points]
+		assert(tunnel[1].x == last.x and tunnel[1].z == last.z, "it doesn't start in the last room")
+		assert(cave.closedFrom >= last.radius, "the blocks reach into the room")
+		for index = 1, #tunnel - 1 do
+			local from, to = tunnel[index], tunnel[index + 1]
+			for share = 0, 1, 0.1 do
+				local x, z = from.x + (to.x - from.x) * share, from.z + (to.z - from.z) * share
+				assert(Cave.contains(x, from.floor + 1, z), `not cave at {x}, {z}, so it stays dry`)
+				assert(not Zones.canBuildAt(x, from.floor, z), "building in the closed tunnel")
+			end
+		end
+		for _, spot in ResourceSpots.pick("Iron", 3) do
+			local alongX, alongZ = tunnel[2].x - tunnel[1].x, tunnel[2].z - tunnel[1].z
+			local along = ((spot.x - last.x) * alongX + (spot.z - last.z) * alongZ)
+				/ math.sqrt(alongX * alongX + alongZ * alongZ)
+			assert(along < cave.closedFrom - 2, "iron that nobody can reach")
+		end
+	end,
+
+	["glowing stones stand on the cave's floor against its walls"] = function()
+		for index, place in CaveStones.places() do
+			local x, y, z = place.x, place.y, place.z
+			assert(math.abs(Cave.distanceTo(x, y, z)) < 0.6, `stone {index} floats or is buried`)
+			local wall = Cave.distanceTo(x, y + 2.5, z)
+			assert(wall < 0 and wall > -4, `stone {index} is {-wall} from the wall`)
+			for _, spot in ResourceSpots.pick("Iron", 3) do
+				assert(Shape.distance(x, z, spot.x, spot.z) > 4, "iron inside a glowing stone")
+			end
+		end
+	end,
+
+	["the river is deep in the middle and gets shallow at its sides and at the sea"] = function()
+		local bend, before = Config.river.path[2], Config.river.path[4]
+		assert(Shape.riverFloorAt(bend.x, bend.z) <= -11, "not deep enough")
+		assert(Shape.riverFloorAt(before.x, before.z) > -11.5, "no shallower toward the sea")
+		local path = RiverFlow.river
+		for along = 60, RiverFlow.length(path) - 60, 20 do
+			for _, sign in { -1, 1 } do
+				local x, z = RiverFlow.pointAt(path, along, 18 * sign)
+				-- Players stand up in water less deep than 2.5.
+				local depth = -Shape.heightAt(x, z)
+				-- On the inside of a bend this is closer to the middle.
+				if Shape.distanceToRiver(x, z) > 17.9 then
+					assert(depth > 0 and depth < 2.6, `{depth} deep beside the bank at {x}, {z}`)
+				end
+			end
+		end
+	end,
+
 	["building is blocked only where it should be"] = function()
 		local shop, room, bend = Config.shop, roomCenter(), Config.river.path[2]
 		assert(not Zones.canBuildAt(shop.x, 6, shop.z), "at the shop")
@@ -312,8 +365,6 @@ return {
 				end
 			end
 			assert(total / count > 20, `area {index} is only {total / count} degrees`)
-			local soil = Surface.materialAt(area.x, area.z, 50, 25)
-			assert(soil == "Mud", `area {index} isn't marked with bare soil`)
 		end
 	end,
 
@@ -353,13 +404,18 @@ return {
 		assert(not Landslides.isRiskAt(Config.shop.x, Config.shop.z), "the shop has a risk")
 	end,
 
-	["the slope below the hills is bare brown soil and can be built on"] = function()
+	["no ground shows where a landslide can come"] = function()
+		forEachPoint(function(x, z, height)
+			local soil = Surface.materialAt(x, z, height, Shape.slopeAt(x, z))
+			assert(soil ~= "Mud", `{x}, {z} is {soil}`)
+		end)
+	end,
+
+	["most of the slope below the hills can be built on"] = function()
 		local slope, buildable = 0, 0
 		forEachPoint(function(x, z, height)
 			if height > 7 and height <= Config.lowMaxY then
 				slope += 1
-				local soil = Surface.materialAt(x, z, height, Shape.slopeAt(x, z))
-				assert(soil == "Mud", `{x}, {z} is {soil}`)
 				if Zones.canBuildAt(x, height, z) then
 					buildable += 1
 				end

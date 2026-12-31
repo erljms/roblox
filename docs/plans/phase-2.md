@@ -32,7 +32,8 @@ Roblox terrain is made of 4-stud blocks. X is east, Z is south, and the sea surf
 
 | Thing | Height (Y) | Why |
 | --- | --- | --- |
-| River bed and sea floor | -5 and lower | Deep enough to swim |
+| Sea floor | -5 and lower | Deep enough to swim |
+| River bed | -12 in the middle, -1.5 beside the banks | The brother wanted it deep and getting shallow. About -6 in the middle at the sea |
 | Beach spawns | About 3 | |
 | Low ground | 6, give or take 0.5 | Flat, so an ankle-deep flood covers it evenly |
 | Highest flood surface | 20 | 14 studs deep on low ground **(call)** |
@@ -61,10 +62,10 @@ Centers in studs as X, Z. They can move a little while building.
 | Rice terraces | -271, 383 | Hills | 8-stud steps, about 630 studs along the hillside, with three dirt paths up |
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
-| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name, lamps and dirt path show the entrance |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name and dirt path show the entrance. No lamps, only stones that glow a little. Behind the last room is a tunnel "under construction" that nobody can enter |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
-| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil. The warning signs are gone, because the brother asked |
-| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil |
+| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Look like the ground around them, with no signs, because the brother wants landslides to be a surprise. The rumble before one is the warning |
+| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Looks like the ground around it. The building preview still turns yellow there |
 | Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
@@ -74,6 +75,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Config/Island.luau` | All numbers: heights, places, sizes, spot counts, fog, Studio helpers |
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
+| `src/shared/Island/CaveStones.luau`, `.../Landmarks/CaveInside.luau` | The glowing stones, and the closed tunnel |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
 | `src/shared/Island/Landslides.luau` | Where the landslide risk is |
 | `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
@@ -233,7 +235,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   They are guides only, and nothing is copied from them.
 - **Plants:** mostly green grasses and bushes in six shapes, a few flowers (under 5% of all plants, tested),
   reeds and shells. None in the pine forest are flowers. The grasses stay green and low, so tall straw-colored
-  grass means Kogon. Landslide soil stays bare, because it is a warning. Every player sees the same plants in
+  grass means Kogon. Slopes where a landslide can come have plants too, so nothing gives them away. Every player sees the same plants in
   the same places.
 - **Terraces:** one connected set of steps that curves along the hillside, instead of a round patch. Dirt paths
   go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
@@ -314,7 +316,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   it grows, so everyone sees the same one. Players can pick it (Phase 3). In Studio, the **Carnation** button grows it if needed and takes you there.
 - **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
   and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
-  streaks of foam float downstream. The stream and pond above the waterfall look the same.
+  streaks of foam float downstream, up to four times as fast near the waterfall. This doesn't push players. The stream and pond above the waterfall look the same.
 - **Speed:** joined pieces that cross each other need up to four times as many triangles, and a ball as many as
   30 blocks. So models have at most 60 pieces and no balls (tested, except the one carnation and the wreck).
   Grass and flowers show up to 130 studs away, bushes and rocks up to 220. New plants take at most about 2
@@ -324,7 +326,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   means Bato. Two kinds of rock are solid, and none comes near the surface.
 - **Sea animals:** schools of galunggong and dalagang bukid that flee from players, rays, a manta ray and
   seahorses. They are only for looks. Fish that can be caught are bigger, swim alone in small circles, and are
-  the only ones with a name above them, an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
+  the only ones with a small ring above them, an outline and a Kunin button. Names aren't shown anywhere, because the brother asked. In Studio, the **Coral reef** button goes to a reef.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
 - **Darker sea:** under water, everything gets darker the deeper a player goes or looks. It hides at most half of
@@ -334,6 +336,16 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   is murky, and the river clears up after it.
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
+- **Small life** (the brother, 2026-12-29: "things that could make the game look more lively"; what to add was Claude's
+  choice). Only for looks, near the camera, and moved by one loop. Phones and low graphics get fewer.
+  - Small brown birds peck on the grass by day. They fly off when a player comes within 15 studs, and when the first
+    signs of a typhoon come. Pale little crabs run over the beach and dig themselves in.
+  - Fireflies blink over the grass at night. Dragonflies dart over the river by day.
+  - Now and then a fish jumps out of the river or the sea. Low waves roll onto the beach, only in calm weather.
+  - Bats hang in both rooms of the iron cave, and fly around for 7 seconds when a player walks in.
+  - Running makes dust on dry sand and soil, and drops in shallow water.
+  - None of these animals can be caught, so they have no ring, outline or button. `LifeEvents.luau` tells the sounds when
+    birds flee, a fish splashes, bats fly or a wave lands.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
 - **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.
 
@@ -384,6 +396,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
 | `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
 | `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
+| `src/shared/Config/Life.luau` | All numbers for the small life |
+| `src/shared/Island/LifeShapes.luau`, `LifeRules.luau` | How those animals look, and where they and the waves can be |
+| `src/island/client/Island/IslandLife.client.luau`, `Life/` | Moves the small life, with one file for each kind |
 | `src/shared/Island/RiverFlow.luau` | Finds places along the river and the stream |
 | `src/island/client/Island/River.client.luau` | Foam that floats down the river and the stream |
 | `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
@@ -447,5 +462,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
 - [ ] The **Coral reef** button: corals stand on the sand, schools flee when you swim close, and it is smooth.
-- [ ] Fish in the river and near the beach swim in circles, and the Kunin button says their own names.
+- [ ] The middle of the river is too deep to stand in, and players can walk out at both sides.
+- [ ] The foam rushes away from the waterfall and slows down further on.
+- [ ] No lamps in the cave. The stones glow a little, and iron can be found without a torch.
+- [ ] The boards and the sign in the last room can be seen, and nobody can get past them. In a typhoon the water fills
+      the tunnel behind them too.
+- [ ] Nothing on the ground shows where a landslide can come.
+- [ ] Fish in the river and near the beach swim in circles, have a small ring above them, and the Kunin button says Isda.
 - [ ] A real phone: still smooth in the meadow and the pine forest.

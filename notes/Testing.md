@@ -39,3 +39,5 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] A landslide from close by: the **Landslide** place button, then Weather > Landslides now
 - [ ] Messages under the day and the money while the bag is open, and two at the same time
 - [ ] A Signal 4 night: dark, but a player can find the way
+- [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone
+- [ ] The deeper river, the glowing stones and closed tunnel in the cave, and landslide slopes without brown soil
