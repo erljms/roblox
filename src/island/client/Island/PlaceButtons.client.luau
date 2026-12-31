@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local LostDogWay = require(Shared:WaitForChild("Island"):WaitForChild("LostDogWay"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local SeaFloor = require(Shared:WaitForChild("Island"):WaitForChild("SeaFloor"))
 local Shipwreck = require(Shared:WaitForChild("Island"):WaitForChild("Shipwreck"))
@@ -21,6 +22,7 @@ local SLIDE_DISTANCE = 75
 local COLUMNS = 2
 local BUTTON_WIDTH, BUTTON_HEIGHT = 88, 30
 local GAP = 4
+local DOG_DISTANCE = 30
 
 if not (Debug.enabled and RunService:IsStudio() and Config.debug.showPlaceButtons) then
 	return
@@ -161,6 +163,20 @@ carnation.OnClientEvent:Connect(function(position: Vector3)
 end)
 addButton("Carnation", function()
 	carnation:FireServer()
+end)
+
+-- The first press loses the merchant's small dog and goes to its first paw prints. The next one goes to the dog.
+local lostDog = Remotes.get("LostDogTest")
+lostDog.OnClientEvent:Connect(function(position: Vector3?)
+	if position then
+		goTo(position.X + DOG_DISTANCE, position.Z, position.X, position.Z)
+		return
+	end
+	local x, z = LostDogWay.toIsland(LostDogWay.START)
+	goTo(x, z, x, z - 10)
+end)
+addButton("Lost dog", function()
+	lostDog:FireServer()
 end)
 
 -- Goes to the shop's next look: open, merchant leaving, closed, flooded, after the flood.

@@ -24,6 +24,7 @@ local PlantModels = require(script.PlantModels)
 local RareFlower = require(script.RareFlower)
 local Ruins = require(script.Landmarks.Ruins)
 local HidingRocks = require(script.Landmarks.HidingRocks)
+local LostDog = require(script.Landmarks.LostDog)
 local ShopCamp = require(script.Landmarks.ShopCamp)
 local ShopCampTest = require(script.Landmarks.ShopCampTest)
 local ShopWeather = require(script.Landmarks.ShopWeather)
@@ -108,6 +109,7 @@ local Island: Contracts.Island = {
 		local modelsAt = os.clock()
 		pickResourceSpots()
 		RareFlower.start(getTakenSpots(), folder)
+		LostDog.start(getTakenSpots(), folder)
 		DebugView.build(folder)
 
 		if Debug.enabled then
@@ -166,6 +168,8 @@ local Island: Contracts.Island = {
 
 	-- The camp is open and the merchant stands in it, not packing, away or still walking back.
 	canShopSell = ShopCamp.canSell,
+
+	dogFound = LostDog.found,
 }
 
 return Island

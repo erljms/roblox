@@ -29,6 +29,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] The sound of the siren, by ear
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
+- [ ] The merchant's lost dog: paw prints in the grass, the barking by ear, petting it, and its run home
 - [ ] Picking kamote
 - [ ] Shaking resources, picking the carnation, and the separate kinds of fish: catching, cooking and eating them
 - [ ] Foam on the river in a storm

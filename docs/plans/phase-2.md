@@ -276,8 +276,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   and comes to the merchant's side when it is called. The small one runs around, sniffs, barks and plays. All three
   are only for looks, and players can walk through them. What they do depends only on the time, so all players see
   the same and the server sends nothing for it.
-- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
-  day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
+- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, curious, and then again from the start.
+  There is no angry face (the brother, 2026-12-26). In Studio, the **Next day** button changes it.
+- **Faces that move:** the merchant and both dogs blink softly and slowly move their mouth and brows, and the dogs also
+  their ears and tongue. A face is a list of numbers, so one face slowly fades into the next. The merchant's face and
+  the small dog's eyelids are plain blocks that change their size.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
   on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
   on the big dog, and the two walk up a trail to the hills side by side (the brother, 2026-12-26). The small dog runs
@@ -285,6 +288,12 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   and the storm comes a minute after the siren. If the shop opens again, a bell rings for everybody, they walk down, and the
   merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 48
   seconds after the bell. The times are in `CampTrips.luau`.
+- **Lost dog** (both brothers, 2026-12-29): once per match, after one of the first three floods, the merchant comes back
+  without the small dog. It hides on gentle ground in the hills, up to 420 studs from the shop. Paw prints lead there
+  from the camp and stop 45 studs before it; from there players follow its barking. Whoever pets it first found it: everybody
+  sees the name, and the dog runs home. At the next siren a dog that nobody found runs to the hills by itself. The numbers are in
+  `Config/LostDog.luau` and are Claude's. `Island.dogFound` fires with the finder's user id. The ₱200 and the discount are Phase 7's,
+  which still has to connect to it in `Rewards.start()`. The merchant's requests are built in Phase 7, see its plan.
 - **Merchant's trail:** `Config.shop.trail`, straight north to the first hills, with the rocks at its end in
   `hideRocks`. They can't walk around anything, so nothing grows on it and nobody can build within 6 studs, or 18 around its
   end. The rocks are open above and behind, so they are no shelter.
@@ -346,12 +355,15 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau` | The parts of the merchant, and the face of each day |
+| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau`, `DogFace.luau`, `FaceParts.luau` | The parts of the merchant, the face of each day, and how the faces of the merchant and the dogs move |
 | `src/shared/Island/BigDogShape.luau`, `SmallDogShape.luau`, `DogParts.luau` | The parts and faces of the two dogs |
 | `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `SmallDogTrip.luau`, `CampRoom.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
 | `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |
 | `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the dogs, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
+| `src/shared/Island/LostDogWay.luau`, `LostDogLife.luau`, `PawPrint.luau` | Where the lost dog hides, the way it ran, what it does, and its paw prints |
+| `src/island/server/Island/Landmarks/LostDog.luau` | When the dog is lost, and who found it |
+| `src/island/client/Island/LostDogView.luau`, `LostDogTrail.client.luau`, `DogVoice.luau` | The dog, its paw prints, the messages and the barking on each screen |
 | `src/island/server/Island/Landmarks/ShopWeather.luau` | Lets the shop camp follow the weather |
 | `src/shared/Island/SirenTower.luau` | Where the siren tower stands, what it keeps away, its sound and its light |
 | `src/shared/Island/SirenTowerShape.luau`, `SirenFence.luau` | How the tower, the fence and the signs look |
@@ -418,6 +430,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] The merchant turns and waves when you come close.
 - [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, the big dog gets its packs, and they walk up to the hills. At
       "Open" the bell rings, they walk back and unpack.
+- [ ] **Lost dog**: the first press loses it and goes to its paw prints, the next one goes near it. The prints can be seen in
+      the grass, the barking sounds like a small dog, and petting it sends it home. The merchant looks worried until then.
+- [ ] After a real flood in a match the dog goes missing too, and never twice.
 - [ ] The big dog doesn't sink into the slope on its trail, and nobody sees them disappear from the camp.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
