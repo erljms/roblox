@@ -49,6 +49,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
   match ends
 - [ ] A post at the corner of a floor on the ground, aiming at the ground or the lower edge: it goes on top of the floor. A
   raised floor still gets its posts under it
+- [ ] Two messages at once with the bag open: its title and tabs stay readable
 - [ ] **Throw water** close to a burning house: with a full balde by button and F, with an empty one, without one, facing
   away, and on a phone
 - [ ] The message when Back to lobby fails: press it in Studio, where there is no lobby to go to
