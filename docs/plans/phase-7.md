@@ -160,8 +160,8 @@ Only in the published game, because Studio has no real match servers:
 
 # Third part: the brother's ideas
 
-Status: both brothers agreed to these numbers and limits on 2026-12-29. Built on 2026-12-30 and tested in the simulation, but
-not in Studio yet. Pay for repairs, rescues and the lost dog is connected.
+Status: both brothers agreed to these numbers and limits on 2026-12-29. Built on 2026-12-30 and in `main` since 2026-12-31.
+It passed the checks and the simulation, but it wasn't tested in Studio yet.
 
 ## What was agreed
 
