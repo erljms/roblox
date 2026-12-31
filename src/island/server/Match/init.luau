@@ -44,6 +44,7 @@ local cannotAct: { [number]: boolean } = {}
 local limit = RateLimit.new(Joining.requestLimit, Joining.requestTime)
 local actionRemote = Remotes.create("MatchAction")
 local resultRemote = Remotes.create("MatchResult")
+local leaveFailedRemote = Remotes.create("LeaveFailed")
 
 local function findMatchId(player: Player): string?
 	-- Studio's private server id is empty or different from the real one, so there we have to believe
@@ -168,6 +169,8 @@ local Match: Contracts.Match = {
 			-- Someone who only wanted to leave can keep playing and try again.
 			if state ~= "Running" or not (roster and roster:isHere(player.UserId)) then
 				player:Kick("Couldn't take you back to the lobby. Please join the game again.")
+			else
+				leaveFailedRemote:FireClient(player)
 			end
 		end)
 

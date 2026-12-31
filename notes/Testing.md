@@ -43,6 +43,13 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Rejoining in the published game with the newest code
 - [ ] A landslide from close by: the **Landslide** place button, then Weather > Landslides now
 - [ ] Messages under the day and the money while the bag is open, and two at the same time
+- [ ] The Martilyo button shows only with a martilyo in the bag, also right after making one
+- [ ] "You used a medkit" under the day and the money, with the bag open
+- [ ] "The wind is hurting you!" and the money messages under the day and the money, with the bag open, and gone when the
+  match ends
+- [ ] A post at the corner of a floor on the ground, aiming at the ground or the lower edge: it goes on top of the floor. A
+  raised floor still gets its posts under it
+- [ ] The message when Back to lobby fails: press it in Studio, where there is no lobby to go to
 - [ ] A Signal 4 night: dark, but a player can find the way
 - [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone
 - [ ] The deeper river, the glowing stones and closed tunnel in the cave, and landslide slopes without brown soil

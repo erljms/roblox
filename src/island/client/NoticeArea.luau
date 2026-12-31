@@ -17,6 +17,7 @@ local DISPLAY_ORDER = 1
 -- The day and the money, with a gap. They shrink with the screen, so this always has room for them.
 local LABELS_HEIGHT = 40
 local GAP = 6
+local TEXT_WIDTH = 420
 
 local area: Frame?
 
@@ -48,6 +49,24 @@ function NoticeArea.add(name: string, width: number, order: number): Frame
 	box.LayoutOrder = order
 	box.Visible = false
 	return box
+end
+
+-- Returns a function that shows a line of text for some seconds. A new text replaces the one before it.
+function NoticeArea.addText(name: string, order: number): (text: string, seconds: number) -> ()
+	local box = NoticeArea.add(name, TEXT_WIDTH, order)
+	local label = Ui.text("", 18, 1, box)
+	local latest = 0
+	return function(text, seconds)
+		latest += 1
+		local mine = latest
+		label.Text = text
+		box.Visible = true
+		task.delay(seconds, function()
+			if latest == mine then
+				box.Visible = false
+			end
+		end)
+	end
 end
 
 return NoticeArea

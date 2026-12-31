@@ -45,19 +45,9 @@ local function toggleBag()
 end
 
 local function startNotices()
-	local box = NoticeArea.add("BagNotice", 420, 2)
-	local label = Ui.text("", 18, 1, box)
-
-	local latest = 0
+	local show = NoticeArea.addText("BagNotice", 2)
 	Remotes.get("BagNotice").OnClientEvent:Connect(function(text: string)
-		latest += 1
-		local mine = latest
-		label.Text = text
-		box.Visible = true
-		task.wait(NOTICE_SECONDS)
-		if latest == mine then
-			box.Visible = false
-		end
+		show(text, NOTICE_SECONDS)
 	end)
 end
 

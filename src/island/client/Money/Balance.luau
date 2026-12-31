@@ -7,8 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Messages = require(Shared:WaitForChild("Money"):WaitForChild("Messages"))
 local Payouts = require(Shared:WaitForChild("Money"):WaitForChild("Payouts"))
-local Ui = require(Shared:WaitForChild("Ui"))
 
+local NoticeArea = require(script.Parent.Parent:WaitForChild("NoticeArea"))
 local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 
 local Balance = {}
@@ -38,31 +38,12 @@ local function addLabel()
 end
 
 -- Returns a function that shows a message for a moment.
-local function addNotice(screen: ScreenGui): (text: string) -> ()
-	local box = Ui.panel("MoneyNotice", 420, screen)
-	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	-- Below the weather's messages, because both come when a typhoon ends.
-	box.Position = UDim2.fromScale(0.5, 0.45)
-	box.Visible = false
-	Ui.scale(box)
-	local label = Ui.text("", 20, 1, box)
-
-	local latest = 0
-	return function(text)
-		latest += 1
-		local mine = latest
-		label.Text = text
-		box.Visible = true
-		task.wait(NOTICE_SECONDS)
-		if latest == mine then
-			box.Visible = false
-		end
-	end
-end
-
-function Balance.start(screen: ScreenGui): (text: string) -> ()
+function Balance.start(): (text: string) -> ()
 	addLabel()
-	return addNotice(screen)
+	local show = NoticeArea.addText("MoneyNotice", 5)
+	return function(text)
+		show(text, NOTICE_SECONDS)
+	end
 end
 
 return Balance

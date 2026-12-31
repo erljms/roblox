@@ -131,6 +131,11 @@ function Preview.update(choice: Choice): Result
 	local house = OwnHouse.get()
 	if house then
 		local slot = Aiming.pick(house, choice.kind, aim.X, aim.Y, aim.Z, choice.turn)
+		local at = Grid.toWorld(house.place, slot)
+		local ground = Site.groundAt(at.x, house.place.y, at.z)
+		if ground then
+			slot = Aiming.postWithRoom(house, slot, house.place.y - Config.floorThickness - ground)
+		end
 		return finish(house, slot, house.folder, "Place", slot)
 	end
 
