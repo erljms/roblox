@@ -4,6 +4,7 @@ local Bag = require("../src/shared/Resources/Bag")
 local Building = require("../src/shared/Config/Building")
 local Config = require("../src/shared/Config/Resources")
 local Crafting = require("../src/shared/Resources/Crafting")
+local Fish = require("../src/shared/Config/Fish")
 local Gathering = require("../src/shared/Resources/Gathering")
 local IslandConfig = require("../src/shared/Config/Island")
 local Plants = require("../src/shared/Island/Plants")
@@ -108,7 +109,9 @@ return {
 			inBaul[item] = true
 		end
 		for item in Config.items do
-			assert(inBaul[item] == true or not Bag.takesRoom(item), `a baul refuses {item}`)
+			-- The kinds of fish still have to be added to the baul's list, which is Phase 4's.
+			local isKind = Config.items[item].fish ~= nil
+			assert(inBaul[item] or isKind or not Bag.takesRoom(item), `a baul refuses {item}`)
 		end
 		assert(Config.items[Building.hammer])
 		for kind, piece in Building.pieces do
@@ -138,10 +141,60 @@ return {
 		end
 		for item, rule in Config.items do
 			assert(
-				rule.group == "Gear" or item == "BaldeTubig" or have[item],
+				rule.group == "Gear" or rule.fish or item == "BaldeTubig" or have[item],
 				`{item} can't be made`
 			)
 		end
+	end,
+
+	["the carnation is something to keep, and there is only one"] = function()
+		local item = Config.carnation.item
+		local bag = bagWith({ Kahoy = Config.bagLimit })
+		assert(bag:put(item, 1) == 1, "a full bag refuses the rarest find")
+		assert(bag:put(item, 1) == 0, "two of them")
+		assert(not Bag.takesRoom(item), "it can be thrown away")
+		for _, made in Config.recipes do
+			assert(made.item ~= item and made.cost[item] == nil, made.id)
+		end
+	end,
+
+	["every creature is an item with the same name, and nothing else is a fish"] = function()
+		local tiers: { [string]: number } = {}
+		for _, kind in Fish.kinds do
+			local creature = assert(SeaCreatures.kinds[kind.id], kind.id)
+			assert(
+				creature.label == kind.label and Config.items[kind.id].label == kind.label,
+				kind.id
+			)
+			assert(Config.items[kind.id].fish == kind.tier, kind.id)
+			assert(Gathering.itemFor("Fish", kind.id) == kind.id)
+			tiers[kind.tier] = (tiers[kind.tier] or 0) + 1
+		end
+		for kind in SeaCreatures.kinds do
+			assert(Config.items[kind] and Config.items[kind].fish, `{kind} can't go in the bag`)
+		end
+		assert(tiers.Big == 1 and tiers.Golden == 1 and tiers.Common > 1 and tiers.Medium > 1)
+		assert(Gathering.itemFor("Kahoy", "Pine") == "Kahoy")
+	end,
+
+	["the golden tilapia is rare and can only be sold"] = function()
+		local golden = Fish.golden
+		local rule = Config.items[golden.look]
+		assert(rule.use == nil and rule.countsAs == nil and rule.fish == "Golden")
+		assert(golden.chance > 0 and golden.chance <= 0.05 and SeaCreatures.kinds[golden.insteadOf])
+		local bag = bagWith({ GoldenTilapia = 1 })
+		assert(Crafting.make(bag, recipe("CookedFish"), 1, true) ~= nil, "someone cooked it")
+		assert(bag:count("GoldenTilapia") == 1)
+	end,
+
+	["any fish can be cooked, and the cheapest go first"] = function()
+		local bag = bagWith({ Tuna = 2, Tilapia = 1, Hito = 1, GoldenTilapia = 1 })
+		assert(Crafting.make(bag, recipe("CookedFish"), 5, true) == "You need 5 Isda")
+		assert(bag:count("Tuna") == 2 and bag:count("Tilapia") == 1, "failing took some")
+		assert(Crafting.make(bag, recipe("CookedFish"), 3, true) == nil)
+		assert(bag:count("CookedFish") == 3 and bag:count("Tuna") == 1)
+		assert(bag:count("Tilapia") == 0 and bag:count("Hito") == 0)
+		assert(bag:count("GoldenTilapia") == 1)
 	end,
 
 	["crafting takes the cost and gives the item"] = function()
@@ -324,6 +377,9 @@ return {
 			end
 		end
 		for kind in SeaCreatures.kinds do
+			if kind == Fish.golden.look then
+				continue
+			end
 			local found = sizes[kind] or {}
 			assert(found.Small and found.Medium and found.Large, `{kind} misses a size`)
 		end

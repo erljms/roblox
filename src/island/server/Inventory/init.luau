@@ -8,6 +8,7 @@ local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Bags = require(script.Bags)
 local Fires = require(script.Fires)
 local HeldItem = require(script.HeldItem)
+local RareFind = require(script.RareFind)
 local Requests = require(script.Requests)
 local Spots = require(script.Spots)
 local Swings = require(script.Swings)
@@ -20,6 +21,7 @@ local Inventory: Contracts.Inventory = {
 		HeldItem.start()
 		Swings.start()
 		Requests.start()
+		RareFind.start()
 	end,
 
 	give = Bags.give,

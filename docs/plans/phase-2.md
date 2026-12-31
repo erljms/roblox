@@ -302,8 +302,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   each player's screen, so the server doesn't know about them. They don't block building: they hide
   while a house touches them. Tree roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
-  it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
-  grows it if needed and takes you there.
+  it grows, so everyone sees the same one. Players can pick it (Phase 3). In Studio, the **Carnation** button grows it if needed and takes you there.
 - **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
   and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
   streaks of foam float downstream. The stream and pond above the waterfall look the same.
@@ -398,9 +397,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 6: nothing here sets the time of day. The shop's campfire is only for looks and warms nobody unless you
   add it. It can follow `Lighting.ClockTime`; see **Campfire** above.
 - Phase 7: `getShopSpot()` is the free place in front of the counter's tent.
-- Phases 3 and 7, later: the brother wants players to harvest the carnation for an achievement, and to claim
-  bonus money through it. Not built, and both brothers still have to agree on it, because money is Phase 7 and
-  the design has no achievements yet.
+- Phase 7, later: players can pick the carnation. Both brothers agreed that it pays 2,000 saved money, once per
+  player, ever. See "The rare carnation" in the Phase 3 plan.
 
 **Studio check:**
 
@@ -423,7 +421,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] The big dog doesn't sink into the slope on its trail, and nobody sees them disappear from the camp.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
-- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
+- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one, or to a new one
+      after someone picked it.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
 - [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".

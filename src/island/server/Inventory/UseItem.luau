@@ -51,7 +51,9 @@ end
 function UseItem.use(player: Player, item: string): string?
 	local problem = apply(player, item)
 	if problem == nil then
-		UseItem.itemUsed:fire({ userId = player.UserId, itemId = item })
+		-- Survival knows what a fish does, whichever kind it is.
+		local usedAs = Config.items[item].countsAs or item
+		UseItem.itemUsed:fire({ userId = player.UserId, itemId = usedAs })
 	end
 	return problem
 end
