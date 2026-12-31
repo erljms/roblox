@@ -13,10 +13,14 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Cave = require(Shared:WaitForChild("Island"):WaitForChild("Cave"))
 local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
+local Signal = require(Shared:WaitForChild("Signal"))
 local Bolt = require(Shared:WaitForChild("Typhoon"):WaitForChild("Bolt"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
-local Lightning = {}
+local Lightning = {
+	-- Fires with the place where a bolt hits the ground.
+	struck = Signal.new() :: Signal.Signal<Vector3>,
+}
 
 local look = Config.look
 -- Soft on purpose, and far apart, because strong fast flashes can hurt people.
@@ -67,6 +71,8 @@ local function strike(camera: CFrame)
 		part.Size = Vector3.new(line.width, line.width, (to - from).Magnitude + line.width * 0.6)
 		part.CFrame = CFrame.lookAt((from + to) / 2, to)
 	end
+
+	Lightning.struck:fire(Vector3.new(x, ground, z))
 
 	local startedAt = os.clock()
 	while true do

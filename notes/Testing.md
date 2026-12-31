@@ -26,7 +26,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] What a player who leaves takes home, in the published game. The simulation pays them
 - [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."
-- [ ] The sound of the siren, by ear
+- [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
 - [ ] The merchant's lost dog: paw prints in the grass, the barking by ear, petting it, and its run home

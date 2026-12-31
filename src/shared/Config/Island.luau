@@ -290,17 +290,17 @@ local Island = {
 		-- Further away than this, the watchman isn't shown.
 		viewDistance = 260,
 
-		-- The sound of the siren. This one comes with Roblox and is only a short ping, played over and over.
-		-- Pick a longer, steady tone in Studio and put its id here: the game makes it go up and down.
-		sirenSound = "rbxasset://sounds/electronicpingshort.wav",
+		-- The sound of the siren: "Air Raid Siren Old Fashioned" by ProSoundEffects, from Roblox's free library. It
+		-- already goes up and down by itself, so the game changes its speed only a little.
+		sirenSound = "rbxassetid://9113073742",
 		-- Next to the tower. It gets quieter evenly from fullDistance on, and nobody hears it past
 		-- silentDistance. The furthest beach is about 1,450 studs away.
 		sirenVolume = 1.5,
 		fullDistance = 150,
 		silentDistance = 3600,
 		-- How fast the sound plays at its lowest and highest, and the seconds from low to high and back.
-		lowSpeed = 0.6,
-		highSpeed = 1.35,
+		lowSpeed = 0.96,
+		highSpeed = 1.04,
 		waveSeconds = 7,
 		-- How long the siren takes to get going, and to run out.
 		windSeconds = 2.5,
