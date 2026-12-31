@@ -15,6 +15,7 @@ local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 
 local HEIGHT_ABOVE_GROUND = 6
 local CARNATION_DISTANCE = 7
+local SLIDE_DISTANCE = 75
 -- Two short columns, because one long one reached down over the health bar in a small window. Both fit left of
 -- the test panels, which start at 190.
 local COLUMNS = 2
@@ -85,6 +86,18 @@ local STOPS: { Stop } = {
 		lookZ = Config.shop.z,
 	},
 }
+
+-- Beside the area, just out of the way of the mud, and looking at it.
+local slideArea = Config.landslides.areas[2]
+local slideX, slideZ = slideArea.x - Config.mountain.x, slideArea.z - Config.mountain.z
+local slideLength = math.sqrt(slideX * slideX + slideZ * slideZ)
+table.insert(STOPS, {
+	name = "Landslide",
+	x = slideArea.x - slideZ / slideLength * SLIDE_DISTANCE,
+	z = slideArea.z + slideX / slideLength * SLIDE_DISTANCE,
+	lookX = slideArea.x,
+	lookZ = slideArea.z,
+})
 
 local player = Players.LocalPlayer
 

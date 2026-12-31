@@ -16,6 +16,8 @@ local BaulScreen = require(Building:WaitForChild("BaulScreen"))
 local BuildScreen = require(Building:WaitForChild("BuildScreen"))
 local HammerScreen = require(Building:WaitForChild("HammerScreen"))
 
+local NoticeArea = require(script.Parent:WaitForChild("NoticeArea"))
+
 local BagData = require(script:WaitForChild("BagData"))
 local BagScreen = require(script:WaitForChild("BagScreen"))
 local Gather = require(script:WaitForChild("Gather"))
@@ -41,16 +43,9 @@ local function toggleBag()
 	BagScreen.open()
 end
 
-local function startNotices(screen: ScreenGui)
-	local box = Ui.panel("Notice", 420, screen)
-	box.AnchorPoint = Vector2.new(0.5, 0)
-	box.Position = UDim2.new(0.5, 0, 0, 8)
-	box.Visible = false
-	box.ZIndex = 2
-	Ui.scale(box)
+local function startNotices()
+	local box = NoticeArea.add("BagNotice", 420, 2)
 	local label = Ui.text("", 18, 1, box)
-	-- Or the box, which is above the other screens, would cover its own text.
-	label.ZIndex = box.ZIndex
 
 	local latest = 0
 	Remotes.get("BagNotice").OnClientEvent:Connect(function(text: string)
@@ -77,7 +72,7 @@ function InventoryScreens.start()
 		return isBuilding() or BagScreen.isOpen()
 	end)
 	SwingView.start()
-	startNotices(screen)
+	startNotices()
 
 	local topBar = Ui.topBar("MatchTopBar", playerGui)
 	Ui.topBarButton("Bag", Ui.colors.main, -3, topBar, toggleBag)

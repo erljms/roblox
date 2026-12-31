@@ -7,7 +7,8 @@ local Shape = require("./Shape")
 
 local Landslides = {}
 
-local function isInMarkedArea(x: number, z: number): boolean
+-- These slide without a house too. The slope only slides under houses.
+function Landslides.isInMarkedArea(x: number, z: number): boolean
 	local half = Config.landslides.size / 2
 	for _, area in Config.landslides.areas do
 		if math.abs(x - area.x) <= half and math.abs(z - area.z) <= half then
@@ -23,7 +24,7 @@ function Landslides.isRisk(x: number, z: number, height: number, slope: number):
 	local onLowSlope = height > lowSlope.minY
 		and height <= lowSlope.maxY
 		and slope > lowSlope.minSlope
-	return onLowSlope or isInMarkedArea(x, z)
+	return onLowSlope or Landslides.isInMarkedArea(x, z)
 end
 
 -- Goes by the ground, so a house on tall posts over the slope is at risk too.

@@ -204,6 +204,8 @@ local Typhoon = {
 			brightness = -0.16,
 			tint = { 190, 194, 238 },
 		} :: Sky,
+		-- How much of a storm's darkness is left at night, which is already dark. All of it made Signal 4 nights black.
+		nightDarkness = 0.3,
 		droughtTint = { 255, 236, 200 },
 		-- Muddy water.
 		floodColor = { 116, 98, 70 },

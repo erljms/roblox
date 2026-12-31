@@ -60,8 +60,7 @@ local function run(player: Player, tool: unknown, first: unknown, second: unknow
 		Stumbles.stumble(player)
 		return "You stumbled"
 	elseif tool == "Landslide" then
-		Slides.test()
-		return "All landslides at once"
+		return Slides.test(player)
 	end
 	return nil
 end

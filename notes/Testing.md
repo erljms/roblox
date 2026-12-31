@@ -16,6 +16,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-26 | 50 days, siren tower, radio, brace, store, one life, phone layout | `f86daf1` |
 | 2026-12-26 | Chopping sideways, chips, broken branches, rough water, low graphics, 2 players on one tree | `a7860f2` |
 | 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus except the Weather Watcher's earlier news, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
+| 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
 
 ## Not checked yet
 
@@ -33,4 +34,6 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Whether a flying branch can go through a house
 - [ ] A full queue, and more than 2 players
 - [ ] Rejoining in the published game with the newest code
-- [ ] The faster start of the island: the "Island built" and "Resource models made" lines in Output, the deep sea, and all plants
+- [ ] A landslide from close by: the **Landslide** place button, then Weather > Landslides now
+- [ ] Messages under the day and the money while the bag is open, and two at the same time
+- [ ] A Signal 4 night: dark, but a player can find the way
