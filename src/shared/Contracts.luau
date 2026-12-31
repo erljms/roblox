@@ -77,6 +77,8 @@ export type Island = {
 	isLandslideRisk: (position: Vector3) -> boolean,
 	-- False from the siren until the merchant is back. Money asks it before every purchase.
 	canShopSell: () -> boolean,
+	-- Fires with the user id of who found the merchant's lost dog, once per match. Money pays them.
+	dogFound: Signal.Signal<number>,
 }
 
 -- Phase 3 (Brother)

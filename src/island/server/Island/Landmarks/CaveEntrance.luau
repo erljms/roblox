@@ -1,6 +1,6 @@
 --!strict
--- Makes the iron cave easy to find: a wooden frame with a blank sign and lamps at the entrance, and one lamp
--- in each room.
+-- Makes the iron cave easy to find: a wooden frame with a blank sign at the entrance. It has no lamps, because
+-- the brother wants the cave dark, with only the stones of CaveInside.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,33 +10,9 @@ local PartMaker = require(script.Parent.PartMaker)
 local CaveEntrance = {}
 
 local WOOD = Color3.fromRGB(104, 76, 50)
-local LAMP = Color3.fromRGB(255, 190, 100)
--- Paler inside, so the rock looks gray and not like dirt.
-local ROOM_LAMP = Color3.fromRGB(255, 236, 205)
 local HALF_WIDTH = 10
 local HEIGHT = 13
 local ROOTS = 3
-
-local function addLamp(position: Vector3, range: number, color: Color3, parent: Instance)
-	local lamp = PartMaker.make(
-		"Lamp",
-		Vector3.new(1.2, 1.6, 1.2),
-		CFrame.new(position),
-		Enum.Material.Neon,
-		color,
-		parent
-	)
-	lamp.CanCollide = false
-	lamp.CastShadow = false
-
-	local light = Instance.new("PointLight")
-	light.Color = color
-	light.Range = range
-	light.Brightness = 0.6
-	-- Shadows from many lamps are slow on phones.
-	light.Shadows = false
-	light.Parent = lamp
-end
 
 function CaveEntrance.build(parent: Instance)
 	local model = PartMaker.model("CaveEntrance", parent)
@@ -53,7 +29,6 @@ function CaveEntrance.build(parent: Instance)
 			WOOD,
 			model
 		)
-		addLamp(door + Vector3.new(-2, HEIGHT - 3, side * (HALF_WIDTH - 1.5)), 24, LAMP, model)
 	end
 	PartMaker.make(
 		"Beam",
@@ -73,18 +48,6 @@ function CaveEntrance.build(parent: Instance)
 		WOOD,
 		model
 	)
-
-	-- The rooms are listed as pairs of points, so one lamp for every second wide point.
-	local wide = 0
-	for _, point in cave.points do
-		if point.radius >= cave.roomRadius then
-			wide += 1
-			if wide % 2 == 1 then
-				local ceiling = point.floor + cave.centerHeight + point.radius
-				addLamp(Vector3.new(point.x, ceiling - 8, point.z), 50, ROOM_LAMP, model)
-			end
-		end
-	end
 end
 
 return CaveEntrance

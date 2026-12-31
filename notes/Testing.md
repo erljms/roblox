@@ -16,6 +16,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-26 | 50 days, siren tower, radio, brace, store, one life, phone layout | `f86daf1` |
 | 2026-12-26 | Chopping sideways, chips, broken branches, rough water, low graphics, 2 players on one tree | `a7860f2` |
 | 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus except the Weather Watcher's earlier news, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
+| 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
 
 ## Not checked yet
 
@@ -27,11 +28,18 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] What a player who leaves takes home, in the published game. The simulation pays them
 - [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."
-- [ ] The sound of the siren, by ear
+- [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
+- [ ] The merchant's lost dog: paw prints in the grass, the barking by ear, petting it, and its run home
 - [ ] Picking kamote
+- [ ] Shaking resources, picking the carnation, and the separate kinds of fish: catching, cooking and eating them
 - [ ] Foam on the river in a storm
 - [ ] Whether a flying branch can go through a house
 - [ ] A full queue, and more than 2 players
 - [ ] Rejoining in the published game with the newest code
+- [ ] A landslide from close by: the **Landslide** place button, then Weather > Landslides now
+- [ ] Messages under the day and the money while the bag is open, and two at the same time
+- [ ] A Signal 4 night: dark, but a player can find the way
+- [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone
+- [ ] The deeper river, the glowing stones and closed tunnel in the cave, and landslide slopes without brown soil

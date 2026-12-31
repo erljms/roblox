@@ -11,6 +11,7 @@ local Payouts = require(ReplicatedStorage.Shared.Money.Payouts)
 
 local Accounts = require(script.Parent.Accounts)
 local Building = require(script.Parent.Parent.Building)
+local Island = require(script.Parent.Parent.Island)
 local Survival = require(script.Parent.Parent.Survival)
 local Typhoon = require(script.Parent.Parent.Typhoon)
 
@@ -69,9 +70,8 @@ function Rewards.dogFound(userId: number)
 	)
 end
 
--- Nothing reports the dog yet, so only the test button calls dogFound. Island.dogFound comes with the brother's lost
--- dog. Then it needs one line in here: Island.dogFound:connect(Rewards.dogFound)
 function Rewards.start()
+	Island.dogFound:connect(Rewards.dogFound)
 	Building.repairedForOthers:connect(Rewards.repaired)
 	Survival.helpedUp:connect(function(rescue)
 		Rewards.rescued(rescue.helper, rescue.helped)

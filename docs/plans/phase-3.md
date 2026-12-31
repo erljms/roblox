@@ -75,7 +75,7 @@ By hand: kogon 0.6, strawberry and kamote 1.0, fish 3.0.
 The basic axe can chip bato, because the first pickaxe is made from bato. The Minero bonus (`MiningYield`)
 adds extra bato and iron on top, and leftover fractions are saved until they make a whole piece.
 
-**River and sea creatures** all give the same item, `Fish`, but each has its own look and name on the button.
+**River and sea creatures** each have their own look, and are items of their own. See "Kinds of fish" below.
 They live where they do in real life, and in one place only:
 
 | Place | Swimming | On the bottom |
@@ -103,10 +103,46 @@ The brother asked for sideways chopping, hits from many angles, and resources th
   it's ready. It shows for chopping, mining, picking, catching and filling the balde, only to the player who does it.
   When the last hit uses something up the ring goes away at once, and it comes back above the next thing if there is
   still a wait.
+- **Shaking:** what is hit shakes for half a second, away from the player and back. Meanwhile leaves fall from trees
+  and plants, and small stones from bato and iron. `ShakeView` and `FallingBits` do this on each screen. Low graphics
+  shows about a third of the parts, phones half, and players who turned on reduced motion see no shaking. Fish don't
+  shake. A tree sways in the wind until its first hit, and only shakes once the server gave it a cut trunk, so
+  the two never move the same parts.
 - What a spot gives and how fast stay the same. The piece goes in the bag when the swing starts, and the chip
   comes off when the tool hits, a quarter of a second later.
 - The server carves the 54 models for this once, right after the island is built. A tree that nobody touched looks
   and costs the same as before.
+
+### Kinds of fish
+
+Every fish and shellfish is an item with its own name since 2026-12-29, so the merchant can pay more for some and ask for
+others. They are listed in `Config/Fish.luau`. `Config.items[id].fish` is the price group, and Phase 7 sets the prices:
+
+| Group | Kinds | Agreed price |
+| --- | --- | --- |
+| `Common` | Tilapia, ayungin, biya, martiniko, bangus, clownfish, halaan, tahong | 5 |
+| `Medium` | Dalag, hito, igat, ulang, lapu-lapu, maya-maya, loro, alimasag, banagan | 15 |
+| `Big` | Tuna | 40 |
+| `Golden` | Golden tilapia (`GoldenTilapia`) | 200 |
+
+- Which kind is in which group is our choice **(call)**.
+- **Golden tilapia:** each new tilapia has a chance of 2% to be a golden one **(call)**. It gives one piece, and can't be
+  eaten or cooked, so nobody loses it by mistake.
+- **Cooking and eating:** any other kind works as before. Cooking takes the cheapest first. `itemUsed` still says `Fish`,
+  so Survival doesn't change.
+- `Fish` stays as an item for whatever gives a fish without a kind.
+- **For Phase 4:** the baul's list, `baulItems` in `Config/Building.luau`, needs these ids, or fish can't be stored.
+
+### The rare carnation
+
+Holding **Kunin** (F) for a second at the carnation picks it (`RareFind`). Whoever is first gets it, so it can be
+found once per match. It goes in the bag as a keepsake: it takes no room, can't be thrown away and does nothing.
+Nothing on it shines while it stands in the grass. There is one short sparkle when it is picked. The brother asked for
+this after test 8, where it sparkled all the time.
+
+Both brothers agreed on the reward on 2026-12-29: 2,000 saved money, once per player, ever. Phase 7 pays it and saves
+that it was claimed. It needs no new function: `Inventory.count(userId, "Carnation")` is 1 for whoever found it, until
+the end of the run, also when they died or left.
 
 ### How many spots are used
 
@@ -179,6 +215,7 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `src/shared/Resources/Gathering.luau` * | Best tool, seconds per piece, bonus fractions |
 | `src/shared/Resources/ChipShapes.luau` * | What trees, rocks and plants look like after each hit |
 | `src/shared/Resources/SwingPose.luau` * | How far the arm has turned at each moment of a swing |
+| `src/shared/Resources/ShakePose.luau` * | How far something leans after a hit, and how its parts fall |
 | `src/shared/Resources/SpotShare.luau` * | How many spots to use for a number of players |
 | `src/shared/Resources/RegrowQueue.luau` * | Which spots are due to grow back |
 | `src/shared/Resources/PropShapes.luau` * | What the tools, torch and campfire look like |
@@ -193,12 +230,16 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../Inventory/Fires.luau` | Placing, burning out and removing campfires |
 | `.../Inventory/HeldItem.luau` | The tool or torch in the player's hand |
 | `.../Inventory/Swings.luau` | Tells players nearby that someone swings |
+| `.../Inventory/RareFind.luau` | Picking the carnation |
 | `.../Inventory/Where.luau` | Where a living player is |
 | `.../Inventory/DebugTools.luau` | What the test buttons do |
 | `src/island/client/Inventory/init.luau` | Starts the screens below, and shows notices |
 | `.../client/Inventory/BagData.luau` | What this player carries |
 | `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
 | `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
+| `.../client/Inventory/ShakeView.luau` | Shakes what they hit |
+| `.../client/Inventory/RareSparkle.luau` | The sparkle when the carnation is picked |
+| `.../client/Inventory/FallingBits.luau` | Leaves and small stones that fall off it |
 | `.../client/Inventory/CooldownRing.luau` | The ring that shows when the next hit is ready |
 | `.../client/Inventory/ChipBits.luau` | The little pieces that fly off |
 | `.../client/Inventory/BagScreen.luau` | Bag and crafting screen |

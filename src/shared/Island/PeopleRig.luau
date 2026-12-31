@@ -10,7 +10,8 @@ type State = CampLife.State
 type Turn = PieceTurns.Turn
 -- Angles are in degrees. An arm or leg that hangs down is 0, and one that points forward is 90.
 export type Pose = { [string]: number }
-export type Placed = { model: string, place: { number }, turn: Turn }
+-- `size` is only for a block that changes its size.
+export type Placed = { model: string, place: { number }, turn: Turn, size: { number }? }
 
 local PeopleRig = {}
 
@@ -163,8 +164,9 @@ local function limb(from: Turn, forward: number, out: number): Turn
 	)
 end
 
--- `face` is the name of a face, and `tool` of something from `tools`, or nil.
-function PeopleRig.merchant(pose: Pose, face: string, tool: string?): { Placed }
+-- `face` is the model of a face that doesn't move, and `tool` a name from `tools`. The second one placed is always the
+-- head, for a face that moves: see MerchantFaces.
+function PeopleRig.merchant(pose: Pose, face: string?, tool: string?): { Placed }
 	local hips = { 0, 2 + pose.lift, 0 }
 	local body = PieceTurns.turnX(pose.lean)
 	local neck = add(hips, body, { 0, 2.1, 0 })
@@ -181,7 +183,6 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): { Placed }
 		{ model = "Torso", place = hips, turn = body },
 		{ model = "Head", place = neck, turn = head },
 		{ model = "Hat", place = neck, turn = head },
-		{ model = face, place = neck, turn = head },
 		{ model = "Arm", place = leftShoulder, turn = leftArm },
 		{ model = "Arm", place = rightShoulder, turn = rightArm },
 	}
@@ -195,6 +196,9 @@ function PeopleRig.merchant(pose: Pose, face: string, tool: string?): { Placed }
 			place = add(hip, thigh, { 0, -1, 0 }),
 			turn = limb(NONE, forward - pose.knees, 0),
 		})
+	end
+	if face then
+		table.insert(placed, { model = face, place = neck, turn = head })
 	end
 	if tool then
 		-- Hangs straight down from the hand, whatever the arm does.

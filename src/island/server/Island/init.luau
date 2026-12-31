@@ -17,6 +17,7 @@ local Spawns = require(ReplicatedStorage.Shared.Island.Spawns)
 local Zones = require(ReplicatedStorage.Shared.Island.Zones)
 
 local CaveEntrance = require(script.Landmarks.CaveEntrance)
+local CaveInside = require(script.Landmarks.CaveInside)
 local DebugView = require(script.DebugView)
 local GroundCheck = require(script.GroundCheck)
 local LandslideAreas = require(script.Landmarks.LandslideAreas)
@@ -24,6 +25,7 @@ local PlantModels = require(script.PlantModels)
 local RareFlower = require(script.RareFlower)
 local Ruins = require(script.Landmarks.Ruins)
 local HidingRocks = require(script.Landmarks.HidingRocks)
+local LostDog = require(script.Landmarks.LostDog)
 local ShopCamp = require(script.Landmarks.ShopCamp)
 local ShopCampTest = require(script.Landmarks.ShopCampTest)
 local ShopWeather = require(script.Landmarks.ShopWeather)
@@ -92,9 +94,11 @@ local Island: Contracts.Island = {
 		folder.Parent = Workspace
 
 		TerrainWriter.build(folder)
+		local groundAt = os.clock()
 		Ruins.build(folder)
 		Waterfall.build(folder)
 		CaveEntrance.build(folder)
+		CaveInside.build(folder)
 		WreckedShip.build(folder)
 		ShopCamp.build(folder)
 		HidingRocks.build(folder)
@@ -102,13 +106,25 @@ local Island: Contracts.Island = {
 		ShopCampTest.start(folder)
 		SirenTower.build(folder)
 		landslideAreas = LandslideAreas.build(folder)
+		local modelsFrom = os.clock()
 		PlantModels.share()
+		local modelsAt = os.clock()
 		pickResourceSpots()
 		RareFlower.start(getTakenSpots(), folder)
+		LostDog.start(getTakenSpots(), folder)
 		DebugView.build(folder)
 
 		if Debug.enabled then
-			print(string.format("Island built in %.1f seconds", os.clock() - startedAt))
+			print(
+				string.format(
+					"Island built in %.1f seconds: ground %.1f, landmarks %.1f, plants %.1f, spots %.1f",
+					os.clock() - startedAt,
+					groundAt - startedAt,
+					modelsFrom - groundAt,
+					modelsAt - modelsFrom,
+					os.clock() - modelsAt
+				)
+			)
 			GroundCheck.run()
 		end
 	end,
@@ -154,6 +170,8 @@ local Island: Contracts.Island = {
 
 	-- The camp is open and the merchant stands in it, not packing, away or still walking back.
 	canShopSell = ShopCamp.canSell,
+
+	dogFound = LostDog.found,
 }
 
 return Island

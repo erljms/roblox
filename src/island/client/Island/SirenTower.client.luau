@@ -21,8 +21,8 @@ local MODELS_WAIT = 180
 local POSE_SPEED, CRANK_SPEED = 8, 30
 local TURN_SPEED = 6
 local LIGHT_OFF = Color3.fromRGB(92, 30, 28)
--- Two copies of the sound play half a round apart, so a short sound has no gaps.
-local VOICES = 2
+-- The recording is long, and two copies of it would be out of tune with each other.
+local VOICES = 1
 
 local rule = Config.sirenTower
 
@@ -56,7 +56,7 @@ local function makeVoices(): { Sound }
 		voice.RollOffMode = Enum.RollOffMode.Linear
 		voice.RollOffMinDistance = rule.fullDistance
 		voice.RollOffMaxDistance = rule.silentDistance
-		-- The echo from the mountains also ties the short sounds together.
+		-- The echo from the mountains.
 		local echo = Instance.new("ReverbSoundEffect")
 		echo.DecayTime = 3
 		echo.Density = 1

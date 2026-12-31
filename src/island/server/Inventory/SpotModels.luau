@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Debug = require(ReplicatedStorage.Shared.Config.Debug)
 local ChipShapes = require(ReplicatedStorage.Shared.Resources.ChipShapes)
 local PlantCopy = require(ReplicatedStorage.Shared.Island.PlantCopy)
 local Plants = require(ReplicatedStorage.Shared.Island.Plants)
@@ -57,7 +58,11 @@ local function makeStages()
 end
 
 function SpotModels.start()
+	local startedAt = os.clock()
 	templates = PlantModels.build(Plants.markers)
+	if Debug.enabled then
+		print(string.format("Resource models made in %.1f seconds", os.clock() - startedAt))
+	end
 	-- Takes a few seconds more, and nobody has to wait for it. Until then things only look untouched.
 	task.spawn(makeStages)
 end

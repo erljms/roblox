@@ -161,7 +161,7 @@ Only in the published game, because Studio has no real match servers:
 # Third part: the brother's ideas
 
 Status: both brothers agreed to these numbers and limits on 2026-12-29. Built on 2026-12-30 and tested in the simulation, but
-not in Studio yet. Pay for the lost dog still waits for the brother's branch, see "Changes in `Contracts.luau`".
+not in Studio yet. Pay for repairs, rescues and the lost dog is connected.
 
 ## What was agreed
 
@@ -204,11 +204,7 @@ Both brothers agree first, and the change goes to `main` by itself.
   | --- | --- | --- |
   | `Building.repairedForOthers: Signal.Signal<number>` | With the user id of who finished the repair of a part of another team's house | Added, and Money pays |
   | `Survival.helpedUp: Signal.Signal<{ helper: number, helped: number }>` | When someone got a knocked-down player up | Added, and Money pays |
-  | `Island.dogFound: Signal.Signal<number>` | With the user id of who found the merchant's dog | Comes with the brother's lost dog |
-
-- **For the dog, on the brother's branch:** add `dogFound: Signal.Signal<number>` to `Island` in `Contracts.luau`, and
-  `dogFound = LostDog.found` in `Island/init.luau`. Then Money needs one line in `Rewards.start()`:
-  `Island.dogFound:connect(Rewards.dogFound)`.
+  | `Island.dogFound: Signal.Signal<number>` | With the user id of who found the merchant's dog | Added, and Money pays |
 
 ## Built
 
@@ -229,8 +225,7 @@ Choices **(call)**:
 - **Rescues:** teammates count too.
 - **Dog:** only the finder gets the discount. A day is a day in the game.
 - **Achievement:** the server looks every 2 seconds who has the carnation, and once more when their run is over.
-- **Kinds of fish:** `Selling` and the baul read them from `Config/Resources`, so they work as soon as the brother's fish are in
-  `main`. Until then there is only `Isda`, for 5.
+- **Kinds of fish:** `Selling` and the baul read them from `Config/Resources`, so a new kind works without a change here.
 
 **Test buttons** in "Money tests": free fish, a new request, a repair, a rescue, the dog and the achievement.
 

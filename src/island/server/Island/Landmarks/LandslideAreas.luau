@@ -1,6 +1,6 @@
 --!strict
 -- The places where landslides can happen. Each marked area gets an invisible box for Phase 5 to use.
--- What players see is the bare brown soil, which comes from Surface.
+-- Players see nothing there, because the brother wants landslides to be a surprise.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

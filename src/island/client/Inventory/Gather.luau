@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Resources"))
 local Gathering = require(Shared:WaitForChild("Resources"):WaitForChild("Gathering"))
-local SeaCreatures = require(Shared:WaitForChild("Island"):WaitForChild("SeaCreatures"))
 local Messages = require(Shared:WaitForChild("Resources"):WaitForChild("Messages"))
 local SpotShare = require(Shared:WaitForChild("Resources"):WaitForChild("SpotShare"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -102,10 +101,7 @@ local function findTarget(): Target?
 
 	local kind = root:GetAttribute(Messages.spotKind) :: string
 	local id = root:GetAttribute(Messages.spotId) :: number
-	-- Fish have names of their own.
-	local creature = SeaCreatures.kinds[root:GetAttribute(Messages.spotLook) :: string]
-	local name = if creature then creature.label else Config.items[kind].label
-	local label = `{name}, {string.lower(SpotShare.sizeName(kind, id))}`
+	local label = `{Config.items[kind].label}, {string.lower(SpotShare.sizeName(kind, id))}`
 	local swing = Gathering.swingFor(kind, BagData.count)
 	if swing == nil then
 		return { root = root, label = label, problem = Config.spots[kind].needs }

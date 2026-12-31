@@ -144,14 +144,25 @@ local function planFor(startsAt: number, seconds: number)
 	end
 end
 
--- For the test buttons: everything that can slide does, right now.
-function Slides.test()
+-- For the test buttons: everything that can slide does, right now. Returns what to tell the player, because mud
+-- is only shown close by, and the slope below the hills only slides under houses.
+function Slides.test(player: Player): string
+	local character = player.Character
+	local at = if character then character:GetPivot().Position else Vector3.zero
+	local nearest = math.huge
 	for _, box in Island.getLandslideAreas() do
+		nearest = math.min(nearest, (box.Position - at).Magnitude)
 		task.spawn(slideArea, box)
 	end
+	local houses = 0
 	for houseId, pieces in onSlope() do
+		houses += 1
 		task.spawn(slideHouse, houseId, pieces)
 	end
+	local place = if nearest < Config.look.mud.showDistance
+		then `The nearest is {math.round(nearest)} studs away`
+		else `The nearest is {math.round(nearest)} studs away, too far to see. Press T, then Landslide`
+	return `Every landslide area slides in {rule.rumbleSeconds} seconds. {place}. Houses on the slope: {houses}`
 end
 
 function Slides.start()

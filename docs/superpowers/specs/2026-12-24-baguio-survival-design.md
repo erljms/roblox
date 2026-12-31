@@ -250,8 +250,9 @@ numbers and details below are **(call)**.
 - Every 30 seconds, each house with dry pieces has a chance that one of them catches fire: 3% at first,
   then 0.5% more each time. That is about a 30% chance per house in a whole drought. The roll is per
   house, not per piece, so a big house isn't sure to burn.
-- A burning piece loses 3% of its maximum HP per second. Every 10 seconds it has a 25% chance to spread
-  to each dry piece touching it.
+- A fire left alone grows **(tian)**. It is small at first, gets to full strength in 30 seconds, and burns a piece
+  down in about 45. After 15 seconds it is strong enough to spread: every 5 seconds it has a 30% chance to light
+  each dry piece of the same house that touches it or is within 10 studs. Those grow and spread the same way.
 - **Bucket:** made from kahoy and filled at the river. One splash puts out fire and wets every piece
   within about 10 studs, so players can also protect a house before it burns.
 - Fire never spreads to another team's house, and players can't set houses on fire. Trees don't burn.

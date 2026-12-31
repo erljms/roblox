@@ -10,6 +10,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Messages = require(Shared:WaitForChild("Typhoon"):WaitForChild("Messages"))
 local Ui = require(Shared:WaitForChild("Ui"))
 local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
+local NoticeArea = require(script.Parent.Parent:WaitForChild("NoticeArea"))
 local TopLabels = require(script.Parent.Parent:WaitForChild("TopLabels"))
 local Weather = require(script.Parent:WaitForChild("Weather"))
 
@@ -26,7 +27,7 @@ local function messageFor(state: Messages.State): Message?
 	if state == "Siren" then
 		return {
 			title = "SIREN",
-			text = "The watchman on the siren tower sees a typhoon. It comes in 1 minute. Get ready!",
+			text = "The watchman on the siren tower sees a typhoon. It comes in 1 minute. Get off the beach, the sea is coming back!",
 			isDanger = true,
 		}
 	elseif state == "Typhoon" then
@@ -88,11 +89,7 @@ function Notices.start(screen: ScreenGui)
 	addDay(screen)
 
 	local box =
-		Ui.panel("WeatherNotice", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, screen)
-	box.AnchorPoint = Vector2.new(0.5, 0)
-	box.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP + 40)
-	box.Visible = false
-	Ui.scale(box)
+		NoticeArea.add("WeatherNotice", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, 1)
 	local title = Ui.text("", 24, 1, box)
 	title.Font = Enum.Font.GothamBold
 	local text = Ui.text("", 17, 2, box)

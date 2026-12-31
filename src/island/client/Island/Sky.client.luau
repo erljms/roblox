@@ -14,6 +14,7 @@ local TyphoonConfig = require(Shared:WaitForChild("Config"):WaitForChild("Typhoo
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Graphics = require(Shared:WaitForChild("Graphics"))
 local RiverView = require(Shared:WaitForChild("Island"):WaitForChild("RiverView"))
+local SkyRules = require(Shared:WaitForChild("Survival"):WaitForChild("Sky"))
 local TreeSway = require(Shared:WaitForChild("Island"):WaitForChild("TreeSway"))
 local Zones = require(Shared:WaitForChild("Island"):WaitForChild("Zones"))
 local Wind = require(Shared:WaitForChild("Typhoon"):WaitForChild("Wind"))
@@ -69,9 +70,10 @@ local function showSky()
 	clouds.Density = mix(sky.cloudDensity, storm.cloudDensity, share)
 	clouds.Color = CLEAR_CLOUDS:Lerp(rainClouds:Lerp(thunderClouds, thunder), share)
 	colors.Saturation = sky.saturation + mix(rain.saturation, worst.saturation, thunder) * share
-	colors.Brightness = mix(rain.brightness, worst.brightness, thunder) * share
+	local dark = share * mix(storm.nightDarkness, 1, SkyRules.daylight(Lighting.ClockTime))
+	colors.Brightness = mix(rain.brightness, worst.brightness, thunder) * dark
 	local stormTint = rainTint:Lerp(thunderTint, thunder)
-	colors.TintColor = calmTint:Lerp(droughtTint, drought):Lerp(stormTint, share)
+	colors.TintColor = calmTint:Lerp(droughtTint, drought):Lerp(stormTint, dark)
 	if rays then
 		rays.Enabled = not Graphics.isLow()
 		rays.Intensity = sky.sunRays * (1 - share)
