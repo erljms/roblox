@@ -13,10 +13,12 @@ local Shape = require("../src/shared/Island/Shape")
 local Surface = require("../src/shared/Island/Surface")
 local Typhoon = require("../src/shared/Config/Typhoon")
 local Zones = require("../src/shared/Island/Zones")
+local DogFace = require("../src/shared/Island/DogFace")
 local DogRig = require("../src/shared/Island/DogRig")
 local MerchantFaces = require("../src/shared/Island/MerchantFaces")
 local MerchantShape = require("../src/shared/Island/MerchantShape")
 local PeopleRig = require("../src/shared/Island/PeopleRig")
+local PieceTurns = require("../src/shared/Island/PieceTurns")
 local SmallDogShape = require("../src/shared/Island/SmallDogShape")
 
 local STEP = 0.1
@@ -117,13 +119,13 @@ return {
 		local seen: { [string]: boolean } = {}
 		for day = 1, Typhoon.days do
 			local face = MerchantFaces.pick(day, false)
-			assert(MerchantFaces.models[face], `there is no {face}`)
+			assert(MerchantFaces.looks[face], `there is no {face}`)
 			assert(face ~= MerchantFaces.pick(day + 1, false), `day {day + 1} looks the same`)
 			assert(face ~= MerchantFaces.pick(day, true), `day {day} looks worried without a storm`)
 			seen[face] = true
 		end
 		seen[MerchantFaces.pick(1, true)] = true
-		for name in MerchantFaces.models do
+		for name in MerchantFaces.looks do
 			assert(seen[name], `{name} never shows`)
 		end
 	end,
@@ -164,18 +166,79 @@ return {
 		end
 	end,
 
-	["the dogs have the face that fits"] = function()
-		local function face(dog: any, activity: string, seconds: number): string
-			local state: any = { activity = activity, seconds = seconds, walked = 0 }
-			return DogRig.face(dog, state)
+	["the faces move slowly and never jump"] = function()
+		local step = 1 / 30
+		local function check(name: string, before: any, now: any)
+			for index, item in now do
+				local last = before[index]
+				if last and last.model == item.model and #now == #before then
+					local moved = 0
+					for axis = 1, 3 do
+						moved = math.max(moved, math.abs(item.place[axis] - last.place[axis]))
+					end
+					assert(moved < 0.04, `{item.model} of {name} jumps {moved}`)
+				end
+			end
 		end
-		for _, activity in { "Walk", "Eat", "Sit", "Look", "Rest" } do
-			assert(face(BigDogShape, activity, 0) == "BigDogFace", activity)
-			assert(face(SmallDogShape, activity, 0) == "SmallDogFace", activity)
+		local head = { place = { 0, 0, 0 }, turn = PieceTurns.turnY(0) }
+		for name in MerchantFaces.looks do
+			local before: any = {}
+			local changes = false
+			for time = 1000, 1012, step do
+				local now: any = MerchantFaces.place(MerchantFaces.look(name, time), head, time)
+				check(name, before, now)
+				if #before == #now then
+					for index, item in now do
+						changes = changes or item.place[2] ~= before[index].place[2]
+					end
+				end
+				before = now
+			end
+			assert(changes, `{name} never moves`)
 		end
-		assert(face(BigDogShape, "Nap", 0) == "BigDogFaceAsleep")
-		assert(face(SmallDogShape, "Bark", 0.1) == "SmallDogFaceBark")
-		assert(face(SmallDogShape, "Bark", 0.5) == "SmallDogFace", "it never closes its mouth")
+		for who, dog in BOTH_DOGS do
+			for _, activity in { "Look", "Sit", "Nap", "Walk" } do
+				local before: any = {}
+				for time = 1000, 1012, step do
+					local state: any = { activity = activity, seconds = time, walked = time * 2 }
+					local look = DogFace.look(dog, state, time)
+					local now: any = DogFace.place(dog, look, head, state, time)
+					check(who, before, now)
+					before = now
+				end
+			end
+		end
+	end,
+
+	["everybody blinks, and the big dog sleeps with closed eyes"] = function()
+		local head = { place = { 0, 0, 0 }, turn = PieceTurns.turnY(0) }
+		local open, closed = 0, math.huge
+		for time = 0, 10, 1 / 30 do
+			local look = MerchantFaces.look("FaceShy", time)
+			for _, item in MerchantFaces.place(look, head, time) do
+				if item.model == "FaceDark" then
+					local tall = (item.size :: any)[2]
+					open, closed = math.max(open, tall), math.min(closed, tall)
+					break
+				end
+			end
+		end
+		assert(open > 0.25 and closed < 0.08, `the eyes are between {closed} and {open} high`)
+
+		local state: any = { activity = "Nap", seconds = 0, walked = 0 }
+		local nap = DogFace.look(BigDogShape, state, 0)
+		assert(nap.asleep == 1 and nap.tongue == 0)
+		state.activity = "Look"
+		assert(DogFace.look(BigDogShape, state, 0).asleep == 0)
+	end,
+
+	["no face of the merchant looks angry"] = function()
+		for name, look in MerchantFaces.looks do
+			-- Brows that go down to the nose.
+			assert(look.browRoll < 0, `{name} frowns`)
+			assert(look.smile > 0 or name == "FaceWorried", `{name} doesn't smile`)
+		end
+		assert(MerchantFaces.looks.FaceGrumpy == nil)
 	end,
 
 	["the paws of a dog are on the ground"] = function()
@@ -183,7 +246,7 @@ return {
 			for _, activity in { "Look", "Sit", "Rest", "Nap", "Play", "Eat" } do
 				local state: any = { activity = activity, seconds = 0, walked = 0 }
 				local pose = DogRig.pose(dog, state)
-				for _, item in DogRig.place(dog, pose, DogRig.face(dog, state), {}) do
+				for _, item in (DogRig.place(dog, pose, {})) do
 					if string.find(item.model, "Leg") then
 						-- The sole is a leg's length away from the joint, and a paw sticks out in front.
 						local turn, long = item.turn, dog.joints.hips[2]
@@ -266,7 +329,7 @@ return {
 				assert(merchant.activity == jobs[done], `{merchant.activity} is job {done}`)
 				local tool = PeopleRig.tools[merchant.activity]
 				assert(tool == nil or MerchantShape.models[tool], `there is no {tool}`)
-				PeopleRig.merchant(PeopleRig.merchantPose(merchant), "FaceShy", tool)
+				PeopleRig.merchant(PeopleRig.merchantPose(merchant), nil, tool)
 			end
 			assert(done == #jobs, `only {done} jobs at {time}`)
 
@@ -450,18 +513,18 @@ return {
 		for time = 0, CampLife.LOOP_SECONDS, 0.5 do
 			local now = CampLife.day(time)
 			local tool = PeopleRig.tools[now.merchant.activity]
-			local person = PeopleRig.merchant(
-				PeopleRig.merchantPose(now.merchant),
-				MerchantFaces.pick(1, false),
-				tool
-			)
-			local lists = { person }
+			local person = PeopleRig.merchant(PeopleRig.merchantPose(now.merchant), nil, tool)
+			local face = MerchantFaces.look(MerchantFaces.pick(1, false), time)
+			local lists = { person, MerchantFaces.place(face, person[2], time) }
 			for who, dog in BOTH_DOGS do
 				local state = (now :: any)[who]
 				local pose = DogRig.pose(dog, state)
-				table.insert(lists, DogRig.place(dog, pose, DogRig.face(dog, state), {}))
+				local parts, head = DogRig.place(dog, pose, {})
+				table.insert(lists, parts)
+				local look = DogFace.look(dog, state, time)
+				table.insert(lists, DogFace.place(dog, look, head, state, time))
 			end
-			assert(#person == if tool then 11 else 10)
+			assert(person[2].model == "Head" and #person == if tool then 10 else 9)
 			for _, list in lists do
 				for _, item in list do
 					assert(modelOf(item.model), `there is no {item.model}`)
@@ -473,7 +536,7 @@ return {
 	["the merchant sits with both feet on the ground"] = function()
 		local state: any = { at = { 0, 0 }, yaw = 0, activity = "Sit", seconds = 3, walked = 0 }
 		local feet = 0
-		for _, item in PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy") do
+		for _, item in PeopleRig.merchant(PeopleRig.merchantPose(state)) do
 			if item.model == "Shin" then
 				feet += 1
 				-- The sole is 1 stud below the knee.
@@ -494,9 +557,9 @@ return {
 
 	["standing still, they have the size they were drawn with"] = function()
 		local state: any = { at = { 0, 0 }, yaw = 0, activity = "None", seconds = 0, walked = 0 }
-		local head = PeopleRig.merchant(PeopleRig.merchantPose(state), "FaceShy")[2]
+		local head = PeopleRig.merchant(PeopleRig.merchantPose(state))[2]
 		assert(math.abs(head.place[2] - 4.1) < 0.01, `the neck is at {head.place[2]}`)
-		for _, item in DogRig.place(BigDogShape, DogRig.pose(BigDogShape, state), "BigDogFace", {}) do
+		for _, item in (DogRig.place(BigDogShape, DogRig.pose(BigDogShape, state), {})) do
 			if item.model == "BigDogBody" then
 				-- A player's chest is between 2 and 4 studs.
 				local back = 0

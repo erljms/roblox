@@ -4,6 +4,7 @@
 
 local CampLife = require("./CampLife")
 local CampParts = require("./CampParts")
+local DogFace = require("./DogFace")
 local DogParts = require("./DogParts")
 local PeopleRig = require("./PeopleRig")
 local PieceTurns = require("./PieceTurns")
@@ -18,8 +19,7 @@ type Turn = PieceTurns.Turn
 local DogRig = {}
 
 local LEVEL = PieceTurns.turnY(0)
--- How often it barks, and how long its mouth stays open each time.
-local BARK_SECONDS, BARK_OPEN = 0.75, 0.3
+local BARK_SECONDS, BARK_OPEN = DogFace.BARK_SECONDS, DogFace.BARK_OPEN
 
 local function wave(seconds: number, perSecond: number): number
 	return math.sin(seconds * perSecond * 2 * math.pi)
@@ -50,10 +50,6 @@ local function lie(dog: Dog, pose: Pose)
 	pose.lift = -dog.lieDrop
 	local forward = bent(dog, dog.lieDrop)
 	setLegs(pose, forward, forward)
-end
-
-function DogRig.isBarking(state: State): boolean
-	return state.activity == "Bark" and state.seconds % BARK_SECONDS < BARK_OPEN
 end
 
 function DogRig.pose(dog: Dog, state: State): Pose
@@ -143,22 +139,13 @@ function DogRig.pose(dog: Dog, state: State): Pose
 	return pose
 end
 
--- Which face goes with what it is doing now.
-function DogRig.face(dog: Dog, state: State): string
-	local name = dog.name .. "Face"
-	local special = if state.activity == "Nap"
-		then name .. "Asleep"
-		elseif DogRig.isBarking(state) then name .. "Bark"
-		else name
-	return if dog.models[special] then special else name
-end
-
 local function minus(a: Point, b: Point): Point
 	return { a[1] - b[1], a[2] - b[2], a[3] - b[3] }
 end
 
--- `worn` are names of more models on its back.
-function DogRig.place(dog: Dog, pose: Pose, face: string, worn: { string }): { Placed }
+-- Everything but its face. `worn` are names of more models on its back. Also returns where its head is, for
+-- DogFace.
+function DogRig.place(dog: Dog, pose: Pose, worn: { string }): ({ Placed }, CampParts.Frame)
 	local joints, name = dog.joints, dog.name
 	local hips = { 0, joints.hips[2] + pose.lift, joints.hips[3] }
 	local back: Turn = PieceTurns.turnX(-pose.tip)
@@ -175,7 +162,6 @@ function DogRig.place(dog: Dog, pose: Pose, face: string, worn: { string }): { P
 		{ model = name .. "Body", place = hips, turn = back },
 		{ model = name .. "Neck", place = neck, turn = neckTurn },
 		{ model = name .. "Head", place = head, turn = headTurn },
-		{ model = face, place = head, turn = headTurn },
 		{
 			model = name .. "Tail",
 			place = CampParts.move(body, minus(joints.tail, joints.hips)),
@@ -200,7 +186,7 @@ function DogRig.place(dog: Dog, pose: Pose, face: string, worn: { string }): { P
 			turn = PieceTurns.times(LEVEL, PieceTurns.turnX(-leg.forward)),
 		})
 	end
-	return placed
+	return placed, { place = head, turn = headTurn }
 end
 
 return DogRig

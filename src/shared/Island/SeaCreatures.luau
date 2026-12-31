@@ -1,5 +1,5 @@
 --!strict
--- Fish and shellfish that players can catch. All of them give the item Fish.
+-- Fish and shellfish that players can catch. Each is an item with the same name, see Config/Fish.
 
 local PlantShapes = require("./PlantShapes")
 local SeaPieces = require("./SeaPieces")
@@ -256,6 +256,20 @@ SeaCreatures.kinds = {
 			belly = { 186, 196, 160 },
 			fin = { 206, 112, 70 },
 			stripes = { 66, 88, 74 },
+		}),
+	},
+	-- Not in any home: it takes the place of a tilapia once in a while.
+	GoldenTilapia = {
+		label = "Golden tilapia",
+		swims = true,
+		model = fish({
+			length = 2.6,
+			height = 1.35,
+			width = 0.5,
+			back = { 255, 190, 30 },
+			belly = { 255, 236, 140 },
+			fin = { 255, 150, 20 },
+			stripes = { 255, 214, 74 },
 		}),
 	},
 	Dalag = {

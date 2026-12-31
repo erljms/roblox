@@ -2,14 +2,14 @@
 -- What the ground is made of. Names match Enum.Material.
 
 local Config = require("../Config/Island")
-local Landslides = require("./Landslides")
 local Shape = require("./Shape")
 
 export type MaterialName = "Sand" | "Grass" | "LeafyGrass" | "Ground" | "Mud" | "Slate" | "Basalt"
 
 local Surface = {}
 
--- Every material the island uses. Basalt is only for the inside of the cave.
+-- Every material the island uses. Basalt is only for the inside of the cave, and Mud for the soil that
+-- a landslide brings down. Nothing on the ground shows where one can come, because the brother wants a surprise.
 Surface.materials = {
 	"Sand",
 	"Grass",
@@ -52,11 +52,6 @@ function Surface.materialAt(x: number, z: number, height: number, slope: number)
 		-- Sand like the river below, except at the edge of the cliff.
 		local pool = Config.river.path[1]
 		return if Shape.distance(x, z, pool.x, pool.z) < STREAM_ROCK then "Slate" else "Sand"
-	end
-
-	-- Bare brown soil warns players about landslides.
-	if Landslides.isRisk(x, z, height, slope) then
-		return "Mud"
 	end
 
 	local field = Config.strawberryField

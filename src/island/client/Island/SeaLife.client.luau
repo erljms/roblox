@@ -17,6 +17,8 @@ local SeaCreatures = require(Rules:WaitForChild("SeaCreatures"))
 local SeaSwim = require(Rules:WaitForChild("SeaSwim"))
 local Shape = require(Rules:WaitForChild("Shape"))
 local Messages = require(Shared:WaitForChild("Resources"):WaitForChild("Messages"))
+local LowSea = require(script.Parent:WaitForChild("LowSea"))
+local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 type SchoolFish =
 	{ part: BasePart, offset: Vector3, position: Vector3, facing: Vector3, lag: number }
@@ -35,7 +37,10 @@ local LOOK_SECONDS = 1
 -- A long frame would make everything jump.
 local LONGEST_STEP = 0.1
 local SCARED_TURN = 4
-local NAME_SIGN = "Name sign"
+-- Fish that can be caught stay this far under a low sea.
+local UNDER_SURFACE = 0.6
+local under = Config.swimming.underSurface
+local CATCH_HINT = "Catch hint"
 
 local models = ReplicatedStorage:WaitForChild("SeaAnimalModels", MODELS_WAIT)
 if models == nil then
@@ -110,7 +115,13 @@ local function steer(swimmer: SeaSwim.Swimmer, delta: number, speed: number, tur
 	end
 end
 
-local function moveSchool(school: School, now: number, delta: number, character: Vector3?)
+local function moveSchool(
+	school: School,
+	now: number,
+	delta: number,
+	drop: number,
+	character: Vector3?
+)
 	local swimmer = school.swimmer
 	if swimmer == nil then
 		return
@@ -132,7 +143,11 @@ local function moveSchool(school: School, now: number, delta: number, character:
 		Config.swimming.turnSpeed * (if school.isScared then SCARED_TURN else 1)
 	)
 
-	local place = CFrame.new(swimmer.x, swimmer.y, swimmer.z) * CFrame.Angles(0, swimmer.yaw, 0)
+	local place = CFrame.new(
+		swimmer.x,
+		LowSea.swimHeight(swimmer.x, swimmer.y, swimmer.z, drop, under),
+		swimmer.z
+	) * CFrame.Angles(0, swimmer.yaw, 0)
 	for index, fish in school.fish do
 		-- Every fish follows its own place in the school a bit late, so they don't move as one block.
 		local time = now + index * 1.7
@@ -153,13 +168,17 @@ local function moveSchool(school: School, now: number, delta: number, character:
 	end
 end
 
-local function moveAnimal(animal: Animal, now: number, delta: number)
+local function moveAnimal(animal: Animal, now: number, delta: number, drop: number)
 	local swimmer = animal.swimmer
 	if swimmer == nil then
 		return
 	end
 	steer(swimmer, delta, animal.speed, Config.swimming.turnSpeed * 0.4)
-	local place = CFrame.new(swimmer.x, swimmer.y, swimmer.z) * CFrame.Angles(0, swimmer.yaw, 0)
+	local place = CFrame.new(
+		swimmer.x,
+		LowSea.swimHeight(swimmer.x, swimmer.y, swimmer.z, drop, under),
+		swimmer.z
+	) * CFrame.Angles(0, swimmer.yaw, 0)
 	if animal.kind == "Seahorse" then
 		-- Bobs up and down.
 		place *= CFrame.new(0, math.sin(now * 1.4) * 0.4, 0)
@@ -171,12 +190,19 @@ local function moveAnimal(animal: Animal, now: number, delta: number)
 end
 
 -- Small circles, so the fish stay within reach of the place where they can be caught.
-local function moveCaught(caught: Caught, now: number)
+local function moveCaught(caught: Caught, now: number, drop: number)
+	local lying = LowSea.lying(caught.middle, drop, caught.offset, now)
+	if lying then
+		move(caught.part, lying)
+		return
+	end
 	local angle = now * Config.swimming.circleSpeed + caught.offset
 	local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
 	local position = caught.middle
 		+ out * Config.swimming.circle
 		+ Vector3.new(0, math.sin(now * 0.8 + caught.offset) * 0.2, 0)
+	local y = LowSea.swimHeight(position.X, position.Y, position.Z, drop, UNDER_SURFACE)
+	position = Vector3.new(position.X, y, position.Z)
 	local facing = Vector3.new(-out.Z, 0, out.X)
 	local wiggle = math.sin(now * 7 + caught.offset) * 0.14
 	move(caught.part, CFrame.lookAlong(position, facing) * CFrame.Angles(0, wiggle, 0))
@@ -214,25 +240,30 @@ local function placeAnimals(camera: Vector3)
 	end
 end
 
--- Tells players which animals can be caught, because most fish in the sea are only for looks.
-local function addName(root: BasePart, text: string)
+-- Marks the animals that can be caught with a small ring, because most fish in the sea are only for looks.
+local function addHint(root: BasePart)
 	local sign = Instance.new("BillboardGui")
-	sign.Name = NAME_SIGN
-	sign.Size = UDim2.fromOffset(120, 22)
-	sign.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
-	sign.MaxDistance = Config.swimming.nameDistance
+	sign.Name = CATCH_HINT
+	sign.Size = UDim2.fromOffset(14, 14)
+	sign.StudsOffsetWorldSpace = Vector3.new(0, 1.8, 0)
+	sign.MaxDistance = Config.swimming.hintDistance
 	-- The water would hide it otherwise.
 	sign.AlwaysOnTop = true
 
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 15
-	label.TextColor3 = Color3.fromRGB(255, 244, 200)
-	label.TextStrokeTransparency = 0.4
-	label.Text = text
-	label.Parent = sign
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.one / 2
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(8, 8)
+	ring.BackgroundTransparency = 1
+	ring.Parent = sign
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = ring
+	local line = Instance.new("UIStroke")
+	line.Color = Color3.fromRGB(255, 244, 200)
+	line.Thickness = 2
+	line.Transparency = 0.2
+	line.Parent = ring
 	sign.Parent = root
 end
 
@@ -251,8 +282,8 @@ local function findCaught(camera: Vector3)
 		then
 			continue
 		end
-		if root:FindFirstChild(NAME_SIGN) == nil then
-			addName(root, creature.label)
+		if root:FindFirstChild(CATCH_HINT) == nil then
+			addHint(root)
 		end
 		if creature.swims and part:IsA("BasePart") then
 			table.insert(found, {
@@ -268,21 +299,22 @@ end
 RunService.Heartbeat:Connect(function(delta)
 	local now = os.clock()
 	local step = math.min(delta, LONGEST_STEP)
+	local drop = Weather.seaDrop()
 	local character = player.Character
 	local position = if character then character:GetPivot().Position else nil
 
 	table.clear(parts)
 	table.clear(places)
 	for _, school in schools do
-		moveSchool(school, now, step, position)
+		moveSchool(school, now, step, drop, position)
 	end
 	for _, animal in animals do
-		moveAnimal(animal, now, step)
+		moveAnimal(animal, now, step, drop)
 	end
 	for _, caught in swimmingSpots do
 		-- Someone may have just caught it.
 		if caught.part.Parent then
-			moveCaught(caught, now)
+			moveCaught(caught, now, drop)
 		end
 	end
 	if #parts > 0 then

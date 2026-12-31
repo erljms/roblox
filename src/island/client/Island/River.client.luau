@@ -14,6 +14,7 @@ local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Rules = Shared:WaitForChild("Island")
 local RiverFlow = require(Rules:WaitForChild("RiverFlow"))
 local Shape = require(Rules:WaitForChild("Shape"))
+local Tide = require(Shared:WaitForChild("Typhoon"):WaitForChild("Tide"))
 local Weather = require(script.Parent.Parent:WaitForChild("Typhoon"):WaitForChild("Weather"))
 
 type Streak = { part: BasePart, along: number, side: number, speed: number }
@@ -118,11 +119,13 @@ local function float(water: Water, position: Vector3, delta: number, floodY: num
 	local top = water.y + extra + FLOAT_HEIGHT + Workspace.Terrain.WaterWaveSize * WAVE_SHARE
 	local color = FOAM:Lerp(FLOOD_FOAM, share)
 
+	local drop = Weather.seaDrop()
+
 	local start = RiverFlow.nearest(water.path, position.X, position.Z) - water.reach
 	local parts: { BasePart } = {}
 	local places: { CFrame } = {}
 	for index, streak in water.streaks do
-		streak.along += streak.speed * speed * delta
+		streak.along += streak.speed * speed * RiverFlow.speedAt(water.path, streak.along) * delta
 		-- Keeps the streaks in the stretch of water around the camera.
 		local ahead = (streak.along - start) % (2 * water.reach)
 		streak.along = start + ahead
@@ -138,7 +141,11 @@ local function float(water: Water, position: Vector3, delta: number, floodY: num
 				water.to - streak.along
 			)
 			local sink = SINK_DEPTH * (1 - math.clamp(toEnd / FADE, 0, 1))
-			local spot = Vector3.new(x, top - sink, z)
+			-- Before a typhoon the river runs down to a lower sea.
+			local down = if drop > 0 and water.y == IslandConfig.seaLevel
+				then drop * Tide.share(x, z)
+				else 0
+			local spot = Vector3.new(x, top - sink - down, z)
 			place = CFrame.lookAlong(spot, Vector3.new(flowX, 0, flowZ))
 				* CFrame.Angles(0, math.sin(streak.along * 0.08 + index) * 0.35, 0)
 		end

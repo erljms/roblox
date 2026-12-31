@@ -34,7 +34,7 @@ Use: Not started, Planning, Building, Testing, Done. Change only your own rows.
 | Phase 5: Typhoon | Brother | Building |
 | Phase 6: Survival and match end | Owner | Done |
 | Phase 7: Money, shop, classes | Owner | Building |
-| Phase 8: Polish | Brother | Not started |
+| Phase 8: Polish | Brother | Building |
 
 ## What to do
 

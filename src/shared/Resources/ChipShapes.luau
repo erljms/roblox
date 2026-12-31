@@ -4,6 +4,7 @@
 
 local GatherPlants = require("../Island/GatherPlants")
 local PlantShapes = require("../Island/PlantShapes")
+local TreePlants = require("../Island/TreePlants")
 
 type Model = PlantShapes.Model
 type Piece = PlantShapes.Piece
@@ -34,7 +35,21 @@ ChipShapes.colors = {
 	Kogon = { PlantShapes.colors.STRAW },
 	Strawberry = { PlantShapes.colors.GREEN, PlantShapes.colors.DARK_GREEN },
 	Kamote = { PlantShapes.colors.DARK_GREEN, { 118, 74, 128 } },
+	-- Its petals.
+	Carnation = { { 86, 140, 228 }, { 240, 248, 255 }, { 146, 192, 246 } },
 } :: { [string]: { { number } } }
+
+-- For the leaves that fall from each tree while it shakes: the colors of its own leaves.
+ChipShapes.leaves = {} :: { [string]: { { number } } }
+for look in TreePlants.trunks do
+	local colors: { { number } } = {}
+	for _, piece in TreePlants.models[look] do
+		if piece.material == "Grass" and not table.find(colors, piece.color) then
+			table.insert(colors, piece.color)
+		end
+	end
+	ChipShapes.leaves[look] = colors
+end
 
 -- { turn away from the player who began, how much of the trunk is left there, from its middle to its edge }
 local NOTCHES = {

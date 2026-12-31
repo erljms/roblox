@@ -61,7 +61,11 @@ local Island = {
 			{ x = 300, z = 1185 },
 		} :: { Place },
 		-- { distance from the middle of the river, height of the ground between its walls }
-		profile = { { 0, -5 }, { 12, -4 }, { 30, 5.5 }, { 34, 6 } },
+		-- Deep in the middle, and shallow enough to stand in at the sides.
+		profile = { { 0, -12 }, { 5, -11 }, { 12, -6 }, { 19, -1.5 }, { 30, 5.5 }, { 34, 6 } },
+		-- The bed rises toward the sea. This much of the depth is left at the shore, and all of it this far inland.
+		mouthDepth = 0.45,
+		mouthLength = 260,
 		-- Where the river cuts through the hill, its rock walls lean out over it, so players can't climb
 		-- them. Distances are from the middle of the river, at height wallBaseY.
 		wallDistance = 32,
@@ -86,7 +90,7 @@ local Island = {
 		pondRadius = 17,
 	},
 	-- Digs the pool deeper and wider than the river, so the water lands in it.
-	poolProfile = { { 0, -9 }, { 26, -7 }, { 32, 6 } },
+	poolProfile = { { 0, -15 }, { 12, -12 }, { 22, -7.6 }, { 26, -7 }, { 32, 6 } },
 	waterfall = {
 		-- Distances from the middle of the pool, toward the mountain.
 		topDistance = 28,
@@ -185,6 +189,31 @@ local Island = {
 			{ x = -101, z = -278, floor = 96, radius = 28 },
 			{ x = -91, z = -284, floor = 96, radius = 28 },
 		} :: { CavePoint },
+		-- A tunnel that goes on from the last room, for a later update. It is closed off, and invisible blocks fill
+		-- it from `closedFrom` studs along it, so nobody can get in or be stuck there. The end is around a bend.
+		closedTunnel = {
+			{ x = -91, z = -284, floor = 96, radius = 10 },
+			{ x = -53, z = -306, floor = 96, radius = 10 },
+			{ x = -36, z = -334, floor = 96, radius = 10 },
+		} :: { CavePoint },
+		closedFrom = 28,
+		-- Stones that glow a little, instead of lamps. Each stands against the wall that is in the direction `angle`
+		-- (0 is east, 90 is south) from its place.
+		glowStones = {
+			{ x = -282, z = -243, angle = -90 },
+			{ x = -240, z = -245, angle = 90 },
+			{ x = -181, z = -233, angle = 50 },
+			{ x = -181, z = -233, angle = 130 },
+			{ x = -181, z = -233, angle = -110 },
+			{ x = -148, z = -250, angle = 58 },
+			{ x = -126, z = -264, angle = -120 },
+			{ x = -96, z = -281, angle = 65 },
+			{ x = -96, z = -281, angle = -95 },
+			{ x = -96, z = -281, angle = 200 },
+			{ x = -50, z = -311, angle = 40 },
+		},
+		glowRange = 26,
+		glowBrightness = 0.55,
 		-- How far the middle of the tunnel is above its floor.
 		centerHeight = 4,
 		noBuildDistance = 15,
@@ -261,17 +290,17 @@ local Island = {
 		-- Further away than this, the watchman isn't shown.
 		viewDistance = 260,
 
-		-- The sound of the siren. This one comes with Roblox and is only a short ping, played over and over.
-		-- Pick a longer, steady tone in Studio and put its id here: the game makes it go up and down.
-		sirenSound = "rbxasset://sounds/electronicpingshort.wav",
+		-- The sound of the siren: "Air Raid Siren Old Fashioned" by ProSoundEffects, from Roblox's free library. It
+		-- already goes up and down by itself, so the game changes its speed only a little.
+		sirenSound = "rbxassetid://9113073742",
 		-- Next to the tower. It gets quieter evenly from fullDistance on, and nobody hears it past
 		-- silentDistance. The furthest beach is about 1,450 studs away.
 		sirenVolume = 1.5,
 		fullDistance = 150,
 		silentDistance = 3600,
 		-- How fast the sound plays at its lowest and highest, and the seconds from low to high and back.
-		lowSpeed = 0.6,
-		highSpeed = 1.35,
+		lowSpeed = 0.96,
+		highSpeed = 1.04,
 		waveSeconds = 7,
 		-- How long the siren takes to get going, and to run out.
 		windSeconds = 2.5,

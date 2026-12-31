@@ -43,7 +43,7 @@ local Typhoon = {
 	-- At least one of this many last typhoons has long rain.
 	longAmongLast = 2,
 	-- How long before a typhoon nature shows signs, and the siren sounds.
-	signsBefore = 100,
+	signsBefore = 110,
 	sirenBefore = 60,
 
 	droughts = {
@@ -71,6 +71,22 @@ local Typhoon = {
 		carryDepth = 3,
 		carrySpeed = 3,
 		carrySpeedGoing = 5,
+	},
+	-- In the sea, the river and a flood, people can only swim, not jump out of the water.
+	swimming = {
+		-- Water this deep is for swimming. People in anything lower still jump.
+		depth = 2.5,
+		-- The middle of the body is at most this far above the surface when water holds someone.
+		inWater = 2.5,
+		-- Swimming up ends with the middle of the body this far under the surface, so the head is out to breathe.
+		restBelow = 0.5,
+		-- How quickly they slow down on the way up, and the fastest they sink back. Per second, and studs per second.
+		slowing = 8,
+		sinkSpeed = 6,
+		-- Land, rocks and floors this far ahead can be climbed onto with a jump, when their top is between these
+		-- heights from the surface.
+		ledgeAhead = { 2, 3.5 },
+		ledge = { -1.5, 6 },
 	},
 	cave = {
 		-- Just below the lowest floor, and just above the highest ceiling.
@@ -150,10 +166,17 @@ local Typhoon = {
 		rollSeconds = 30,
 		firstChance = 0.03,
 		addedChance = 0.005,
-		-- Share of its full health that a burning piece loses each second.
-		burnShare = 0.03,
-		spreadSeconds = 10,
-		spreadChance = 0.25,
+		-- A fire left alone grows from nothing to its full strength in this time.
+		growSeconds = 30,
+		-- Share of its full health that a piece loses each second, at the start and at full strength.
+		burnShare = { 0.005, 0.035 },
+		-- From this share of its strength on, a fire spreads: 15 seconds after it started.
+		spreadStrength = 0.5,
+		-- How often it tries then, and the chance for each piece it can reach.
+		spreadSeconds = 5,
+		spreadChance = 0.3,
+		-- It reaches pieces of the same house that touch, and those with their middle this close.
+		spreadReach = 10,
 		-- A balde wets every piece this close to where the water lands.
 		splashRadius = 10,
 		splashDistance = 6,
@@ -204,6 +227,8 @@ local Typhoon = {
 			brightness = -0.16,
 			tint = { 190, 194, 238 },
 		} :: Sky,
+		-- How much of a storm's darkness is left at night, which is already dark. All of it made Signal 4 nights black.
+		nightDarkness = 0.3,
 		droughtTint = { 255, 236, 200 },
 		-- Muddy water.
 		floodColor = { 116, 98, 70 },
@@ -276,7 +301,7 @@ local Typhoon = {
 		boltDistance = { 150, 270 },
 		boltHeight = 190,
 
-		-- Pictures to compare with our own shapes. Only test builds load them, until we know that we may use them.
+		-- Pictures to compare with our own shapes. Only Studio loads them, until we know that we may use them.
 		-- Not made by us. A tutorial showed them: youtube.com/watch?v=vqhhMHFm-go
 		-- Each has its name on Roblox and who uploaded it. None is marked as free to use.
 		pictures = {

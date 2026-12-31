@@ -28,7 +28,37 @@ return {
 		end
 	end,
 
-	["a burning piece is gone after about 33 seconds"] = function()
-		assert(Fire.damage(100, 33) < 100 and Fire.damage(100, 34) > 100, "wrong speed")
+	["a fire starts small, and a piece is gone after 40 to 50 seconds"] = function()
+		for _, step in { 0.5, 1 } do
+			local health, age = 100, 0
+			while health > 0 do
+				age += step
+				health -= Fire.damage(100, age, step)
+				assert(age ~= 10 or health > 85, "it burns too fast at first")
+			end
+			assert(age >= 40 and age <= 50, `gone after {age}`)
+		end
+	end,
+
+	["a fire put out early never spreads"] = function()
+		assert(not Fire.spreads(0) and not Fire.spreads(14.9))
+		assert(Fire.spreads(15) and Fire.spreads(45))
+	end,
+
+	["a fire left alone almost surely reaches the next piece"] = function()
+		local health, age, nextAt, safe = 100, 0, 0, 1
+		while true do
+			age += 1
+			if Fire.spreads(age) and age >= nextAt then
+				nextAt = age + Config.fire.spreadSeconds
+				safe *= 1 - Config.fire.spreadChance
+			end
+			health -= Fire.damage(100, age, 1)
+			if health <= 0 then
+				break
+			end
+		end
+		assert(safe < 0.15, `one neighbor is safe with a chance of {safe}`)
+		assert(safe ^ 3 < 0.003, "a post with three neighbors burns alone")
 	end,
 }

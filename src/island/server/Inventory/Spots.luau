@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Resources)
+local Fish = require(ReplicatedStorage.Shared.Config.Fish)
 local Messages = require(ReplicatedStorage.Shared.Resources.Messages)
 local RegrowQueue = require(ReplicatedStorage.Shared.Resources.RegrowQueue)
 local SpotShare = require(ReplicatedStorage.Shared.Resources.SpotShare)
@@ -53,6 +54,7 @@ local totals: { [string]: number } = {}
 local queue = RegrowQueue.new()
 local mostPlayers = 0
 local isFast = false
+local random = Random.new()
 
 local function growAfter(seconds: number): number
 	return os.clock() + (if isFast then math.min(seconds, Config.growing.testSeconds) else seconds)
@@ -118,6 +120,15 @@ local function grow(spot: Spot)
 	spot.left = SpotShare.pieces(spot.kind, spot.id)
 	spot.facing = nil
 	spot.look = SpotModels.lookOf(spot.kind, spot.id, place, scaleOf(spot))
+	local golden = Fish.golden
+	if
+		spot.look == golden.insteadOf
+		and random:NextNumber() < (if isFast then golden.testChance else golden.chance)
+	then
+		spot.look = golden.look
+		-- Never more than one, however large it is.
+		spot.left = 1
+	end
 	local root = SpotModels.make(spot.kind, spot.look, place, scaleOf(spot))
 	root:SetAttribute(Messages.spotLook, spot.look)
 	root:SetAttribute(Messages.spotId, spot.id)

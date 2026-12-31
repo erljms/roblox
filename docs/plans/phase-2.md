@@ -32,7 +32,8 @@ Roblox terrain is made of 4-stud blocks. X is east, Z is south, and the sea surf
 
 | Thing | Height (Y) | Why |
 | --- | --- | --- |
-| River bed and sea floor | -5 and lower | Deep enough to swim |
+| Sea floor | -5 and lower | Deep enough to swim |
+| River bed | -12 in the middle, -1.5 beside the banks | The brother wanted it deep and getting shallow. About -6 in the middle at the sea |
 | Beach spawns | About 3 | |
 | Low ground | 6, give or take 0.5 | Flat, so an ankle-deep flood covers it evenly |
 | Highest flood surface | 20 | 14 studs deep on low ground **(call)** |
@@ -61,10 +62,10 @@ Centers in studs as X, Z. They can move a little while building.
 | Rice terraces | -271, 383 | Hills | 8-stud steps, about 630 studs along the hillside, with three dirt paths up |
 | Strawberry field | -525, 720 | Low | About 90 studs in radius |
 | Shop spot | 0, 780 | Low | |
-| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name, lamps and dirt path show the entrance |
+| Iron cave | Entrance -330, -240 | Bundok | A tunnel and two rooms, one way in. A flat yard, wooden frame, sign without a name and dirt path show the entrance. No lamps, only stones that glow a little. Behind the last room is a tunnel "under construction" that nobody can enter |
 | Ruins | -840, 225 / 720, 570 / 90, -750 | Low, low, hills | Broken walls, no roof |
-| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Bare brown soil. The warning signs are gone, because the brother asked |
-| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Same brown soil |
+| Landslide areas | Six, 80 x 80 each | Four hills, two bundok | Look like the ground around them, with no signs, because the brother wants landslides to be a surprise. The rumble before one is the warning |
+| Landslide slope | All around the hills, 6.5 to 26 high | Low, edge of hills | Can be built on. Looks like the ground around it. The building preview still turns yellow there |
 | Spawns | 20 groups around the beach | Low | 5 places per group, groups over 300 studs apart |
 
 ## Files
@@ -74,6 +75,7 @@ Centers in studs as X, Z. They can move a little while building.
 | `src/shared/Config/Island.luau` | All numbers: heights, places, sizes, spot counts, fog, Studio helpers |
 | `src/shared/Island/Shape.luau` | Ground height and slope anywhere |
 | `src/shared/Island/Cave.luau` | The shape of the iron cave |
+| `src/shared/Island/CaveStones.luau`, `.../Landmarks/CaveInside.luau` | The glowing stones, and the closed tunnel |
 | `src/shared/Island/Zones.luau` | Areas, and where building is allowed |
 | `src/shared/Island/Landslides.luau` | Where the landslide risk is |
 | `src/shared/Island/Surface.luau` | Sand, grass, slate, soil |
@@ -213,8 +215,9 @@ No agreed function changes its name or types.
 
 ## Risks
 
-- **Build time:** working out the blocks takes about 2 seconds outside Roblox. Writing them into Roblox
-  hasn't been timed. If it's slow, shrink the sea around the island.
+- **Build time:** 13.2 seconds on 2026-12-25, and 35.5 on 2026-12-30 on the same laptop, because of all the new
+  models. Joining them at the same time made it 12.8 on 2026-12-31. Output shows the time of each step: the ground
+  takes 8.6.
 - **Smoothing:** Roblox drew the ground 2 studs higher than written, which `Voxels.luau` now corrects.
   Roblox rounds off ground edges, so the real 1-stud strip may be a bit wider than the math
   says. The Studio check covers it. The fix is a steeper bank.
@@ -232,7 +235,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   They are guides only, and nothing is copied from them.
 - **Plants:** mostly green grasses and bushes in six shapes, a few flowers (under 5% of all plants, tested),
   reeds and shells. None in the pine forest are flowers. The grasses stay green and low, so tall straw-colored
-  grass means Kogon. Landslide soil stays bare, because it is a warning. Every player sees the same plants in
+  grass means Kogon. Slopes where a landslide can come have plants too, so nothing gives them away. Every player sees the same plants in
   the same places.
 - **Terraces:** one connected set of steps that curves along the hillside, instead of a round patch. Dirt paths
   go straight up through them, because the walls would cut the hill in two. Nothing grows on the paths.
@@ -266,8 +269,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   it up to 400 studs. So nobody can climb it, stand under it or get stuck in it. No building within 50 studs, and no
   plants inside. Only house pieces count as indoors, so standing next to it gives no shelter.
 - **Siren sound:** heard on the whole island, about half as loud on the furthest beach. `sirenSound` in
-  `Config.sirenTower` is a short ping that comes with Roblox, played over and over. Pick a longer, steady tone in Studio;
-  the game makes it rise and fall. The siren's speed, loudness and blinking are there too.
+  `Config.sirenTower` is a recording of an old air raid siren that rises and falls by itself. The siren's speed,
+  loudness and blinking are there too.
 - **Merchant and dogs:** the merchant walks around the camp and feeds the dogs, strolls along the front with the big
   dog, sweeps, waves, arranges the goods, checks a crate, tends the fire and sits on a log. It takes about 85 seconds
   and then starts again. The merchant also waves at a player who comes close. Two dogs live there without a leash (the
@@ -275,8 +278,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   and comes to the merchant's side when it is called. The small one runs around, sniffs, barks and plays. All three
   are only for looks, and players can walk through them. What they do depends only on the time, so all players see
   the same and the server sends nothing for it.
-- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, grumpy, and then again from the start. A
-  day is about 24 seconds, so it changes often. In Studio, the **Next day** button changes it.
+- **Merchant's face:** another one every day: cheerful, winking, shy, sleepy, curious, and then again from the start.
+  There is no angry face (the brother, 2026-12-26). In Studio, the **Next day** button changes it.
+- **Faces that move:** the merchant and both dogs blink softly and slowly move their mouth and brows, and the dogs also
+  their ears and tongue. A face is a list of numbers, so one face slowly fades into the next. The merchant's face and
+  the small dog's eyelids are plain blocks that change their size.
 - **Merchant in a storm:** the shop closes the moment the siren sounds ("Leaving"). The merchant, now worried, pours water
   on the campfire, packs the stall and shuts the tent, and the camp changes at each step. Then the merchant loads packs
   on the big dog, and the two walk up a trail to the hills side by side (the brother, 2026-12-26). The small dog runs
@@ -284,6 +290,12 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   and the storm comes a minute after the siren. If the shop opens again, a bell rings for everybody, they walk down, and the
   merchant unloads, opens the tent, unpacks the stall and lights the fire. The shop sells again after that, about 48
   seconds after the bell. The times are in `CampTrips.luau`.
+- **Lost dog** (both brothers, 2026-12-29): once per match, after one of the first three floods, the merchant comes back
+  without the small dog. It hides on gentle ground in the hills, up to 420 studs from the shop. Paw prints lead there
+  from the camp and stop 45 studs before it; from there players follow its barking. Whoever pets it first found it: everybody
+  sees the name, and the dog runs home. At the next siren a dog that nobody found runs to the hills by itself. The numbers are in
+  `Config/LostDog.luau` and are Claude's. `Island.dogFound` fires with the finder's user id. The ₱200 and the discount are Phase 7's,
+  which still has to connect to it in `Rewards.start()`. The merchant's requests are built in Phase 7, see its plan.
 - **Merchant's trail:** `Config.shop.trail`, straight north to the first hills, with the rocks at its end in
   `hideRocks`. They can't walk around anything, so nothing grows on it and nobody can build within 6 studs, or 18 around its
   end. The rocks are open above and behind, so they are no shelter.
@@ -301,11 +313,10 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   each player's screen, so the server doesn't know about them. They don't block building: they hide
   while a house touches them. Tree roots are separate models, so an outline can leave them out.
 - **Carnation:** one open flower, a smaller one and a bud, deep blue in the middle and white at the edges. At most one plant on the island, with a chance of 0.01% per match. The server decides if and where
-  it grows, so everyone sees the same one. For now it is only for looks. In Studio, the **Carnation** button
-  grows it if needed and takes you there.
+  it grows, so everyone sees the same one. Players can pick it (Phase 3). In Studio, the **Carnation** button grows it if needed and takes you there.
 - **River:** blue-green water with small, medium and large stones across its whole width. They stand on the bed,
   and those that reach out of the water have foam around them. Grass grows on the bed and along the edges, and
-  streaks of foam float downstream. The stream and pond above the waterfall look the same.
+  streaks of foam float downstream, up to four times as fast near the waterfall. This doesn't push players. The stream and pond above the waterfall look the same.
 - **Speed:** joined pieces that cross each other need up to four times as many triangles, and a ball as many as
   30 blocks. So models have at most 60 pieces and no balls (tested, except the one carnation and the wreck).
   Grass and flowers show up to 130 studs away, bushes and rocks up to 220. New plants take at most about 2
@@ -315,7 +326,7 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   means Bato. Two kinds of rock are solid, and none comes near the surface.
 - **Sea animals:** schools of galunggong and dalagang bukid that flee from players, rays, a manta ray and
   seahorses. They are only for looks. Fish that can be caught are bigger, swim alone in small circles, and are
-  the only ones with a name above them, an outline and a Kunin button. In Studio, the **Coral reef** button goes to a reef.
+  the only ones with a small ring above them, an outline and a Kunin button. Names aren't shown anywhere, because the brother asked. In Studio, the **Coral reef** button goes to a reef.
 - **Waterfall:** tall rocks with straight sides stand beside it. The shortest reaches 35 studs up, so they
   don't give players a way to climb.
 - **Darker sea:** under water, everything gets darker the deeper a player goes or looks. It hides at most half of
@@ -325,6 +336,16 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
   is murky, and the river clears up after it.
 - **Steam:** a white cloud rises where the waterfall lands.
 - **Animals and leaves:** butterflies, circling birds, and falling leaves in the pine forest.
+- **Small life** (the brother, 2026-12-29: "things that could make the game look more lively"; what to add was Claude's
+  choice). Only for looks, near the camera, and moved by one loop. Phones and low graphics get fewer.
+  - Small brown birds peck on the grass by day. They fly off when a player comes within 15 studs, and when the first
+    signs of a typhoon come. Pale little crabs run over the beach and dig themselves in.
+  - Fireflies blink over the grass at night. Dragonflies dart over the river by day.
+  - Now and then a fish jumps out of the river or the sea. Low waves roll onto the beach, only in calm weather.
+  - Bats hang in both rooms of the iron cave, and fly around for 7 seconds when a player walks in.
+  - Running makes dust on dry sand and soil, and drops in shallow water.
+  - None of these animals can be caught, so they have no ring, outline or button. `LifeEvents.luau` tells the sounds when
+    birds flee, a fish splashes, bats fly or a wave lands.
 - **Sky:** clouds, slightly warmer colors, and wind that comes in gusts.
 - **Studio markers** now look like trees, rocks and plants. Phase 3 still makes the real ones.
 
@@ -346,12 +367,15 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/shared/Island/Shipwreck.luau` | Where the shipwreck lies |
 | `src/island/server/Island/Landmarks/WreckedShip.luau` | Puts the shipwreck on the beach |
 | `src/shared/Island/CampShape.luau` | The five looks of the shop camp, made of `CampTents`, `CampStall`, `CampClosed`, `CampFlooded` and `CampParts` |
-| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau` | The parts of the merchant, and the face of each day |
+| `src/shared/Island/MerchantShape.luau`, `MerchantFaces.luau`, `DogFace.luau`, `FaceParts.luau` | The parts of the merchant, the face of each day, and how the faces of the merchant and the dogs move |
 | `src/shared/Island/BigDogShape.luau`, `SmallDogShape.luau`, `DogParts.luau` | The parts and faces of the two dogs |
 | `src/shared/Island/CampLife.luau`, `CampTrips.luau`, `CampTrail.luau`, `SmallDogTrip.luau`, `CampRoom.luau`, `CampPaths.luau` | What the merchant and the dogs do and where, how they pack up, leave and come back, and the way around the tents |
 | `src/shared/Island/PeopleRig.luau`, `DogRig.luau` | How their arms, legs, heads and tails move |
 | `src/island/server/Island/Landmarks/ShopPeople.luau`, `src/island/client/Island/ShopPeople.client.luau` | Shares the merchant and the dogs, and moves them on each screen |
 | `src/shared/Island/ShopLook.luau` | Which look belongs to which weather |
+| `src/shared/Island/LostDogWay.luau`, `LostDogLife.luau`, `PawPrint.luau` | Where the lost dog hides, the way it ran, what it does, and its paw prints |
+| `src/island/server/Island/Landmarks/LostDog.luau` | When the dog is lost, and who found it |
+| `src/island/client/Island/LostDogView.luau`, `LostDogTrail.client.luau`, `DogVoice.luau` | The dog, its paw prints, the messages and the barking on each screen |
 | `src/island/server/Island/Landmarks/ShopWeather.luau` | Lets the shop camp follow the weather |
 | `src/shared/Island/SirenTower.luau` | Where the siren tower stands, what it keeps away, its sound and its light |
 | `src/shared/Island/SirenTowerShape.luau`, `SirenFence.luau` | How the tower, the fence and the signs look |
@@ -372,6 +396,9 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 | `src/island/server/Island/PlantModels.luau` | Joins each plant into one part and shares it |
 | `src/island/client/Island/Plants.client.luau` | Plants near the camera, and leaning with the wind |
 | `src/island/client/Island/Animals.client.luau` | Butterflies, birds and leaves |
+| `src/shared/Config/Life.luau` | All numbers for the small life |
+| `src/shared/Island/LifeShapes.luau`, `LifeRules.luau` | How those animals look, and where they and the waves can be |
+| `src/island/client/Island/IslandLife.client.luau`, `Life/` | Moves the small life, with one file for each kind |
 | `src/shared/Island/RiverFlow.luau` | Finds places along the river and the stream |
 | `src/island/client/Island/River.client.luau` | Foam that floats down the river and the stream |
 | `src/island/client/Island/Sky.client.luau` | Clouds, colors, water and wind |
@@ -397,9 +424,8 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - Phase 6: nothing here sets the time of day. The shop's campfire is only for looks and warms nobody unless you
   add it. It can follow `Lighting.ClockTime`; see **Campfire** above.
 - Phase 7: `getShopSpot()` is the free place in front of the counter's tent.
-- Phases 3 and 7, later: the brother wants players to harvest the carnation for an achievement, and to claim
-  bonus money through it. Not built, and both brothers still have to agree on it, because money is Phase 7 and
-  the design has no achievements yet.
+- Phase 7, later: players can pick the carnation. Both brothers agreed that it pays 2,000 saved money, once per
+  player, ever. See "The rare carnation" in the Phase 3 plan.
 
 **Studio check:**
 
@@ -419,10 +445,14 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] The merchant turns and waves when you come close.
 - [ ] **Shop weather**: at "Leaving" the fire goes out in steam, the stall is packed, the tent shuts, the big dog gets its packs, and they walk up to the hills. At
       "Open" the bell rings, they walk back and unpack.
+- [ ] **Lost dog**: the first press loses it and goes to its paw prints, the next one goes near it. The prints can be seen in
+      the grass, the barking sounds like a small dog, and petting it sends it home. The merchant looks worried until then.
+- [ ] After a real flood in a match the dog goes missing too, and never twice.
 - [ ] The big dog doesn't sink into the slope on its trail, and nobody sees them disappear from the camp.
 - [ ] The **Next day** button changes the face of the merchant each time, without a flicker.
 - [ ] Green rocks are easy to tell apart from Bato.
-- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one.
+- [ ] The **Carnation** button takes you to one flower, and pressing it again goes to the same one, or to a new one
+      after someone picked it.
 - [ ] Butterflies, birds, clouds and falling leaves show up.
 - [ ] Stones in the river and the stream stand on the bed, and foam floats down both.
 - [ ] Trees are smooth: no dark corners poke through their leaves, and Output says nothing about "Could not cut".
@@ -432,5 +462,11 @@ here can be gathered, only stones can be bumped into, and nothing changes the gr
 - [ ] No lag when running through the pine forest, past the waterfall and along the terraces. Write down the
       numbers in the bar at the top.
 - [ ] The **Coral reef** button: corals stand on the sand, schools flee when you swim close, and it is smooth.
-- [ ] Fish in the river and near the beach swim in circles, and the Kunin button says their own names.
+- [ ] The middle of the river is too deep to stand in, and players can walk out at both sides.
+- [ ] The foam rushes away from the waterfall and slows down further on.
+- [ ] No lamps in the cave. The stones glow a little, and iron can be found without a torch.
+- [ ] The boards and the sign in the last room can be seen, and nobody can get past them. In a typhoon the water fills
+      the tunnel behind them too.
+- [ ] Nothing on the ground shows where a landslide can come.
+- [ ] Fish in the river and near the beach swim in circles, have a small ring above them, and the Kunin button says Isda.
 - [ ] A real phone: still smooth in the meadow and the pine forest.
