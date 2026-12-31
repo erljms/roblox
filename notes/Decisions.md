@@ -27,6 +27,7 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-29 | Custom class sets are only looks, bought with saved money. They come later | Power for sale would break the 15-20% rule |
 | 2026-12-29 | Whoever comes for the first time after more than 60 seconds of last-week typhoons only watches | Or friends could skip the match, rejoin at the end and win 2,000 each |
 | 2026-12-29 | Sounds only from ProSoundEffects on the Creator Store, see [[phase-8]] | Uploads by players may be copied from somewhere else |
+| 2026-12-30 | Buttons for playing are pictures at the bottom (`Dock`), and what is rarely needed is under the gear (`GameMenu`) | The brother chose it from a drawing. The row at the top is now only for test buttons |
 | 2026-12-30 | Players choose between selling one fish and all of it | Fish is also food, so one button for everything would leave people hungry |
 | 2026-12-30 | `repairedForOthers`, `helpedUp` and `dogFound` in `Contracts` | Money has to hear about these to pay. All three are in since 2026-12-31 |
 | 2026-12-30 | The brother gives the island's buttons, labels and bars a new look, also in the owner's files. Only looks and places, in one pull request | Agreed by the owner. `HammerScreen`, `StoreScreen` and the test buttons of Money and Building waited for the third part of [[phase-7]], which is in `main` since 2026-12-31 |

@@ -133,6 +133,18 @@ function Ui.placeAtRight(panel: GuiObject, screen: ScreenGui, isTouch: boolean, 
 		else UDim2.new(1, -12, height, 0)
 end
 
+-- Puts the lower end of something in the middle, above the picture buttons. `extra` is more room, before scaling.
+-- Call it again when the screen changes.
+function Ui.placeAboveDock(panel: GuiObject, isTouch: boolean, extra: number)
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local scale = PhoneLayout.scale(camera.ViewportSize.Y)
+		local room = PhoneLayout.aboveDock(isTouch, scale) + extra * scale
+		panel.AnchorPoint = Vector2.new(0.5, 1)
+		panel.Position = UDim2.new(0.5, 0, 1, -room)
+	end
+end
+
 -- Puts a panel in the middle, and on a phone above the bars. A list in it gets the height it wants, or what fits.
 -- `others` is the height of everything else in the panel.
 function Ui.placeInMiddle(

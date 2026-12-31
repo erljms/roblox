@@ -1,5 +1,5 @@
 --!strict
--- The button for low graphics, and the check that turns it on for slow devices.
+-- The button for low graphics in the menu, and the check that turns it on for slow devices.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -7,12 +7,12 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
 local Graphics = require(Shared:WaitForChild("Graphics"))
-local Ui = require(Shared:WaitForChild("Ui"))
+
+local GameMenu = require(script.Parent.Parent:WaitForChild("GameMenu"))
 
 local GraphicsButton = {}
 
--- After "Back to lobby", and before the test buttons.
-local ORDER = 3
+local ORDER = 1
 -- A longer frame than this is a window in the background or a long load, not a slow device.
 local LONGEST_FRAME = 1
 
@@ -44,10 +44,10 @@ local function checkDevice()
 	end
 end
 
-function GraphicsButton.start(topBar: Frame)
-	local button = Ui.topBarButton(words(), Ui.colors.quiet, ORDER, topBar, function()
+function GraphicsButton.start()
+	local button = GameMenu.add(words(), ORDER, function()
 		Graphics.choose(not Graphics.isLow())
-	end)
+	end, true)
 	Graphics.changed:connect(function()
 		button.Text = words()
 	end)

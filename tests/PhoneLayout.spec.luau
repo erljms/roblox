@@ -59,4 +59,29 @@ return {
 		-- Before the screen has loaded.
 		assert(PhoneLayout.fit(0, 530) == 1 and PhoneLayout.fit(662, 0) == 1)
 	end,
+
+	["the picture buttons are above the bars on a phone, and clear of the thumb controls"] = function()
+		local size = PhoneLayout.dock(true)
+		assert(size.bottom >= PhoneLayout.BARS)
+		assert(size.slot * 0.75 >= 44, "big enough to tap")
+		local half = (4 * size.slot + 3 * size.gap) * 0.75 / 2
+		local middle = PhoneLayout.dockMiddle(WIDTH, 0.75, true, 4)
+		assert(middle - half > 180 and middle + half < WIDTH - 100)
+	end,
+
+	["something above the picture buttons doesn't touch them"] = function()
+		for _, isPhone in { true, false } do
+			local size = PhoneLayout.dock(isPhone)
+			assert(PhoneLayout.aboveDock(isPhone, 1) > size.bottom + size.slot)
+		end
+	end,
+
+	["the picture buttons are in the middle, but never on the bars"] = function()
+		assert(PhoneLayout.dockMiddle(1280, 1, false, 4) == 640)
+		local size = PhoneLayout.dock(false)
+		local half = (4 * size.slot + 3 * size.gap) * 1.25 / 2
+		local middle = PhoneLayout.dockMiddle(960, 1.25, false, 4)
+		assert(middle - half >= PhoneLayout.BARS_REACH * 1.25)
+		assert(middle + half <= 960)
+	end,
 }

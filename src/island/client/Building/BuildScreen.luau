@@ -80,8 +80,12 @@ end
 local function arrange(isTouch: boolean)
 	isTouchLayout = isTouch
 	-- The thumbstick and jump button are at the bottom of a phone, so there the pieces go on top.
-	panel.AnchorPoint = Vector2.new(0.5, if isTouch then 0 else 1)
-	panel.Position = if isTouch then UDim2.new(0.5, 0, 0, 4) else UDim2.new(0.5, 0, 1, -12)
+	if isTouch then
+		panel.AnchorPoint = Vector2.new(0.5, 0)
+		panel.Position = UDim2.new(0.5, 0, 0, 4)
+	else
+		Ui.placeAboveDock(panel, false, 0)
+	end
 	side.Size = UDim2.fromOffset(if isTouch then TOUCH_SIDE_WIDTH else SIDE_WIDTH, 0)
 	Ui.placeAtRight(side, screenGui, isTouch, 0.52)
 

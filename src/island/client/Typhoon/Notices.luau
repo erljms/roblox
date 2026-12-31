@@ -1,6 +1,7 @@
 --!strict
 -- The day at the top of the screen, and big messages when the weather changes.
 
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -20,6 +21,9 @@ local Notices = {}
 
 local SECONDS = 7
 local SHORT_SECONDS = 4
+-- When the sun beside the day turns into a moon and back, and how often that is checked.
+local DAWN, DUSK = 6, 18
+local SKY_SECONDS = 2
 -- Narrower on a phone, where the radio and the martilyo are beside it.
 local WIDTH, PHONE_WIDTH = 460, 390
 
@@ -65,28 +69,24 @@ local function messageFor(state: Messages.State): Message?
 	return nil
 end
 
-local function addDay(screen: ScreenGui)
-	local label = Ui.text("", 18, 1, screen)
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP)
-	label.Size = UDim2.fromOffset(120, 28)
-	label.AutomaticSize = Enum.AutomaticSize.None
-	label.BackgroundColor3 = Ui.colors.panel
-	label.BackgroundTransparency = 0.25
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = label
-	Ui.scale(label)
-	TopLabels.add(label)
+local function addDay()
+	local label = TopLabels.addText(1)
 	local function update()
-		label.Text = `Day {Weather.day()}`
+		local hour = Lighting.ClockTime
+		local isDay = hour >= DAWN and hour < DUSK
+		label.Text = `{if isDay then "☀️" else "🌙"} Day {Weather.day()}`
 	end
 	Workspace:GetAttributeChangedSignal(Messages.day):Connect(update)
-	update()
+	task.spawn(function()
+		while true do
+			update()
+			task.wait(SKY_SECONDS)
+		end
+	end)
 end
 
 function Notices.start(screen: ScreenGui)
-	addDay(screen)
+	addDay()
 
 	local box =
 		NoticeArea.add("WeatherNotice", if DeviceSpeed.isPhone() then PHONE_WIDTH else WIDTH, 1)

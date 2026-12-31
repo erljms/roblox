@@ -81,12 +81,11 @@ end
 function MoneyScreens.start()
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local screen = Ui.screen("Money", playerGui)
-	local topBar = Ui.topBar("MatchTopBar", playerGui)
 	local showNotice = Balance.start(screen)
 	StoreScreen.start(screen, closeOthers)
-	RadioScreen.start(screen, topBar, coversRadio, makeRoomForRadio)
+	RadioScreen.start(screen, coversRadio, makeRoomForRadio)
 	if Debug.enabled then
-		TestButtons.start(screen, topBar)
+		TestButtons.start(screen, Ui.topBar("MatchTopBar", playerGui))
 	end
 
 	Remotes.get(Messages.notice).OnClientEvent:Connect(function(text: string)

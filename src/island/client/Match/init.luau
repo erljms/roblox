@@ -12,12 +12,17 @@ local Payouts = require(Money:WaitForChild("Payouts"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local Dock = require(script.Parent:WaitForChild("Dock"))
+local GameMenu = require(script.Parent:WaitForChild("GameMenu"))
+local TopLabels = require(script.Parent:WaitForChild("TopLabels"))
+
 local CARD_WIDTH = 360
 local REJOIN_TEXT =
 	"You can rejoin while someone else is still in this match. If you're the last one here, it ends."
 local OUT_TEXT = "You're out, so you can't come back to this match."
 
 local RESULT_ORDER = 40
+local LOBBY_ORDER = 2
 
 local MatchScreen = {}
 
@@ -102,8 +107,7 @@ function MatchScreen.start()
 		confirm.Visible = false
 	end)
 
-	local topBar = Ui.topBar("MatchTopBar", playerGui)
-	Ui.topBarButton("Back to lobby", Ui.colors.quiet, 1, topBar, function()
+	GameMenu.add("Back to lobby", LOBBY_ORDER, function()
 		explanation.Text = if isOut() then OUT_TEXT else REJOIN_TEXT
 		endButton.Visible = not isOut()
 		endCard.Visible = false
@@ -111,7 +115,9 @@ function MatchScreen.start()
 	end)
 
 	Remotes.get("MatchResult").OnClientEvent:Connect(function(result: MatchScreenState.MatchResult)
-		topBar.Visible = false
+		Dock.hide()
+		GameMenu.hide()
+		TopLabels.hide()
 		confirm.Visible = false
 		endCard.Visible = false
 

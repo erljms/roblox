@@ -24,10 +24,11 @@ What went wrong before, and what to do instead. Back to [[Home]].
 
 ## Phones
 
-- Test at 667 x 375. New buttons and panels don't fit there by themselves: use `Ui.placeAboveJump`, `Ui.placeInMiddle` and
-  `TopLabels.makeRoomFor`.
+- Test at 667 x 375. New buttons and panels don't fit there by themselves: use `Ui.placeAboveJump`, `Ui.placeAboveDock`,
+  `Ui.placeInMiddle` and `TopLabels.makeRoomFor`, which also hides the picture buttons on a phone.
 - In the phone emulator, tap while the game loads, or it keeps the computer layout.
-- Test buttons make the top row too wide for a phone. That is expected. Switch `Debug.enabled` off to see what players see.
+- Test buttons make the top row too wide for a phone. That is expected. Press T, or Test on a phone, to
+  hide or show them. They start hidden. A new test button must be added to the list in `TestMenu`.
 - Whether a screen is touched can change after the start, at least in the phone simulator. Lay out again when it does.
 - Never set a `UIScale` from a size on the screen that it changes itself. It repeats without end ("re-entrancy depth exceeded").
 

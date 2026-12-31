@@ -48,10 +48,9 @@ function WeatherScreens.start()
 	Lightning.start()
 	Notices.start(screen)
 	Slides.start(screen)
-	local topBar = Ui.topBar("MatchTopBar", playerGui)
-	GraphicsButton.start(topBar)
+	GraphicsButton.start()
 	if Debug.enabled then
-		TestButtons.start(screen, topBar)
+		TestButtons.start(screen, Ui.topBar("MatchTopBar", playerGui))
 	end
 end
 

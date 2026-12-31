@@ -17,6 +17,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-26 | Chopping sideways, chips, broken branches, rough water, low graphics, 2 players on one tree | `a7860f2` |
 | 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus except the Weather Watcher's earlier news, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
 | 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
+| 2026-12-31 | The picture buttons and the gear menu work. Tested on the brother's laptop, without a list of what was tried | `670570b` |
 
 ## Not checked yet
 
@@ -31,6 +32,8 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
+- [ ] The picture buttons, the gear menu and the new bars on a small phone
+- [ ] Hiding the test buttons with T, or Test on a phone
 - [ ] The merchant's lost dog: paw prints in the grass, the barking by ear, petting it, and its run home
 - [ ] Picking kamote
 - [ ] Shaking resources, picking the carnation, and the separate kinds of fish: catching, cooking and eating them
