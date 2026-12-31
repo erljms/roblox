@@ -15,6 +15,35 @@ function Crafting.find(id: any): Config.Recipe?
 	return nil
 end
 
+-- How many of this, or of something that counts as it, like a tilapia for a fish.
+local function countAll(count: (item: string) -> number, item: string): number
+	local total = count(item)
+	for other, rule in Config.items do
+		if rule.countsAs == item then
+			total += count(other)
+		end
+	end
+	return total
+end
+
+-- In the order of the bag, so the cheapest fish go first. False, and takes nothing, when there are too few.
+local function takeAll(bag: Bag.Bag, item: string, amount: number): boolean
+	if countAll(function(other)
+		return bag:count(other)
+	end, item) < amount then
+		return false
+	end
+	local missing = amount
+	for _, other in Config.itemOrder do
+		if other == item or Config.items[other].countsAs == item then
+			local some = math.min(missing, bag:count(other))
+			bag:take(other, some)
+			missing -= some
+		end
+	end
+	return missing == 0
+end
+
 -- For example "10 Kahoy, 2 Iron". In the order of the bag, so it always reads the same.
 function Crafting.describe(cost: { [string]: number }): string
 	local parts: { string } = {}
@@ -44,7 +73,7 @@ function Crafting.problem(
 	end
 	local freed = 0
 	for item, amount in recipe.cost do
-		if count(item) < amount * times then
+		if countAll(count, item) < amount * times then
 			local total: { [string]: number } = {}
 			for costItem, costAmount in recipe.cost do
 				total[costItem] = costAmount * times
@@ -78,7 +107,7 @@ function Crafting.make(
 		return problem
 	end
 	for item, amount in recipe.cost do
-		assert(bag:take(item, amount * times), "The check above promised this")
+		assert(takeAll(bag, item, amount * times), "The check above promised this")
 	end
 	assert(bag:put(recipe.item, recipe.amount * times) == recipe.amount * times)
 	return nil

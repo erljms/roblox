@@ -7,11 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Sounds = require(Shared:WaitForChild("Config"):WaitForChild("Sounds"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
 local MODELS_WAIT = 180
--- Comes with Roblox. Phase 8 can replace it with a real bell.
-local BELL = "rbxasset://sounds/electronicpingshort.wav"
 local RINGS = { 0, 0.45, 0.9, 2, 2.45, 2.9 }
 local MESSAGE_SECONDS = 7
 
@@ -29,9 +28,9 @@ Ui.scale(box)
 Ui.text("A bell rings in the hills. The shop is coming back!", 18, 1, box)
 
 local bell = Instance.new("Sound")
-bell.SoundId = BELL
-bell.PlaybackSpeed = 0.7
-bell.Volume = 0.5
+bell.SoundId = `rbxassetid://{Sounds.clips.Bell.ids[1]}`
+bell.PlaybackSpeed = Sounds.clips.Bell.speed[1]
+bell.Volume = Sounds.clips.Bell.volume
 bell.Parent = SoundService
 
 shared:GetAttributeChangedSignal("CameAt"):Connect(function()

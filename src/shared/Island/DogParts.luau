@@ -21,11 +21,27 @@ export type Joints = {
 	-- Half as thick as a paw, for lying down with the legs flat on the ground.
 	paw: number,
 }
+-- The moving parts of its face: see DogFace.
+export type Face = {
+	-- Where its lower jaw and its right ear turn.
+	jaw: Point,
+	ear: Point,
+	-- How far its tongue slides back into its mouth.
+	tongueSlide: number,
+	-- How much its brows move. A smaller dog has smaller moves.
+	browLift: number,
+	blinkEvery: number,
+	-- A dog closes its eyes with its cheeks, or with lids. These are heights of the cheeks.
+	cheeks: { smile: number, blink: number, asleep: number }?,
+	-- `top` is the top of the right eye.
+	lids: { top: Point, wide: number, tall: number }?,
+}
 export type Dog = {
 	-- The names of its models begin with this.
 	name: string,
 	models: { [string]: Model },
 	joints: Joints,
+	face: Face,
 	-- Studs for two steps.
 	stride: number,
 	-- How far its hips go down when it lies on its belly, and when it sits.

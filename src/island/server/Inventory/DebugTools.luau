@@ -17,7 +17,11 @@ local FREE: { [string]: number } = {
 	Kogon = 5,
 	Brace = 2,
 	Kamote = 2,
-	Fish = 2,
+	-- One or more from each price group.
+	Tilapia = 6,
+	LapuLapu = 2,
+	Tuna = 2,
+	GoldenTilapia = 1,
 	Medkit = 1,
 	Radyo = 1,
 }

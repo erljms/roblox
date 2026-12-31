@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Beach = require(Shared:WaitForChild("Config"):WaitForChild("Beach"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Typhoon"))
 local Island = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Soil = require(Shared:WaitForChild("Island"):WaitForChild("Soil"))
@@ -56,6 +57,17 @@ function Weather.floodY(): number?
 	local seconds = Workspace:GetServerTimeNow() - read(Messages.floodAt, 0)
 	local now = y + read(Messages.floodSpeed, 0) * math.max(seconds, 0)
 	return math.clamp(now, Island.seaLevel, Island.maxFloodY)
+end
+
+-- How far the sea has sunk before a typhoon. 0 is the normal sea.
+function Weather.seaDrop(): number
+	local drop = Workspace:GetAttribute(Messages.seaDrop)
+	if type(drop) ~= "number" then
+		return 0
+	end
+	local seconds = Workspace:GetServerTimeNow() - read(Messages.seaDropAt, 0)
+	local now = drop + read(Messages.seaDropSpeed, 0) * math.max(seconds, 0)
+	return math.clamp(now, 0, Beach.sea.drop)
 end
 
 -- 0 on a clear day, 1 in the worst storm. Changes slowly.

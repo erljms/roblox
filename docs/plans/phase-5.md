@@ -52,7 +52,7 @@ Choices the design doesn't settle are marked **(call)**. All numbers are startin
 | Calm day | 17 |
 | Typhoon, 2 days | 120, 240 or 360 for short, normal and long rain |
 | Days 296, 297 and 298 | 60 each |
-| Nature's signs, siren | 100 and 60 before a typhoon |
+| Nature's signs, siren | 110 and 60 before a typhoon |
 | Water going down | 120 after a typhoon |
 | Drought | 170, on Days 113-122 and 212-221. The warning comes 60 before |
 
@@ -132,7 +132,7 @@ for 20 seconds starts in Low by itself, unless its player pressed the button **(
 
 **Pictures instead of shapes** (the brother, 2026-12-26), only a test: the **Our own shapes** button switches the rain,
 splashes and mist to pictures from a tutorial, and adds faint raindrops on the screen. They aren't ours. Output says
-who made each one and if it loads. They stay out of the real game until we know that we may use them.
+who made each one and if it loads. Only Studio loads them, never a published game, until we know that we may use them.
 
 **The river in a flood:** the streaks of foam float on top of the flood, faster and over a wider stretch, and the
 waterfall lands on it. The rings of foam around stones are hidden until the water is gone.
@@ -155,16 +155,33 @@ As in the design. Also **(call)**:
 - Pieces dry 120 seconds after rain or water last reached them. A splash also lasts 120 seconds.
 - A splash lands up to 10 studs in front of the player and works for any house, so neighbors can help.
 - A drought makes 5 rolls per house: 5%, 6%, 7%, 8% and 9%, together about 30%.
-- Flames, smoke and a message to the team show a fire at once.
+- Flames, smoke and a message to the team show a fire at once. The flames grow with the fire, and a second message
+  comes when it starts to spread.
 - A siga under water goes out, as agreed in the Phase 3 plan.
+
+## The beach
+
+All numbers are in `Config/Beach.luau` **(call)**.
+
+- **The sea goes out** 5 studs over 30 seconds, from the first signs. That bares about 17 studs of sand. It never sinks
+  more than 5, because Survival counts someone whose head is below the normal sea as drowning.
+- **Fish** lie on the bare sand near the players: 3 for each, 8 to 60 in all. Each gives 2 isda.
+- **It comes back** 12 seconds after the siren, within 14 seconds. Whoever still stands there falls and is carried out
+  for 4 seconds. It takes no health: that would need a new function in `Contracts.luau`.
+- **Crates** come when the flood was chest deep or more: 1 for every 4 players, 2 to 10, on the beach near players.
+  They hold 2 to 4 kinds of things, and more after stronger typhoons. What doesn't fit in the bag stays inside. The
+  next siren clears them.
+- **Money:** 10 to 30 in each crate, and a rare **treasure** of 150 to 300 from Signal 3 on. Both brothers agreed on
+  2026-12-29. Typhoon fires `moneyFound`, and Phase 7 adds the money. On since 2026-12-30.
+- Screens lower the water themselves, like the flood: up to 4 blocks of 128 studs around the camera, 2 on a phone.
 
 ## tian's extra wishes
 
 | Wish | In this phase |
 | --- | --- |
-| Birds leave and wind gets louder before the siren | Task 6 |
-| The sea pulls back before a storm | Task 6, tried last. The sea is Roblox terrain, so only the part near the player's screen can move. If it looks bad or lags, we leave it out |
-| Floods wash treasure crates and wreck pieces onto the beach | Task 7. After each flood, 1 crate for every 4 players, at least 2 and at most 10 **(call)**. A crate has a few pako, yero, kahoy or food, and is gone when someone opens it or the next siren sounds |
+| Birds leave and wind gets louder before the siren | Built. The wind is `action_falling.ogg`, which comes with every Roblox client, so any game may use it |
+| The sea pulls back before a storm | Built, see "The beach" |
+| Floods wash crates and treasure onto the beach | Built, see "The beach". Phase 7 pays the money |
 | Merchant and dogs leave in storms | Task 7, once the brothers agree on the shop functions below |
 | A different merchant face every day | Same |
 
@@ -225,9 +242,10 @@ Files marked * don't touch Roblox objects and get automated tests.
 | `.../Typhoon/CaveWater.luau` | Water in the iron cave |
 | `.../Typhoon/Outdoors.luau` | Wind and water at a point, and sigas under water |
 | `.../Typhoon/Notices.luau` | Short messages to a player or a house |
-| `.../Typhoon/Crates.luau` | What the flood washes ashore |
+| `.../Typhoon/Crates.luau`, `BeachFinds.luau` | What the flood washes ashore, and taking it |
+| `.../Typhoon/Sea.luau` | Stranded fish, and people whom the sea sweeps away when it comes back |
 | `.../Typhoon/DebugTools.luau` | Test buttons, only while `Debug.enabled` is on |
-| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Splashes`, `Mist`, `Puddles`, `Lightning`, `Notices`, `Slides`, `Mud`, `Stumbling`, `TestButtons` |
+| `src/island/client/Typhoon/` | `init`, `Weather`, `FloodWater`, `Pushing`, `Rain`, `Splashes`, `Mist`, `Puddles`, `Lightning`, `Notices`, `Slides`, `Mud`, `Stumbling`, `SeaWater`, `SeaEdge`, `WindVoice`, `TestButtons` |
 | Changed: `client/Island/Sky`, `Fog`, `Animals`, `SeaShade` | Follow the weather instead of always being calm |
 
 ## Tasks
@@ -263,6 +281,11 @@ After Task 3 the brother gets a first test file, and another after Tasks 5 and 7
 | Every signal and rain length gives the right flood and wind effect | Tests from Tasks 2 and 3, then a few in Studio |
 | Both droughts come on their days | Test from Task 1 |
 | A bucket can stop a fire | Test from Task 5, then in Studio |
+
+## No jumping in deep water
+
+In water 2.5 studs deep or more (sea, river and flood) people can only swim (`Swimming`, `NoWaterJump`). Holding jump
+still swims up to breathe. Within 3.5 studs of land, a rock or a floor they can jump, so nobody gets stuck in the water.
 
 ## Not included
 

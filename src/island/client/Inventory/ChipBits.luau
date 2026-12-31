@@ -9,6 +9,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Resources"))
 local ChipShapes = require(Shared:WaitForChild("Resources"):WaitForChild("ChipShapes"))
 local Messages = require(Shared:WaitForChild("Resources"):WaitForChild("Messages"))
+local GraphicsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Graphics"))
+local Graphics = require(Shared:WaitForChild("Graphics"))
 local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 
 local ChipBits = {}
@@ -25,7 +27,8 @@ function ChipBits.fly(target: BasePart, from: Vector3)
 		return
 	end
 	local rule = Config.swing.chips
-	local amount = if DeviceSpeed.isPhone() then rule.phoneAmount else rule.amount
+	local most = if DeviceSpeed.isPhone() then rule.phoneAmount else rule.amount
+	local amount = math.ceil(most * Graphics.share(GraphicsConfig.low.bits))
 	local flat = (from - target.Position) * Vector3.new(1, 0, 1)
 	local out = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
 	local ground = target.Position.Y - target.Size.Y / 2

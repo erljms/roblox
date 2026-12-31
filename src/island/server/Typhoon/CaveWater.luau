@@ -7,7 +7,6 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Typhoon)
 local Cave = require(ReplicatedStorage.Shared.Island.Cave)
-local Island = require(ReplicatedStorage.Shared.Config.Island)
 local Shape = require(ReplicatedStorage.Shared.Island.Shape)
 local Voxels = require(ReplicatedStorage.Shared.Island.Voxels)
 
@@ -21,11 +20,13 @@ local WALL = BLOCK / 2
 local UPDATE_SECONDS = 0.5
 
 local lowX, highX, lowZ, highZ = math.huge, -math.huge, math.huge, -math.huge
-for _, point in Island.cave.points do
-	lowX = math.min(lowX, point.x - point.radius)
-	highX = math.max(highX, point.x + point.radius)
-	lowZ = math.min(lowZ, point.z - point.radius)
-	highZ = math.max(highZ, point.z + point.radius)
+for _, points in Cave.paths do
+	for _, point in points do
+		lowX = math.min(lowX, point.x - point.radius)
+		highX = math.max(highX, point.x + point.radius)
+		lowZ = math.min(lowZ, point.z - point.radius)
+		highZ = math.max(highZ, point.z + point.radius)
+	end
 end
 local function down(value: number): number
 	return math.floor(value / BLOCK) * BLOCK

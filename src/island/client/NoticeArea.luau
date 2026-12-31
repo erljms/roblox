@@ -1,0 +1,53 @@
+--!strict
+-- The place for short messages, under the day and the money. It is above every panel, and messages that come at
+-- the same time stand below each other instead of covering one another.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Ui = require(Shared:WaitForChild("Ui"))
+
+local TopLabels = require(script.Parent:WaitForChild("TopLabels"))
+
+local NoticeArea = {}
+
+-- Above the panels, and below the card at the end of the match.
+local DISPLAY_ORDER = 1
+-- The day and the money, with a gap. They shrink with the screen, so this always has room for them.
+local LABELS_HEIGHT = 40
+local GAP = 6
+
+local area: Frame?
+
+local function make(): Frame
+	local screen = Ui.screen("Notices", Players.LocalPlayer:WaitForChild("PlayerGui"))
+	screen.DisplayOrder = DISPLAY_ORDER
+	local made = Instance.new("Frame")
+	made.Name = "Area"
+	made.BackgroundTransparency = 1
+	made.AnchorPoint = Vector2.new(0.5, 0)
+	made.Position = UDim2.new(0.5, 0, 0, TopLabels.TOP + LABELS_HEIGHT)
+	made.AutomaticSize = Enum.AutomaticSize.XY
+	made.Parent = screen
+	-- Once for all boxes, so the list knows how high each of them is.
+	Ui.scale(made)
+
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0, GAP)
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = made
+	area = made
+	return made
+end
+
+-- A hidden box for messages. Lower orders are higher on the screen. Don't scale it: the area does that.
+function NoticeArea.add(name: string, width: number, order: number): Frame
+	local box = Ui.panel(name, width, area or make())
+	box.LayoutOrder = order
+	box.Visible = false
+	return box
+end
+
+return NoticeArea

@@ -72,7 +72,10 @@ while true do
 			Zones.areaAt(x, z, y),
 			if Cave.contains(x, y, z) then "yes" else "no",
 			if Zones.canBuildAt(x, y, z) then "yes" else "no",
-			if Landslides.isRiskAt(x, z) then "yes" else "no",
+			if Landslides.isInMarkedArea(x, z)
+				then "yes"
+				elseif Landslides.isRiskAt(x, z) then "only houses"
+				else "no",
 			x,
 			y,
 			z,

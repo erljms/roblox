@@ -17,6 +17,10 @@ What went wrong before, and what to do instead. Back to [[Home]].
 - What players get changes only after publishing. Studio can show new code while the published game is still old.
 - Studio can't check match servers, real teleports between published places, or private server ids. Those need the
   published game.
+- 2026-12-31: "no landslide" in a test was no bug. The slope below the hills slides only under houses, and mud shows only within
+  300 studs of a marked area. Use the **Landslide** place button.
+- A script `Life.client.luau` beside a folder `Life` gives two things named `Life`, and `WaitForChild` may find the wrong
+  one. Give them different names.
 
 ## Phones
 
@@ -39,3 +43,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
 - What travels with a player between places can be faked. The class goes in the match record instead, see [[phase-7]].
 - Old servers run for up to 2 hours after an update. Saving must keep fields and classes it doesn't know, or it deletes them.
 - The match ends 3 seconds after the last typhoon, and the server can close in between. Whoever won must be known by then.
+
+## Messages between server and players
+
+- 2026-12-29: a RemoteEvent keeps early messages for the first script that connects. A second listener that is faster takes
+  them away from the screen that needs them. Listen to `BagData.changed` instead of the "BagState" remote.

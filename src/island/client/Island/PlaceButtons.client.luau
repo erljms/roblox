@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("Island"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
+local LostDogWay = require(Shared:WaitForChild("Island"):WaitForChild("LostDogWay"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local SeaFloor = require(Shared:WaitForChild("Island"):WaitForChild("SeaFloor"))
 local Shipwreck = require(Shared:WaitForChild("Island"):WaitForChild("Shipwreck"))
@@ -15,6 +16,13 @@ local Shape = require(Shared:WaitForChild("Island"):WaitForChild("Shape"))
 
 local HEIGHT_ABOVE_GROUND = 6
 local CARNATION_DISTANCE = 7
+local SLIDE_DISTANCE = 75
+-- Two short columns, because one long one reached down over the health bar in a small window. Both fit left of
+-- the test panels, which start at 190.
+local COLUMNS = 2
+local BUTTON_WIDTH, BUTTON_HEIGHT = 88, 30
+local GAP = 4
+local DOG_DISTANCE = 30
 
 if not (Debug.enabled and RunService:IsStudio() and Config.debug.showPlaceButtons) then
 	return
@@ -81,6 +89,18 @@ local STOPS: { Stop } = {
 	},
 }
 
+-- Beside the area, just out of the way of the mud, and looking at it.
+local slideArea = Config.landslides.areas[2]
+local slideX, slideZ = slideArea.x - Config.mountain.x, slideArea.z - Config.mountain.z
+local slideLength = math.sqrt(slideX * slideX + slideZ * slideZ)
+table.insert(STOPS, {
+	name = "Landslide",
+	x = slideArea.x - slideZ / slideLength * SLIDE_DISTANCE,
+	z = slideArea.z + slideX / slideLength * SLIDE_DISTANCE,
+	lookX = slideArea.x,
+	lookZ = slideArea.z,
+})
+
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -89,23 +109,26 @@ gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local list = Instance.new("Frame")
-list.AnchorPoint = Vector2.new(0, 0.5)
-list.Position = UDim2.new(0, 8, 0.5, 0)
-list.Size = UDim2.fromOffset(130, (#STOPS + 3) * 34)
+-- Under the readout at the top.
+list.Position = UDim2.fromOffset(8, 80)
+list.Size = UDim2.fromOffset(COLUMNS * (BUTTON_WIDTH + GAP) - GAP, 0)
+list.AutomaticSize = Enum.AutomaticSize.Y
 list.BackgroundTransparency = 1
 list.Parent = gui
 
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 4)
+local layout = Instance.new("UIGridLayout")
+layout.CellSize = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT)
+layout.CellPadding = UDim2.fromOffset(GAP, GAP)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = list
 
 local function addButton(name: string, press: () -> ())
 	local button = Instance.new("TextButton")
-	button.Size = UDim2.new(1, 0, 0, 30)
 	button.BackgroundColor3 = Color3.new(0, 0, 0)
 	button.BackgroundTransparency = 0.4
 	button.TextColor3 = Color3.new(1, 1, 1)
-	button.TextSize = 16
+	button.TextSize = 13
+	button.TextWrapped = true
 	button.Font = Enum.Font.GothamMedium
 	button.Text = name
 	button.Parent = list
@@ -140,6 +163,20 @@ carnation.OnClientEvent:Connect(function(position: Vector3)
 end)
 addButton("Carnation", function()
 	carnation:FireServer()
+end)
+
+-- The first press loses the merchant's small dog and goes to its first paw prints. The next one goes to the dog.
+local lostDog = Remotes.get("LostDogTest")
+lostDog.OnClientEvent:Connect(function(position: Vector3?)
+	if position then
+		goTo(position.X + DOG_DISTANCE, position.Z, position.X, position.Z)
+		return
+	end
+	local x, z = LostDogWay.toIsland(LostDogWay.START)
+	goTo(x, z, x, z - 10)
+end)
+addButton("Lost dog", function()
+	lostDog:FireServer()
 end)
 
 -- Goes to the shop's next look: open, merchant leaving, closed, flooded, after the flood.

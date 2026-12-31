@@ -13,6 +13,8 @@ export type Chunk = {
 	-- Height of the lowest and highest edge of the blocks. Everything under bottomY is solid rock.
 	bottomY: number,
 	topY: number,
+	-- Everything from topY up to this height is water. The same as topY where there is no deep sea.
+	waterTopY: number,
 	-- Indexed [x][y][z], like Terrain:WriteVoxelChannels wants.
 	material: Grid,
 	solid: Grid,
@@ -43,16 +45,18 @@ end
 -- The lowest floor of the cave if any of it is near this square, or nil.
 local function caveFloorNear(x: number, z: number, size: number): number?
 	local lowest: number? = nil
-	for _, point in Config.cave.points do
-		-- Points are up to 90 studs apart, so half of that covers the tunnel between them.
-		local reach = point.radius + CAVE_MARGIN + 45
-		if
-			point.x + reach > x
-			and point.x - reach < x + size
-			and point.z + reach > z
-			and point.z - reach < z + size
-		then
-			lowest = math.min(lowest or point.floor, point.floor)
+	for _, points in Cave.paths do
+		for _, point in points do
+			-- Points are up to 90 studs apart, so half of that covers the tunnel between them.
+			local reach = point.radius + CAVE_MARGIN + 45
+			if
+				point.x + reach > x
+				and point.x - reach < x + size
+				and point.z + reach > z
+				and point.z - reach < z + size
+			then
+				lowest = math.min(lowest or point.floor, point.floor)
+			end
 		end
 	end
 	return lowest
@@ -89,7 +93,13 @@ function Voxels.chunk(
 		lowest = math.min(lowest, caveFloor)
 	end
 	local bottomY = (math.floor(lowest / BLOCK) - 2) * BLOCK
-	local topY = (math.ceil(math.max(highest, Config.seaLevel) / BLOCK) + 1) * BLOCK
+	local waterTopY = (math.ceil(math.max(highest, Config.seaLevel) / BLOCK) + 1) * BLOCK
+	-- Far out at sea nothing but water is above the floor, and one big block of it is faster than many small ones.
+	local aboveGround = (math.ceil(highest / BLOCK) + 1) * BLOCK
+	local topY = waterTopY
+	if aboveGround < Config.seaLevel then
+		topY, waterTopY = aboveGround, Config.seaLevel
+	end
 	local layers = (topY - bottomY) / BLOCK
 
 	local material: Grid, solid: Grid, liquid: Grid = {}, {}, {}
@@ -142,6 +152,7 @@ function Voxels.chunk(
 	return {
 		bottomY = bottomY,
 		topY = topY,
+		waterTopY = waterTopY,
 		material = material,
 		solid = solid,
 		liquid = liquid,
