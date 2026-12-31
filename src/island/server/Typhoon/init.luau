@@ -71,6 +71,7 @@ local Typhoon: Contracts.Typhoon = {
 	end,
 
 	getWaterDepth = Outdoors.waterDepth,
+	getSeaY = Outdoors.seaY,
 	getWind = Outdoors.wind,
 
 	getNext = function()

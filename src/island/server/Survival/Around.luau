@@ -79,7 +79,8 @@ function Around.isFlooded(point: Vector3): boolean
 end
 
 function Around.isInWater(point: Vector3): boolean
-	return Around.isFlooded(point) or Water.isInCalmWater(point.X, point.Y, point.Z)
+	return Around.isFlooded(point)
+		or Water.isInCalmWater(point.X, point.Y, point.Z, Typhoon.getSeaY(point))
 end
 
 local function above(middle: Vector3, height: number): Vector3
