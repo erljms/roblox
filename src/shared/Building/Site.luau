@@ -217,7 +217,9 @@ function Site.check(
 		onGround[key] = true
 	end
 	if not Support.standing(slots, onGround)[key] then
-		return refuse("Needs support")
+		-- Says what to do, because a floor beside a raised post looks like it should hold.
+		local isCover = slot.kind == "Floor" or slot.kind == "Roof"
+		return refuse(if isCover then "Needs 2 posts or walls under it" else "Needs support")
 	end
 
 	local length = if answer.length then math.max(answer.length, Config.shortestPost) else nil

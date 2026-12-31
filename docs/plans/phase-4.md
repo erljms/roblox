@@ -257,7 +257,7 @@ The client sends the kind and slot, or a spot and height for a first piece. The 
 | Known kind, valid slot, not too many requests, `Match.canAct` | None |
 | Within 24 studs | Too far away |
 | The team's piece limit, one house, one baul per member | You've reached the limit |
-| The slot is free, and the piece would stand | Needs support |
+| The slot is free, and the piece would stand | Needs support. For a floor or roof: Needs 2 posts or walls under it |
 | `Island.canBuildAt` at its middle and corners, 12 studs from other houses | You can't build here |
 | The real ground isn't above the floor, and no post is over 18 studs | The ground is in the way / Too high |
 | No tree, rock or player in the way, and no stranger in a square it touches | Something is in the way |
