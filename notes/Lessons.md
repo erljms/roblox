@@ -21,6 +21,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
   300 studs of a marked area. Use the **Landslide** place button.
 - A script `Life.client.luau` beside a folder `Life` gives two things named `Life`, and `WaitForChild` may find the wrong
   one. Give them different names.
+- 2026-12-31: Plants and rocks from `PlantModels` have `CanQuery` off, so no raycast finds them, even solid ones. Swimmers
+  couldn't climb the river stones because of it. `Plants.climbable` lists the kinds that raycasts must find.
 
 ## Phones
 

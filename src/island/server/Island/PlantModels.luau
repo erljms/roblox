@@ -146,6 +146,7 @@ local function makeModel(name: string, plant: Plants.Model): PVInstance
 	end
 	for _, part in finished do
 		part.CanCollide = isSolid
+		part.CanQuery = Plants.climbable[name] == true
 		-- Must be out of the workshop before it is destroyed.
 		part.Parent = nil
 	end
