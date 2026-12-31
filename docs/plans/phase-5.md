@@ -155,7 +155,8 @@ As in the design. Also **(call)**:
 - Pieces dry 120 seconds after rain or water last reached them. A splash also lasts 120 seconds.
 - A splash lands up to 10 studs in front of the player and works for any house, so neighbors can help.
 - A drought makes 5 rolls per house: 5%, 6%, 7%, 8% and 9%, together about 30%.
-- Flames, smoke and a message to the team show a fire at once.
+- Flames, smoke and a message to the team show a fire at once. The flames grow with the fire, and a second message
+  comes when it starts to spread.
 - A siga under water goes out, as agreed in the Phase 3 plan.
 
 ## The beach

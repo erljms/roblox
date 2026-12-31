@@ -166,10 +166,17 @@ local Typhoon = {
 		rollSeconds = 30,
 		firstChance = 0.03,
 		addedChance = 0.005,
-		-- Share of its full health that a burning piece loses each second.
-		burnShare = 0.03,
-		spreadSeconds = 10,
-		spreadChance = 0.25,
+		-- A fire left alone grows from nothing to its full strength in this time.
+		growSeconds = 30,
+		-- Share of its full health that a piece loses each second, at the start and at full strength.
+		burnShare = { 0.005, 0.035 },
+		-- From this share of its strength on, a fire spreads: 15 seconds after it started.
+		spreadStrength = 0.5,
+		-- How often it tries then, and the chance for each piece it can reach.
+		spreadSeconds = 5,
+		spreadChance = 0.3,
+		-- It reaches pieces of the same house that touch, and those with their middle this close.
+		spreadReach = 10,
 		-- A balde wets every piece this close to where the water lands.
 		splashRadius = 10,
 		splashDistance = 6,
