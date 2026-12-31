@@ -62,8 +62,6 @@ local BAR_HEIGHT = 20
 local ICON = 24
 local ICON_GAP = 8
 local NOTICE_SECONDS = 3
--- The button to gather is between the picture buttons and the messages.
-local GATHER_HEIGHT = 72
 
 local player = Players.LocalPlayer
 
@@ -171,37 +169,26 @@ local function addRow(screen: ScreenGui): Frame
 	return row
 end
 
-local function addMessage(screen: ScreenGui): (string) -> ()
-	local box = Ui.panel("Message", 460, screen)
-	local function place()
-		Ui.placeAboveDock(box, DeviceSpeed.isPhone(), GATHER_HEIGHT)
-	end
-	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
-	place()
-	box.Visible = false
-	Ui.scale(box)
-	local label = Ui.text("", 18, 1, box)
-	return function(text)
-		label.Text = text
-		box.Visible = text ~= ""
-	end
-end
-
 function Bars.start(screen: ScreenGui)
 	local row = addRow(screen)
 	follow("LifeState", function()
 		row.Visible = player:GetAttribute("LifeState") == "Alive"
 	end)
 
-	local setMessage = addMessage(screen)
+	-- Under the day and the money, because above the picture buttons it covers a row of the bag.
+	local box = NoticeArea.add("HurtReason", 460, 0)
+	local label = Ui.text("", 18, 1, box)
 	local function update()
 		local isAlive = player:GetAttribute("LifeState") == "Alive"
 		local reason = REASONS[(player:GetAttribute("HurtBy") or "") :: string]
-		setMessage(if isAlive and reason then reason else "")
+		label.Text = reason or ""
+		-- The screen is off once the match has ended.
+		box.Visible = screen.Enabled and isAlive and reason ~= nil
 	end
 	follow("HurtBy", update)
 	follow("LifeState", update)
-	-- Away from the reason, which is at the same place as the rows of the bag.
+	screen:GetPropertyChangedSignal("Enabled"):Connect(update)
+
 	local show = NoticeArea.addText("SurvivalNotice", 3)
 	Remotes.get("SurvivalNotice").OnClientEvent:Connect(function(text: string)
 		show(text, NOTICE_SECONDS)

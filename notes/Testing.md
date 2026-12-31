@@ -45,6 +45,8 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Messages under the day and the money while the bag is open, and two at the same time
 - [ ] The Martilyo button shows only with a martilyo in the bag, also right after making one
 - [ ] "You used a medkit" under the day and the money, with the bag open
+- [ ] "The wind is hurting you!" and the money messages under the day and the money, with the bag open, and gone when the
+  match ends
 - [ ] The message when Back to lobby fails: press it in Studio, where there is no lobby to go to
 - [ ] A Signal 4 night: dark, but a player can find the way
 - [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone

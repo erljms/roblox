@@ -81,7 +81,7 @@ end
 function MoneyScreens.start()
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local screen = Ui.screen("Money", playerGui)
-	local showNotice = Balance.start(screen)
+	local showNotice = Balance.start()
 	StoreScreen.start(screen, closeOthers)
 	RadioScreen.start(screen, coversRadio, makeRoomForRadio)
 	if Debug.enabled then
@@ -91,7 +91,7 @@ function MoneyScreens.start()
 	Remotes.get(Messages.notice).OnClientEvent:Connect(function(text: string)
 		if StoreScreen.isOpen() then
 			StoreScreen.say(text)
-		else
+		elseif screen.Enabled then
 			showNotice(text)
 		end
 	end)
