@@ -199,6 +199,26 @@ function Spots.takeOne(spot: Spot, from: Vector3)
 	end
 end
 
+-- For testing: the nearest one of a kind that is further than `awayFrom` from a point.
+function Spots.nextOf(kind: string, from: Vector3, awayFrom: number): Vector3?
+	local best: Vector3?
+	local bestDistance = math.huge
+	for _, spot in spots do
+		local distance = (spot.place.Position - from).Magnitude
+		if
+			spot.kind == kind
+			and spot.root
+			and spot.left > 0
+			and distance > awayFrom
+			and distance < bestDistance
+		then
+			best = spot.place.Position
+			bestDistance = distance
+		end
+	end
+	return best
+end
+
 -- For testing: everything grows back within a few seconds.
 function Spots.setFast(fast: boolean)
 	isFast = fast

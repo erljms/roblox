@@ -26,7 +26,26 @@ local FREE: { [string]: number } = {
 	Radyo = 1,
 }
 
+-- Further than this, so pressing it again goes to another stone.
+local OTHER_STONE = 30
+
 local isFast = false
+
+local function goToStone(player: Player): string
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character == nil or root == nil or not root:IsA("BasePart") then
+		return "Not while you're dead"
+	end
+	local at = Spots.nextOf("Bato", root.Position, OTHER_STONE)
+	if at == nil then
+		return "There is no other stone"
+	end
+	-- Beside it and a bit up, because the hills are steep.
+	local from = at + Vector3.new(6, 6, 0)
+	character:PivotTo(CFrame.lookAt(from, Vector3.new(at.X, from.Y, at.Z)))
+	return `A stone at x {math.round(at.X)}, z {math.round(at.Z)}`
+end
 
 -- Must be the same before and after fake requests.
 local function printSnapshot(userId: number)
@@ -60,6 +79,8 @@ function DebugTools.run(player: Player, tool: any): string?
 		return if isFast
 			then "Everything grows back in 5 seconds"
 			else "Growing takes its normal time"
+	elseif tool == "GoToStone" then
+		return goToStone(player)
 	elseif tool == "Snapshot" then
 		printSnapshot(userId)
 	end

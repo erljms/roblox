@@ -57,7 +57,7 @@ local waitSeconds = 0
 local emptied: BasePart?
 local remote: RemoteEvent
 
--- What to do about a fire close by. Only a full balde goes before gathering.
+-- What to do about a fire close by.
 local function fireTarget(fire: HouseFire.Near): Target
 	if BagData.count(HouseFire.FULL) > 0 then
 		if fire.isInReach then
@@ -70,16 +70,29 @@ local function fireTarget(fire: HouseFire.Near): Target
 	return { label = "Fire!", problem = "Make a balde in your Bag", isFire = true }
 end
 
+local function isFacing(spot: BasePart): boolean
+	local root = BagData.root()
+	if root == nil then
+		return false
+	end
+	local away = spot.Position - root.Position
+	local look = root.CFrame.LookVector
+	return Gathering.isFacing(away.X, away.Z, look.X, look.Z)
+end
+
 local function findTarget(): Target?
 	local position = BagData.position()
 	if position == nil or isBlocked() then
 		return nil
 	end
 	local fire = HouseFire.near()
-	if fire and BagData.count(HouseFire.FULL) > 0 then
-		return fireTarget(fire)
-	end
 	local root = NearSpots.nearest(position)
+	if fire and BagData.count(HouseFire.FULL) > 0 then
+		-- Someone who turned to a tree wants the tree, unless the water would hit the fire in front of them.
+		if fire.isAimedAt or root == nil or not isFacing(root) then
+			return fireTarget(fire)
+		end
+	end
 	if root == nil then
 		if
 			BagData.count("Balde") > 0
