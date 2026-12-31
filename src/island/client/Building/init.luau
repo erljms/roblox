@@ -7,10 +7,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"):WaitForChild("Building"))
 local Debug = require(Shared:WaitForChild("Config"):WaitForChild("Debug"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local BagData = require(script.Parent:WaitForChild("Inventory"):WaitForChild("BagData"))
 local Dock = require(script.Parent:WaitForChild("Dock"))
 
 local BaulScreen = require(script:WaitForChild("BaulScreen"))
@@ -81,7 +83,7 @@ function BuildingScreens.start()
 		end,
 		isOpen = BuildScreen.isOpen,
 	})
-	Dock.add({
+	local showHammer = Dock.add({
 		icon = "🔨",
 		name = "Martilyo",
 		order = 3,
@@ -90,6 +92,16 @@ function BuildingScreens.start()
 		end,
 		isOpen = HammerScreen.isOpen,
 	})
+	-- Without a martilyo the server refuses everything on that screen.
+	local function updateHammer()
+		local hasOne = BagData.count(Config.hammer) > 0
+		showHammer(hasOne)
+		if not hasOne then
+			HammerScreen.close()
+		end
+	end
+	BagData.changed:connect(updateHammer)
+	updateHammer()
 	if Debug.enabled then
 		TestButtons.start(screen, Ui.topBar("MatchTopBar", playerGui))
 	end

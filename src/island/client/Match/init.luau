@@ -14,6 +14,7 @@ local Ui = require(Shared:WaitForChild("Ui"))
 
 local Dock = require(script.Parent:WaitForChild("Dock"))
 local GameMenu = require(script.Parent:WaitForChild("GameMenu"))
+local NoticeArea = require(script.Parent:WaitForChild("NoticeArea"))
 local TopLabels = require(script.Parent:WaitForChild("TopLabels"))
 
 local CARD_WIDTH = 360
@@ -23,6 +24,7 @@ local OUT_TEXT = "You're out, so you can't come back to this match."
 
 local RESULT_ORDER = 40
 local LOBBY_ORDER = 2
+local FAILED_SECONDS = 6
 
 local MatchScreen = {}
 
@@ -86,6 +88,14 @@ function MatchScreen.start()
 
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local screen = Ui.screen("Match", playerGui)
+
+	local showNotice = NoticeArea.addText("MatchNotice", 4)
+	Remotes.get("LeaveFailed").OnClientEvent:Connect(function()
+		showNotice(
+			"Couldn't go back to the lobby. Keep playing, or try again in a moment.",
+			FAILED_SECONDS
+		)
+	end)
 
 	local confirm = centeredCard("Confirm", screen)
 	Ui.text("Go back to the lobby?", 24, 1, confirm)

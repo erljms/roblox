@@ -9,6 +9,8 @@ local DeviceSpeed = require(Shared:WaitForChild("DeviceSpeed"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Ui = require(Shared:WaitForChild("Ui"))
 
+local NoticeArea = require(script.Parent.Parent:WaitForChild("NoticeArea"))
+
 local Bars = {}
 
 type Bar = { attribute: string, name: string, icon: string, color: Color3, hidesWhenFull: boolean }
@@ -192,26 +194,17 @@ function Bars.start(screen: ScreenGui)
 	end)
 
 	local setMessage = addMessage(screen)
-	-- A notice from the server covers the reason for a moment.
-	local notice = ""
-	local latest = 0
 	local function update()
 		local isAlive = player:GetAttribute("LifeState") == "Alive"
 		local reason = REASONS[(player:GetAttribute("HurtBy") or "") :: string]
-		setMessage(if notice ~= "" then notice elseif isAlive and reason then reason else "")
+		setMessage(if isAlive and reason then reason else "")
 	end
 	follow("HurtBy", update)
 	follow("LifeState", update)
+	-- Away from the reason, which is at the same place as the rows of the bag.
+	local show = NoticeArea.addText("SurvivalNotice", 3)
 	Remotes.get("SurvivalNotice").OnClientEvent:Connect(function(text: string)
-		latest += 1
-		local mine = latest
-		notice = text
-		update()
-		task.wait(NOTICE_SECONDS)
-		if latest == mine then
-			notice = ""
-			update()
-		end
+		show(text, NOTICE_SECONDS)
 	end)
 end
 
