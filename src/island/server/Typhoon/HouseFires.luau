@@ -1,5 +1,5 @@
 --!strict
--- Droughts: dry houses that catch fire, fire that spreads, and the balde of water that stops it.
+-- Droughts: dry houses that catch fire, fire that grows and then spreads, and the balde of water that stops it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,19 +13,29 @@ local HouseWeather = require(script.Parent.HouseWeather)
 local Inventory = require(script.Parent.Parent.Inventory)
 local Notices = require(script.Parent.Notices)
 
-type Burning = { effects: { Instance }, nextSpreadAt: number }
+type Burning = {
+	flame: Fire,
+	glow: PointLight,
+	startedAt: number,
+	nextSpreadAt: number,
+}
 
 local HouseFires = {}
 
 local FULL_BUCKET = "BaldeTubig"
 local UPDATE_SECONDS = 1
--- Longest side of a flame, however big the piece is.
-local FLAME_SIZE = 9
-local FLAME_HEAT = 12
+-- For a new fire and one at full strength, however big the piece is, so everyone sees how urgent it is.
+local FLAME_SIZE = { 3, 14 }
+local FLAME_HEAT = { 6, 16 }
+local GLOW_RANGE = { 8, 24 }
+-- Flames change in this many steps, because each change is sent to every player.
+local LOOK_STEPS = 6
 
 local random = Random.new()
 local burning: { [Model]: Burning } = {}
 local isDrought = false
+-- House id -> true once its team heard that the fire spreads.
+local warned: { [number]: boolean } = {}
 local rolls = 0
 local nextRollAt = 0
 local lastAt = 0
@@ -35,33 +45,46 @@ local function canBurn(model: Model): boolean
 	return type(material) == "string" and Fire.canBurn(material, model:GetAttribute("Wet") == true)
 end
 
-local function light(model: Model)
+local function between(limits: { number }, share: number): number
+	return limits[1] + (limits[2] - limits[1]) * share
+end
+
+local function showStrength(fire: Burning, age: number)
+	local share = math.floor(Fire.strength(age) * LOOK_STEPS) / LOOK_STEPS
+	fire.flame.Size = between(FLAME_SIZE, share)
+	fire.flame.Heat = between(FLAME_HEAT, share)
+	fire.glow.Range = between(GLOW_RANGE, share)
+end
+
+-- False when it can't burn, or already does.
+local function light(model: Model): boolean
 	local body = model:FindFirstChildWhichIsA("BasePart")
 	if burning[model] or body == nil or not canBurn(model) then
-		return
+		return false
 	end
 	local flame = Instance.new("Fire")
-	flame.Size = FLAME_SIZE
-	flame.Heat = FLAME_HEAT
-	flame.Parent = body
 	local glow = Instance.new("PointLight")
 	glow.Color = Color3.fromRGB(255, 150, 60)
-	glow.Range = 16
 	glow.Brightness = 2
-	glow.Parent = body
-	burning[model] = {
-		effects = { flame, glow },
-		nextSpreadAt = Clock.now() + Config.fire.spreadSeconds,
+	local fire: Burning = {
+		flame = flame,
+		glow = glow,
+		startedAt = Clock.now(),
+		nextSpreadAt = 0,
 	}
+	showStrength(fire, 0)
+	flame.Parent = body
+	glow.Parent = body
+	burning[model] = fire
+	return true
 end
 
 local function putOut(model: Model)
 	local fire = burning[model]
 	if fire then
 		burning[model] = nil
-		for _, effect in fire.effects do
-			effect:Destroy()
-		end
+		fire.flame:Destroy()
+		fire.glow:Destroy()
 	end
 end
 
@@ -85,13 +108,29 @@ local function roll()
 	for houseId, pieces in dryPieces do
 		if random:NextNumber() < Fire.chance(rolls) then
 			light(pieces[random:NextInteger(1, #pieces)])
+			-- Every new fire gets its own warning.
+			warned[houseId] = nil
 			Notices.sendToHouse(houseId, "Your house is on fire! Throw a balde of water on it")
 		end
 	end
 end
 
-local function spread(model: Model)
+-- Only within one house, because houses are safe from other teams.
+local function spread(model: Model, house: { Model })
+	local near: { [Model]: boolean } = {}
 	for _, other in Building.getTouching(model) do
+		near[other] = true
+	end
+	local middle = model:GetBoundingBox().Position
+	for _, other in house do
+		if
+			burning[other] == nil
+			and (other:GetBoundingBox().Position - middle).Magnitude <= Config.fire.spreadReach
+		then
+			near[other] = true
+		end
+	end
+	for other in near do
 		if random:NextNumber() < Config.fire.spreadChance then
 			light(other)
 		end
@@ -103,21 +142,32 @@ local function burn(seconds: number, now: number)
 		return
 	end
 	local standing: { [Model]: boolean } = {}
+	local houses: { [number]: { Model } } = {}
 	for _, model in Building.getPieces() do
 		standing[model] = true
+		local houseId = model:GetAttribute("HouseId") :: number
+		houses[houseId] = houses[houseId] or {}
+		table.insert(houses[houseId], model)
 	end
 	for model, fire in table.clone(burning) do
 		if not standing[model] or not canBurn(model) then
 			putOut(model)
 			continue
 		end
-		if now >= fire.nextSpreadAt then
+		local age = now - fire.startedAt
+		showStrength(fire, age)
+		if Fire.spreads(age) and now >= fire.nextSpreadAt then
 			fire.nextSpreadAt = now + Config.fire.spreadSeconds
-			spread(model)
+			local houseId = model:GetAttribute("HouseId") :: number
+			spread(model, houses[houseId])
+			if not warned[houseId] then
+				warned[houseId] = true
+				Notices.sendToHouse(houseId, "The fire is strong now, and it spreads!")
+			end
 		end
 		Building.damage(
 			model,
-			Fire.damage(model:GetAttribute("MaxHealth") :: number, seconds),
+			Fire.damage(model:GetAttribute("MaxHealth") :: number, age, seconds),
 			"Fire"
 		)
 	end
@@ -165,12 +215,8 @@ function HouseFires.test(houseId: number): boolean
 		return false
 	end
 	for _, model in Building.getPieces() do
-		if
-			model:GetAttribute("HouseId") == houseId
-			and burning[model] == nil
-			and canBurn(model)
-		then
-			light(model)
+		if model:GetAttribute("HouseId") == houseId and light(model) then
+			warned[houseId] = nil
 			return true
 		end
 	end

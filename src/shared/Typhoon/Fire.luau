@@ -18,9 +18,21 @@ function Fire.canBurn(material: string, isWet: boolean): boolean
 	return found ~= nil and found.burns and not isWet
 end
 
--- How much health a burning piece loses in this time.
-function Fire.damage(maxHealth: number, seconds: number): number
-	return maxHealth * rule.burnShare * seconds
+-- From 0 to 1, for a fire of this many seconds.
+function Fire.strength(age: number): number
+	return math.clamp(age / rule.growSeconds, 0, 1)
+end
+
+function Fire.spreads(age: number): boolean
+	return Fire.strength(age) >= rule.spreadStrength
+end
+
+-- How much health a burning piece loses in the last `seconds` of a fire of this age.
+function Fire.damage(maxHealth: number, age: number, seconds: number): number
+	local least, most = rule.burnShare[1], rule.burnShare[2]
+	-- The strength halfway, so that slow and fast updates burn the same.
+	local strength = Fire.strength(age - seconds / 2)
+	return maxHealth * (least + (most - least) * strength) * seconds
 end
 
 return Fire

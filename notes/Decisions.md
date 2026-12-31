@@ -25,6 +25,7 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-29 | Extra ways to earn get limits: fish 100 and helping 200 per typhoon, see [[phase-7]] | Or fishing would pay more than living through a typhoon, and friends could farm rescues |
 | 2026-12-29 | Custom class sets are only looks, bought with saved money. They come later | Power for sale would break the 15-20% rule |
 | 2026-12-29 | Whoever comes for the first time after more than 60 seconds of last-week typhoons only watches | Or friends could skip the match, rejoin at the end and win 2,000 each |
+| 2026-12-31 | A fire left alone grows, and after 15 seconds spreads within the house | Asked for by the brother. In the Studio test one post burned and nothing else caught fire |
 
 ## Waiting for a yes
 
