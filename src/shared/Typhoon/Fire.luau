@@ -35,4 +35,18 @@ function Fire.damage(maxHealth: number, age: number, seconds: number): number
 	return maxHealth * (least + (most - least) * strength) * seconds
 end
 
+-- True when a balde of water that a player throws reaches a piece. x, y and z go from the player to the middle of the
+-- piece, and `lookX` and `lookZ` are where the player faces. `spare` makes the circle smaller.
+function Fire.isInSplash(
+	x: number,
+	y: number,
+	z: number,
+	lookX: number,
+	lookZ: number,
+	spare: number
+): boolean
+	local fromX, fromZ = x - lookX * rule.splashDistance, z - lookZ * rule.splashDistance
+	return math.sqrt(fromX * fromX + y * y + fromZ * fromZ) <= rule.splashRadius - spare
+end
+
 return Fire

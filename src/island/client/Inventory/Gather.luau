@@ -1,7 +1,7 @@
 --!strict
--- The Kunin button: finds the nearest thing to gather and swings for as long as the button is held.
+-- The Kunin button: finds the nearest thing to gather and swings for as long as the button is held. Close to a
+-- burning house it throws a balde of water instead, because looking for that in the bag takes too long.
 
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -17,14 +17,17 @@ local Ui = require(Shared:WaitForChild("Ui"))
 local Aim = require(script.Parent.Parent:WaitForChild("Building"):WaitForChild("Aim"))
 local BagData = require(script.Parent:WaitForChild("BagData"))
 local CooldownRing = require(script.Parent:WaitForChild("CooldownRing"))
+local HouseFire = require(script.Parent:WaitForChild("HouseFire"))
+local NearSpots = require(script.Parent:WaitForChild("NearSpots"))
 
 type Target = {
-	-- Nil for the river.
+	-- Nil for the river and for a fire.
 	root: BasePart?,
 	label: string,
 	-- Nil when the player can't gather it now, and `problem` says why.
 	seconds: number?,
 	problem: string?,
+	isFire: boolean?,
 }
 
 local Gather = {}
@@ -34,13 +37,9 @@ local KEY = Enum.KeyCode.F
 local LOOK_SECONDS = 0.2
 local WIDTH = 210
 local HEIGHT = 66
+-- Long enough for the server to tell that the balde is empty now.
+local THROW_SECONDS = 1
 
--- Larger than every reach, so only the squares around the player have to be searched.
-local CELL = 16
-
--- Everything that can be gathered that has streamed in, by the square it stands in.
-local cells: { [Vector3]: { [BasePart]: { position: Vector3, reach: number } } } = {}
-local cellOfRoot: { [BasePart]: Vector3 } = {}
 local target: Target?
 local isHolding = false
 local isSwinging = false
@@ -58,30 +57,17 @@ local waitSeconds = 0
 local emptied: BasePart?
 local remote: RemoteEvent
 
-local function cellOf(position: Vector3): Vector3
-	return Vector3.new(math.floor(position.X / CELL), 0, math.floor(position.Z / CELL))
-end
-
-local function nearest(position: Vector3): BasePart?
-	local best: BasePart?
-	local bestDistance = math.huge
-	local middle = cellOf(position)
-	for x = -1, 1 do
-		for z = -1, 1 do
-			for root, near in cells[middle + Vector3.new(x, 0, z)] or {} do
-				local distance = (near.position - position).Magnitude
-				if
-					distance <= near.reach
-					and distance < bestDistance
-					and root:GetAttribute(Messages.spotLeft) ~= 0
-				then
-					best = root
-					bestDistance = distance
-				end
-			end
+-- What to do about a fire close by. Only a full balde goes before gathering.
+local function fireTarget(fire: HouseFire.Near): Target
+	if BagData.count(HouseFire.FULL) > 0 then
+		if fire.isInReach then
+			return { label = "Puts out the fire", seconds = THROW_SECONDS, isFire = true }
 		end
+		return { label = "Fire!", problem = "Face it and get closer", isFire = true }
+	elseif BagData.count("Balde") > 0 then
+		return { label = "Fire!", problem = "Fill your balde at the river", isFire = true }
 	end
-	return best
+	return { label = "Fire!", problem = "Make a balde in your Bag", isFire = true }
 end
 
 local function findTarget(): Target?
@@ -89,7 +75,11 @@ local function findTarget(): Target?
 	if position == nil or isBlocked() then
 		return nil
 	end
-	local root = nearest(position)
+	local fire = HouseFire.near()
+	if fire and BagData.count(HouseFire.FULL) > 0 then
+		return fireTarget(fire)
+	end
+	local root = NearSpots.nearest(position)
 	if root == nil then
 		if
 			BagData.count("Balde") > 0
@@ -97,7 +87,7 @@ local function findTarget(): Target?
 		then
 			return { root = nil, label = "Fill the balde", seconds = Config.river.seconds }
 		end
-		return nil
+		return if fire then fireTarget(fire) else nil
 	end
 
 	local kind = root:GetAttribute(Messages.spotKind) :: string
@@ -161,6 +151,9 @@ local function refresh()
 	if current.problem then
 		button.Text = `{current.label}\n{current.problem}`
 		button.BackgroundColor3 = Ui.colors.quiet
+	elseif current.isFire then
+		button.Text = `Throw water{hint}\n{current.label}`
+		button.BackgroundColor3 = Ui.colors.main
 	elseif root then
 		local left = root:GetAttribute(Messages.spotLeft)
 		button.Text = `Kunin{hint}\n{current.label}: {left} left`
@@ -182,6 +175,11 @@ local function swing()
 		if current == nil or current.seconds == nil then
 			-- Keeps holding, so walking to the next tree goes on by itself.
 			task.wait(LOOK_SECONDS)
+			continue
+		end
+		if current.isFire then
+			remote:FireServer("Use", HouseFire.FULL)
+			task.wait(current.seconds)
 			continue
 		end
 		local root = current.root
@@ -213,37 +211,13 @@ local function isPress(input: InputObject): boolean
 		or input.UserInputType == Enum.UserInputType.Touch
 end
 
-local function follow(instance: Instance)
-	local kind = instance:GetAttribute(Messages.spotKind)
-	local rule = if type(kind) == "string" then Config.spots[kind] else nil
-	if rule and instance:IsA("BasePart") then
-		-- The bottom of the part, like the server measures it. A spot never moves.
-		local position = instance.Position - Vector3.yAxis * instance.Size.Y / 2
-		local cell = cellOf(position)
-		cells[cell] = cells[cell] or {}
-		cells[cell][instance] = { position = position, reach = rule.reach }
-		cellOfRoot[instance] = cell
-	end
-end
-
-local function forget(instance: Instance)
-	local root = instance :: BasePart
-	local cell = cellOfRoot[root]
-	if cell then
-		cellOfRoot[root] = nil
-		cells[cell][root] = nil
-		if next(cells[cell]) == nil then
-			cells[cell] = nil
-		end
-	end
-end
-
 -- `blocked` says when another screen needs the room.
 function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 	isBlocked = blocked
 	remote = Remotes.get("BagRequest")
 
 	CooldownRing.start()
+	NearSpots.start()
 
 	button = Ui.button("", Ui.colors.main, 1, screen, function() end)
 	button.Name = "Kunin"
@@ -294,12 +268,6 @@ function Gather.start(screen: ScreenGui, blocked: () -> boolean)
 	UserInputService.WindowFocusReleased:Connect(function()
 		isHolding = false
 	end)
-
-	CollectionService:GetInstanceAddedSignal(Messages.spotTag):Connect(follow)
-	CollectionService:GetInstanceRemovedSignal(Messages.spotTag):Connect(forget)
-	for _, instance in CollectionService:GetTagged(Messages.spotTag) do
-		follow(instance)
-	end
 
 	task.spawn(function()
 		while true do

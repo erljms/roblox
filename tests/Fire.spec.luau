@@ -61,4 +61,14 @@ return {
 		assert(safe < 0.15, `one neighbor is safe with a chance of {safe}`)
 		assert(safe ^ 3 < 0.003, "a post with three neighbors burns alone")
 	end,
+
+	["water lands in front of the player"] = function()
+		-- 6 studs ahead, and 10 around that.
+		assert(Fire.isInSplash(0, 0, -15.9, 0, -1, 0))
+		assert(not Fire.isInSplash(0, 0, -16.1, 0, -1, 0))
+		assert(Fire.isInSplash(3.9, 0, 0, -1, 0, 0), "right behind")
+		assert(not Fire.isInSplash(4.1, 0, 0, -1, 0, 0), "behind")
+		assert(not Fire.isInSplash(0, 10.1, -6, 0, -1, 0), "too high")
+		assert(not Fire.isInSplash(0, 0, -15, 0, -1, 1.5), "spare")
+	end,
 }

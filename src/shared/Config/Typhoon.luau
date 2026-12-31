@@ -180,6 +180,10 @@ local Typhoon = {
 		-- A balde wets every piece this close to where the water lands.
 		splashRadius = 10,
 		splashDistance = 6,
+		-- The button to throw it shows for a fire this close. It works a bit inside the real reach, because the server
+		-- sees a moving player a moment later.
+		buttonReach = 24,
+		buttonSpare = 1.5,
 	},
 
 	landslides = {

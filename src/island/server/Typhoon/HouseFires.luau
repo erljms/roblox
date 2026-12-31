@@ -1,11 +1,13 @@
 --!strict
 -- Droughts: dry houses that catch fire, fire that grows and then spreads, and the balde of water that stops it.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Typhoon)
 local Fire = require(ReplicatedStorage.Shared.Typhoon.Fire)
+local Messages = require(ReplicatedStorage.Shared.Typhoon.Messages)
 
 local Building = require(script.Parent.Parent.Building)
 local Clock = require(script.Parent.Clock)
@@ -76,6 +78,7 @@ local function light(model: Model): boolean
 	flame.Parent = body
 	glow.Parent = body
 	burning[model] = fire
+	CollectionService:AddTag(model, Messages.burning)
 	return true
 end
 
@@ -83,6 +86,7 @@ local function putOut(model: Model)
 	local fire = burning[model]
 	if fire then
 		burning[model] = nil
+		CollectionService:RemoveTag(model, Messages.burning)
 		fire.flame:Destroy()
 		fire.glow:Destroy()
 	end

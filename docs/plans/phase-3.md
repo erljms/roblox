@@ -201,7 +201,8 @@ Teammates share through the storage box from Phase 4.
   fire. Anyone can cook or melt at it.
 - **Sulo:** gives light in the hand for 4 minutes, then is gone.
 - **Balde:** filled at the river with the same Kunin button. Using it empties it and announces it, and
-  Phase 5 makes the splash work.
+  Phase 5 makes the splash work. Close to a burning house, Kunin becomes **Throw water**, and without water it says what
+  to do (2026-12-31).
 
 ## Files
 
@@ -235,7 +236,8 @@ Files marked * don't touch Roblox objects, so they get automated tests.
 | `.../Inventory/DebugTools.luau` | What the test buttons do |
 | `src/island/client/Inventory/init.luau` | Starts the screens below, and shows notices |
 | `.../client/Inventory/BagData.luau` | What this player carries |
-| `.../client/Inventory/Gather.luau` | Finds the nearest spot, the Kunin button |
+| `.../client/Inventory/Gather.luau` | The Kunin button |
+| `.../client/Inventory/NearSpots.luau`, `HouseFire.luau` | Finds the nearest spot, and a burning house close by |
 | `.../client/Inventory/SwingView.luau` | Moves the arm of everyone who swings |
 | `.../client/Inventory/ShakeView.luau` | Shakes what they hit |
 | `.../client/Inventory/RareSparkle.luau` | The sparkle when the carnation is picked |
