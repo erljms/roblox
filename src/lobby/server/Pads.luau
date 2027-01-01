@@ -27,8 +27,8 @@ function Pads.new(parts: { BasePart }): Pads
 		for index, part in parts do
 			local offset = root.Position - part.Position
 			if
-				math.abs(offset.X) <= part.Size.X / 2
-				and math.abs(offset.Z) <= part.Size.Z / 2
+				-- The pads are circles.
+				Vector2.new(offset.X, offset.Z).Magnitude <= part.Size.X / 2
 				and offset.Y >= 0
 				and offset.Y <= REACH_ABOVE
 			then
