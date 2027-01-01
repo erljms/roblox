@@ -32,9 +32,9 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 | 2026-12-30 | `repairedForOthers`, `helpedUp` and `dogFound` in `Contracts` | Money has to hear about these to pay. All three are in since 2026-12-31 |
 | 2026-12-30 | The brother gives the island's buttons, labels and bars a new look, also in the owner's files. Only looks and places, in one pull request | Agreed by the owner. `HammerScreen`, `StoreScreen` and the test buttons of Money and Building waited for the third part of [[phase-7]], which is in `main` since 2026-12-31 |
 | 2026-12-31 | A fire left alone grows, and after 15 seconds spreads within the house | Asked for by the brother. In the Studio test one post burned and nothing else caught fire |
+| 2027-01-01 | The lobby is a covered court used as an evacuation center, with its own wood-and-paper screen, see [[lobby-look]] | Chosen by the owner from drawings. It has its own style file, so the island's look doesn't change |
 
 ## Waiting for a yes
 
 - More achievements, see the third part of [[phase-7]]
 - How dark a storm at night should be. In the test it was almost black
-| 2027-01-01 | The lobby is a covered court used as an evacuation center, with its own wood-and-paper screen, see [[lobby-look]] | Chosen by the owner from drawings. It has its own style file, so the island's look doesn't change |
