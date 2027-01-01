@@ -21,9 +21,12 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2027-01-01 | Published game, one player: saved money after a win, after leaving and joining again, after End my run, and after closing the window. Paid once each time. The picture buttons and the gear menu | `9504185`, test store |
 | 2027-01-01 | Throw water beside a fire, stones that swimmers can climb, the baul and the fish list, "Go to a stone", floors with one and two posts, two short messages above the bag, and the buttons at 667 x 375 in the emulator | `8aaa4ac`, Studio, one player |
 | 2027-01-01 | The lobby's covered court and paper screen, on a computer and at 667 x 375: circles, queue card, team and class panels, buying and choosing, test money. One player, offline | branch `lobby-look` |
+| 2027-01-01 | The lobby and the island start without new errors: circle of 10, both panels, Bag and Build. Grass came through the lobby's floor | `b20ea46`, Studio, then published |
 
 ## Not checked yet
 
+- [ ] The lobby's floor without grass blades, in the published place
+- [ ] The published game from `b20ea46`: saved money, a trip to the island from the new lobby and back
 - [ ] The new lobby with 2 players: a real invite, joining and leaving a team. Its cards were only seen with made-up players
 - [ ] The new lobby's Robux buttons, and how fast it runs on a real phone
 - [ ] The fixes after that test: the row of buttons at the top in a window about 960 wide, the Build and Martilyo panels on a

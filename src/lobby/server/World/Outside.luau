@@ -50,6 +50,13 @@ local function buildGround()
 			Enum.Material.Grass
 		)
 	end
+	-- Plain earth grows no blades.
+	local bare = CourtPlan.bareGround()
+	terrain:FillBlock(
+		CFrame.new((bare.left + bare.right) / 2, GROUND_TOP - 8, (bare.back + bare.front) / 2),
+		Vector3.new(bare.right - bare.left, 16, bare.front - bare.back),
+		Enum.Material.Ground
+	)
 end
 
 -- How high the ground is there, from the same numbers that made it.

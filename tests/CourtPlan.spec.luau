@@ -42,4 +42,16 @@ return {
 			assert(not CourtPlan.isInside(tree.x, tree.z, -CourtPlan.overhang - 8 * tree.size))
 		end
 	end,
+
+	["no grass grows under the floor or its concrete"] = function()
+		local bare = CourtPlan.bareGround()
+		local x = CourtPlan.halfWidth + CourtPlan.slabEdge
+		assert(bare.left <= -x - 4 and bare.right >= x + 4)
+		assert(bare.back <= CourtPlan.back - CourtPlan.slabEdge - 4)
+		assert(bare.front >= CourtPlan.front + CourtPlan.slabEdge + 4)
+		-- Terrain only comes in blocks of 4. Half a block could stay grass.
+		for _, side in { bare.left, bare.right, bare.back, bare.front } do
+			assert(side % 4 == 0)
+		end
+	end,
 }

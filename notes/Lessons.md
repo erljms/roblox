@@ -43,6 +43,8 @@ What went wrong before, and what to do instead. Back to [[Home]].
   through.
 - Models that the server cuts or joins are visible while it works. The camera starts near them, so `LoadingScreen` covers it.
 - Never a loop per piece or per tree. One loop that takes them in batches.
+- 2027-01-01: grass blades came up through the lobby's floor in the published place, 4 studs above the ground. How long they
+  are is a setting of each Roblox place, so a clean test place looked fine. Use `Ground` instead of `Grass` under a floor.
 
 ## Money and saving
 

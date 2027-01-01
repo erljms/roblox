@@ -42,7 +42,7 @@ local function buildFloor(parent: Instance)
 	)
 	Parts.make(
 		"Slab",
-		Vector3.new(WIDTH + 8, 7, DEPTH + 8),
+		Vector3.new(WIDTH + 2 * CourtPlan.slabEdge, 7, DEPTH + 2 * CourtPlan.slabEdge),
 		CFrame.new(0, -3.8, FLOOR_Z),
 		CONCRETE,
 		parent,

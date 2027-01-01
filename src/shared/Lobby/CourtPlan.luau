@@ -8,6 +8,8 @@ local CourtPlan = {
 	halfWidth = 86,
 	back = -80,
 	front = 36,
+	-- How far the concrete under the floor reaches past it.
+	slabEdge = 4,
 
 	padSize = 18,
 	padSpacing = 28,
@@ -25,6 +27,7 @@ local CourtPlan = {
 }
 
 local TREES = 70
+local TERRAIN_BLOCK = 4
 -- From the edge of the floor to the nearest and the farthest tree.
 local TREE_NEAR, TREE_FAR = 22, 150
 
@@ -37,6 +40,21 @@ function CourtPlan.isInside(x: number, z: number, room: number): boolean
 	return math.abs(x) <= CourtPlan.halfWidth - room
 		and z >= CourtPlan.back + room
 		and z <= CourtPlan.front - room
+end
+
+-- The ground that must not be grass. Its blades can be tall enough to come up through the floor, and how tall is a
+-- setting of the place in Roblox, not of this code. It lines up with the terrain's blocks.
+function CourtPlan.bareGround(): { left: number, right: number, back: number, front: number }
+	local past = CourtPlan.slabEdge + TERRAIN_BLOCK
+	local function down(edge: number): number
+		return math.floor(edge / TERRAIN_BLOCK) * TERRAIN_BLOCK
+	end
+	return {
+		left = down(-CourtPlan.halfWidth - past),
+		right = -down(-CourtPlan.halfWidth - past),
+		back = down(CourtPlan.back - past),
+		front = -down(-CourtPlan.front - past),
+	}
 end
 
 -- The curve of the roof from back to front, as { z, y }.
