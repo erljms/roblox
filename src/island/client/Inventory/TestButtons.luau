@@ -84,6 +84,7 @@ function TestButtons.start(screen: ScreenGui, topBar: Frame)
 		{ name = "Free resources", press = ask("Items") },
 		{ name = "Empty my bag", press = ask("Empty") },
 		{ name = "Fast growing", press = ask("FastGrowing") },
+		{ name = "Go to a stone", press = ask("GoToStone") },
 		{ name = "Measure speed", press = SpeedTest.run },
 		{
 			name = "Fake requests",

@@ -20,6 +20,9 @@ local Gathering = {}
 -- A swing may arrive this much early, because messages don't travel at an even speed. The next one then
 -- has to wait longer, so nobody gets faster from it.
 local EARLY = 0.25
+-- Up to 60 degrees to each side, and always what the player stands on.
+local IN_FRONT = 0.5
+local STANDING_ON = 1.5
 
 -- Uses the best tool in the bag. Nil when nothing in it works.
 function Gathering.swingFor(kind: string, count: (item: string) -> number): Swing?
@@ -61,6 +64,13 @@ function Gathering.isAtRiver(x: number, y: number, z: number): boolean
 	return math.abs(y) <= river.height
 		and Shape.distanceToRiver(x, z) <= river.reach
 		and Shape.distanceInland(x, z) > 0
+end
+
+-- True when something x and z studs away is in front of a player who looks along lookX and lookZ.
+function Gathering.isFacing(x: number, z: number, lookX: number, lookZ: number): boolean
+	local away = math.sqrt(x * x + z * z)
+	local look = math.sqrt(lookX * lookX + lookZ * lookZ)
+	return away < STANDING_ON or x * lookX + z * lookZ >= away * look * IN_FRONT
 end
 
 function Gathering.newTimer(): SwingTimer

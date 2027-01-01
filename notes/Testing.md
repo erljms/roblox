@@ -53,6 +53,14 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
   match ends
 - [ ] A post at the corner of a floor on the ground, aiming at the ground or the lower edge: it goes on top of the floor. A
   raised floor still gets its posts under it
+- [ ] With a full balde beside a fire: Kunin while facing a tree, **Throw water** while facing the fire
+- [ ] Climbing onto the low stones in the river and the pool of the waterfall with a jump. The falls still can't be climbed
+- [ ] Gathering bato: Item tests > **Go to a stone**. The places differ per match
+- [ ] No Kunin button while the baul is open
+- [ ] Two messages at once with the bag open: its title and tabs stay readable
+- [ ] The fish list and the baul show their whole texts, also in a narrow window
+- [ ] **Throw water** close to a burning house: with a full balde by button and F, with an empty one, without one, facing
+  away, and on a phone
 - [ ] The message when Back to lobby fails: press it in Studio, where there is no lobby to go to
 - [ ] A Signal 4 night: dark, but a player can find the way
 - [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone

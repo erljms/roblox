@@ -54,9 +54,7 @@ local function addFish(list: Instance, order: number, kind: Selling.Kind, has: n
 	local most = Selling.most(kind, has, FishRows.left(), hasSoldGolden)
 	local note = `You can sell {most} for {Payouts.peso(most * kind.price)}`
 	if most == 0 then
-		note = if Selling.isGolden(kind)
-			then "Only one per match"
-			else "Buys more after the next typhoon"
+		note = if Selling.isGolden(kind) then "Only one per match" else "More after a typhoon"
 	end
 	StoreRow.add(list, order, `{has} {kind.label}: {Payouts.peso(kind.price)} each\n{note}`, {
 		{

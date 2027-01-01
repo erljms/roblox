@@ -15,8 +15,11 @@ local NoticeArea = {}
 -- Above the panels, and below the card at the end of the match.
 local DISPLAY_ORDER = 1
 -- The day and the money, with a gap. They shrink with the screen, so this always has room for them.
-local LABELS_HEIGHT = 40
+local LABELS_HEIGHT = 36
 local GAP = 6
+-- Low boxes, so two messages fit above the open bag.
+local EDGE = 6
+local TEXT_SIZE = 16
 local TEXT_WIDTH = 420
 
 local area: Frame?
@@ -46,6 +49,11 @@ end
 -- A hidden box for messages. Lower orders are higher on the screen. Don't scale it: the area does that.
 function NoticeArea.add(name: string, width: number, order: number): Frame
 	local box = Ui.panel(name, width, area or make())
+	local padding = box:FindFirstChildOfClass("UIPadding")
+	if padding then
+		padding.PaddingTop = UDim.new(0, EDGE)
+		padding.PaddingBottom = UDim.new(0, EDGE)
+	end
 	box.LayoutOrder = order
 	box.Visible = false
 	return box
@@ -54,7 +62,7 @@ end
 -- Returns a function that shows a line of text for some seconds. A new text replaces the one before it.
 function NoticeArea.addText(name: string, order: number): (text: string, seconds: number) -> ()
 	local box = NoticeArea.add(name, TEXT_WIDTH, order)
-	local label = Ui.text("", 18, 1, box)
+	local label = Ui.text("", TEXT_SIZE, 1, box)
 	local latest = 0
 	return function(text, seconds)
 		latest += 1

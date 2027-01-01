@@ -398,4 +398,12 @@ return {
 			assert(Plants.markers[`{tree}Roots`], `{tree} has no roots`)
 		end
 	end,
+
+	["Kunin knows what is in front of a player"] = function()
+		assert(Gathering.isFacing(0, -9, 0, -1), "straight ahead")
+		assert(Gathering.isFacing(6, -6, 0, -1), "45 degrees to the side")
+		assert(not Gathering.isFacing(9, -1, 0, -1), "beside")
+		assert(not Gathering.isFacing(0, 9, 0, -1), "behind")
+		assert(Gathering.isFacing(0, 1, 0, -1), "at the feet")
+	end,
 }

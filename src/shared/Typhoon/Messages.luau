@@ -44,6 +44,8 @@ return {
 
 	-- A tag on fish that lie on the bare sand.
 	strandedFish = "StrandedFish",
+	-- A tag on pieces of houses that burn.
+	burning = "BurningPiece",
 
 	-- Remotes
 	notice = "WeatherNotice",

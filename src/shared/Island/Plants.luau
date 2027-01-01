@@ -22,8 +22,16 @@ local solid: { [string]: boolean } = {
 	SeaRock = true,
 }
 
+-- Swimmers can climb onto these, so the search for a place to climb out of the water has to find them.
+local climbable: { [string]: boolean } = {
+	SmallStones = true,
+	MediumStones = true,
+	LargeStones = true,
+}
+
 return {
 	solid = solid,
+	climbable = climbable,
 	scenery = SceneryPlants,
 	markers = GatherPlants,
 	seaAnimals = SeaAnimals,
