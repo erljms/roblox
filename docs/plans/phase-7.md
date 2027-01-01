@@ -1,7 +1,7 @@
 # Build plan: Phase 7, money, store and radio
 
 Status: the first part is in `main` and tested in Studio. It was part 4 of [50 days](fifty-days.md). The second part, below,
-was approved by the owner on 2026-12-29, passed its test in Studio, and is in `main`. Open: the six game passes, and the published game.
+was approved by the owner on 2026-12-29, passed its test in Studio, and is in `main`. The six game passes exist since 2027-01-01. Open: the published game.
 
 Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau` and
 `Config/Classes.luau`.
@@ -50,7 +50,7 @@ Choices **(call)**:
 
 All of these are **(call)**, within the 15-20% of the design. Robux prices are the owner's decision.
 
-| Class | Money | Robux, proposed | Bonus |
+| Class | Money | Robux | Bonus |
 | --- | --- | --- | --- |
 | Survivor | Free | Free | None |
 | Medic | 3,000 | 79 | Helping someone up and medkits heal 20% more |
@@ -135,7 +135,7 @@ Each step is tested, checked and committed by itself. Rules get their tests firs
 2. **Lobby:** saved money, and the class panel with buying and choosing.
 3. **Classes on the island:** the match record, `getBonus`, and the two speeds.
 4. **Gear:** flashlight, medkit, kapote, salbabida.
-5. **Robux:** the passes, once the owner has made them. Everything else works without this step.
+5. **Robux:** the passes. Made on 2027-01-01 at the prices above, and their ids are in `Config/Classes.luau`.
 6. **Studio test,** then the published game.
 
 ## Tests

@@ -13,6 +13,17 @@ return {
 		assert(next(Classes[1].bonuses) == nil, "the free one has a bonus")
 	end,
 
+	["every class but the free one has its own game pass"] = function()
+		assert(Classes[1].passId == 0, "the free one has a pass")
+		local seen: { [number]: boolean } = {}
+		for index = 2, #Classes do
+			local class = Classes[index]
+			assert(class.passId > 0, `{class.id} has no pass`)
+			assert(not seen[class.passId], `{class.id} shares a pass`)
+			seen[class.passId] = true
+		end
+	end,
+
 	["every other class costs what the design says and gives 15 to 20%"] = function()
 		local seen: { [string]: boolean } = { [Classes[1].id] = true }
 		for index = 2, #Classes do

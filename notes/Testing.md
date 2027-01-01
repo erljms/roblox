@@ -27,6 +27,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] The third part of [[phase-7]]: selling fish, the merchant's request, the achievement, and repairing another team's house.
   Only the automatic checks and simulations ran
 - [ ] What a player who leaves takes home, in the published game. The simulation pays them
+- [ ] The Robux buttons of the six classes, in the published game
 - [ ] Saved money in the published game: win, die, end the run, and leave without coming back
 - [ ] The loading screen "Getting the island ready..."
 - [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet

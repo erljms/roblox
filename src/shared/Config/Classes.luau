@@ -29,8 +29,8 @@ local Classes: { Class } = {
 		id = "Medic",
 		name = "Medic",
 		price = 3000,
-		-- Proposed: 79 Robux.
-		passId = 0,
+		-- 79 Robux.
+		passId = 2136298880,
 		text = "Heals others 20% more",
 		bonuses = { HealAmount = 1.2 },
 	},
@@ -38,8 +38,8 @@ local Classes: { Class } = {
 		id = "WeatherWatcher",
 		name = "Weather Watcher",
 		price = 3000,
-		-- Proposed: 79 Robux.
-		passId = 0,
+		-- 79 Robux.
+		passId = 2135888027,
 		text = "The radio tells its news 20% earlier",
 		bonuses = { ForecastLead = 1.2 },
 	},
@@ -47,8 +47,8 @@ local Classes: { Class } = {
 		id = "Mangingisda",
 		name = "Mangingisda",
 		price = 4000,
-		-- Proposed: 99 Robux.
-		passId = 0,
+		-- 99 Robux.
+		passId = 2136422258,
 		text = "20% better in water: speed, breath and warmth",
 		bonuses = { SwimSpeed = 1.2, Breath = 1.2, WaterWarmth = 0.8 },
 	},
@@ -56,8 +56,8 @@ local Classes: { Class } = {
 		id = "Minero",
 		name = "Minero",
 		price = 4500,
-		-- Proposed: 119 Robux.
-		passId = 0,
+		-- 119 Robux.
+		passId = 2136211099,
 		text = "Gets 20% more bato and iron",
 		bonuses = { MiningYield = 1.2 },
 	},
@@ -65,8 +65,8 @@ local Classes: { Class } = {
 		id = "Mountaineer",
 		name = "Mountaineer",
 		price = 5000,
-		-- Proposed: 129 Robux.
-		passId = 0,
+		-- 129 Robux.
+		passId = 2136001612,
 		text = "20% faster uphill and on ladders, 20% less wind",
 		bonuses = { ClimbSpeed = 1.2, WindResist = 0.8 },
 	},
@@ -74,8 +74,8 @@ local Classes: { Class } = {
 		id = "Karpintero",
 		name = "Karpintero",
 		price = 6000,
-		-- Proposed: 149 Robux.
-		passId = 0,
+		-- 149 Robux.
+		passId = 2136147197,
 		text = "15% cheaper building, and 20% faster repairs",
 		-- Amounts are whole numbers, so 0.8 would save a quarter on most pieces.
 		bonuses = { BuildCost = 0.85, RepairSpeed = 0.8 },
