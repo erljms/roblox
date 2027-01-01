@@ -32,10 +32,15 @@ What went wrong before, and what to do instead. Back to [[Home]].
 - Test buttons make the top row too wide for a phone. That is expected. Press T, or Test on a phone, to
   hide or show them. They start hidden. A new test button must be added to the list in `TestMenu`.
 - Whether a screen is touched can change after the start, at least in the phone simulator. Lay out again when it does.
+- 2027-01-01: Roblox draws its thumbstick and jump button over our panels, where they catch taps. Turn off
+  `GuiService.TouchControlsEnabled` while a big panel is open.
+- 2027-01-01: `BillboardGui.DistanceLowerLimit` didn't stop a sign from growing. A `UISizeConstraint` inside it does.
 - Never set a `UIScale` from a size on the screen that it changes itself. It repeats without end ("re-entrancy depth exceeded").
 
 ## Building pieces and performance
 
+- 2027-01-01: terrain comes in blocks of 4 studs and bulges. Keep it about 4 below a floor made of parts, or grass shows
+  through.
 - Models that the server cuts or joins are visible while it works. The camera starts near them, so `LoadingScreen` covers it.
 - Never a loop per piece or per tree. One loop that takes them in batches.
 

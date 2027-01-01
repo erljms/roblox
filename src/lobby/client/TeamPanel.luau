@@ -1,5 +1,5 @@
 --!strict
--- The team button in the top bar, and the panel it opens: who is in the team and who can be invited.
+-- The team panel: who is in the team and who can be invited.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,58 +8,73 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Joining = require(Shared:WaitForChild("Config"):WaitForChild("Joining"))
 local LobbyState = require(Shared:WaitForChild("LobbyState"))
 local Ui = require(Shared:WaitForChild("Ui"))
+local Paper = require(script.Parent:WaitForChild("Paper"))
 
 export type Send = (action: LobbyState.LobbyAction, target: number?) -> ()
 export type TeamPanel = {
 	update: (state: LobbyState.LobbyState) -> (),
-	close: () -> (),
+	setOpen: (isOpen: boolean) -> (),
 }
 
-local LIST_HEIGHT = 230
+local WIDTH = 360
+local LIST_HEIGHT = 260
+local ROW_HEIGHT = 52
+-- The title, Leave team, the gaps and the edges.
+local OTHERS_HEIGHT = Paper.HEADER + 48 + 2 * Paper.GAP + 2 * Paper.PADDING
+-- Below the members.
+local INVITE_ORDER = 100
 
 local TeamPanel = {}
+
+local colors = Paper.colors
 
 local function nameOf(userId: number): string
 	local player = Players:GetPlayerByUserId(userId)
 	return if player then player.DisplayName else "Player"
 end
 
--- `onOpen` closes the other panel.
-function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: () -> ()): TeamPanel
+local function addRow(name: string, order: number, parent: Instance): Frame
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, -8, 0, ROW_HEIGHT)
+	row.BackgroundColor3 = colors.card
+	row.BorderSizePixel = 0
+	row.LayoutOrder = order
+	row.Parent = parent
+	Paper.round(8, row)
+	local label = Paper.text(name, 21, 0, row)
+	label.AutomaticSize = Enum.AutomaticSize.None
+	label.Position = UDim2.fromOffset(12, 0)
+	label.Size = UDim2.new(1, -124, 1, 0)
+	label.TextWrapped = false
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	return row
+end
+
+function TeamPanel.new(screen: ScreenGui, send: Send, onClose: () -> ()): TeamPanel
 	local latest: LobbyState.LobbyState? = nil
 
-	local panel = Ui.panel("TeamPanel", 300, screen)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Visible = false
-	Ui.scale(panel)
-
-	local toggle = Ui.topBarButton("Team", Ui.colors.quiet, 1, topBar, function()
-		panel.Visible = not panel.Visible
-		if panel.Visible then
-			onOpen()
-		end
-	end)
+	local panel = Paper.panel("TeamPanel", WIDTH, screen)
+	local setOpen = Paper.popup(panel, true)
+	Paper.header("Your team", panel, onClose)
 
 	local list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.Size = UDim2.new(1, 0, 0, LIST_HEIGHT)
 	list.CanvasSize = UDim2.new()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.ScrollBarThickness = 6
+	list.ScrollBarImageColor3 = colors.wood
 	list.LayoutOrder = 1
 	list.Parent = panel
 	local rows = Instance.new("UIListLayout")
 	rows.Padding = UDim.new(0, 6)
 	rows.SortOrder = Enum.SortOrder.LayoutOrder
 	rows.Parent = list
+	Ui.placeInMiddle(panel, screen, list, OTHERS_HEIGHT, LIST_HEIGHT)
 
-	local leave = Ui.button("Leave team", Ui.colors.warning, 2, panel, function()
+	local leave = Paper.button("Leave team", colors.red, 2, panel, function()
 		send("LeaveTeam")
-	end)
-	Ui.button("Close", Ui.colors.quiet, 3, panel, function()
-		panel.Visible = false
 	end)
 
 	local function draw()
@@ -68,36 +83,34 @@ function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: () 
 			return
 		end
 		local me = Players.LocalPlayer.UserId
-		toggle.Text = `Team {#state.team}/{Joining.teamSize}`
 		leave.Visible = #state.team > 1
 
 		Ui.clearRows(list)
 		for index, userId in state.team do
 			local suffix = if index == 1 and #state.team > 1 then " (leader)" else ""
-			Ui.row(nameOf(userId) .. suffix, index, list)
+			addRow(nameOf(userId) .. suffix, index, list)
 		end
 
 		if state.team[1] ~= me or #state.team >= Joining.teamSize then
 			return
 		end
-		Ui.text("Invite", 16, 100, list).TextColor3 = Ui.colors.faint
+		Paper.text("Invite", 19, INVITE_ORDER, list).TextColor3 = colors.faint
 		local others = 0
 		for _, player in Players:GetPlayers() do
 			if table.find(state.team, player.UserId) then
 				continue
 			end
 			others += 1
-			local row = Ui.row(player.DisplayName, 100 + others, list)
-			local invite = Ui.button("Invite", Ui.colors.main, 0, row, function()
+			local row = addRow(player.DisplayName, INVITE_ORDER + others, list)
+			local invite = Paper.button("Invite", colors.green, 0, row, function()
 				send("Invite", player.UserId)
 			end)
 			invite.Size = UDim2.fromOffset(96, 44)
 			invite.AnchorPoint = Vector2.new(1, 0.5)
 			invite.Position = UDim2.new(1, -6, 0.5, 0)
-			invite.TextSize = 17
 		end
 		if others == 0 then
-			Ui.text("Nobody else is in this lobby yet.", 16, 101, list)
+			Paper.text("Nobody else is in this lobby yet.", 19, INVITE_ORDER + 1, list)
 		end
 	end
 
@@ -116,9 +129,7 @@ function TeamPanel.new(screen: ScreenGui, topBar: Frame, send: Send, onOpen: () 
 				draw()
 			end
 		end,
-		close = function()
-			panel.Visible = false
-		end,
+		setOpen = setOpen,
 	}
 end
 
