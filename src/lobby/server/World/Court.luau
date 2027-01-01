@@ -42,8 +42,8 @@ local function buildFloor(parent: Instance)
 	)
 	Parts.make(
 		"Slab",
-		Vector3.new(WIDTH + 8, 3, DEPTH + 8),
-		CFrame.new(0, -1.8, FLOOR_Z),
+		Vector3.new(WIDTH + 8, 7, DEPTH + 8),
+		CFrame.new(0, -3.8, FLOOR_Z),
 		CONCRETE,
 		parent,
 		{ material = Enum.Material.Concrete, isSolid = true }

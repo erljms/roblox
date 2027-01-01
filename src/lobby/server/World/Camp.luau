@@ -134,7 +134,7 @@ local function buildMats(parent: Instance)
 end
 
 local function buildBanner(parent: Instance)
-	local y, z = 18, CourtPlan.back + 2.4
+	local y, z = 21, CourtPlan.back + 2.4
 	Parts.make("BannerFrame", Vector3.new(45.2, 9.2, 0.5), CFrame.new(0, y, z), WOOD, parent, {
 		material = Enum.Material.Wood,
 	})
@@ -151,10 +151,16 @@ local function buildBanner(parent: Instance)
 	gui.Face = Enum.NormalId.Back
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 20
-	gui.LightInfluence = 0.6
+	-- Under the roof it would be too dark to read.
+	gui.LightInfluence = 0.2
 	gui.Parent = paper
+	local sheet = Instance.new("Frame")
+	sheet.Size = UDim2.fromScale(1, 1)
+	sheet.BackgroundColor3 = PAPER
+	sheet.BorderSizePixel = 0
+	sheet.Parent = gui
 	for _, row in
-		{ { "Evacuation center", 0.66, 0.02 }, { "Step on a circle to join a match", 0.32, 0.64 } }
+		{ { "Evacuation center", 0.6, 0.01 }, { "Step on a circle to join a match", 0.38, 0.59 } }
 	do
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
@@ -164,7 +170,7 @@ local function buildBanner(parent: Instance)
 		label.TextScaled = true
 		label.TextColor3 = INK
 		label.Text = row[1] :: string
-		label.Parent = gui
+		label.Parent = sheet
 	end
 end
 

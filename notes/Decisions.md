@@ -37,3 +37,4 @@ What we chose and why. The rules themselves are in [[2026-12-24-baguio-survival-
 
 - More achievements, see the third part of [[phase-7]]
 - How dark a storm at night should be. In the test it was almost black
+| 2027-01-01 | The lobby is a covered court used as an evacuation center, with its own wood-and-paper screen, see [[lobby-look]] | Chosen by the owner from drawings. It has its own style file, so the island's look doesn't change |

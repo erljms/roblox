@@ -19,10 +19,12 @@ local WOOD, PAPER = Color3.fromRGB(122, 78, 43), Color3.fromRGB(234, 217, 176)
 local INK = Color3.fromRGB(62, 40, 23)
 local EDGE = Color3.fromRGB(248, 239, 216)
 
-local SIGN_Y = 9
+local SIGN_Y = 9.5
 -- Width and height of the sign in studs, and its frame as a share of each.
-local SIGN = Vector2.new(13, 5.4)
+local SIGN = Vector2.new(16, 6.8)
 local FRAME = 0.35
+-- In pixels. Without this it would fill the screen of who stands on the circle.
+local LARGEST = Vector2.new(200, 85)
 
 local function addText(text: string, height: number, y: number, parent: Instance): TextLabel
 	local label = Instance.new("TextLabel")
@@ -47,9 +49,14 @@ local function addBoard(parent: Instance): Frame
 
 	local wood = Instance.new("Frame")
 	wood.Size = UDim2.fromScale(1, 1)
+	wood.AnchorPoint = Vector2.new(0.5, 0.5)
+	wood.Position = UDim2.fromScale(0.5, 0.5)
 	wood.BackgroundColor3 = WOOD
 	wood.BorderSizePixel = 0
 	wood.Parent = sign
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = LARGEST
+	limit.Parent = wood
 	local paper = Instance.new("Frame")
 	paper.Size = UDim2.fromScale(1 - 2 * FRAME / SIGN.X, 1 - 2 * FRAME / SIGN.Y)
 	paper.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -80,8 +87,8 @@ function Signs.build(name: string, title: string, status: string, x: number, col
 		{ transparency = 1 }
 	)
 	local paper = addBoard(part)
-	addText(title, 0.56, 0.03, paper)
-	local statusLabel = addText(status, 0.34, 0.6, paper)
+	addText(title, 0.54, 0.02, paper)
+	local statusLabel = addText(status, 0.4, 0.56, paper)
 	return {
 		part = part,
 		setStatus = function(text)

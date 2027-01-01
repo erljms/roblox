@@ -14,7 +14,8 @@ local Outside = {}
 
 -- The same trees every time.
 local TREE_SEED = 27
-local GROUND_TOP = -2
+-- Terrain comes in blocks of 4 and bulges a bit, so it has to stay well below the floor.
+local GROUND_TOP = -4
 local GROUND_SIZE = 720
 -- { x, z, radius, how far its middle is below the ground }
 local HILLS = {
@@ -138,7 +139,7 @@ end
 local function setSky()
 	Lighting.ClockTime = 15
 	Lighting.Brightness = 1.6
-	Lighting.Ambient = Color3.fromRGB(122, 120, 122)
+	Lighting.Ambient = Color3.fromRGB(162, 158, 154)
 	Lighting.OutdoorAmbient = Color3.fromRGB(138, 144, 150)
 	Lighting.GlobalShadows = true
 

@@ -70,8 +70,8 @@ local function makeCard(class: Classes.Class, isUsed: boolean, parent: Instance)
 	Paper.round(8, card)
 	Paper.stroke(if isUsed then colors.green else colors.edge, if isUsed then 4 else 2, card)
 	addLine(ClassPictures.of(class.id), 44, 6, 54, card)
-	addLine(class.name, 21, 62, 24, card)
-	local text = addLine(class.text, 16, 88, 68, card)
+	addLine(class.name, 23, 62, 24, card)
+	local text = addLine(class.text, 18, 88, 68, card)
 	text.TextColor3 = colors.faint
 	text.TextYAlignment = Enum.TextYAlignment.Top
 	return card

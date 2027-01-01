@@ -18,9 +18,12 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus except the Weather Watcher's earlier news, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
 | 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
 | 2026-12-31 | The picture buttons and the gear menu work. Tested on the brother's laptop, without a list of what was tried | `670570b` |
+| 2027-01-01 | The lobby's covered court and paper screen, on a computer and at 667 x 375: circles, queue card, team and class panels, buying and choosing, test money. One player, offline | branch `lobby-look` |
 
 ## Not checked yet
 
+- [ ] The new lobby with 2 players: a real invite, joining and leaving a team. Its cards were only seen with made-up players
+- [ ] The new lobby's Robux buttons, and how fast it runs on a real phone
 - [ ] The fixes after that test: the row of buttons at the top in a window about 960 wide, the Build and Martilyo panels on a
   phone, the result card, and the lobby's messages at the bottom
 - [ ] That a Weather Watcher's radio really gets its news earlier

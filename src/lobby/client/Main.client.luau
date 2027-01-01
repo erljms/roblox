@@ -1,6 +1,7 @@
 --!strict
 -- Lobby client entry point: runs once for each player when they join.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -38,6 +39,8 @@ local function show(name: "Team" | "Classes" | nil)
 	classPanel.setOpen(name == "Classes")
 	dock.setShown(name == nil)
 	cards.setPanelOpen(name ~= nil)
+	-- The thumbstick and the jump button would lie on the panel and catch its taps.
+	GuiService.TouchControlsEnabled = name == nil
 end
 local function close()
 	show(nil)
