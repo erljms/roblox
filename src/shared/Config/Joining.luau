@@ -18,6 +18,8 @@ local Joining = {
 	recordTime = 3 * 60 * 60,
 	storeTries = 3,
 	storeRetryTime = 1,
+	-- How often the lobby looks whether the match behind a Rejoin button is still going.
+	rejoinCheckTime = 10,
 
 	teleportTries = 3,
 	teleportRetryTime = 2,

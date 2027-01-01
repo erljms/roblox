@@ -87,6 +87,23 @@ return {
 		assert(records:findFor(1) == nil, "can rejoin a closed match")
 	end,
 
+	["a store that is down doesn't look like a match that ended"] = function()
+		local function isSure(matches: MatchRecords.Map?, players: MatchRecords.Map?): boolean
+			local found, sure = new(matches, players):findFor(1)
+			assert(found == nil, "found a match")
+			return sure
+		end
+		assert(isSure(nil, nil), "unsure without a match")
+		assert(not isSure(nil, fakeMap(99)), "sure while the player can't be looked up")
+		local matches, players = fakeMap(), fakeMap()
+		local records = new(matches, players)
+		records:create("m", { { 1 } })
+		records:remember(1, "m")
+		local _, sure = records:findFor(1)
+		assert(sure, "unsure about a match that is there")
+		assert(not isSure(fakeMap(99), players), "sure while the match can't be looked up")
+	end,
+
 	["closing an old match leaves the newer one alone"] = function()
 		local records = new()
 		records:create("old", { { 1 } })

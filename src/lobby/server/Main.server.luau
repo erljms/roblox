@@ -52,6 +52,13 @@ Players.PlayerRemoving:Connect(function(player)
 	pads:forget(player)
 end)
 
+task.spawn(function()
+	while true do
+		task.wait(Joining.rejoinCheckTime)
+		Lobby.checkOffers()
+	end
+end)
+
 if Debug.enabled then
 	print("Lobby server started")
 end

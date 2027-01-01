@@ -18,6 +18,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-29 | [[phase-7]], second part: buying and choosing classes, every class bonus except the Weather Watcher's earlier news, flashlight, medkit, kapote, salbabida, take-home money with and without a win, 2 players | `bb6cff4` |
 | 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
 | 2026-12-31 | The picture buttons and the gear menu work. Tested on the brother's laptop, without a list of what was tried | `670570b` |
+| 2027-01-01 | Published game, one player: saved money after a win, after leaving and joining again, after End my run, and after closing the window. Paid once each time. The picture buttons and the gear menu | `9504185`, test store |
 
 ## Not checked yet
 
@@ -27,8 +28,10 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] The third part of [[phase-7]]: selling fish, the merchant's request, the achievement, and repairing another team's house.
   Only the automatic checks and simulations ran
 - [ ] What a player who leaves takes home, in the published game. The simulation pays them
-- [ ] The Robux buttons of the six classes, in the published game
-- [ ] Saved money in the published game: win, die, end the run, and leave without coming back
+- [ ] The Robux buttons of the six classes. The account that made the passes owns them, so it only sees "Use". Needs another account
+- [ ] The Rejoin card in the lobby goes away about 10 seconds after a player's match ended
+- [ ] The Roblox app closed by itself once in five matches on 2027-01-01, with the "End your run?" question open. Cause unknown, the money was saved
+- [ ] Saved money in the published game: after dying, and with 2 or more players
 - [ ] The loading screen "Getting the island ready..."
 - [ ] All sounds, by ear. The siren and the shop's bell are recordings since 2026-12-29. Nobody has heard any of them yet
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference

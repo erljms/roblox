@@ -42,8 +42,8 @@ export type MatchRecords = {
 		matchId: string,
 		serverId: string
 	) -> (MatchRecord?, ClaimProblem?),
-	-- The match this player can rejoin.
-	findFor: (self: MatchRecords, userId: number) -> string?,
+	-- The match this player can rejoin. False means that the store didn't answer, so we don't know.
+	findFor: (self: MatchRecords, userId: number) -> (string?, boolean),
 	-- This player can't rejoin their match any more. The others still can.
 	forget: (self: MatchRecords, userId: number) -> (),
 	-- Nobody can join or rejoin after this. What we remember about its players expires by itself.
@@ -113,23 +113,23 @@ function MatchRecords.new(matches: Map, playerMatches: Map, options: Options): M
 		end,
 
 		findFor = function(_self, userId)
-			local _, matchId = try(function()
+			local knowsPlayer, matchId = try(function()
 				return playerMatches:GetAsync(tostring(userId))
 			end)
 			if matchId == nil then
-				return nil
+				return nil, knowsPlayer
 			end
-			local _, record: MatchRecord? = try(function()
+			local knowsMatch, record: MatchRecord? = try(function()
 				return matches:GetAsync(matchId)
 			end)
 			if record then
 				for _, team in record.teams do
 					if table.find(team, userId) then
-						return matchId
+						return matchId, true
 					end
 				end
 			end
-			return nil
+			return nil, knowsMatch
 		end,
 
 		forget = function(_self, userId)

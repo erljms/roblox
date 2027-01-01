@@ -1,7 +1,8 @@
 # Build plan: Phase 7, money, store and radio
 
 Status: the first part is in `main` and tested in Studio. It was part 4 of [50 days](fifty-days.md). The second part, below,
-was approved by the owner on 2026-12-29, passed its test in Studio, and is in `main`. The six game passes exist since 2027-01-01. Open: the published game.
+was approved by the owner on 2026-12-29, passed its test in Studio, and is in `main`. The six game passes exist since 2027-01-01, and saved money worked in
+the published game with one player. Open: buying with Robux, and more players.
 
 Rules: [the design](../superpowers/specs/2026-12-24-baguio-survival-design.md), Phase 7. Numbers: `Config/Money.luau` and
 `Config/Classes.luau`.

@@ -214,9 +214,12 @@ function Lobby.rejoin(player: Player)
 	traveling[userId] = true
 	leaveQueue(userId)
 	-- Look again, because the match may have ended since the button appeared.
-	local matchId = MatchStore:findFor(userId)
+	local matchId, isSure = MatchStore:findFor(userId)
 	if matchId then
 		Teleporter.send(Places.island, { player }, matchId)
+	elseif not isSure then
+		traveling[userId] = nil
+		tell({ userId }, "Couldn't reach your match. Please try again.")
 	else
 		traveling[userId] = nil
 		canRejoin[userId] = nil
@@ -226,9 +229,21 @@ end
 
 -- Waits for the store, so run it in its own thread.
 function Lobby.checkRejoin(player: Player)
-	local found = MatchStore:findFor(player.UserId) ~= nil
-	if player.Parent == Players then
-		canRejoin[player.UserId] = if found then true else nil
+	local matchId, isSure = MatchStore:findFor(player.UserId)
+	-- Without an answer nothing changes, or a short outage would take away a real match.
+	if isSure and player.Parent == Players then
+		canRejoin[player.UserId] = if matchId then true else nil
+	end
+end
+
+-- Call this now and then. An island closes some time after its last player arrives here, so the first look is
+-- too early to see that their match ended.
+function Lobby.checkOffers()
+	for userId in canRejoin do
+		local player = Players:GetPlayerByUserId(userId)
+		if player and not traveling[userId] then
+			task.spawn(Lobby.checkRejoin, player)
+		end
 	end
 end
 
