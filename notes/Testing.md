@@ -19,6 +19,7 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 | 2026-12-31 | The island is built in 12.8 seconds instead of 35.5, with all plants. Houses, doors, baul, Signal 2 and 4, drought and fire | test 12, one player |
 | 2026-12-31 | The picture buttons and the gear menu work. Tested on the brother's laptop, without a list of what was tried | `670570b` |
 | 2027-01-01 | Published game, one player: saved money after a win, after leaving and joining again, after End my run, and after closing the window. Paid once each time. The picture buttons and the gear menu | `9504185`, test store |
+| 2027-01-01 | Throw water beside a fire, stones that swimmers can climb, the baul and the fish list, "Go to a stone", floors with one and two posts, two short messages above the bag, and the buttons at 667 x 375 in the emulator | `8aaa4ac`, Studio, one player |
 
 ## Not checked yet
 
@@ -37,6 +38,9 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
 - [ ] Low graphics on a real, slow phone. On a computer it made almost no difference
 - [ ] The Radyo button on a small phone, and the radio next to the typhoon banner
 - [ ] The picture buttons, the gear menu and the new bars on a small phone
+- [ ] On a real phone with the bag open: the day and the money hide, and a message leaves the Bag and Craft tabs free. In the
+  emulator they covered the title and the tabs, maybe because it still reports a mouse
+- [ ] The big drought or storm card together with another message while the bag is open
 - [ ] Hiding the test buttons with T, or Test on a phone
 - [ ] The merchant's lost dog: paw prints in the grass, the barking by ear, petting it, and its run home
 - [ ] Picking kamote
@@ -53,14 +57,6 @@ What was seen in Studio, not only in the automatic checks. Back to [[Home]].
   match ends
 - [ ] A post at the corner of a floor on the ground, aiming at the ground or the lower edge: it goes on top of the floor. A
   raised floor still gets its posts under it
-- [ ] With a full balde beside a fire: Kunin while facing a tree, **Throw water** while facing the fire
-- [ ] Climbing onto the low stones in the river and the pool of the waterfall with a jump. The falls still can't be climbed
-- [ ] Gathering bato: Item tests > **Go to a stone**. The places differ per match
-- [ ] No Kunin button while the baul is open
-- [ ] Two messages at once with the bag open: its title and tabs stay readable
-- [ ] The fish list and the baul show their whole texts, also in a narrow window
-- [ ] **Throw water** close to a burning house: with a full balde by button and F, with an empty one, without one, facing
-  away, and on a phone
 - [ ] The message when Back to lobby fails: press it in Studio, where there is no lobby to go to
 - [ ] A Signal 4 night: dark, but a player can find the way
 - [ ] Small life: birds, crabs, fireflies, dragonflies, jumping fish, waves, bats, dust and splashes, also on a phone
